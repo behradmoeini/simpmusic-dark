@@ -14,7 +14,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -75,6 +74,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,6 +94,11 @@ import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.utils.toSongEntity
+import com.maxrave.simpmusic.Platform
+import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
+import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
+import com.maxrave.simpmusic.extension.titleMarquee
+import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.expect.shareUrl
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
@@ -151,6 +156,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -462,6 +468,7 @@ fun ArtistScreen(
                                                     .background(artworkScrimBrush(mutedPaletteBg)),
                                         )
                                         // Artist name (TEXT for now — logo image is roadmap) + subscriber · view
+                                        val nameHorizontalPadding = 20.dp
                                         Column(
                                             modifier =
                                                 Modifier
@@ -469,14 +476,14 @@ fun ArtistScreen(
                                                     // Lift the name + subtitle together with the action row.
                                                     .offset(y = (-36).dp)
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 20.dp)
+                                                    .padding(horizontal = nameHorizontalPadding)
                                                     .padding(bottom = 16.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             val logo = artistLogo
                                             // The name stays as text until the logo image has actually
-                                            // loaded, then the two cross-fade and the box eases to the
-                                            // logo's height. Swapping on the logo's url alone blanked the
+                                            // loaded, then the two cross-fade. Android also eases the
+                                            // box to the logo's height. Swapping on the logo's url alone blanked the
                                             // line until the image arrived and then popped it in. Saveable,
                                             // so coming back to the page shows the logo straight away.
                                             var logoLoaded by rememberSaveable(logo?.logoUrl) { mutableStateOf(false) }
@@ -486,7 +493,13 @@ fun ArtistScreen(
                                                 label = "artistNameLogo",
                                             )
                                             Box(
-                                                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                                                modifier =
+                                                    Modifier.fillMaxWidth().then(
+                                                        // Desktop already receives animated widths from the
+                                                        // Now Playing panel. A second size animation lags
+                                                        // behind the image and makes it slide down.
+                                                        if (getPlatform() == Platform.Desktop) Modifier else Modifier.animateContentSize(),
+                                                    ),
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 if (logoAlpha < 1f) {
@@ -509,6 +522,29 @@ fun ArtistScreen(
                                                         onSuccess = { logoLoaded = true },
                                                         modifier =
                                                             Modifier
+                                                                .then(
+                                                                    if (getPlatform() == Platform.Desktop) {
+                                                                        // Follow the panel's animated width in measure only;
+                                                                        // do not recompose the video/blur/glass header.
+                                                                        Modifier.layout { measurable, constraints ->
+                                                                            val panelWidth = constraints.maxWidth + (nameHorizontalPadding * 2).roundToPx()
+                                                                            val scale = (panelWidth.toFloat() / screenInfo.wPX.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                                            val maxHeight = minOf(constraints.maxHeight, (84.dp.toPx() * scale).roundToInt())
+                                                                            val placeable =
+                                                                                measurable.measure(
+                                                                                    constraints.copy(
+                                                                                        minHeight = constraints.minHeight.coerceAtMost(maxHeight),
+                                                                                        maxHeight = maxHeight,
+                                                                                    ),
+                                                                                )
+                                                                            layout(placeable.width, placeable.height) {
+                                                                                placeable.placeRelative(0, 0)
+                                                                            }
+                                                                        }
+                                                                    } else {
+                                                                        Modifier
+                                                                    },
+                                                                )
                                                                 .fillMaxWidth(0.7f)
                                                                 .heightIn(max = 84.dp)
                                                                 .graphicsLayer { alpha = logoAlpha },
@@ -685,6 +721,10 @@ fun ArtistScreen(
                             )
                         }
                     }
+                    VerticalScrollBar(
+                        scrollState = lazyState,
+                        modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
+                    )
 
                     // Haze top bar appears once the header scrolls away.
                     AnimatedVisibility(
@@ -702,7 +742,7 @@ fun ArtistScreen(
                                         Modifier
                                             .fillMaxWidth()
                                             .wrapContentHeight(align = Alignment.CenterVertically)
-                                            .basicMarquee(
+                                            .titleMarquee(
                                                 iterations = Int.MAX_VALUE,
                                                 animationMode = MarqueeAnimationMode.Immediately,
                                             ).focusableUnlessTv(),

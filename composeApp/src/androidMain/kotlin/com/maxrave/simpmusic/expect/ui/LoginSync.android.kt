@@ -44,6 +44,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -73,7 +74,6 @@ import com.maxrave.simpmusic.ui.component.QrScanner
 import com.maxrave.simpmusic.ui.component.rememberSurfaceDarkColors
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.SimpIcons
-import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.LoginSyncSenderViewModel
 import com.maxrave.simpmusic.viewModel.LoginSyncSenderViewModel.Step
@@ -82,6 +82,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.cancel
+import simpmusic.composeapp.generated.resources.library_sync_logins_declined
+import simpmusic.composeapp.generated.resources.library_sync_logins_waiting
+import simpmusic.composeapp.generated.resources.library_sync_send_logins_paired
 import simpmusic.composeapp.generated.resources.login_sync_allow_camera
 import simpmusic.composeapp.generated.resources.login_sync_android_title
 import simpmusic.composeapp.generated.resources.login_sync_camera_blocked
@@ -209,7 +212,9 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                     }
                 }
                 Text(
-                    text = stringResource(Res.string.login_sync_scan_hint),
+                    text =
+                        uiState.pairedTo?.let { stringResource(Res.string.library_sync_send_logins_paired, it.name) }
+                            ?: stringResource(Res.string.login_sync_scan_hint),
                     style = typo().bodySmall,
                     color = colors.subtitle,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
@@ -275,6 +280,18 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                             Status(stringResource(Res.string.login_sync_no_camera), progress = false)
                         }
 
+                        is Step.Waiting -> {
+                            Status(stringResource(Res.string.library_sync_logins_waiting, step.desktop.name), progress = true) {
+                                SheetButton(stringResource(Res.string.cancel), ::close)
+                            }
+                        }
+
+                        is Step.Declined -> {
+                            Status(stringResource(Res.string.library_sync_logins_declined, step.desktop.name), progress = false) {
+                                SheetButton(stringResource(Res.string.ok), ::close)
+                            }
+                        }
+
                         Step.NothingSignedIn -> {
                             Status(stringResource(Res.string.login_sync_nothing_signed_in), progress = false)
                         }
@@ -312,10 +329,12 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                 title = { Text(text = stringResource(Res.string.login_sync_trust_title), style = typo().titleSmall) },
                 text = { Text(text = stringResource(Res.string.login_sync_trust_message, step.desktop.name, step.desktop.os)) },
                 confirmButton = {
-                    TextButton(onClick = viewModel::trust) { Text(text = stringResource(Res.string.login_sync_trust)) }
+                    TextButton(onClick = viewModel::trust) {
+                        Text(text = stringResource(Res.string.login_sync_trust), color = LocalContentColor.current)
+                    }
                 },
                 dismissButton = {
-                    TextButton(onClick = ::close) { Text(text = stringResource(Res.string.cancel)) }
+                    TextButton(onClick = ::close) { Text(text = stringResource(Res.string.cancel), color = LocalContentColor.current) }
                 },
             )
         }
@@ -347,11 +366,11 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                 },
                 confirmButton = {
                     TextButton(enabled = uiState.selected.isNotEmpty(), onClick = viewModel::send) {
-                        Text(text = stringResource(Res.string.login_sync_send))
+                        Text(text = stringResource(Res.string.login_sync_send), color = LocalContentColor.current)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = ::close) { Text(text = stringResource(Res.string.cancel)) }
+                    TextButton(onClick = ::close) { Text(text = stringResource(Res.string.cancel), color = LocalContentColor.current) }
                 },
             )
         }
@@ -362,7 +381,7 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
 
 /** A message centred in the viewfinder square, with an optional spinner above and action below. */
 @Composable
-private fun Status(
+internal fun Status(
     text: String,
     progress: Boolean,
     action: (@Composable () -> Unit)? = null,
@@ -384,12 +403,12 @@ private fun Status(
 }
 
 /**
- * The app's sheet button (ModalBottomSheet.kt's sleep timer "Set"): seed fill, 12dp corners. The text
- * colour is set explicitly because typo() bakes a body colour into every style — a stock M3 Button
- * inherits that instead of onPrimary and renders pale text on a pale fill.
+ * The sheet's button: the theme's primary fill, 12dp corners, so it follows the user's theme colour.
+ * The text colour is set explicitly because typo() bakes a body colour into every style — a stock M3
+ * Button inherits that instead of onPrimary and renders pale text on a pale fill.
  */
 @Composable
-private fun SheetButton(
+internal fun SheetButton(
     text: String,
     onClick: () -> Unit,
 ) {
@@ -397,12 +416,12 @@ private fun SheetButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = seed),
+        colors = ButtonDefaults.buttonColors(),
     ) {
         Text(
             text = text,
             style = typo().labelSmall,
-            color = rememberSurfaceDarkColors().content,
+            color = LocalContentColor.current,
             modifier = Modifier.padding(vertical = 4.dp),
         )
     }
@@ -410,7 +429,7 @@ private fun SheetButton(
 
 /** Four corner brackets marking where the code should sit. */
 @Composable
-private fun ViewfinderCorners(modifier: Modifier = Modifier) {
+internal fun ViewfinderCorners(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val arm = size.minDimension * 0.14f
         val stroke = 4.dp.toPx()
@@ -440,7 +459,7 @@ internal fun Context.openAppSettings() {
  * grants ACCESS_LOCAL_NETWORK implicitly with INTERNET, but only to apps that do not declare it, and
  * our manifest does. Without it the connection does not fail — it times out (element-x-android#7694).
  */
-private fun loginSyncPermissions(): List<String> =
+internal fun loginSyncPermissions(): List<String> =
     buildList {
         add(Manifest.permission.CAMERA)
         if (Build.VERSION.SDK_INT >= 37) {
