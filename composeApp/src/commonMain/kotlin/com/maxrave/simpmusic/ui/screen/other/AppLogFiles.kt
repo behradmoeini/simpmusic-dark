@@ -209,8 +209,39 @@ private val SECRETS =
 
 private fun redactSecrets(text: String): String = SECRETS.fold(text) { acc, (pattern, replacement) -> pattern.replace(acc, replacement) }
 
-/** Every log file, oldest first, as one redacted text file handed to [shareImage]. */
-internal suspend fun exportLog(chooserTitle: String): Boolean {
+// The short report: what is needed to see why a song did not play, and nothing else.
+private val SHORT_REPORT_LINE = Regex("""^\S+ ([WEA]/|I/(SpotifyMatch|Stream|Audiobook|OpenPodcast|YouTubeMatch\w*|ForkUpdate)\b)""")
+private const val SHORT_REPORT_LINES = 250
+
+/**
+ * Every log file, oldest first, as one redacted text file handed to [shareImage]. [short] keeps
+ * only the last [SHORT_REPORT_LINES] lines about finding and starting songs, plus warnings and
+ * errors: small enough to paste into a chat.
+ */
+internal suspend fun exportLog(
+    chooserTitle: String,
+    short: Boolean = false,
+): Boolean {
+    if (short) {
+        val bytes =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val lines =
+                        Logger
+                            .logFiles(Logger.APP_LOG)
+                            .map(::File)
+                            .filter(File::exists)
+                            .flatMap { it.readLines() }
+                            .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
+                            .takeLast(SHORT_REPORT_LINES)
+                    buildString {
+                        appendLine("Listen ${VersionManager.getVersionName()} · ${getPlatform().osName()} · short report")
+                        lines.forEach { appendLine(it.take(400)) }
+                    }.let(::redactSecrets).encodeToByteArray()
+                }.getOrNull()
+            } ?: return false
+        return shareImage(bytes, "listen-short-report.txt", chooserTitle, mimeType = "text/plain")
+    }
     val bytes =
         withContext(Dispatchers.IO) {
             runCatching {

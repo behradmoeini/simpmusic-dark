@@ -281,6 +281,17 @@ fun AppLogScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
+            // The short report: only song matching, stream start-up, warnings and errors.
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    scope.launch {
+                        if (!exportLog(shareTitle, short = true)) showToast(exportFailed, ToastGravity.Bottom)
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) {
+                androidx.compose.material3.Text("Share short report", color = MaterialTheme.colorScheme.primary)
+            }
             LogTabs(
                 selected = tab,
                 errorCount = errorCount,
