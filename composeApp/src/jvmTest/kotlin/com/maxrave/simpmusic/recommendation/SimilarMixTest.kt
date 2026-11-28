@@ -72,4 +72,17 @@ class SimilarMixTest {
         assertEquals(-1, SimilarMix.confidentMatch(listOf("Mehrad Hidden"), "To Hamishe Bekhand", 210, results))
         assertEquals(-1, SimilarMix.confidentMatch(listOf("Mehrad Hidden"), "To Hamishe Bekhand", 210, emptyList()))
     }
+
+    @Test
+    fun confidentMatchTakesTheArtistsVideoUnderItsShorterName() {
+        // What YouTube Music's video search answers for "To Hamishe Bekhand Mehrad Hidden".
+        val results =
+            listOf(
+                SimilarMix.NamedResult("Bekhand", "Mehrad Hidden", 213),
+                SimilarMix.NamedResult("Mehrad Hidden, Tara Salahi, HEEN - To Hamishe Bekhand ( Mwon Version ) [ Music Video ]", "Mahdi Bafande", 229),
+                SimilarMix.NamedResult("Rakab", "Mehrad Hidden", 333),
+                SimilarMix.NamedResult("Bekhand", "Mehrad Hidden", 275),
+            )
+        assertEquals(0, SimilarMix.confidentMatch(listOf("Mehrad Hidden", "Tara Salahi", "HEEN"), "To Hamishe Bekhand", 210, results))
+    }
 }

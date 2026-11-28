@@ -159,11 +159,45 @@ internal suspend fun matchOnYouTube(
                 durationSeconds,
                 results.map { SimilarMix.NamedResult(it.title.orEmpty(), it.artists.orEmpty().joinToString(" ") { a -> a.name }, it.durationSeconds) },
             )
-        Logger.i("SpotifyMatch", "\"$query\": ${results.size} results, picked ${results.getOrNull(index)?.videoId ?: "none"}")
+        Logger.i("SpotifyMatch", "\"$query\": ${results.size} songs, picked ${results.getOrNull(index)?.videoId ?: "none"}")
+        results.getOrNull(index)?.let { return it.toTrack() }
+    }
+    // Many Persian releases are on YouTube Music only as the artist's video, not as a song, and a
+    // song search then finds nothing at all ("To Hamishe Bekhand" is the video "Bekhand"). Videos
+    // also hold what a song search never does: reactions, slowed and sped-up copies, remixes. Those
+    // are dropped by name before the same test is applied.
+    for (query in queries) {
+        val results =
+            (searchRepository.getSearchDataVideo(query).first() as? Resource.Success)
+                ?.data
+                .orEmpty()
+                .filter { it.videoId.isNotBlank() && !isOtherVersion(wanted = track.title, found = it.title) }
+                .take(MATCH_POOL)
+        val index =
+            SimilarMix.confidentMatch(
+                track.artists,
+                track.title,
+                durationSeconds,
+                results.map { SimilarMix.NamedResult(it.title, it.artists.orEmpty().joinToString(" ") { a -> a.name }, it.durationSeconds) },
+            )
+        Logger.i(
+            "SpotifyMatch",
+            "\"$query\": ${results.size} videos, picked ${results.getOrNull(index)?.videoId ?: "none"}" +
+                results.take(3).joinToString("") { " | ${it.title.take(40)} (${it.durationSeconds}s)" },
+        )
         results.getOrNull(index)?.let { return it.toTrack() }
     }
     return null
 }
+
+private val OTHER_VERSION =
+    Regex("reaction|ری ?اکشن|slowed|reverb|sped ?up|speed ?up|nightcore|remix|ریمیکس|cover|کاور|karaoke|instrumental|8d|live|اجرای زنده|teaser|تیزر|lyrics? video|mashup", RegexOption.IGNORE_CASE)
+
+/** A copy of the song that is not the song: named as one of [OTHER_VERSION] while the wanted title is not. */
+internal fun isOtherVersion(
+    wanted: String,
+    found: String,
+): Boolean = OTHER_VERSION.containsMatchIn(found) && !OTHER_VERSION.containsMatchIn(wanted)
 
 private const val MATCH_POOL = 8
 
