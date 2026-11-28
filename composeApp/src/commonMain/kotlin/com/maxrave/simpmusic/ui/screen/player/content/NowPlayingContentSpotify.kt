@@ -22,7 +22,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -66,7 +65,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -126,6 +124,7 @@ import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.isElementVisible
 import com.maxrave.simpmusic.extension.parseTimestampToMilliseconds
 import com.maxrave.simpmusic.extension.smoothScrimBrush
+import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.LyricText
 import com.maxrave.simpmusic.ui.component.AIBadge
@@ -136,6 +135,7 @@ import com.maxrave.simpmusic.ui.component.LyricsOffsetBar
 import com.maxrave.simpmusic.ui.component.LyricsView
 import com.maxrave.simpmusic.ui.component.PlayPauseButton
 import com.maxrave.simpmusic.ui.component.PlayerControlLayout
+import com.maxrave.simpmusic.ui.component.ValueSlider
 import com.maxrave.simpmusic.ui.component.hasTiming
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsSheet
 import com.maxrave.simpmusic.ui.component.lyrics.toShareLyricsLines
@@ -158,6 +158,7 @@ import com.maxrave.simpmusic.ui.icon.Subtitles
 import com.maxrave.simpmusic.ui.icon.SubtitlesOff
 import com.maxrave.simpmusic.ui.icon.ThumbsUpDown
 import com.maxrave.simpmusic.ui.screen.player.content.applemusic.AudioOutputSheetHost
+import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.blackMoreOverlay
 import com.maxrave.simpmusic.ui.theme.overlay
 import com.maxrave.simpmusic.ui.theme.typo
@@ -555,7 +556,7 @@ fun NowPlayingContentSpotify(
                                                     .background(Color.Transparent)
                                                     .shadow(
                                                         elevation = 3.dp,
-                                                        shape = RoundedCornerShape(8.dp),
+                                                        shape = ArtworkShape,
                                                         spotColor =
                                                             state.spotShadowColor.copy(
                                                                 alpha = 0.6f,
@@ -603,7 +604,7 @@ fun NowPlayingContentSpotify(
                                                             },
                                                         ).background(Color.Transparent)
                                                         .clip(
-                                                            RoundedCornerShape(8.dp),
+                                                            ArtworkShape,
                                                         ).alpha(
                                                             if (!state.screenData.isVideo || !state.shouldShowVideo) 1f else 0f,
                                                         ),
@@ -626,7 +627,7 @@ fun NowPlayingContentSpotify(
                                                 modifier =
                                                     Modifier
                                                         .aspectRatio(state.videoAspectRatio)
-                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .clip(ArtworkShape)
                                                         .background(Color.Black),
                                             ) {
                                                 Box(Modifier.fillMaxSize()) {
@@ -782,7 +783,7 @@ fun NowPlayingContentSpotify(
                                                     .background(Color.Transparent)
                                                     .shadow(
                                                         elevation = 3.dp,
-                                                        shape = RoundedCornerShape(8.dp),
+                                                        shape = ArtworkShape,
                                                         spotColor = Color.Black.copy(alpha = 0.4f),
                                                         ambientColor = Color.Transparent,
                                                     ),
@@ -816,7 +817,7 @@ fun NowPlayingContentSpotify(
                                                         .padding(3.dp)
                                                         .fillMaxWidth()
                                                         .aspectRatio(1f)
-                                                        .clip(RoundedCornerShape(8.dp)),
+                                                        .clip(ArtworkShape),
                                             )
                                         }
                                     }
@@ -886,7 +887,7 @@ fun NowPlayingContentSpotify(
                                     Modifier
                                         .fillMaxWidth()
                                         .wrapContentHeight(align = Alignment.CenterVertically)
-                                        .basicMarquee(
+                                        .titleMarquee(
                                             iterations = Int.MAX_VALUE,
                                             animationMode = MarqueeAnimationMode.Immediately,
                                         ).focusableUnlessTv(),
@@ -1005,7 +1006,7 @@ fun NowPlayingContentSpotify(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 20.dp)
-                                                .basicMarquee(
+                                                .titleMarquee(
                                                     iterations = Int.MAX_VALUE,
                                                     animationMode = MarqueeAnimationMode.Immediately,
                                                 ).focusableUnlessTv(),
@@ -1247,7 +1248,7 @@ fun NowPlayingContentSpotify(
                                                                     .fillMaxWidth()
                                                                     .padding(horizontal = 20.dp)
                                                                     .padding(bottom = 4.dp)
-                                                                    .basicMarquee(
+                                                                    .titleMarquee(
                                                                         iterations = Int.MAX_VALUE,
                                                                         animationMode = MarqueeAnimationMode.Immediately,
                                                                     ).focusableUnlessTv(),
@@ -1271,7 +1272,7 @@ fun NowPlayingContentSpotify(
                                                                         .fillMaxWidth()
                                                                         .padding(horizontal = 20.dp)
                                                                         .padding(bottom = 8.dp)
-                                                                        .basicMarquee(
+                                                                        .titleMarquee(
                                                                             iterations = Int.MAX_VALUE,
                                                                             animationMode = MarqueeAnimationMode.Immediately,
                                                                         ).focusableUnlessTv(),
@@ -1701,7 +1702,7 @@ fun NowPlayingContentSpotify(
                                             .fillMaxWidth()
                                             .wrapContentHeight(
                                                 align = Alignment.CenterVertically,
-                                            ).basicMarquee(
+                                            ).titleMarquee(
                                                 iterations = Int.MAX_VALUE,
                                                 animationMode = MarqueeAnimationMode.Immediately,
                                             ).focusableUnlessTv(),
@@ -1735,7 +1736,7 @@ fun NowPlayingContentSpotify(
                                                     .fillMaxWidth()
                                                     .wrapContentHeight(
                                                         align = Alignment.CenterVertically,
-                                                    ).basicMarquee(
+                                                    ).titleMarquee(
                                                         iterations = Int.MAX_VALUE,
                                                         animationMode = MarqueeAnimationMode.Immediately,
                                                     ).focusableUnlessTv(),
@@ -1853,7 +1854,7 @@ internal fun NowPlayingTrackInfoRow(
                         .width(55.dp)
                         .padding(end = 10.dp)
                         .clip(
-                            RoundedCornerShape(4.dp),
+                            ArtworkShape,
                         ).align(Alignment.CenterVertically),
             )
         }
@@ -1868,7 +1869,7 @@ internal fun NowPlayingTrackInfoRow(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight(align = Alignment.CenterVertically)
-                        .basicMarquee(
+                        .titleMarquee(
                             iterations = Int.MAX_VALUE,
                             animationMode = MarqueeAnimationMode.Immediately,
                         ).focusableUnlessTv(),
@@ -1901,7 +1902,7 @@ internal fun NowPlayingTrackInfoRow(
                             Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight(align = Alignment.CenterVertically)
-                                .basicMarquee(
+                                .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
                                 ).focusable()
@@ -2030,7 +2031,7 @@ internal fun ColumnScope.SpotifyPlaybackControls(
             }
         }
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            Slider(
+            ValueSlider(
                 // material3 1.5.0-alpha25 keeps a
                 // binary-compatibility overload of Slider that
                 // accepts valueRange and then forwards without
