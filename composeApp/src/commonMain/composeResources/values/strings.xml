@@ -1113,4 +1113,21 @@
     <string name="hidden_done">Hidden. It will not be recommended again.</string>
     <string name="library_chart_countries">Library charts</string>
     <string name="library_chart_countries_all">All countries</string>
+    <string name="audiobooks">Audiobooks</string>
+    <string name="audiobooks_search_hint">Search audiobooks</string>
+    <string name="audiobooks_continue">Continue listening</string>
+    <string name="audiobooks_saved">Saved books</string>
+    <string name="audiobooks_from_youtube">Audiobooks on YouTube</string>
+    <string name="audiobooks_no_results">No books found.</string>
+    <string name="audiobooks_source">Books come from archive.org, LibriVox and podcast feeds. Download counts come from archive.org.</string>
+    <string name="audiobooks_downloads">%1$s downloads</string>
+    <string name="audiobooks_downloads_month">%1$s this month</string>
+    <string name="audiobooks_heard">you finished %1$s parts</string>
+    <string name="audiobooks_part_of">Part %1$s of %2$s</string>
+    <string name="audiobooks_parts">%1$s parts</string>
+    <string name="audiobooks_narrated_by">Read by %1$s</string>
+    <string name="audiobooks_chapters">Parts</string>
+    <string name="audiobooks_no_chapters">This book has no audio files.</string>
+    <string name="audiobooks_play">Play</string>
+    <string name="audiobooks_resume">Resume</string>
 </resources>

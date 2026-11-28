@@ -223,6 +223,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.all
+import simpmusic.composeapp.generated.resources.audiobooks
 import simpmusic.composeapp.generated.resources.cancel
 import simpmusic.composeapp.generated.resources.chart
 import simpmusic.composeapp.generated.resources.commute
@@ -428,9 +429,14 @@ fun HomeScreen(
     val atTop by remember {
         derivedStateOf { scrollState.firstVisibleItemIndex == 0 && scrollState.firstVisibleItemScrollOffset == 0 }
     }
+    // The Audiobooks chip swaps the shelves for the audiobook catalogue (HomeAudiobooks.kt).
+    var audiobookMode by rememberSaveable {
+        mutableStateOf(false)
+    }
     val onTv = isTelevision()
-    // On a TV Music and Podcasts are tabs in the top bar, not chips here (TvHomeMode).
+    // On a TV Music, Podcasts and Audiobooks are tabs in the top bar, not chips here (TvHomeMode).
     if (onTv && podcastMode != TvHomeMode.podcasts) podcastMode = TvHomeMode.podcasts
+    if (onTv && audiobookMode != TvHomeMode.audiobooks) audiobookMode = TvHomeMode.audiobooks
     val shelvesFocus = remember { FocusRequester() }
     // The TV hero (ui/component/TvHero.kt): cards report themselves to it as the remote reaches
     // them; until one has, it shows the first card on the page.
@@ -440,7 +446,7 @@ fun HomeScreen(
     val ownHome = params == null
     val ownTracks by viewModel.similar.collectAsStateWithLifecycle()
     val ownLoading by viewModel.similarLoading.collectAsStateWithLifecycle()
-    val showHero = onTv && !podcastMode && (homeShelves.isNotEmpty() || (ownHome && ownTracks.isNotEmpty()))
+    val showHero = onTv && !podcastMode && !audiobookMode && (homeShelves.isNotEmpty() || (ownHome && ownTracks.isNotEmpty()))
     val heroItem =
         tvHero.item
             ?: homeShelves.firstNotNullOfOrNull { shelf -> shelf.contents.firstNotNullOfOrNull { it } }?.toTvHero()
@@ -830,6 +836,13 @@ fun HomeScreen(
             },
         ) {
             Crossfade(targetState = loading, label = "Home Shimmer") { loading ->
+                if (audiobookMode) {
+                    HomeAudiobooksView(
+                        navController = navController,
+                        topPadding = with(LocalDensity.current) { topAppBarHeightPx.toDp() },
+                    )
+                    return@Crossfade
+                }
                 if (podcastMode) {
                     HomePodcastsView(
                         navController = navController,
@@ -1284,13 +1297,14 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Chip(
-                                    isAnimated = loading && !podcastMode,
-                                    isSelected = params == null && !moodExpanded && !podcastMode,
+                                    isAnimated = loading && !podcastMode && !audiobookMode,
+                                    isSelected = params == null && !moodExpanded && !podcastMode && !audiobookMode,
                                     text = stringResource(Res.string.all),
                                     backdrop = chipBackdrop,
                                 ) {
                                     moodExpanded = false
                                     podcastMode = false
+                                    audiobookMode = false
                                     viewModel.setParams(null)
                                 }
                                 Chip(
@@ -1299,21 +1313,35 @@ fun HomeScreen(
                                     backdrop = chipBackdrop,
                                 ) {
                                     moodExpanded = false
+                                    audiobookMode = false
                                     podcastMode = true
+                                }
+                                Chip(
+                                    isSelected = audiobookMode,
+                                    text = stringResource(Res.string.audiobooks),
+                                    backdrop = chipBackdrop,
+                                ) {
+                                    moodExpanded = false
+                                    podcastMode = false
+                                    audiobookMode = true
                                 }
                                 ExpandableChip(
                                     text = stringResource(Res.string.mood),
                                     options = homeMoods.map { stringResource(it.first) },
                                     selectedIndex =
-                                        homeMoods.indexOfFirst { it.second == params }.takeIf { it >= 0 && !podcastMode },
+                                        homeMoods.indexOfFirst { it.second == params }.takeIf { it >= 0 && !podcastMode && !audiobookMode },
                                     expanded = moodExpanded,
                                     onExpandedChange = {
                                         moodExpanded = it
-                                        if (it) podcastMode = false
+                                        if (it) {
+                                            podcastMode = false
+                                            audiobookMode = false
+                                        }
                                     },
                                     onSelect = { index ->
                                         moodExpanded = false
                                         podcastMode = false
+                                        audiobookMode = false
                                         viewModel.setParams(homeMoods[index].second)
                                     },
                                     isAnimated = loading,

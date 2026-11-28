@@ -158,7 +158,7 @@ object OpenPodcastDirectory {
         known: OpenPodcastShow? = null,
     ): OpenPodcastFeed = parseFeed(feedUrl, get(feedUrl), known)
 
-    private suspend fun get(url: String): ByteArray =
+    internal suspend fun get(url: String): ByteArray =
         withContext(Dispatchers.IO) {
             var current = url
             // HttpURLConnection does not follow http <-> https redirects, which feeds do often.

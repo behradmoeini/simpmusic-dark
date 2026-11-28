@@ -52,6 +52,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
 import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.maxrave.simpmusic.ui.icon.Headphones
 import com.maxrave.simpmusic.ui.icon.RssFeed
 import com.maxrave.simpmusic.ui.icon.Settings
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -557,14 +558,17 @@ fun AppNavigationRail(
                 // Home has two faces on a TV, music and podcasts, each a tab of its own here; on a
                 // phone they are chips on Home itself.
                 val onHome = selectedIndex == BottomNavScreen.Home.ordinal
-                val selected = selectedIndex == screen.ordinal && !(screen == BottomNavScreen.Home && TvHomeMode.podcasts)
+                val selected = selectedIndex == screen.ordinal && !(screen == BottomNavScreen.Home && (TvHomeMode.podcasts || TvHomeMode.audiobooks))
                 Row(
                     modifier =
                         Modifier
                             .padding(horizontal = 4.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
-                                if (screen == BottomNavScreen.Home) TvHomeMode.podcasts = false
+                                if (screen == BottomNavScreen.Home) {
+                                    TvHomeMode.podcasts = false
+                                    TvHomeMode.audiobooks = false
+                                }
                                 open(screen)
                             }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -591,6 +595,7 @@ fun AppNavigationRail(
                                 .padding(horizontal = 4.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable {
+                                    TvHomeMode.audiobooks = false
                                     TvHomeMode.podcasts = true
                                     if (!onHome) open(BottomNavScreen.Home)
                                 }.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -603,6 +608,28 @@ fun AppNavigationRail(
                             androidx.compose.material3.Icon(SimpIcons.RssFeed, contentDescription = null)
                             Spacer(Modifier.width(10.dp))
                             Text(stringResource(Res.string.podcasts), style = typo().labelMedium, color = LocalContentColor.current)
+                        }
+                    }
+                    val audiobooksSelected = onHome && TvHomeMode.audiobooks
+                    Row(
+                        modifier =
+                            Modifier
+                                .padding(horizontal = 4.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    TvHomeMode.podcasts = false
+                                    TvHomeMode.audiobooks = true
+                                    if (!onHome) open(BottomNavScreen.Home)
+                                }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(
+                            LocalContentColor provides
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = if (audiobooksSelected) 1f else 0.6f),
+                        ) {
+                            androidx.compose.material3.Icon(SimpIcons.Headphones, contentDescription = null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(Res.string.audiobooks), style = typo().labelMedium, color = LocalContentColor.current)
                         }
                     }
                 }

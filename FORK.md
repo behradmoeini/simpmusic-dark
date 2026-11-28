@@ -120,6 +120,35 @@ Android and Desktop. The app remembers where each episode was left (DataStore ke
 Not covered: YouTube podcast results in Search and YouTube podcasts already saved in Library still
 open YouTube pages, and a YouTube radio can still slip in an episode (the queue code is in `core`).
 
+## Audiobooks
+
+Home has an Audiobooks chip (a tab in the TV's top bar). Its books come from open sources:
+
+- **archive.org, Persian.** `scripts/audiobooks/persian_ids.txt` lists the items that are real
+  books (about 240: novels, non-fiction, the Shahnameh, tales), chosen by hand from everything
+  archive.org holds in Persian, most of which is music, sermons and Russian audiobooks with
+  machine-translated titles. Items newly tagged as a Persian audiobook are added by a search.
+  Uploaders leave titles such as "Track 07 01" and put the book's name in `creator` or `subject`;
+  the script reads the name from there and adds the writer of the best known books.
+- **archive.org, English.** LibriVox's most downloaded recordings and this month's.
+- **Podcast feeds.** Persian audiobooks published as a feed, one episode a chapter, found through
+  Apple's podcast search.
+
+`scripts/audiobooks/build_catalog.py` writes `data/audiobooks.json` (books, shelves, all-time and
+last-month download counts); the `audiobooks` workflow runs it every Monday. The app reads that
+file (`audiobook/Audiobooks.kt`) and asks archive.org's metadata API, or the feed, for a book's
+chapters when it is opened, so the catalogue holds no file links. Search looks in the catalogue,
+then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>", which open as
+ordinary YouTube playlists; the same search without a query fills the "Audiobooks on YouTube" shelf.
+
+A book plays through the music player as a queue of its chapters (`OpenPodcastPlayer.playBook`),
+each a `DirectAudio` track like a podcast episode. The position in a chapter is kept with the
+podcast positions; the chapter reached is kept per book (DataStore `audiobook_progress`), which
+fills "Continue listening" and the Resume button. Saved books are in `audiobook_saved`.
+
+Not there yet: Ganjoor's poetry recitations (api.ganjoor.net, per poem), and books that only
+exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source.
+
 ## The own recommender
 
 YouTube's recommendations are not used: not its Home, not its song radio, not its "up next".

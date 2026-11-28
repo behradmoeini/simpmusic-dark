@@ -10,6 +10,9 @@ import com.maxrave.domain.mediaservice.handler.PlayerEvent
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.audiobook.Audiobook
+import com.maxrave.simpmusic.audiobook.AudiobookChapter
+import com.maxrave.simpmusic.audiobook.AudiobookStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +43,17 @@ interface OpenPodcastPlayer {
         episode: OpenPodcastEpisode,
     )
 
+    /**
+     * Plays [chapters] of [book] from [index] on, one after another, as the player's queue. The
+     * chapter starts where it was left. Which chapter the listener has reached is remembered per
+     * book ([AudiobookStore]).
+     */
+    fun playBook(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+        index: Int,
+    )
+
     fun togglePlayPause()
 
     /** Where the listener left [episode], in ms, or 0. */
@@ -52,6 +66,8 @@ data class OpenPodcastPlayerState(
     val isPlaying: Boolean = false,
 ) {
     fun isEpisode(episode: OpenPodcastEpisode): Boolean = audioId != null && audioId == DirectAudio.idFor(episode.audioUrl)
+
+    fun isChapter(chapter: AudiobookChapter): Boolean = audioId != null && audioId == DirectAudio.idFor(chapter.audioUrl)
 }
 
 private class MusicQueuePodcastPlayer(
@@ -63,6 +79,13 @@ private class MusicQueuePodcastPlayer(
     // Saved positions, read once and then kept in memory; DataStore is written as they change.
     private val positions = LinkedHashMap<String, Long>()
     private var lastSavedAt = 0L
+
+    // The book in the queue, with its chapters' track ids in order, to tell which one is playing.
+    private val bookStore = AudiobookStore(dataStore)
+    private var book: Audiobook? = null
+    private var bookChapters: List<AudiobookChapter> = emptyList()
+    private var bookChapterIds: List<String> = emptyList()
+    private var recordedChapter = -1
 
     override val state: StateFlow<OpenPodcastPlayerState> =
         combine(handler.nowPlaying, handler.controlState) { item, control ->
@@ -88,6 +111,22 @@ private class MusicQueuePodcastPlayer(
                 if (now - lastSavedAt < SAVE_EVERY_MS) return@collect
                 lastSavedAt = now
                 storePosition(id, media.progress, handler.player.duration)
+            }
+        }
+        // Which chapter of the book is playing, written when it changes.
+        scope.launch {
+            handler.nowPlaying.collect { item ->
+                val current = book ?: return@collect
+                val index = bookChapterIds.indexOf(item?.mediaId)
+                if (index < 0 || index == recordedChapter) return@collect
+                recordedChapter = index
+                bookStore.record(
+                    book = current,
+                    chapterIndex = index,
+                    chapterCount = bookChapters.size,
+                    chapterTitle = bookChapters[index].title,
+                    now = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+                )
             }
         }
     }
@@ -142,6 +181,65 @@ private class MusicQueuePodcastPlayer(
                 if (ready != null && handler.nowPlaying.value?.mediaId == id) handler.player.seekTo(start)
             }
             Logger.i(TAG, "Playing episode ${episode.title} of ${show.title} from ${start}ms")
+        }
+    }
+
+    override fun playBook(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+        index: Int,
+    ) {
+        if (index !in chapters.indices) return
+        val tracks =
+            chapters.map { chapter ->
+                Track(
+                    album = null,
+                    artists = listOf(Artist(id = null, name = book.title)),
+                    duration = null,
+                    durationSeconds = chapter.durationSeconds?.toInt(),
+                    isAvailable = true,
+                    isExplicit = false,
+                    likeStatus = null,
+                    thumbnails = book.cover.takeIf { it.isNotBlank() }?.let { listOf(Thumbnail(height = 544, url = it, width = 544)) },
+                    title = chapter.title,
+                    videoId = DirectAudio.idFor(chapter.audioUrl),
+                    videoType = PODCAST_EPISODE_TYPE,
+                    category = null,
+                    feedbackTokens = null,
+                    resultType = null,
+                )
+            }
+        this.book = book
+        bookChapters = chapters
+        bookChapterIds = tracks.map { it.videoId }
+        recordedChapter = -1
+        val first = tracks[index]
+        val rest = ArrayList(tracks.drop(index + 1))
+        val start = positions[first.videoId] ?: 0L
+        scope.launch {
+            handler.reset()
+            handler.setQueueData(
+                QueueData.Data(
+                    listTracks = arrayListOf(first),
+                    firstPlayedTrack = first,
+                    playlistId = null,
+                    playlistName = book.title,
+                    playlistType = null,
+                    continuation = null,
+                ),
+            )
+            handler.loadMediaItem(first, PODCAST_CLICK, 0)
+            if (rest.isNotEmpty()) handler.loadMoreCatalog(rest)
+            if (start > 0) {
+                val ready =
+                    withTimeoutOrNull(20_000L) {
+                        handler.nowPlaying.first { it?.mediaId == first.videoId }
+                        while (handler.player.duration <= 0L) delay(200)
+                        true
+                    }
+                if (ready != null && handler.nowPlaying.value?.mediaId == first.videoId) handler.player.seekTo(start)
+            }
+            Logger.i(TAG, "Playing ${book.id} chapter ${index + 1}/${chapters.size} from ${start}ms")
         }
     }
 

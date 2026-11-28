@@ -68,6 +68,7 @@ val viewModelModule =
         viewModel { LoginSyncSenderViewModel(get()) }
         viewModel { CommentsViewModel(get(), get()) }
         viewModel { OpenPodcastViewModel(get()) }
+        viewModel { com.maxrave.simpmusic.viewModel.AudiobookViewModel(get(), get()) }
         single { com.maxrave.simpmusic.chart.PersianTrendingChart() }
         // The own recommender: Home's shelves and the player's radio share its map and its memory.
         single { com.maxrave.simpmusic.recommendation.engine.RecommendationEngine(get(), get(), get(), get()) }

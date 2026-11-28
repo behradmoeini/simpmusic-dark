@@ -455,4 +455,21 @@
     <string name="lyrics_provider_simpmusic">متن ترانه‌ها ارائه شده توسط سرویس متن ترانه‌های Listen</string>
     <string name="backup_in_progress">پشتیبان گیری در حال انجام است</string>
     <!-- Listen Together -->
+    <string name="audiobooks">کتاب صوتی</string>
+    <string name="audiobooks_search_hint">جست‌وجوی کتاب صوتی</string>
+    <string name="audiobooks_continue">ادامه‌ی گوش دادن</string>
+    <string name="audiobooks_saved">کتاب‌های ذخیره‌شده</string>
+    <string name="audiobooks_from_youtube">کتاب‌های صوتی در یوتیوب</string>
+    <string name="audiobooks_no_results">کتابی پیدا نشد.</string>
+    <string name="audiobooks_source">کتاب‌ها از archive.org، LibriVox و فیدهای پادکست می‌آیند. آمار دانلود از archive.org است.</string>
+    <string name="audiobooks_downloads">%1$s دانلود</string>
+    <string name="audiobooks_downloads_month">%1$s در این ماه</string>
+    <string name="audiobooks_heard">%1$s بخش را تمام کرده‌ای</string>
+    <string name="audiobooks_part_of">بخش %1$s از %2$s</string>
+    <string name="audiobooks_parts">%1$s بخش</string>
+    <string name="audiobooks_narrated_by">با صدای %1$s</string>
+    <string name="audiobooks_chapters">بخش‌ها</string>
+    <string name="audiobooks_no_chapters">این کتاب فایل صوتی ندارد.</string>
+    <string name="audiobooks_play">پخش</string>
+    <string name="audiobooks_resume">ادامه</string>
 </resources>
