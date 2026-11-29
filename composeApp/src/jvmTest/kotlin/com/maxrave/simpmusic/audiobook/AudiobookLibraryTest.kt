@@ -66,4 +66,16 @@ class AudiobookLibraryTest {
         assertEquals(listOf("2"), AudiobookLibrary.filter(catalog, "كیمیاگر کوئیلو").map { it.id })
         assertEquals(emptyList(), AudiobookLibrary.filter(catalog, "  "))
     }
+
+    @Test
+    fun chapterListKeepsItsOrderAndSkipsBrokenEntries() {
+        val chapters =
+            AudiobookLibrary.parseChapterList(
+                """{"chapters":[{"t":"غزل شمارهٔ ۲","u":"https://i.ganjoor.net/a/2131-ff.mp3"},
+                {"t":"no link"},{"t":"غزل شمارهٔ ۱","u":"https://i.ganjoor.net/a/2130-ff.mp3","s":95}]}""",
+            )
+        assertEquals(listOf("غزل شمارهٔ ۲", "غزل شمارهٔ ۱"), chapters.map { it.title })
+        assertEquals(listOf(null, 95L), chapters.map { it.durationSeconds })
+        assertEquals("https://i.ganjoor.net/a/2131-ff.mp3", chapters[0].audioUrl)
+    }
 }

@@ -22,9 +22,10 @@ import java.net.URLEncoder
  *
  * The catalogue (data/audiobooks.json on main, rebuilt weekly by the audiobooks workflow from
  * scripts/audiobooks/build_catalog.py) lists the books: Persian ones and LibriVox's most downloaded
- * English ones from archive.org, and Persian audiobooks published as podcast feeds. A book's
- * chapters are read when it is opened, from archive.org's metadata API or from the feed, so the
- * catalogue never holds a file link that can go stale.
+ * English ones from archive.org, Persian audiobooks published as podcast feeds, and classical
+ * Persian poetry and prose recited on Ganjoor. A book's chapters are read when it is opened: from
+ * archive.org's metadata API, from the feed, or from a chapter list the same script writes beside
+ * the catalogue (Ganjoor: one recitation per poem, in the book's order).
  */
 
 const val AUDIOBOOK_CATALOG_URL = "https://raw.githubusercontent.com/behradmoeini/simpmusic-dark/main/data/audiobooks.json"
@@ -47,7 +48,10 @@ data class AudiobookShelf(
 @Serializable
 data class Audiobook(
     val id: String,
-    /** "ia": an archive.org item, [ref] its identifier. "rss": a podcast feed, [ref] its URL. */
+    /**
+     * "ia": an archive.org item, [ref] its identifier. "rss": a podcast feed, [ref] its URL.
+     * "list": a chapter list file (`{"chapters":[{"t": title, "u": audio URL}]}`), [ref] its URL.
+     */
     val source: String = SOURCE_ARCHIVE,
     val ref: String = "",
     val title: String = "",
@@ -65,6 +69,7 @@ data class Audiobook(
     companion object {
         const val SOURCE_ARCHIVE = "ia"
         const val SOURCE_FEED = "rss"
+        const val SOURCE_LIST = "list"
     }
 }
 
@@ -94,7 +99,21 @@ object AudiobookLibrary {
 
     /** A book's chapters in reading order. */
     suspend fun chapters(book: Audiobook): List<AudiobookChapter> =
-        if (book.source == Audiobook.SOURCE_FEED) feedChapters(book) else archiveChapters(book.ref)
+        when (book.source) {
+            Audiobook.SOURCE_FEED -> feedChapters(book)
+            Audiobook.SOURCE_LIST -> parseChapterList(String(OpenPodcastDirectory.get(book.ref), Charsets.UTF_8))
+            else -> archiveChapters(book.ref)
+        }
+
+    /** The chapters of a "list" book, in the file's order. Entries without a title or a link are skipped. */
+    internal fun parseChapterList(text: String): List<AudiobookChapter> {
+        val chapters = (json.parseToJsonElement(text).jsonObject["chapters"] as? JsonArray).orEmpty()
+        return chapters.mapNotNull { element ->
+            val o = element as? JsonObject ?: return@mapNotNull null
+            val url = o.str("u")?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            AudiobookChapter(o.str("t") ?: return@mapNotNull null, url, o.str("s")?.toLongOrNull()?.takeIf { it > 0 })
+        }
+    }
 
     private suspend fun feedChapters(book: Audiobook): List<AudiobookChapter> {
         val feed = OpenPodcastDirectory.feed(book.ref)

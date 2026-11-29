@@ -4,22 +4,30 @@
 Sources, all public and keyless:
   * archive.org: Persian audiobooks (persian_ids.txt, plus items newly tagged as Persian
     audiobooks) and LibriVox's most downloaded English recordings. Download counts come with them.
-  * Apple's podcast search: Persian audiobooks published as podcast feeds (one episode a chapter).
+  * Apple's podcast search: Persian audiobooks, stories, plays and readings of the classics
+    published as podcast feeds (one episode a chapter).
+  * Ganjoor (api.ganjoor.net): classical Persian poetry and prose, one recitation per poem. A book
+    is a work or one large section of it; its chapters go to data/audiobook_chapters/gj/<book>.json,
+    which the app reads when the book is opened.
 
-Only book-level data is stored. The app reads a book's chapters from archive.org (or the feed)
-when the book is opened, so a file that moves or is added needs no new catalogue.
+For archive.org and feeds only book-level data is stored: the app reads the chapters from
+archive.org (or the feed) when the book is opened, so a file that moves or is added needs no new
+catalogue.
 """
 import concurrent.futures as cf
 import datetime
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "data", "audiobooks.json")
+CHAPTERS_DIR = os.path.join(HERE, "..", "..", "data", "audiobook_chapters")
+CHAPTERS_URL = "https://raw.githubusercontent.com/behradmoeini/simpmusic-dark/main/data/audiobook_chapters/"
 UA = {"User-Agent": "SimpMusicDark/1.0 (audiobook catalogue)"}
 AUDIO = ("VBR MP3", "MP3", "64Kbps MP3", "128Kbps MP3")
 PERSIAN = re.compile(r"[؀-ۿ]")
@@ -297,13 +305,30 @@ def english_books():
 
 # ---- podcast feeds --------------------------------------------------------------------------
 
-FEED_TERMS = ["کتاب صوتی", "رمان صوتی", "داستان صوتی", "کتاب گویا", "قصه صوتی", "کتاب صوتی رایگان", "audiobook farsi", "persian audiobook"]
+FEED_TERMS = [
+    "کتاب صوتی", "رمان صوتی", "داستان صوتی", "کتاب گویا", "قصه صوتی", "کتاب صوتی رایگان", "audiobook farsi", "persian audiobook",
+    "رمان", "داستان", "قصه", "نمایش رادیویی", "نمایشنامه", "افسانه", "شاهنامه", "مثنوی", "حافظ", "سعدی", "شعر فارسی", "کتاب",
+    "هزار و یک شب", "کلیله و دمنه", "ادبیات", "داستان های شاهنامه", "قصه کودک",
+]
+FEED_NAME = re.compile(r"کتاب|رمان|داستان|قصه|افسانه|شاهنامه|مثنوی|حافظ|سعدی|گلستان|هزار ?و ?یک ?شب|کلیله|نمایش|خوانی|خواني|خوانش")
+# Arabic and Urdu shows, book summaries, language lessons, religion, business: not books to listen to.
+FEED_BLOCK = re.compile(
+    r"قصص|بودكاست|القارئ|[ةہےٹ]|خلاصه|آموزش|انگلیسی|آلمانی|bible|مقدس|استارت|برند|کسب ?و ?کار|اقتصاد|بیزینس|business|اربعین|ایمان|پزشکی|سلامتی|"
+    r"معماری|موسیقی|اپرا|خودکشی|سفر|بازی|مصاحبه|سخنرانی|تحلیل|بررسی|باشگاه|book club|تالکین|رهبری|درمانی|مهارت|mirazi|مجاہد|کریپتو",
+    re.I,
+)
+FEED_GENRES = {
+    "Books", "Fiction", "Drama", "Comedy Fiction", "Science Fiction", "Stories for Kids", "Kids & Family", "Education for Kids",
+    "Arts", "Performing Arts", "History", "Society & Culture",
+}
+FEED_KIDS = re.compile(r"کودک|کوچ|بچه|نوجوان|kids", re.I)
+FEED_CLASSIC = re.compile(r"شاهنامه|مثنوی|حافظ|سعدی|گلستان|هزار ?و ?یک ?شب|کلیله|خیام|مولانا|نظامی|شعر")
 
 
 def feed_books():
     seen, books = set(), []
     for term in FEED_TERMS:
-        url = "https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": term, "media": "podcast", "limit": "50"})
+        url = "https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": term, "media": "podcast", "limit": "200"})
         try:
             results = get_json(url).get("results", [])
         except Exception as e:  # noqa: BLE001
@@ -312,29 +337,163 @@ def feed_books():
         for r in results:
             feed = r.get("feedUrl") or ""
             name = (r.get("collectionName") or "").strip()
-            if not feed.startswith("http") or feed in seen or (r.get("trackCount") or 0) < 3:
+            genre = r.get("primaryGenreName") or ""
+            if not feed.startswith("http") or feed in seen or (r.get("trackCount") or 0) < 5:
                 continue
-            if not PERSIAN.search(name) or not re.search(r"کتاب|رمان|داستان|قصه", name):
+            if not PERSIAN.search(name) or re.search(r"[Ѐ-ӿ]", name) or not FEED_NAME.search(name) or FEED_BLOCK.search(name) or genre not in FEED_GENRES:
                 continue
             seen.add(feed)
             title = re.sub(r"\s+", " ", re.sub(r"[|؛:\-–.]+", " ", name.replace("کتاب صوتی", " ").replace("Audio Book", " "))).strip() or name
+            if genre in ("Stories for Kids", "Kids & Family", "Education for Kids") or FEED_KIDS.search(name):
+                shelf = "feeds_kids"
+            elif FEED_CLASSIC.search(name):
+                shelf = "feeds_classic"
+            else:
+                shelf = "feeds"
             books.append({
                 "id": "rss:" + str(r.get("collectionId")),
                 "source": "rss",
                 "ref": feed,
                 "title": title[:90],
-                "author": (r.get("artistName") or "")[:60],
+                "author": (r.get("artistName") or "").replace("None", "").strip()[:60],
                 "narrator": "",
                 "lang": "fa",
                 "cover": r.get("artworkUrl600") or r.get("artworkUrl100") or "",
                 "description": "",
                 "chapters": int(r.get("trackCount") or 0),
                 "seconds": 0,
-                "shelf": "feeds",
+                "shelf": shelf,
+                # Feeds carry no listener count; the longer ones lead their shelf.
                 "downloads": 0,
                 "month": 0,
             })
     return books
+
+
+# ---- Ganjoor --------------------------------------------------------------------------------
+
+GANJOOR = "https://api.ganjoor.net/api/"
+# A work whose sections are this large is listed section by section (a divan's ghazals, its
+# quatrains); smaller sections are the work's chapters (Golestan's eight babs, Shahnameh's reigns).
+GANJOOR_SPLIT = 150
+GANJOOR_MIN = 8
+GANJOOR_PART = 500
+GANJOOR_GENERIC = re.compile(r"^(غزل|رباعی|قطع|قصاید|قصیده|دیوان|مثنوی(?! معنوی)|دوبیتی|ترجیع|ترکیب|اشعار|گزیده|چند|مفردات|ملحقات|مقطعات|تک ?بیت|مسمط|مراثی)")
+# Shown first on the shelf; the rest follow by size.
+GANJOOR_FIRST = ["hafez", "saadi", "moulavi", "ferdousi", "khayyam", "nezami", "attar", "babataher", "parvin", "shahriar", "roodaki", "beyhaghi"]
+
+
+def ganjoor_recitations():
+    def page(number):
+        rows = get_json(GANJOOR + f"audio/published?PageNumber={number}&PageSize=1000")
+        return [{k: r.get(k) for k in ("poemId", "poemFullTitle", "poemFullUrl", "audioArtist", "audioOrder", "mp3Url")} for r in rows]
+
+    rows, number = [], 1
+    while True:
+        with cf.ThreadPoolExecutor(4) as pool:
+            pages = list(pool.map(page, range(number, number + 4)))
+        for p in pages:
+            rows += p
+        if any(len(p) < 1000 for p in pages) or number > 200:
+            return rows
+        number += 4
+
+
+def ganjoor_books():
+    """(books, {file name: chapter list}) from every published recitation on Ganjoor."""
+    poets = {p["fullUrl"].strip("/"): p for p in get_json(GANJOOR + "ganjoor/poets")}
+    best = {}
+    for r in ganjoor_recitations():
+        url, title, audio = r.get("poemFullUrl") or "", r.get("poemFullTitle") or "", r.get("mp3Url") or ""
+        if not audio.startswith("http") or url.count("/") < 2 or " » " not in title:
+            continue
+        # One recitation a poem: the one Ganjoor's listeners put first.
+        if r["poemId"] not in best or (r.get("audioOrder") or 99) < (best[r["poemId"]].get("audioOrder") or 99):
+            best[r["poemId"]] = r
+
+    sections = {}  # (poet, work, section or "") -> recitations
+    for r in best.values():
+        parts = r["poemFullUrl"].strip("/").split("/")
+        key = (parts[0], parts[1] if len(parts) > 2 else "", parts[2] if len(parts) > 3 else "")
+        sections.setdefault(key, []).append(r)
+    works = {}
+    for (poet, work, section), rows in sections.items():
+        works.setdefault((poet, work), {})[section] = rows
+
+    books, files = [], {}
+    for (poet, work), parts in works.items():
+        split = work and any(section and len(rows) >= GANJOOR_SPLIT for section, rows in parts.items())
+        groups = [(section, rows) for section, rows in parts.items()] if split else [(None, [r for rows in parts.values() for r in rows])]
+        for section, rows in groups:
+            if len(rows) < GANJOOR_MIN:
+                continue
+            depth = 1 + (1 if work else 0) + (1 if section else 0)  # title parts that name the book
+            # Sections in the site's order (poem ids were given in it), poems by their own number.
+            first_id = {}
+            for r in rows:
+                folder = r["poemFullUrl"].rsplit("/", 1)[0]
+                first_id[folder] = min(first_id.get(folder, 1 << 60), r["poemId"])
+            rows.sort(key=lambda r: (first_id[r["poemFullUrl"].rsplit("/", 1)[0]], natural(r["poemFullUrl"])))
+            names = [p.strip() for p in rows[0]["poemFullTitle"].split(" » ")]
+            poet_name = (poets.get(poet) or {}).get("nickname") or names[0]
+            named = names[1:depth]
+            if not named:
+                title = "اشعار " + poet_name
+            elif GANJOOR_GENERIC.search(named[-1]) and len(named[-1].split()) <= 3:
+                owner = named[-2] if len(named) > 1 and not GANJOOR_GENERIC.search(named[-2]) else poet_name
+                title = named[-1] + " " + owner
+            elif len(named) > 1 and not GANJOOR_GENERIC.search(named[-2]):
+                title = named[-2] + " · " + named[-1]  # "مثنوی معنوی · دفتر اول"
+            else:
+                title = named[-1]
+            # A book of thousands of poems is too long a queue: it is listed in parts.
+            size = len(rows) if len(rows) <= GANJOOR_PART + 100 else GANJOOR_PART
+            whole_title, base = title, "-".join(x for x in (poet, work, section) if x)
+            for part, start in enumerate(range(0, len(rows), size), 1):
+                part_rows = rows[start:start + size]
+                title = whole_title if size == len(rows) else f"{whole_title} · بخش {part}"
+                slug = base if size == len(rows) else f"{base}-{part}"
+                add_ganjoor_book(books, files, poets, poet, names, depth, title, slug, part_rows)
+    return books, files
+
+
+def add_ganjoor_book(books, files, poets, poet, names, depth, title, slug, rows):
+    poet_name = (poets.get(poet) or {}).get("nickname") or names[0]
+    if True:
+        if True:
+            artists = {}
+            for r in rows:
+                artists[r.get("audioArtist") or ""] = artists.get(r.get("audioArtist") or "", 0) + 1
+            top_artist, top_count = max(artists.items(), key=lambda kv: kv[1])
+            narrator = top_artist if top_count >= 0.8 * len(rows) else "خوانش‌های گنجور"
+            name = "gj/" + slug + ".json"
+            chapters = []
+            for r in rows:
+                own = [p.strip() for p in r["poemFullTitle"].split(" » ")][depth:]
+                chapters.append({"t": " » ".join(own)[:160] or title, "u": r["mp3Url"]})
+            files[name] = {"chapters": chapters}
+            image = ((poets.get(poet) or {}).get("imageUrl") or "").replace(".gif", ".png")
+            books.append({
+                "id": "gj:" + name[3:-5],
+                "source": "list",
+                "ref": CHAPTERS_URL + name,
+                "title": title[:90],
+                "author": poet_name[:60],
+                "narrator": narrator[:60],
+                "lang": "fa",
+                "cover": ("https://api.ganjoor.net" + image) if image else "",
+                "description": " » ".join(names[:depth]) + " · " + str(len(rows)) + " خوانش از گنجور (ganjoor.net)",
+                "chapters": len(rows),
+                "seconds": 0,
+                "shelf": "poetry",
+                "downloads": 0,
+                "month": 0,
+                "poet": poet,
+            })
+
+
+def natural(text):
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", text)]
 
 
 SHELVES = [
@@ -343,8 +502,11 @@ SHELVES = [
     ("novel", "رمان و داستان"),
     ("mind", "اندیشه، تاریخ و توسعه فردی"),
     ("classic", "ادبیات کلاسیک و شعر"),
+    ("poetry", "شعر و نثر کهن با خوانش‌های گنجور"),
     ("tales", "قصه و افسانه"),
-    ("feeds", "کتاب‌های صوتی در قالب پادکست"),
+    ("feeds", "کتاب، داستان و نمایش در قالب پادکست"),
+    ("feeds_classic", "شاهنامه، مثنوی، حافظ و سعدی در پادکست"),
+    ("feeds_kids", "قصه برای کودکان"),
     ("en_top", "English: most downloaded"),
     ("en_month", "English: trending this month"),
     ("en_classic", "English classics"),
@@ -370,7 +532,13 @@ def main():
         english_best.setdefault((b["title"].lower().split(",")[0], b["author"].lower()[:12]), b)
     english = list(english_best.values())
     feeds = feed_books()
-    books = persian + english + feeds
+    try:
+        poetry, chapter_files = ganjoor_books()
+    except Exception as e:  # noqa: BLE001
+        # Ganjoor down: the books already published keep their chapter files.
+        print("ganjoor failed:", e, file=sys.stderr)
+        poetry, chapter_files = previous_list_books(), None
+    books = persian + english + feeds + poetry
 
     def ids_of(pool, key, limit, minimum=0):
         ranked = sorted(pool, key=lambda b: -b[key])
@@ -382,10 +550,15 @@ def main():
         "en_top": ids_of(english, "downloads", 40),
         "en_month": ids_of([b for b in english if b["downloads"] > 4 * b["month"]], "month", 25, 1),
     }
-    for key in ("novel", "mind", "classic", "tales", "feeds", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
+    for key in ("feeds", "feeds_classic", "feeds_kids"):
+        shelves[key] = ids_of([b for b in feeds if b["shelf"] == key], "chapters", 80)
+    order = {name: index for index, name in enumerate(GANJOOR_FIRST)}
+    shelves["poetry"] = [b["id"] for b in sorted(poetry, key=lambda b: (order.get(b.get("poet"), 99), -b["chapters"]))][:120]
+    for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
         shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads", 60)
     for b in books:
-        del b["shelf"]
+        b.pop("shelf", None)
+        b.pop("poet", None)
 
     out = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -398,7 +571,22 @@ def main():
         sys.exit(1)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
-    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}")
+    if chapter_files is not None and len(chapter_files) >= 30:
+        shutil.rmtree(os.path.join(CHAPTERS_DIR, "gj"), ignore_errors=True)
+        for name, content in chapter_files.items():
+            path = os.path.join(CHAPTERS_DIR, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(content, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}")
+
+
+def previous_list_books():
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            return [dict(b, shelf="poetry") for b in json.load(f)["books"] if b.get("source") == "list"]
+    except Exception:  # noqa: BLE001
+        return []
 
 
 if __name__ == "__main__":

@@ -131,8 +131,18 @@ Home has an Audiobooks chip (a tab in the TV's top bar). Its books come from ope
   Uploaders leave titles such as "Track 07 01" and put the book's name in `creator` or `subject`;
   the script reads the name from there and adds the writer of the best known books.
 - **archive.org, English.** LibriVox's most downloaded recordings and this month's.
-- **Podcast feeds.** Persian audiobooks published as a feed, one episode a chapter, found through
-  Apple's podcast search.
+- **Podcast feeds.** Persian audiobooks, stories, radio plays, children's tales and readings of
+  the classics (Shahnameh, Masnavi, Hafez, Saadi, the Thousand and One Nights) published as a feed,
+  one episode a chapter, found through Apple's podcast search (about 160). A feed is kept when its
+  name says what it is, its Apple genre is a book-like one, and it is not a book summary, a lesson
+  or an Arabic or Urdu show. Three shelves: books and stories, the classics, for children.
+- **Ganjoor.** Classical Persian poetry and prose recited on ganjoor.net (api.ganjoor.net, about
+  31,000 recitations, 13,500 poems). A book is a work (Golestan, Shahnameh, Tarikh-e Beyhaghi) or,
+  when a work's sections are large, one section (Hafez's ghazals, a daftar of the Masnavi); one
+  recitation per poem, the one Ganjoor lists first; more than 600 poems are listed in parts of 500.
+  The script writes each book's chapters to `data/audiobook_chapters/gj/<book>.json` and the
+  catalogue names that file (`source: "list"`), so the app needs one request and no Ganjoor API.
+  The cover is the poet's portrait. Ganjoor gives no running time, so these books show none.
 
 `scripts/audiobooks/build_catalog.py` writes `data/audiobooks.json` (books, shelves, all-time and
 last-month download counts); the `audiobooks` workflow runs it every Monday. The app reads that
@@ -146,7 +156,8 @@ each a `DirectAudio` track like a podcast episode. The position in a chapter is 
 podcast positions; the chapter reached is kept per book (DataStore `audiobook_progress`), which
 fills "Continue listening" and the Resume button. Saved books are in `audiobook_saved`.
 
-Not there yet: Ganjoor's poetry recitations (api.ganjoor.net, per poem), and books that only
+Looked at and left out: a wider archive.org search (what it adds is Russian audiobooks with
+machine-translated Persian titles, music and sermons). Not there: books that only
 exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source.
 
 ## The own recommender
