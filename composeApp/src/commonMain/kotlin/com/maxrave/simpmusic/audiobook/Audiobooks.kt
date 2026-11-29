@@ -97,7 +97,7 @@ object AudiobookLibrary {
         return catalog
     }
 
-    /** A book's chapters in reading order. */
+    /** A book's chapters in reading order: the feed's oldest episode first, a list file's own order, archive.org by file name. */
     suspend fun chapters(book: Audiobook): List<AudiobookChapter> =
         when (book.source) {
             Audiobook.SOURCE_FEED -> feedChapters(book)
