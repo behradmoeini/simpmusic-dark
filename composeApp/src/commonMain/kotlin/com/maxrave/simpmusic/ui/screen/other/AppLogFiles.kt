@@ -161,7 +161,9 @@ private fun parseLog(
         detail.clear()
     }
 
-    for (raw in text.lineSequence()) {
+    for (line in text.lineSequence()) {
+        // Android's regex engine overflows its stack on a very long line, so a line is cut first.
+        val raw = if (line.length > MAX_LINE_CHARS) line.take(MAX_LINE_CHARS) else line
         val match = HEAD_LINE.matchEntire(raw)
         val millis = match?.let { runCatching { Instant.parse(it.groupValues[1]).toEpochMilliseconds() }.getOrNull() }
         if (match != null && millis != null) {
@@ -212,6 +214,7 @@ private fun redactSecrets(text: String): String = SECRETS.fold(text) { acc, (pat
 // The short report: what is needed to see why a song did not play, and nothing else.
 private val SHORT_REPORT_LINE = Regex("""^\S+ ([WEA]/|I/(SpotifyMatch|Stream|Audiobook|OpenPodcast|YouTubeMatch\w*|ForkUpdate)\b)""")
 private const val SHORT_REPORT_LINES = 250
+private const val MAX_LINE_CHARS = 4_000
 private const val SHORT_REPORT_CRASH_CHARS = 24_000
 
 /**
@@ -233,6 +236,7 @@ internal suspend fun exportLog(
                             .map(::File)
                             .filter(File::exists)
                             .flatMap { it.readLines() }
+                            .map { it.take(MAX_LINE_CHARS) }
                             .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
                             .takeLast(SHORT_REPORT_LINES)
                     // Stack traces of crashes, written by the Android app's CrashRecorder beside the logs.
@@ -252,7 +256,8 @@ internal suspend fun exportLog(
                             appendLine("===== log =====")
                         }
                         lines.forEach { appendLine(it.take(400)) }
-                    }.let(::redactSecrets).encodeToByteArray()
+                    }.let { report -> runCatching { redactSecrets(report) }.getOrDefault(report.lines().joinToString("\n") { it.take(400) }) }
+                        .encodeToByteArray()
                 }.getOrNull()
             } ?: return false
         return shareImage(bytes, "listen-short-report.txt", chooserTitle, mimeType = "text/plain")

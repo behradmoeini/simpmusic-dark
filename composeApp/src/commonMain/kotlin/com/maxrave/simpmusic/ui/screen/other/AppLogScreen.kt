@@ -166,8 +166,17 @@ fun AppLogScreen(
                 val (app, errors) =
                     tailLock.withLock {
                         withContext(Dispatchers.IO) {
-                            (if (appTail.poll()) appTail.lines else null) to
-                                (if (errorTail.poll()) errorTail.lines else null)
+                            // A log file that cannot be read must not take the app down with it:
+                            // this page is where a person comes to find out what went wrong.
+                            try {
+                                (if (appTail.poll()) appTail.lines else null) to
+                                    (if (errorTail.poll()) errorTail.lines else null)
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                Logger.e("AppLog", "Could not read the log: ${e::class.simpleName} ${e.message}")
+                                null to null
+                            }
                         }
                     }
                 app?.let { appLines = it }

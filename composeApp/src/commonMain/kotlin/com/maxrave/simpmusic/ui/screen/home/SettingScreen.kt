@@ -3076,6 +3076,16 @@ fun SettingScreen(
                             navController.navigate(AppLogDestination)
                         },
                     )
+                    // Straight from here, so a report can still be sent when the log page itself fails.
+                    SettingItem(
+                        title = "Share short report",
+                        subtitle = "Crashes, song matching, warnings and errors only",
+                        onClick = {
+                            coroutineScope.launch {
+                                com.maxrave.simpmusic.ui.screen.other.exportLog("Share", short = true)
+                            }
+                        },
+                    )
                     SettingItem(
                         title = "Spotify playlist test",
                         subtitle = "Reads your Spotify playlists the way the app would, and shows each step",
