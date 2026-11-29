@@ -84,6 +84,27 @@ object ForkUpdater {
         }
     }
 
+    /** Bumped by a check made by hand, so the update screen reads [pending] again at once. */
+    val manualChecks = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /**
+     * [check], for a person who asked: true when a newer build exists, false when this one is the
+     * latest, null when GitHub could not be reached or this build carries no commit to compare.
+     */
+    suspend fun checkNow(context: Context): Boolean? {
+        if (currentCommit.isBlank()) return null
+        val latest = fetchLatest() ?: return null
+        Logger.i(TAG, "Checked by hand: this build ${currentCommit.take(7)}, latest ${latest.commit.take(7)}")
+        return if (latest.commit == currentCommit) {
+            clearPending(context)
+            false
+        } else {
+            savePending(context, latest)
+            manualChecks.value += 1
+            true
+        }
+    }
+
     private suspend fun fetchLatest(): Release? =
         withContext(Dispatchers.IO) {
             try {

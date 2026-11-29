@@ -3076,6 +3076,24 @@ fun SettingScreen(
                             navController.navigate(AppLogDestination)
                         },
                     )
+                    val buildCommit = com.maxrave.simpmusic.expect.forkBuildCommit()
+                    if (buildCommit.isNotEmpty()) {
+                        SettingItem(
+                            title = "Check for update",
+                            subtitle = "This build: $buildCommit",
+                            onClick = {
+                                coroutineScope.launch {
+                                    val message =
+                                        when (com.maxrave.simpmusic.expect.checkForkUpdateNow()) {
+                                            true -> "A newer build is out"
+                                            false -> "This is the latest build ($buildCommit)"
+                                            null -> "Couldn't check. Are you online?"
+                                        }
+                                    viewModel.makeToast(message)
+                                }
+                            },
+                        )
+                    }
                     // Straight from here, so a report can still be sent when the log page itself fails.
                     SettingItem(
                         title = "Share short report",

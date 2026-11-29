@@ -12,6 +12,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,6 +78,12 @@ actual fun ForkUpdateScreenIfRequired(): Boolean {
                 step = UpdateStep.FAILED
             }
         }
+    }
+
+    // "Check for update" in Settings found a newer build: show it without waiting for a return to the app.
+    val manualChecks by ForkUpdater.manualChecks.collectAsState()
+    LaunchedEffect(manualChecks) {
+        if (manualChecks > 0) release = ForkUpdater.pending(context)
     }
 
     // Every return to the app asks GitHub again.
@@ -157,3 +165,7 @@ actual fun ForkUpdateScreenIfRequired(): Boolean {
     }
     return true
 }
+
+actual suspend fun checkForkUpdateNow(): Boolean? = ForkUpdater.checkNow(org.koin.mp.KoinPlatform.getKoin().get<android.content.Context>())
+
+actual fun forkBuildCommit(): String = ForkUpdater.currentCommit.take(7)
