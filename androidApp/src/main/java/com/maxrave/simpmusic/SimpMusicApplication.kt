@@ -118,6 +118,9 @@ class SimpMusicApplication :
             .minTimeBetweenCrashesMs(2000) // default: 3000 //default: bug image
             .restartActivity(MainActivity::class.java) // default: null (your app's launch activity)
             .apply()
+        // After the crash screen's own handler, so this one runs first and then hands over to it.
+        CrashRecorder.install(this)
+        CrashRecorder.logLastExits(this)
 
         @SuppressLint("DiscouragedPrivateApi")
         val field: Field = CursorWindow::class.java.getDeclaredField("sCursorWindowSize")

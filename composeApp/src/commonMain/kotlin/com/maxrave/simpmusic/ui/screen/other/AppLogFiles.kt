@@ -212,6 +212,7 @@ private fun redactSecrets(text: String): String = SECRETS.fold(text) { acc, (pat
 // The short report: what is needed to see why a song did not play, and nothing else.
 private val SHORT_REPORT_LINE = Regex("""^\S+ ([WEA]/|I/(SpotifyMatch|Stream|Audiobook|OpenPodcast|YouTubeMatch\w*|ForkUpdate)\b)""")
 private const val SHORT_REPORT_LINES = 250
+private const val SHORT_REPORT_CRASH_CHARS = 24_000
 
 /**
  * Every log file, oldest first, as one redacted text file handed to [shareImage]. [short] keeps
@@ -234,8 +235,22 @@ internal suspend fun exportLog(
                             .flatMap { it.readLines() }
                             .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
                             .takeLast(SHORT_REPORT_LINES)
+                    // Stack traces of crashes, written by the Android app's CrashRecorder beside the logs.
+                    val crashes =
+                        Logger
+                            .logFiles(Logger.APP_LOG)
+                            .firstOrNull()
+                            ?.let { File(File(it).parentFile, "crash.log") }
+                            ?.takeIf(File::exists)
+                            ?.readText()
+                            ?.takeLast(SHORT_REPORT_CRASH_CHARS)
                     buildString {
                         appendLine("Listen ${VersionManager.getVersionName()} · ${getPlatform().osName()} · short report")
+                        if (!crashes.isNullOrBlank()) {
+                            appendLine("===== crashes =====")
+                            appendLine(crashes)
+                            appendLine("===== log =====")
+                        }
                         lines.forEach { appendLine(it.take(400)) }
                     }.let(::redactSecrets).encodeToByteArray()
                 }.getOrNull()
