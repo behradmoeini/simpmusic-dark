@@ -652,6 +652,17 @@ class SharedViewModel(
         }
     }
 
+    /** Finishes "Connect OpenRouter account" from its callback link, or from a code pasted by hand. */
+    fun completeOpenRouterLogin(callback: String) {
+        viewModelScope.launch {
+            if (com.maxrave.simpmusic.ai.OpenRouterConnect.complete(callback, dataStoreManager)) {
+                makeToast("OpenRouter account connected")
+            } else {
+                makeToast("Couldn't connect OpenRouter. Start again from Settings")
+            }
+        }
+    }
+
     fun showNotificationPermissionDialog() {
         _showNotificationPermissionDialog.value = true
     }
