@@ -74,6 +74,13 @@ class SimilarMixTest {
     }
 
     @Test
+    fun confidentMatchRefusesAnotherSongOfTheSameLengthByTheSameArtist() {
+        // What the song search answered on the owner's phone: same artist, one second apart.
+        val results = listOf(SimilarMix.NamedResult("Refighe Man", "Mehrad Hidden", 211))
+        assertEquals(-1, SimilarMix.confidentMatch(listOf("Mehrad Hidden", "Tara Salahi", "HEEN"), "To Hamishe Bekhand", 210, results))
+    }
+
+    @Test
     fun confidentMatchTakesTheArtistsVideoUnderItsShorterName() {
         // What YouTube Music's video search answers for "To Hamishe Bekhand Mehrad Hidden".
         val results =

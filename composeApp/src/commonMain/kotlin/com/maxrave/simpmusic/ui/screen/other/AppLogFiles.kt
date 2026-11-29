@@ -87,13 +87,18 @@ internal class LogTail(
 
     private fun reload(files: List<File>) {
         nextId = 0
-        val text = StringBuilder()
-        files.dropLast(1).filter(File::exists).forEach { text.append(it.readText()) }
-        val (liveText, end) = readCompleteLines(files.last(), 0)
-        text.append(liveText)
+        // Only the end of the log is read: the screen keeps [keep] lines, and the files together can
+        // hold tens of megabytes, which as one string is more than the app may allocate.
+        val (liveText, end) = tailOf(files.last(), LOG_TAIL_BYTES)
         liveOffset = end
+        var text = liveText
+        for (older in files.dropLast(1).asReversed()) {
+            val room = LOG_TAIL_BYTES - text.length
+            if (room <= 0) break
+            text = tailOf(older, room).first + text
+        }
         lines = emptyList()
-        append(text.toString())
+        append(text)
     }
 
     private fun append(text: String) {
@@ -108,6 +113,37 @@ internal class LogTail(
         }
         lines = (current + parsed.lines).takeLast(keep)
     }
+}
+
+/** How much of the end of the log is read at once. */
+private const val LOG_TAIL_BYTES = 1_500_000
+
+/**
+ * The last [maxBytes] of [file] as whole lines (a first line cut by the limit is dropped), and the
+ * offset just past the last complete line.
+ */
+private fun tailOf(
+    file: File,
+    maxBytes: Int,
+): Pair<String, Long> {
+    if (!file.exists()) return "" to 0L
+    val start = (file.length() - maxBytes).coerceAtLeast(0)
+    val (text, end) = readCompleteLines(file, start)
+    return (if (start > 0) text.substringAfter('\n', "") else text) to end
+}
+
+/** The end of every file in [files] (oldest first), at most [maxBytes] in all. */
+private fun tailOfAll(
+    files: List<File>,
+    maxBytes: Int,
+): String {
+    var text = ""
+    for (file in files.asReversed()) {
+        val room = maxBytes - text.length
+        if (room <= 0) break
+        text = tailOf(file, room).first + text
+    }
+    return text
 }
 
 /** Everything from [from] to the last complete line, and the offset just past it. */
@@ -214,6 +250,9 @@ private fun redactSecrets(text: String): String = SECRETS.fold(text) { acc, (pat
 // The short report: what is needed to see why a song did not play, and nothing else.
 private val SHORT_REPORT_LINE = Regex("""^\S+ ([WEA]/|I/(SpotifyMatch|Stream|Audiobook|OpenPodcast|YouTubeMatch\w*|ForkUpdate)\b)""")
 private const val SHORT_REPORT_LINES = 250
+
+/** The most log an export reads: the files can hold far more than fits in memory as one string. */
+private const val EXPORT_TAIL_BYTES = 4_000_000
 private const val MAX_LINE_CHARS = 4_000
 private const val SHORT_REPORT_CRASH_CHARS = 24_000
 
@@ -231,13 +270,11 @@ internal suspend fun exportLog(
             withContext(Dispatchers.IO) {
                 runCatching {
                     val lines =
-                        Logger
-                            .logFiles(Logger.APP_LOG)
-                            .map(::File)
-                            .filter(File::exists)
-                            .flatMap { it.readLines() }
+                        tailOfAll(Logger.logFiles(Logger.APP_LOG).map(::File), EXPORT_TAIL_BYTES)
+                            .lineSequence()
                             .map { it.take(MAX_LINE_CHARS) }
                             .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
+                            .toList()
                             .takeLast(SHORT_REPORT_LINES)
                     // Stack traces of crashes, written by the Android app's CrashRecorder beside the logs.
                     val crashes =
@@ -270,7 +307,7 @@ internal suspend fun exportLog(
                     for (name in listOf(Logger.APP_LOG, Logger.ERROR_LOG)) {
                         appendLine()
                         appendLine("===== $name.log =====")
-                        Logger.logFiles(name).map(::File).filter(File::exists).forEach { append(it.readText()) }
+                        append(tailOfAll(Logger.logFiles(name).map(::File), EXPORT_TAIL_BYTES))
                     }
                 }.let(::redactSecrets).encodeToByteArray()
             }.getOrNull()

@@ -164,16 +164,7 @@ object SimilarMix {
         durationSeconds: Int?,
         result: NamedResult,
     ): Int {
-        val wantedTitle = key(stripVersion(title))
-        val resultTitle = key(stripVersion(result.title))
-        val titleScore =
-            when {
-                wantedTitle.isEmpty() || resultTitle.isEmpty() -> 0
-                resultTitle == wantedTitle -> 4
-                skeletonsAgree(skeleton(stripVersion(title)), skeleton(stripVersion(result.title))) -> 3
-                resultTitle.contains(wantedTitle) || wantedTitle.contains(resultTitle) -> 2
-                else -> 0
-            }
+        val titleScore = titleScore(title, result.title)
         val resultArtists = key(result.artists)
         val resultArtistsSkeleton = skeleton(result.artists)
         val artistScore =
@@ -193,8 +184,27 @@ object SimilarMix {
         return titleScore + artistScore + durationScore
     }
 
+    /** How far two titles name the same song: 4 equal, 3 the same name across scripts, 2 one inside the other, 0 not at all. */
+    fun titleScore(
+        title: String,
+        resultTitle: String,
+    ): Int {
+        val wanted = key(stripVersion(title))
+        val found = key(stripVersion(resultTitle))
+        return when {
+            wanted.isEmpty() || found.isEmpty() -> 0
+            found == wanted -> 4
+            skeletonsAgree(skeleton(stripVersion(title)), skeleton(stripVersion(resultTitle))) -> 3
+            found.contains(wanted) || wanted.contains(found) -> 2
+            else -> 0
+        }
+    }
+
     /**
-     * Index of the result that is the named song, or -1 when none can be trusted to be it. Unlike
+     * Index of the result that is the named song, or -1 when none can be trusted to be it. A result
+     * whose title does not agree at all is never taken: the same artist and the same running time
+     * are not enough ("Refighe Man" runs as long as "To Hamishe Bekhand" and is by the same artist).
+     * Unlike
      * [bestMatch] this never falls back to the first result: it is for a song the listener picked
      * by name, where playing a different song is worse than playing nothing.
      */
@@ -207,6 +217,7 @@ object SimilarMix {
         var best = -1
         var bestScore = CONFIDENT - 1
         results.forEachIndexed { index, result ->
+            if (titleScore(title, result.title) == 0) return@forEachIndexed
             val score = matchScore(artists, title, durationSeconds, result)
             if (score > bestScore) {
                 bestScore = score
