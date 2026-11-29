@@ -2151,6 +2151,39 @@ fun SettingScreen(
             item(key = "AI") {
                 SettingGroup(title = stringResource(Res.string.ai)) {
                     SettingItem(
+                        title = "Connect OpenRouter account",
+                        subtitle =
+                            if (aiProvider == com.maxrave.simpmusic.ai.OpenRouterConnect.PROVIDER && isHasApiKey) {
+                                "Connected. Tap to sign in again"
+                            } else {
+                                "Sign in in your browser. No API key to copy"
+                            },
+                        onClick = { com.maxrave.simpmusic.expect.openUrl(com.maxrave.simpmusic.ai.OpenRouterConnect.begin()) },
+                    )
+                    SettingItem(
+                        title = "Paste OpenRouter code",
+                        subtitle = "Only if the browser did not come back to the app",
+                        onClick = {
+                            viewModel.setAlertData(
+                                SettingAlertState(
+                                    title = "Paste OpenRouter code",
+                                    textField =
+                                        SettingAlertState.TextFieldData(
+                                            label = "Code or link",
+                                            value = "",
+                                            verifyCodeBlock = { (it.isNotBlank()) to "Paste the code or the link" },
+                                        ),
+                                    message = "After signing in, copy the link the browser ended on, or the code it shows.",
+                                    confirm =
+                                        runBlocking { getString(Res.string.set) } to { state ->
+                                            sharedViewModel.completeOpenRouterLogin(state.textField?.value.orEmpty())
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    SettingItem(
                         title = stringResource(Res.string.ai_provider),
                         subtitle = aiProviderNames[aiProvider] ?: stringResource(Res.string.unknown),
                         onClick = {

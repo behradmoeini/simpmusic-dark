@@ -285,6 +285,12 @@ fun App(
                 Logger.d("MainActivity", "Discord callback, code present: ${!data.getQueryParameter("code").isNullOrEmpty()}")
                 viewModel.setIntent(null)
                 viewModel.completeDiscordLogin(data.toString())
+            } else if (data.scheme == "simpmusic" && data.host == com.maxrave.simpmusic.ai.OpenRouterConnect.CALLBACK_HOST) {
+                // OpenRouter sends the listener back here after they approve the app:
+                // simpmusic://openrouter-auth?code=…. Settings is still open underneath.
+                Logger.i("Auth", "OpenRouter callback, code present: ${!data.getQueryParameter("code").isNullOrEmpty()}")
+                viewModel.setIntent(null)
+                viewModel.completeOpenRouterLogin(data.toString())
             } else if (data.host == "simpmusic.org" || data.scheme == "simpmusic") {
                 // https://simpmusic.org/app/watch?v=VIDEO_ID
                 // https://simpmusic.org/app/playlist?list=PLAYLIST_ID
