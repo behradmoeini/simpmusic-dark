@@ -82,6 +82,9 @@ private class MusicQueuePodcastPlayer(
 
     // The book in the queue, with its chapters' track ids in order, to tell which one is playing.
     private val bookStore = AudiobookStore(dataStore)
+
+    // What was played, for the Podcasts page's suggestions.
+    private val history = OpenPodcastHistory(dataStore)
     private var book: Audiobook? = null
     private var bookChapters: List<AudiobookChapter> = emptyList()
     private var bookChapterIds: List<String> = emptyList()
@@ -155,6 +158,7 @@ private class MusicQueuePodcastPlayer(
                 resultType = null,
             )
         val start = positions[id] ?: 0L
+        scope.launch { history.record(show, episode, kotlin.time.Clock.System.now().toEpochMilliseconds()) }
         scope.launch {
             handler.reset()
             handler.setQueueData(

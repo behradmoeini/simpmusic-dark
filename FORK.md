@@ -117,6 +117,29 @@ So an episode gets the normal mini player, Now Playing, notification and lock-sc
 Android and Desktop. The app remembers where each episode was left (DataStore key
 `open_podcast_positions`) and starts it there.
 
+### Podcasts for you
+
+The page leads with the listener, not the charts: "Your shows", "New from your shows" (the newest
+episode of each followed show from the last month), "Podcasts for you" and "Episodes for you".
+Trending is a card at the bottom that opens its own list.
+
+`podcast/PodcastRecommender.kt` builds the suggestions from the followed shows and the plays
+(recorded since this feature, DataStore `open_podcast_history`; a played show weighs more than a
+followed one, recent plays most; six shows at most). Each is looked up in Apple's podcast catalogue
+(iTunes Search, keyless) for its genres. Candidates: for a Persian show, catalogue searches for the
+words Persian shows of that genre carry in their names (History: «تاریخ», True Crime: «جنایی»…)
+plus a wide search for «پادکست فارسی»; for any other show, Apple's US chart of each genre.
+`PodcastTaste.rank` (pure, `PodcastTasteTest`) scores a candidate by the share of genres it has in
+common with each of the listener's shows, a tenth of that across languages, less for a show silent
+for months or with under five episodes, and takes at most eight suggestions per show of the
+listener's. Each suggestion says which show it resembles. The newest episode (90 days at most) of
+the ten best becomes "Episodes for you". Built once a day and when the listener's shows change,
+kept in DataStore `podcast_for_you_cache`.
+
+This is closeness of kind, not of audience: Apple and Spotify give "listeners also follow" data to
+no outside app, Podcast Index needs a key, and fyyd has no such list. A listener with no followed
+or played show gets a hint and no suggestions.
+
 Not covered: YouTube podcast results in Search and YouTube podcasts already saved in Library still
 open YouTube pages, and a YouTube radio can still slip in an episode (the queue code is in `core`).
 

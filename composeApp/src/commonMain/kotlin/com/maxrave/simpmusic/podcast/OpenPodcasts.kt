@@ -45,6 +45,7 @@ data class OpenPodcastShow(
     val description: String? = null,
 )
 
+@Serializable
 data class OpenPodcastEpisode(
     /** guid when the feed has one, else the audio URL. Key for saved positions. */
     val id: String,
@@ -108,6 +109,70 @@ object OpenPodcastDirectory {
         // Lookup answers in no particular order, so the chart's order is restored by collection id.
         val byId = appleShowsById(body)
         return ids.mapNotNull { byId[it] }
+    }
+
+    /** Shows Apple's catalogue finds for [term], with their genres, last episode date and episode count. */
+    suspend fun appleCatalog(
+        term: String,
+        limit: Int = 50,
+    ): List<PodcastInfo> {
+        val q = URLEncoder.encode(term.trim(), "UTF-8")
+        return appleInfos(String(get("$APPLE_SEARCH?media=podcast&entity=podcast&limit=$limit&term=$q"), Charsets.UTF_8))
+    }
+
+    /** Apple's most listened shows of one genre (its numeric id), best first. */
+    suspend fun appleGenreChart(
+        genreId: String,
+        limit: Int = 50,
+    ): List<PodcastInfo> {
+        val chart = String(get("https://itunes.apple.com/us/rss/toppodcasts/limit=$limit/genre=$genreId/json"), Charsets.UTF_8)
+        // "entry" is a list, or the one entry itself when the chart holds a single show.
+        val entries =
+            when (val entry = (json.parseToJsonElement(chart).jsonObject["feed"] as? JsonObject)?.get("entry")) {
+                is JsonArray -> entry.toList()
+                is JsonObject -> listOf(entry)
+                else -> emptyList()
+            }
+        val ids =
+            entries.mapNotNull { e ->
+                (((e as? JsonObject)?.get("id") as? JsonObject)?.get("attributes") as? JsonObject)?.str("im:id")
+            }
+        if (ids.isEmpty()) return emptyList()
+        val byId = appleInfos(String(get("$APPLE_LOOKUP?id=${ids.joinToString(",")}"), Charsets.UTF_8)).associateBy { it.appleId }
+        return ids.mapNotNull { byId[it] }
+    }
+
+    /** What Apple's catalogue knows about [show], found by its name and matched by feed, then by name. */
+    suspend fun appleInfo(show: OpenPodcastShow): PodcastInfo? {
+        val found = appleCatalog(show.title, limit = 15)
+        val key = show.title.lowercase().filter { it.isLetterOrDigit() }
+        return found.firstOrNull { it.show.feedUrl == show.feedUrl }
+            ?: found.firstOrNull { it.show.title.lowercase().filter { c -> c.isLetterOrDigit() } == key }
+    }
+
+    internal fun appleInfos(body: String): List<PodcastInfo> {
+        val results = json.parseToJsonElement(body).jsonObject["results"] as? JsonArray ?: return emptyList()
+        return results.mapNotNull { element ->
+            val o = element as? JsonObject ?: return@mapNotNull null
+            val feed = o.str("feedUrl")?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val names = (o["genres"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            val ids = (o["genreIds"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            val genres = names.mapIndexedNotNull { i, name -> if (name == "Podcasts") null else name to ids.getOrNull(i).orEmpty() }
+            PodcastInfo(
+                show =
+                    OpenPodcastShow(
+                        feedUrl = feed,
+                        title = o.str("collectionName") ?: o.str("trackName") ?: return@mapNotNull null,
+                        author = o.str("artistName").orEmpty(),
+                        imageUrl = o.str("artworkUrl600") ?: o.str("artworkUrl100"),
+                    ),
+                genres = genres.map { it.first },
+                genreIds = genres.map { it.second },
+                latestEpisodeMillis = o.str("releaseDate")?.let(::parseRfc822),
+                episodeCount = o.str("trackCount")?.toIntOrNull() ?: 0,
+                appleId = o.str("collectionId").orEmpty(),
+            )
+        }
     }
 
     /** Shows from an iTunes Search or Lookup answer; each carries the RSS feed Apple lists for it. */

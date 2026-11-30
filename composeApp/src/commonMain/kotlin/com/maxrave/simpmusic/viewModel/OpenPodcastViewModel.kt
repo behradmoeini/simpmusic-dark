@@ -3,6 +3,9 @@ package com.maxrave.simpmusic.viewModel
 import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.podcast.EpisodeSuggestion
+import com.maxrave.simpmusic.podcast.PodcastForYou
+import com.maxrave.simpmusic.podcast.PodcastRecommender
 import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
 import com.maxrave.simpmusic.podcast.OpenPodcastEpisode
 import com.maxrave.simpmusic.podcast.OpenPodcastFeed
@@ -39,6 +42,7 @@ class OpenPodcastViewModel(
     dataStoreManager: DataStoreManager,
 ) : BaseViewModel() {
     private val subscriptionStore = OpenPodcastSubscriptions(dataStoreManager)
+    private val recommender = PodcastRecommender(dataStoreManager)
     val player: OpenPodcastPlayer = openPodcastPlayer()
     val playerState: StateFlow<OpenPodcastPlayerState> = player.state
 
@@ -54,6 +58,52 @@ class OpenPodcastViewModel(
 
     private val _feed = MutableStateFlow<OpenPodcastLoad<OpenPodcastFeed>>(OpenPodcastLoad.Idle)
     val feed: StateFlow<OpenPodcastLoad<OpenPodcastFeed>> = _feed
+
+    private val _forYou = MutableStateFlow<OpenPodcastLoad<PodcastForYou>>(OpenPodcastLoad.Idle)
+
+    /** Shows and episodes picked for the listener; empty lists when they have no shows yet. */
+    val forYou: StateFlow<OpenPodcastLoad<PodcastForYou>> = _forYou
+
+    private val _newEpisodes = MutableStateFlow<List<EpisodeSuggestion>>(emptyList())
+
+    /** The newest episode of each followed show. */
+    val newEpisodes: StateFlow<List<EpisodeSuggestion>> = _newEpisodes
+    private var forYouJob: Job? = null
+    private var forYouFor: String? = null
+
+    /**
+     * Builds the suggestions for the listener's shows as they are now. Called whenever the page is
+     * shown or the followed shows change; a build for the same shows is not started twice.
+     */
+    fun loadForYou(force: Boolean = false) {
+        val key = subscriptions.value.joinToString("|") { it.feedUrl }
+        if (!force && forYouFor == key && (_forYou.value is OpenPodcastLoad.Ready || _forYou.value is OpenPodcastLoad.Loading)) return
+        forYouFor = key
+        forYouJob?.cancel()
+        if (_forYou.value !is OpenPodcastLoad.Ready) _forYou.value = OpenPodcastLoad.Loading
+        forYouJob =
+            viewModelScope.launch {
+                val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                launch {
+                    try {
+                        _newEpisodes.value = recommender.newFromFollowed(now)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w(TAG, "New episodes failed: ${e.message}")
+                    }
+                }
+                _forYou.value =
+                    try {
+                        OpenPodcastLoad.Ready(recommender.forYou(now, force))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w(TAG, "For you failed: ${e.message}")
+                        OpenPodcastLoad.Failed
+                    }
+            }
+    }
 
     fun loadTrending(force: Boolean = false) {
         if (!force && (_trending.value is OpenPodcastLoad.Ready || _trending.value is OpenPodcastLoad.Loading)) return

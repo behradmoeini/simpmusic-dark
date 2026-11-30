@@ -1170,7 +1170,13 @@
     <string name="open_podcasts_trending">Trending podcasts</string>
     <string name="open_podcasts_no_results">No shows found.</string>
     <string name="open_podcasts_error">Couldn't load podcasts. Check your connection.</string>
-    <string name="open_podcasts_source">Podcasts come from fyyd.de and each show's own RSS feed, not from YouTube.</string>
+    <string name="open_podcasts_source">Podcasts come from Apple's podcast catalogue, fyyd.de and each show's own RSS feed, not from YouTube.</string>
+    <string name="open_podcasts_for_you">Podcasts for you</string>
+    <string name="open_podcasts_episodes_for_you">Episodes for you</string>
+    <string name="open_podcasts_new_episodes">New from your shows</string>
+    <string name="open_podcasts_because">Like %1$s</string>
+    <string name="open_podcasts_for_you_hint">Follow or play a show, and shows and episodes like it appear here.</string>
+    <string name="open_podcasts_trending_sub">What is popular right now</string>
     <string name="open_podcasts_following">Following</string>
     <string name="open_podcasts_episodes">Episodes</string>
     <string name="open_podcasts_no_episodes">This feed has no audio episodes.</string>
