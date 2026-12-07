@@ -186,7 +186,29 @@ exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source.
 ## The own recommender
 
 YouTube's recommendations are not used: not its Home, not its song radio, not its "up next".
-`recommendation/engine/` builds all three on the device. YouTube is still where a song is played
+`recommendation/engine/` builds all three on the device.
+
+**Spotify finds the songs, the engine ranks them (2026-12-07).** Spotify's song radio ("Go to song
+radio") is the best "this song goes with that one" signal there is, learned from what its listeners
+play together, song by song. `SpotifyCatalog` reads it the way the web player does, with the
+anonymous token any visitor gets (no account): the song's Spotify id from `pathfinder`'s
+`searchTracks`, its radio playlist from `inspiredby-mix`, and the playlist's 50 songs from the public
+embed page (the Web API's playlist route answers the shared anonymous client with 429). Ids are kept
+60 days and radios 7 in `files/recommender/spotify.json`. `SpotifyBlend` (pure, `SpotifyBlendTest`)
+sums every radio that names a song, weighted by how much the listener likes the radio's seed and by
+the song's place in it, then applies the listener's own record below: hidden artists out, disliked
+ones held back, Thompson sampling on what earlier recommendations did.
+
+- **Home**: "Like what you play" and "Same vibe, new artists" come from the radios of eight
+  favourite songs (drawn by liking, one per artist where possible). Songs already played or offered
+  in the last 14 days are left out.
+- **Radio**: the seed's Spotify radio, 12 songs a batch; when it is used up, the radio of the latest
+  song of this radio heard through. Songs played in the last day and artists skipped in this radio
+  go to the back or out.
+- **Mixes**: the radios of the group's favourite songs, opening with the card's artist.
+
+When Spotify cannot be asked or has nothing (fewer than 8 songs), each of these falls back to the
+artist-map method below, which is unchanged. YouTube is still where a song is played
 from and where a song another catalogue names is found (`YouTubeMatcher`), and the Mood chip still
 opens YouTube's mood pages.
 
@@ -242,6 +264,16 @@ Where it shows:
   radio has got to. Artists skipped in the last hours of the radio are held back.
 - **After a playlist or album ends**: the endless queue setting is on unless switched off, so the
   queue carries on with the own radio of its last song.
+- **The queue never ends while endless queue is on (2026-12-07, core).** It used to stop in four
+  ways, all fixed in both handlers (`MediaServiceHandlerImpl`, `JvmMediaPlayerHandlerImpl`): a queue
+  with no playlist id (one song, a mix, a device-built list) returned from `loadMore` before the
+  endless branch; a radio that ran out ("Already in radio mode") returned with the queue still marked
+  as loading, which blocked every later `loadMore`; a refill asked for while the queue was still
+  loading was dropped; and one failed or empty radio ended it. Now: a missing id goes to the endless
+  branch, a radio that runs out starts another, a refill waits for the load (`keepQueueAhead`),
+  `getRelated` tries up to four recent songs as seeds, and Next at the end of the queue (or the
+  queue ending) fetches more and plays the first song that arrives (`continueWhenMoreArrives`). Next
+  stays enabled there. Podcast episodes are left alone.
 
 Limits: the map knows artists, not individual songs' sound (no tempo or mood matching); a
 recommended song is one of the artist's top songs on Deezer, found on YouTube by name, so a wrong
