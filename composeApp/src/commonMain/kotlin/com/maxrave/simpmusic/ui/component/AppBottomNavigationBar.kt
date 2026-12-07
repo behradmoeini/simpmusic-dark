@@ -28,7 +28,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
@@ -553,7 +555,14 @@ fun AppNavigationRail(
                 Spacer(Modifier.height(3.dp))
                 androidx.compose.foundation.layout.Box(Modifier.width(30.dp).height(2.dp).background(Color(0xFF3DBEEC)))
             }
-            Spacer(Modifier.weight(1f))
+            // The tabs share whatever the two ends leave. Measured after them (weight), so a long tab
+            // list is what gives way, never Settings: with six tabs the bar is ~1010dp on a 960dp TV,
+            // and Settings used to be squeezed into a 16dp sliver.
+            Row(
+                Modifier.weight(1f).clipToBounds(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
             bottomNavScreens.forEach { screen ->
                 // Home has two faces on a TV, music and podcasts, each a tab of its own here; on a
                 // phone they are chips on Home itself.
@@ -562,7 +571,7 @@ fun AppNavigationRail(
                 Row(
                     modifier =
                         Modifier
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = TvTabGap)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
                                 if (screen == BottomNavScreen.Home) {
@@ -570,7 +579,7 @@ fun AppNavigationRail(
                                     TvHomeMode.audiobooks = false
                                 }
                                 open(screen)
-                            }.padding(horizontal = 16.dp, vertical = 8.dp),
+                            }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // The icon and label follow one colour: full for the open tab, grey for the rest.
@@ -579,7 +588,7 @@ fun AppNavigationRail(
                             MaterialTheme.colorScheme.onSurface.copy(alpha = if (selected) 1f else 0.6f),
                     ) {
                         screen.icon()
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(TvTabIconGap))
                         Text(
                             stringResource(screen.title),
                             style = typo().labelMedium,
@@ -592,13 +601,13 @@ fun AppNavigationRail(
                     Row(
                         modifier =
                             Modifier
-                                .padding(horizontal = 4.dp)
+                                .padding(horizontal = TvTabGap)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable {
                                     TvHomeMode.audiobooks = false
                                     TvHomeMode.podcasts = true
                                     if (!onHome) open(BottomNavScreen.Home)
-                                }.padding(horizontal = 16.dp, vertical = 8.dp),
+                                }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CompositionLocalProvider(
@@ -606,7 +615,7 @@ fun AppNavigationRail(
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = if (podcastsSelected) 1f else 0.6f),
                         ) {
                             androidx.compose.material3.Icon(SimpIcons.RssFeed, contentDescription = null)
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(TvTabIconGap))
                             Text(stringResource(Res.string.podcasts), style = typo().labelMedium, color = LocalContentColor.current)
                         }
                     }
@@ -614,13 +623,13 @@ fun AppNavigationRail(
                     Row(
                         modifier =
                             Modifier
-                                .padding(horizontal = 4.dp)
+                                .padding(horizontal = TvTabGap)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable {
                                     TvHomeMode.podcasts = false
                                     TvHomeMode.audiobooks = true
                                     if (!onHome) open(BottomNavScreen.Home)
-                                }.padding(horizontal = 16.dp, vertical = 8.dp),
+                                }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CompositionLocalProvider(
@@ -628,25 +637,30 @@ fun AppNavigationRail(
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = if (audiobooksSelected) 1f else 0.6f),
                         ) {
                             androidx.compose.material3.Icon(SimpIcons.Headphones, contentDescription = null)
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(TvTabIconGap))
                             Text(stringResource(Res.string.audiobooks), style = typo().labelMedium, color = LocalContentColor.current)
                         }
                     }
                 }
             }
-            Spacer(Modifier.weight(1f))
+            }
             // Settings, in a box as wide as the name on the left so the tabs sit on the screen's centre.
+            // Drawn like a tab (same icon size, padding and grey/white), only without a label.
+            val onSettings =
+                currentBackStackEntry?.destination?.hierarchy?.any {
+                    it.hasRoute(com.maxrave.simpmusic.ui.navigation.destination.home.SettingsDestination::class)
+                } == true
             androidx.compose.foundation.layout.Box(Modifier.width(TvTopBarSide), contentAlignment = Alignment.CenterEnd) {
                 androidx.compose.foundation.layout.Box(
                     Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable { navController.navigate(com.maxrave.simpmusic.ui.navigation.destination.home.SettingsDestination) }
-                        .padding(8.dp),
+                        .padding(horizontal = TvTabPadding, vertical = 8.dp),
                 ) {
                     androidx.compose.material3.Icon(
                         SimpIcons.Settings,
                         contentDescription = stringResource(Res.string.settings),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (onSettings) 1f else 0.6f),
                     )
                 }
             }
@@ -693,3 +707,8 @@ val TvTopBarHeight = 64.dp
 
 /** Width kept at each end of the TV top bar (the name, Settings), so the tabs centre. */
 private val TvTopBarSide = 96.dp
+
+/** One tab of the TV top bar: space around it, inside it, and between its icon and label. */
+private val TvTabGap = 2.dp
+private val TvTabPadding = 12.dp
+private val TvTabIconGap = 8.dp
