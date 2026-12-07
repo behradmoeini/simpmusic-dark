@@ -293,6 +293,11 @@ class SharedViewModel(
     private val _shareSavedLyrics: MutableStateFlow<Boolean> = MutableStateFlow(true)
     val shareSavedLyrics: StateFlow<Boolean> get() = _shareSavedLyrics
 
+    // Declared above init: init already starts collecting player state, which calls
+    // getSpotifyArtist, and a property below this point would still be null then.
+    private var spotifyArtistJob: Job? = null
+    private val spotifyArtistCache = HashMap<String, SpotifyArtist?>()
+
     init {
         // Fork: what plays after a song comes from the own recommender, not from YouTube's radio.
         com.maxrave.domain.recommendation.OwnRadio.source = get<com.maxrave.simpmusic.recommendation.engine.RecommendationEngine>()
@@ -1331,9 +1336,6 @@ class SharedViewModel(
                 }
             }
     }
-
-    private var spotifyArtistJob: Job? = null
-    private val spotifyArtistCache = HashMap<String, SpotifyArtist?>()
 
     /**
      * The Artists card's artist, from Spotify's credit for this song. YouTube's uploader channel
