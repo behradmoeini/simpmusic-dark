@@ -83,6 +83,7 @@ import com.maxrave.simpmusic.ui.icon.Shuffle
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.icon.SkipNext
 import com.maxrave.simpmusic.ui.icon.SkipPrevious
+import com.maxrave.simpmusic.ui.component.DislikeDialog
 import com.maxrave.simpmusic.ui.icon.ThumbDown
 import com.maxrave.simpmusic.ui.theme.ForceDarkContent
 import com.maxrave.simpmusic.ui.theme.typo
@@ -294,50 +295,7 @@ fun TvNowPlaying(
                 }
             }
 
-            if (hideMenu) {
-                val song = nowPlaying?.songEntity
-                val title = song?.title ?: data.nowPlayingTitle
-                val artist = song?.artistName?.firstOrNull() ?: data.artistName
-                AlertDialog(
-                    onDismissRequest = { hideMenu = false },
-                    title = { Text(title, style = typo().titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    text = {
-                        Column {
-                            TextButton(onClick = {
-                                hideMenu = false
-                                scope.launch {
-                                    engine.hideSong(song?.videoId.orEmpty(), title, artist)
-                                    sharedViewModel.onUIEvent(UIEvent.Next)
-                                }
-                            }) { Text(stringResource(Res.string.hide_song)) }
-                            if (artist.isNotBlank()) {
-                                TextButton(onClick = {
-                                    hideMenu = false
-                                    scope.launch {
-                                        engine.hideArtist(artist)
-                                        // The queue was made before this and may hold more of
-                                        // theirs (the next song was the same artist's, seen
-                                        // 2026-11-23): step past each one, not just this song.
-                                        var steps = 0
-                                        do {
-                                            val before = sharedViewModel.nowPlayingState.value?.songEntity?.videoId
-                                            sharedViewModel.onUIEvent(UIEvent.Next)
-                                            kotlinx.coroutines.withTimeoutOrNull(4_000) {
-                                                while (sharedViewModel.nowPlayingState.value?.songEntity?.videoId == before) delay(100)
-                                            }
-                                            val now = sharedViewModel.nowPlayingState.value?.songEntity
-                                            val theirs =
-                                                now?.videoId != before &&
-                                                    now?.artistName.orEmpty().any { it.trim().equals(artist.trim(), ignoreCase = true) }
-                                        } while (++steps < 20 && theirs)
-                                    }
-                                }) { Text(stringResource(Res.string.hide_artist, artist)) }
-                            }
-                        }
-                    },
-                    confirmButton = { TextButton(onClick = { hideMenu = false }) { Text(stringResource(Res.string.cancel)) } },
-                )
-            }
+            if (hideMenu) DislikeDialog(onDismiss = { hideMenu = false }, sharedViewModel = sharedViewModel, engine = engine)
         }
     }
 

@@ -141,6 +141,9 @@ import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsSheet
 import com.maxrave.simpmusic.ui.component.lyrics.toShareLyricsLines
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.icon.AddCircleOutline
+import com.maxrave.simpmusic.ui.icon.ThumbDownOutline
+import com.maxrave.simpmusic.ui.component.DislikeDialog
+import simpmusic.composeapp.generated.resources.hide_song
 import com.maxrave.simpmusic.ui.icon.AvTimer
 import com.maxrave.simpmusic.ui.icon.CheckCircle
 import com.maxrave.simpmusic.ui.icon.CommentOutline
@@ -1955,6 +1958,17 @@ internal fun NowPlayingTrackInfoRow(
                 }
             }
         }
+        Spacer(modifier = Modifier.size(12.dp))
+        // Thumbs-down: hide this song or its artist from mixes and radios (the TV has had it since
+        // 2026-11-23; the phone player had no way to say "not this").
+        var showDislike by remember { mutableStateOf(false) }
+        IconButton(
+            modifier = Modifier.size(32.dp).clip(CircleShape),
+            onClick = { showDislike = true },
+        ) {
+            Icon(imageVector = SimpIcons.ThumbDownOutline, tint = Color.White, contentDescription = stringResource(Res.string.hide_song))
+        }
+        if (showDislike) DislikeDialog(onDismiss = { showDislike = false })
         Spacer(modifier = Modifier.size(12.dp))
         HeartCheckBox(checked = state.controllerState.isLiked, size = 32) {
             actions.onUIEvent(UIEvent.ToggleLike)
