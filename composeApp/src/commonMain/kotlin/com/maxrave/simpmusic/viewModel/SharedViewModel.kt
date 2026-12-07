@@ -71,6 +71,8 @@ import com.maxrave.domain.utils.toSyncedLyrics
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.recommendation.SpotifyArtist
+import com.maxrave.simpmusic.recommendation.SpotifyCatalog
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.getDownloadFolderPath
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
@@ -83,6 +85,7 @@ import com.maxrave.simpmusic.utils.decodePromos
 import com.maxrave.simpmusic.utils.shownPromoIds
 import com.maxrave.simpmusic.utils.withShownPromo
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -445,6 +448,12 @@ class SharedViewModel(
                         _canvas.value = null
                         getLikeStatus(now.mediaId)
                         getSongInfo(now.mediaId)
+                        getSpotifyArtist(
+                            now.mediaId,
+                            state.songEntity?.title,
+                            state.songEntity?.artistName?.firstOrNull(),
+                            state.songEntity?.durationSeconds ?: 0,
+                        )
                         getFormat(now.mediaId)
                         _nowPlayingScreenData.update {
                             it.copy(
@@ -1320,6 +1329,39 @@ class SharedViewModel(
                         }
                     }
                 }
+            }
+    }
+
+    private var spotifyArtistJob: Job? = null
+    private val spotifyArtistCache = HashMap<String, SpotifyArtist?>()
+
+    /**
+     * The Artists card's artist, from Spotify's credit for this song. YouTube's uploader channel
+     * can belong to someone else with the same name; Spotify's credit is tied to the song itself.
+     */
+    private fun getSpotifyArtist(
+        mediaId: String,
+        title: String?,
+        artist: String?,
+        durationSec: Int,
+    ) {
+        spotifyArtistJob?.cancel()
+        _nowPlayingScreenData.update { it.copy(spotifyArtist = spotifyArtistCache[mediaId]) }
+        if (spotifyArtistCache.containsKey(mediaId) || title.isNullOrBlank() || artist.isNullOrBlank()) return
+        // Main thread: the cache is only touched here; the lookup itself suspends, it does not block.
+        spotifyArtistJob =
+            viewModelScope.launch {
+                val found =
+                    try {
+                        SpotifyCatalog.findArtist(artist, title, durationSec)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        Logger.w("SharedViewModel", "Spotify artist for $mediaId: ${e.message}")
+                        return@launch
+                    }
+                spotifyArtistCache[mediaId] = found
+                _nowPlayingScreenData.update { if (it.nowPlayingTitle == title) it.copy(spotifyArtist = found) else it }
             }
     }
 
@@ -2508,6 +2550,8 @@ data class NowPlayingScreenData(
     /** Every provider and the offline cache came back empty for this song; offers Add lyrics. */
     val lyricsNotFound: Boolean = false,
     val songInfoData: SongInfoEntity? = null,
+    /** The song's main artist as Spotify credits it; preferred over YouTube's uploader on the Artists card. */
+    val spotifyArtist: SpotifyArtist? = null,
     val bitmap: ImageBitmap? = null,
 ) {
     data class CanvasData(

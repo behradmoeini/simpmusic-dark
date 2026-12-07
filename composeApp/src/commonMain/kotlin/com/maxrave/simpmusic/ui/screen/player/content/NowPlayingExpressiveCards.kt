@@ -114,6 +114,7 @@ import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.LyricsProvider
 import com.maxrave.simpmusic.viewModel.UIEvent
 import org.jetbrains.compose.resources.stringResource
+import simpmusic.composeapp.generated.resources.monthly_listeners
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.description
@@ -748,10 +749,14 @@ internal fun ExpressiveBelowTheFold(
         }
         Spacer(modifier = Modifier.height(10.dp))
         // Artist card
-        AnimatedVisibility(visible = state.screenData.songInfoData != null) {
+        AnimatedVisibility(visible = state.screenData.songInfoData != null || state.screenData.spotifyArtist != null) {
+            // Spotify's credit for the song when it has one: YouTube's uploader channel can be
+            // a different artist with the same name. Tapping then opens their Spotify profile.
+            val spotifyArtist = state.screenData.spotifyArtist
+            val artistUriHandler = LocalUriHandler.current
             Surface(
                 onClick = {
-                    actions.onNavigateToArtist()
+                    spotifyArtist?.let { artistUriHandler.openUri(it.profileUrl) } ?: actions.onNavigateToArtist()
                 },
                 shape = ExpressiveCardShape,
                 color = colorScheme.surfaceContainer,
@@ -765,7 +770,7 @@ internal fun ExpressiveBelowTheFold(
                                 .fillMaxWidth()
                                 .height(250.dp),
                     ) {
-                        val thumb = state.screenData.songInfoData?.authorThumbnail
+                        val thumb = spotifyArtist?.imageUrl ?: state.screenData.songInfoData?.authorThumbnail
                         AsyncImage(
                             model =
                                 ImageRequest
@@ -812,13 +817,16 @@ internal fun ExpressiveBelowTheFold(
                                 .padding(horizontal = 15.dp, vertical = 12.dp),
                     ) {
                         Text(
-                            text = state.screenData.songInfoData?.author ?: "",
+                            text = spotifyArtist?.name ?: state.screenData.songInfoData?.author ?: "",
                             style = typo().titleMedium,
                             color = Color.White,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = state.screenData.songInfoData?.subscribers ?: "",
+                            text =
+                                spotifyArtist?.let { a ->
+                                    a.monthlyListeners?.let { stringResource(Res.string.monthly_listeners, "%,d".format(it)) } ?: "Spotify"
+                                } ?: state.screenData.songInfoData?.subscribers ?: "",
                             style = typo().bodySmall,
                             color = Color.White.copy(alpha = 0.7f),
                         )

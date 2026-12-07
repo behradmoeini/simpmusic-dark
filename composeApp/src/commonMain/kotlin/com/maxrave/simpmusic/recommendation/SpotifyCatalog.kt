@@ -26,6 +26,16 @@ import kotlinx.serialization.json.putJsonObject
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
+/** An artist as Spotify's profile shows them. */
+data class SpotifyArtist(
+    val id: String,
+    val name: String,
+    val imageUrl: String?,
+    val monthlyListeners: Long?,
+) {
+    val profileUrl: String get() = "https://open.spotify.com/artist/$id"
+}
+
 /** Spotify could not be asked (as opposed to: it had nothing). */
 class SpotifyUnavailable(
     message: String,
@@ -38,6 +48,8 @@ data class SpotifySong(
     val title: String,
     val artists: List<String>,
     val durationMs: Long = 0,
+    /** Spotify ids of [artists], same order; empty for songs read off an embed page. */
+    val artistIds: List<String> = emptyList(),
 ) {
     val artist: String get() = artists.firstOrNull().orEmpty()
 }
@@ -64,6 +76,9 @@ object SpotifyCatalog {
 
     /** `searchTracks`, the same persisted query the app's lyrics search uses. */
     private const val SEARCH_HASH = "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428"
+
+    /** `queryArtistOverview`, the web player's artist page query (checked 2026-12-07). */
+    private const val ARTIST_HASH = "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497"
 
     private val json = Json { ignoreUnknownKeys = true }
     private val client by lazy { HttpClient(CIO) }
@@ -108,12 +123,74 @@ object SpotifyCatalog {
                 val data = (row as? JsonObject).path("item", "data") as? JsonObject ?: return@mapNotNull null
                 val id = data.str("uri")?.substringAfterLast(':') ?: return@mapNotNull null
                 val name = data.str("name") ?: return@mapNotNull null
-                val artists = data.path("artists", "items").array().mapNotNull { (it as? JsonObject).path("profile", "name").string() }
-                SpotifySong(id, name, artists, (data.path("duration", "totalMilliseconds") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0)
+                val credits = data.path("artists", "items").array().mapNotNull { it as? JsonObject }
+                val artists = credits.mapNotNull { it.path("profile", "name").string() }
+                val artistIds = credits.mapNotNull { it.str("uri")?.substringAfterLast(':') }.takeIf { it.size == artists.size }.orEmpty()
+                SpotifySong(id, name, artists, (data.path("duration", "totalMilliseconds") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0, artistIds)
             }
         if (items.isEmpty()) return null
         return items[pickMatch(artist, title, durationSec, items)]
     }
+
+    /**
+     * The main artist of (artist, title) as Spotify credits that song: name, photo, monthly listeners.
+     * Found through the song rather than by artist name, because names are shared (YouTube files
+     * "Salamati" by Nassim & Sijal under an unrelated 644-subscriber "Nassim"); the song is what
+     * pins down which Nassim. Null when Spotify has no match.
+     */
+    suspend fun findArtist(
+        artist: String,
+        title: String,
+        durationSec: Int = 0,
+    ): SpotifyArtist? {
+        val song = findSong(artist, title, durationSec) ?: return null
+        // The search always ranks something first; only trust it when the song is the one asked
+        // for and its credits name this artist, then take that credited artist's profile.
+        if (SimilarMix.key(SimilarMix.stripVersion(song.title)) != SimilarMix.key(SimilarMix.stripVersion(title))) return null
+        val wanted = SimilarMix.key(artist)
+        val index = song.artists.indexOfFirst { SimilarMix.key(it) == wanted }.takeIf { it >= 0 } ?: return null
+        val id = song.artistIds.getOrNull(index) ?: return null
+        val overview =
+            runCatching {
+                val variables = buildJsonObject { put("uri", "spotify:artist:$id"); put("locale", ""); put("includePrerelease", false) }.toString()
+                val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", ARTIST_HASH) } }.toString()
+                authorized { access, ct ->
+                    client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
+                        parameter("operationName", "queryArtistOverview")
+                        parameter("variables", variables)
+                        parameter("extensions", extensions)
+                        header("Authorization", "Bearer $access")
+                        header("Client-Token", ct)
+                        header("App-Platform", "WebPlayer")
+                        header("User-Agent", UA)
+                    }
+                }.path("data", "artistUnion") as? JsonObject
+            }.onFailure { Logger.w(TAG, "Spotify artist overview: ${it.message}") }.getOrNull()
+        val name = overview.path("profile", "name").string() ?: song.artists[index]
+        val image =
+            overview.path("visuals", "avatarImage", "sources").array()
+                .mapNotNull { it as? JsonObject }
+                .maxByOrNull { it.str("width")?.toIntOrNull() ?: 0 }
+                ?.str("url")
+                ?: embedArtistImage(id)
+        val listeners = overview.path("stats", "monthlyListeners").string()?.toLongOrNull()
+        return SpotifyArtist(id, name, image, listeners)
+    }
+
+    /** The artist's photo from the public embed page: no token, used when the overview query fails. */
+    private suspend fun embedArtistImage(id: String): String? =
+        runCatching {
+            val page = client.get("https://open.spotify.com/embed/artist/$id") { header("User-Agent", UA) }.bodyAsText()
+            val start = page.indexOf("<script id=\"__NEXT_DATA__\"").takeIf { it >= 0 } ?: return null
+            val open = page.indexOf('>', start) + 1
+            val close = page.indexOf("</script>", open).takeIf { it > open } ?: return null
+            (json.parseToJsonElement(page.substring(open, close)) as? JsonObject)
+                .path("props", "pageProps", "state", "data", "entity", "visualIdentity", "image")
+                .array()
+                .mapNotNull { it as? JsonObject }
+                .maxByOrNull { it.str("maxWidth")?.toIntOrNull() ?: 0 }
+                ?.str("url")
+        }.getOrNull()
 
     /** Spotify's radio of [songId]: up to 50 songs, the seed first, in Spotify's own order. */
     suspend fun radio(songId: String): List<SpotifySong>? {
