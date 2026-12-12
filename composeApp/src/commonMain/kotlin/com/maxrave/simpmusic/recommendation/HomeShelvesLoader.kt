@@ -78,7 +78,10 @@ class HomeShelvesLoader(
 
     private suspend fun build(today: Long): HomeShelves {
         val allTime = analyticsRepository.queryTopPlayedSongsLastXDays(3650).first()
-        if (allTime.isEmpty()) return HomeShelves(day = today)
+        if (allTime.isEmpty()) {
+            Logger.i(TAG, "Shelves: no listening history")
+            return HomeShelves(day = today)
+        }
         val recent = analyticsRepository.queryTopPlayedSongsLastXDays(30).first()
         val base = recent.ifEmpty { allTime }
         val ids = (base.take(HISTORY_ROWS).map { it.videoId } + allTime.take(HISTORY_ROWS).map { it.videoId }).distinct()
@@ -111,7 +114,10 @@ class HomeShelvesLoader(
             }
         val artists = found.take(topArtists.size).filterNotNull().distinctBy { it.id }
         val forReleases = found.filterNotNull().distinctBy { it.id }
-        if (artists.isEmpty()) return HomeShelves(day = today, albums = albums)
+        if (artists.isEmpty()) {
+            Logger.i(TAG, "Shelves: none of ${releaseArtists.size} artists found on Deezer")
+            return HomeShelves(day = today, albums = albums)
+        }
 
         val random = Random(today)
         val moreLikeArtist = artists.take(MORE_LIKE_POOL).random(random)
@@ -148,6 +154,45 @@ class HomeShelvesLoader(
             Logger.i(TAG, "Shelves: mixes ${shelves.mixes.size}, more like ${shelves.moreLike?.tracks?.size ?: 0}, releases ${shelves.newReleases.size}, albums ${albums.size}")
             shelves
         }
+    }
+
+    /**
+     * "New releases for you" on its own: the newest releases of [known] (artists already resolved on
+     * Deezer, such as the taste mixes' leads) and of [names] (looked up by name). Run when the day's
+     * build came back without releases, so one failed pass does not hide the shelf until tomorrow.
+     */
+    suspend fun releasesFor(
+        known: List<DeezerArtist>,
+        names: List<String>,
+    ): List<DeezerAlbum> {
+        val today = LocalDate.now()
+        val limit = Semaphore(PARALLEL)
+        val knownKeys = known.map { SimilarMix.key(it.name) }.toSet()
+        val looked =
+            coroutineScope {
+                names
+                    .filter { SimilarMix.key(it) !in knownKeys }
+                    .distinctBy { SimilarMix.key(it) }
+                    .take(RELEASE_ARTISTS)
+                    .map { n -> async { limit.withPermit { guarded("artist $n") { DeezerCatalog.artist(n) } } } }
+                    .awaitAll()
+            }.filterNotNull()
+        val artists = (known + looked).distinctBy { it.id }.take(RELEASE_ARTISTS)
+        val albums =
+            coroutineScope {
+                artists.map { a -> async { limit.withPermit { guarded("albums ${a.name}") { DeezerCatalog.albums(a.id, a.name) }.orEmpty() } } }.awaitAll()
+            }.flatten()
+        val releases = HomeShelvesLogic.newReleases(albums, today, MAX_RELEASES)
+        Logger.i(TAG, "Releases: ${artists.size} artists, ${albums.size} albums, ${releases.size} new")
+        return releases
+    }
+
+    /** Stores [releases] in today's cached shelves, so the next Home opens with them. */
+    suspend fun saveReleases(releases: List<DeezerAlbum>) {
+        val cached =
+            dataStoreManager.getString(CACHE_KEY).first()?.let { runCatching { json.decodeFromString(HomeShelves.serializer(), it) }.getOrNull() } ?: return
+        if (cached.day != LocalDate.now().toEpochDay()) return
+        dataStoreManager.putString(CACHE_KEY, json.encodeToString(HomeShelves.serializer(), cached.copy(newReleases = releases)))
     }
 
     private suspend fun <T> guarded(

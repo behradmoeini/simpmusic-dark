@@ -92,11 +92,15 @@ object DeezerCatalog {
         limit: Int = 30,
     ): List<DeezerTrack> = rows(getJson("/artist/$id/radio", "limit" to limit.toString())).mapNotNull { it.toTrack() }
 
-    /** The artist's albums, singles and EPs. The rows do not name the artist, so [artistName] is passed in. */
+    /**
+     * The artist's albums, singles and EPs. The rows do not name the artist, so [artistName] is passed
+     * in. Deezer does not list them by date, so the default reads
+     * the whole discography in one page.
+     */
     suspend fun albums(
         id: Long,
         artistName: String,
-        limit: Int = 50,
+        limit: Int = 300,
     ): List<DeezerAlbum> =
         rows(getJson("/artist/$id/albums", "limit" to limit.toString())).mapNotNull { o ->
             DeezerAlbum(

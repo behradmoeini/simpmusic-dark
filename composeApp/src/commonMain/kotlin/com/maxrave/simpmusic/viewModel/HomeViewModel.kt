@@ -610,6 +610,7 @@ class HomeViewModel(
                 try {
                     _homeShelves.value = homeShelvesLoader.load()
                     refreshMixes()
+                    fillReleases()
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -617,6 +618,21 @@ class HomeViewModel(
                     homeShelvesJob = null
                 }
             }
+    }
+
+    /**
+     * The day's build can come back without releases (a lookup that failed at startup is cached for
+     * the day). The taste mixes already know their artists on Deezer, so ask again with those.
+     */
+    private suspend fun fillReleases() {
+        if (_homeShelves.value.newReleases.isNotEmpty()) return
+        val groups = engine.mixes()
+        val known = groups.filter { it.deezerId != 0L }.map { DeezerArtist(it.deezerId, it.name, it.picture) }
+        val names = groups.flatMap { listOf(it.name) + it.others }
+        val releases = homeShelvesLoader.releasesFor(known, names)
+        if (releases.isEmpty()) return
+        _homeShelves.value = _homeShelves.value.copy(newReleases = releases)
+        homeShelvesLoader.saveReleases(releases)
     }
 
     /** The mix cards are the listener's taste groups, one each, from the own recommender. */
