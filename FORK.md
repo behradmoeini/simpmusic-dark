@@ -284,7 +284,7 @@ turns a name into the id ListenBrainz needs, allows one request a second.
 
 Under the recommender's shelves, three more built from the local play history and Deezer's public
 API (no key; `recommendation/DeezerCatalog.kt`, `HomeShelvesLoader`), once a day, cached in
-DataStore (`home_shelves_cache`):
+DataStore (`home_shelves_cache_v2`):
 
 - **More like <artist>**: the top song of each artist related to one the listener plays.
 - **New releases for you**: releases of the last 120 days by the listener's top artists.

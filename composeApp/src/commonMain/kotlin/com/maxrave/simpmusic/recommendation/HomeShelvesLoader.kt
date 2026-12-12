@@ -98,11 +98,19 @@ class HomeShelvesLoader(
             SimilarMix
                 .artistPlays(base.mapNotNull { row -> songs[row.videoId]?.artistName?.firstOrNull()?.let { it to row.playCount } })
                 .take(TOP_ARTISTS)
+        // New releases look further than the mixes do: the few artists of this month often
+        // have nothing new, while one of the all-time favourites does.
+        val releaseArtists =
+            (topArtists + SimilarMix.artistPlays(allTime.mapNotNull { row -> songs[row.videoId]?.artistName?.firstOrNull()?.let { it to row.playCount } }))
+                .distinctBy { SimilarMix.key(it.channelId) }
+                .take(RELEASE_ARTISTS)
         val limit = Semaphore(PARALLEL)
-        val artists =
+        val found =
             coroutineScope {
-                topArtists.map { a -> async { limit.withPermit { guarded("artist ${a.channelId}") { DeezerCatalog.artist(a.channelId) } } } }.awaitAll()
-            }.filterNotNull().distinctBy { it.id }
+                releaseArtists.map { a -> async { limit.withPermit { guarded("artist ${a.channelId}") { DeezerCatalog.artist(a.channelId) } } } }.awaitAll()
+            }
+        val artists = found.take(topArtists.size).filterNotNull().distinctBy { it.id }
+        val forReleases = found.filterNotNull().distinctBy { it.id }
         if (artists.isEmpty()) return HomeShelves(day = today, albums = albums)
 
         val random = Random(today)
@@ -118,7 +126,7 @@ class HomeShelvesLoader(
                     }
                 }
             val releases =
-                artists.map { artist ->
+                forReleases.map { artist ->
                     async { limit.withPermit { guarded("albums ${artist.name}") { DeezerCatalog.albums(artist.id, artist.name) }.orEmpty() } }
                 }
             val moreLike =
@@ -157,9 +165,10 @@ class HomeShelvesLoader(
 
     private companion object {
         const val TAG = "HomeShelves"
-        const val CACHE_KEY = "home_shelves_cache"
+        const val CACHE_KEY = "home_shelves_cache_v2"
         const val HISTORY_ROWS = 400
         const val TOP_ARTISTS = 8
+        const val RELEASE_ARTISTS = 20
         const val MAX_MIXES = 6
         const val MORE_LIKE_POOL = 5
         const val MORE_LIKE_CARDS = 10
@@ -174,6 +183,8 @@ class HomeShelvesLoader(
 object HomeShelvesLogic {
     /** Releases older than this are not "new". */
     const val NEW_RELEASE_DAYS = 120L
+    const val LATEST_RELEASE_DAYS = 365L
+    const val MIN_RELEASES = 4
 
     /** Albums by total plays of their songs, most played first. YouTube Music album ids start with MPRE. */
     fun likedAlbums(
@@ -188,18 +199,24 @@ object HomeShelvesLogic {
             .take(max)
             .map { it.first }
 
-    /** Releases of the last [NEW_RELEASE_DAYS] days, newest first, one card per (artist, title). */
+    /**
+     * The newest releases, newest first, one card per (artist, title). Those of the last
+     * [NEW_RELEASE_DAYS] days when there are at least [MIN_RELEASES] of them, otherwise the
+     * newest of the last [LATEST_RELEASE_DAYS], so the shelf does not vanish in a quiet season.
+     */
     fun newReleases(
         albums: List<DeezerAlbum>,
         today: LocalDate,
         max: Int,
-    ): List<DeezerAlbum> =
-        albums
-            .mapNotNull { album ->
-                val date = runCatching { LocalDate.parse(album.releaseDate) }.getOrNull() ?: return@mapNotNull null
-                if (date.isAfter(today) || date.isBefore(today.minusDays(NEW_RELEASE_DAYS))) null else album to date
-            }.sortedByDescending { it.second }
-            .map { it.first }
-            .distinctBy { SimilarMix.trackKey(it.artist, it.title) }
-            .take(max)
+    ): List<DeezerAlbum> {
+        val dated =
+            albums
+                .mapNotNull { album ->
+                    val date = runCatching { LocalDate.parse(album.releaseDate) }.getOrNull() ?: return@mapNotNull null
+                    if (date.isAfter(today) || date.isBefore(today.minusDays(LATEST_RELEASE_DAYS))) null else album to date
+                }.sortedByDescending { it.second }
+                .distinctBy { SimilarMix.trackKey(it.first.artist, it.first.title) }
+        val recent = dated.filter { !it.second.isBefore(today.minusDays(NEW_RELEASE_DAYS)) }
+        return (if (recent.size >= MIN_RELEASES) recent else dated).take(max).map { it.first }
+    }
 }

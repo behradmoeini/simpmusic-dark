@@ -35,4 +35,20 @@ class HomeShelvesLogicTest {
             )
         assertEquals(listOf("First", "Second"), out.map { it.title })
     }
+
+    @Test
+    fun aQuietSeasonFallsBackToTheNewestOfTheYear() {
+        val today = LocalDate.of(2026, 11, 22)
+        val out =
+            HomeShelvesLogic.newReleases(
+                listOf(
+                    DeezerAlbum("Spring", "x", releaseDate = "2026-03-01"),
+                    DeezerAlbum("Winter", "y", releaseDate = "2026-01-10"),
+                    DeezerAlbum("Too old", "z", releaseDate = "2025-06-01"),
+                ),
+                today,
+                max = 10,
+            )
+        assertEquals(listOf("Spring", "Winter"), out.map { it.title })
+    }
 }
