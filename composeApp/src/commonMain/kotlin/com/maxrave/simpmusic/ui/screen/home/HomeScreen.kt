@@ -879,6 +879,19 @@ fun HomeScreen(
                                     Column(Modifier.padding(horizontal = 15.dp)) { ownShelves[index]() }
                                 }
                             }
+                            // The Persian chart (Spotify's Persian playlists) is the listener's own
+                            // pick, unlike YouTube's region charts, so the own Home keeps it.
+                            iranChart?.let { persian ->
+                                item(key = "own-iran-chart") {
+                                    Column(
+                                        Modifier
+                                            .padding(vertical = 10.dp)
+                                            .padding(horizontal = 15.dp),
+                                    ) {
+                                        IranChartData(chart = persian, navController = navController)
+                                    }
+                                }
+                            }
                         }
                         itemsIndexed(homeShelves, key = { _, item ->
                             item.hashCode().toString() + (mainHomeThumbnail ?: "nothumb")

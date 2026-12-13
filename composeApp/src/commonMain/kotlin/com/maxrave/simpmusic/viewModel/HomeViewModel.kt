@@ -241,6 +241,8 @@ class HomeViewModel(
                         regionCodeChart.value = chartKey
                         return@launch
                     }
+                    // The own Home shows the Persian chart whichever region is picked here.
+                    launch { loadIranChart() }
                     val chart = retryHome("chart") { homeRepository.getChartData(chartKey) }
                     // Fork: no YouTube podcast shows in the chart either.
                     _chart.value = chart.data?.copy(podcasts = null)
@@ -420,7 +422,6 @@ class HomeViewModel(
         }
         viewModelScope.launch {
             loadingChart.value = true
-            _iranChart.value = null
             homeRepository
                 .getChartData(
                     region,
