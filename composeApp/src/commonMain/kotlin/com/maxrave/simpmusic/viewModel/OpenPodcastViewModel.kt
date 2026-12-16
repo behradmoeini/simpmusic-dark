@@ -70,15 +70,21 @@ class OpenPodcastViewModel(
     val newEpisodes: StateFlow<List<EpisodeSuggestion>> = _newEpisodes
     private var forYouJob: Job? = null
     private var forYouFor: String? = null
+    private var forYouAt = 0L
 
     /**
-     * Builds the suggestions for the listener's shows as they are now. Called whenever the page is
-     * shown or the followed shows change; a build for the same shows is not started twice.
+     * Draws the suggestions afresh from the day's pool. Called whenever the page is shown or the
+     * followed shows change, so every visit shows a different mix; [force] also rebuilds the pool
+     * from new searches ("New picks"). A draw for the same shows within a minute is not repeated.
      */
     fun loadForYou(force: Boolean = false) {
         val key = subscriptions.value.joinToString("|") { it.feedUrl }
-        if (!force && forYouFor == key && (_forYou.value is OpenPodcastLoad.Ready || _forYou.value is OpenPodcastLoad.Loading)) return
+        val nowMs = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        if (!force && forYouFor == key && _forYou.value is OpenPodcastLoad.Loading) return
+        if (!force && forYouFor == key && _forYou.value is OpenPodcastLoad.Ready && nowMs - forYouAt < REDRAW_AFTER_MS) return
         forYouFor = key
+        forYouAt = nowMs
+        if (force) _forYou.value = OpenPodcastLoad.Loading
         forYouJob?.cancel()
         if (_forYou.value !is OpenPodcastLoad.Ready) _forYou.value = OpenPodcastLoad.Loading
         forYouJob =
@@ -95,7 +101,7 @@ class OpenPodcastViewModel(
                 }
                 _forYou.value =
                     try {
-                        OpenPodcastLoad.Ready(recommender.forYou(now, force))
+                        OpenPodcastLoad.Ready(recommender.forYou(now, refresh = force))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -173,5 +179,6 @@ class OpenPodcastViewModel(
 
     private companion object {
         const val TAG = "OpenPodcast"
+        const val REDRAW_AFTER_MS = 60_000L
     }
 }

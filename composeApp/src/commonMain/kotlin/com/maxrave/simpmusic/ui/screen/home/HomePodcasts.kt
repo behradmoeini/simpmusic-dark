@@ -12,6 +12,12 @@ import com.maxrave.simpmusic.ui.icon.Pause
 import com.maxrave.simpmusic.ui.icon.PlayArrow
 import com.maxrave.simpmusic.ui.icon.TrendingUp
 import simpmusic.composeapp.generated.resources.open_podcasts_because
+import simpmusic.composeapp.generated.resources.open_podcasts_because_ai
+import simpmusic.composeapp.generated.resources.open_podcasts_because_explore
+import simpmusic.composeapp.generated.resources.open_podcasts_because_topic
+import simpmusic.composeapp.generated.resources.open_podcasts_new_picks
+import com.maxrave.simpmusic.podcast.PodcastSource
+import com.maxrave.simpmusic.ui.icon.Refresh
 import simpmusic.composeapp.generated.resources.open_podcasts_episodes_for_you
 import simpmusic.composeapp.generated.resources.open_podcasts_for_you
 import simpmusic.composeapp.generated.resources.open_podcasts_for_you_hint
@@ -109,7 +115,8 @@ internal fun HomePodcastsView(
     var showTrending by rememberSaveable { mutableStateOf(false) }
 
     // Again whenever the followed shows change: they are what the suggestions are made from.
-    LaunchedEffect(subscriptions) { viewModel.loadForYou() }
+    // Keyed on Unit too, so every visit to the page draws a fresh mix from the day's pool.
+    LaunchedEffect(Unit, subscriptions) { viewModel.loadForYou() }
     LaunchedEffect(showTrending) { if (showTrending) viewModel.loadTrending() }
     PlatformBackHandler(enabled = showTrending && query.isBlank()) { showTrending = false }
 
@@ -233,7 +240,14 @@ internal fun HomePodcastsView(
 
         item {
             Spacer(Modifier.height(16.dp))
-            SectionTitle(stringResource(Res.string.open_podcasts_for_you))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { SectionTitle(stringResource(Res.string.open_podcasts_for_you)) }
+                if (subscriptions.isNotEmpty() && forYou !is OpenPodcastLoad.Loading) {
+                    IconButton(onClick = { viewModel.loadForYou(force = true) }, modifier = Modifier.padding(end = 4.dp)) {
+                        Icon(SimpIcons.Refresh, contentDescription = stringResource(Res.string.open_podcasts_new_picks), tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                }
+            }
         }
         when (val f = forYou) {
             is OpenPodcastLoad.Ready -> {
@@ -248,7 +262,7 @@ internal fun HomePodcastsView(
                             items(f.value.shows, key = { "f" + it.show.feedUrl }) { suggestion ->
                                 ShowCard(
                                     show = suggestion.show,
-                                    subtitle = stringResource(Res.string.open_podcasts_because, suggestion.becauseOf),
+                                    subtitle = reasonText(suggestion.source, suggestion.becauseOf),
                                     onClick = { navController.openPodcastShow(suggestion.show) },
                                 )
                             }
@@ -317,6 +331,19 @@ internal fun HomePodcastsView(
         item { EndOfPage() }
     }
 }
+
+/** Why a show or episode was picked, worded by the recommender that picked it. */
+@Composable
+private fun reasonText(
+    source: PodcastSource,
+    because: String,
+): String =
+    when (source) {
+        PodcastSource.LIKE -> stringResource(Res.string.open_podcasts_because, because)
+        PodcastSource.TOPIC -> stringResource(Res.string.open_podcasts_because_topic, because)
+        PodcastSource.AI -> stringResource(Res.string.open_podcasts_because_ai, because)
+        PodcastSource.EXPLORE -> stringResource(Res.string.open_podcasts_because_explore, because)
+    }
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -427,6 +454,15 @@ private fun SuggestedEpisodeRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (suggestion.becauseOf.isNotBlank()) {
+                Text(
+                    text = reasonText(suggestion.source, suggestion.becauseOf),
+                    style = typo().bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         IconButton(onClick = onPlay) {
             Icon(

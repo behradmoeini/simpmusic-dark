@@ -120,6 +120,59 @@ object OpenPodcastDirectory {
         return appleInfos(String(get("$APPLE_SEARCH?media=podcast&entity=podcast&limit=$limit&term=$q"), Charsets.UTF_8))
     }
 
+    /**
+     * Episodes whose title or notes match [term] in Apple's catalogue, each with its show. Apple
+     * answers with the episode's own audio file and guid, so nothing else needs fetching to play it.
+     */
+    suspend fun appleEpisodes(
+        term: String,
+        limit: Int = 25,
+    ): List<Pair<PodcastInfo, OpenPodcastEpisode>> {
+        val q = URLEncoder.encode(term.trim(), "UTF-8")
+        return appleEpisodeResults(String(get("$APPLE_SEARCH?media=podcast&entity=podcastEpisode&limit=$limit&term=$q"), Charsets.UTF_8))
+    }
+
+    internal fun appleEpisodeResults(body: String): List<Pair<PodcastInfo, OpenPodcastEpisode>> {
+        val results = json.parseToJsonElement(body).jsonObject["results"] as? JsonArray ?: return emptyList()
+        return results.mapNotNull { element ->
+            val o = element as? JsonObject ?: return@mapNotNull null
+            val feed = o.str("feedUrl")?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val audio = o.str("episodeUrl")?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val title = o.str("trackName") ?: return@mapNotNull null
+            // Episode results carry their genres as objects, not as two parallel lists.
+            val genres =
+                (o["genres"] as? JsonArray).orEmpty().mapNotNull { g ->
+                    val go = g as? JsonObject ?: return@mapNotNull null
+                    val name = go.str("name")?.takeIf { it != "Podcasts" } ?: return@mapNotNull null
+                    name to go.str("id").orEmpty()
+                }
+            val art = o.str("artworkUrl600") ?: o.str("artworkUrl160") ?: o.str("artworkUrl60")
+            val released = o.str("releaseDate")?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+            val show =
+                OpenPodcastShow(
+                    feedUrl = feed,
+                    title = o.str("collectionName") ?: return@mapNotNull null,
+                    author = o.str("artistName").orEmpty(),
+                    imageUrl = art,
+                )
+            PodcastInfo(
+                show = show,
+                genres = genres.map { it.first },
+                genreIds = genres.map { it.second },
+                appleId = o.str("collectionId").orEmpty(),
+            ) to
+                OpenPodcastEpisode(
+                    id = o.str("episodeGuid") ?: audio,
+                    title = title,
+                    audioUrl = audio,
+                    pubDateMillis = released,
+                    durationSeconds = (o["trackTimeMillis"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()?.let { it / 1000 },
+                    description = null,
+                    imageUrl = art,
+                )
+        }
+    }
+
     /** Apple's most listened shows of one genre (its numeric id), best first. */
     suspend fun appleGenreChart(
         genreId: String,

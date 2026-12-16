@@ -9,26 +9,36 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlin.math.pow
+import kotlin.random.Random
 
 /*
  * "For you" on the Podcasts page: shows and episodes picked from what the listener follows and
  * plays, the way a music service suggests songs.
  *
- * The listener's shows are looked up in Apple's podcast catalogue (keyless) for their genres.
- * Candidates are other shows of those genres: for Persian shows, catalogue searches for the words
- * such shows carry in their names; for the rest, Apple's chart of each genre. PodcastTaste ranks
- * them. The newest episode of each of the best few becomes an episode to try. Built once a day
- * and whenever the listener's shows change, and kept in DataStore.
+ * Once a day (and whenever the listener's shows change, or they ask for new picks) a pool of
+ * candidates is gathered from four sources, all run against Apple's keyless podcast catalogue:
+ *  - LIKE: shows of the same genres and language as the listener's own (PodcastTaste ranks them);
+ *    which genre searches and charts are asked rotates from day to day;
+ *  - TOPIC: episodes about the words that recur in what the listener has played (PodcastSignals);
+ *  - AI: searches the AI provider in Settings proposes from the listener's shows (PodcastAi);
+ *  - EXPLORE: a couple of genres the listener has not been listening to.
+ * Every open of the page then draws its rows from that pool afresh (PodcastSignals.pickShows), and
+ * whatever was shown and left alone counts for a little less next time. So the rows change from
+ * one open to the next, and the pool itself from one day to the next.
  *
- * Apple publishes no "listeners also follow" data to outside apps, so this is closeness of kind,
- * not of audience.
+ * Apple publishes no "listeners also follow" data to outside apps, so LIKE is closeness of kind,
+ * not of audience; TOPIC and AI are what reach past it.
  */
 
 /** One play of an episode, newest first in the stored list. */
@@ -73,15 +83,23 @@ class OpenPodcastHistory(
 data class EpisodeSuggestion(
     val show: OpenPodcastShow,
     val episode: OpenPodcastEpisode,
-    /** Title of the listener's own show that led here; empty for a show they follow. */
+    /** What led here: the listener's show, the topic or search, or the genre explored; empty for a followed show. */
     val becauseOf: String = "",
+    val source: PodcastSource = PodcastSource.LIKE,
 )
 
-@Serializable
+/** The rows of one open of the page. */
 data class PodcastForYou(
     val shows: List<PodcastSuggestion> = emptyList(),
     val episodes: List<EpisodeSuggestion> = emptyList(),
-    /** The day and the listener's shows this was built for. */
+)
+
+/** The day's candidates, kept in DataStore so each open draws without asking the network. */
+@Serializable
+data class PodcastPool(
+    val shows: List<PoolShow> = emptyList(),
+    val episodes: List<PoolEpisode> = emptyList(),
+    /** The day and the listener's shows this was gathered for. */
     val day: Long = 0,
     val signature: String = "",
 )
@@ -92,14 +110,17 @@ class PodcastRecommender(
     private val json = Json { ignoreUnknownKeys = true }
     private val history = OpenPodcastHistory(dataStoreManager)
     private val subscriptions = OpenPodcastSubscriptions(dataStoreManager)
+    private val ai = PodcastAi(dataStoreManager)
+    private val seedCacheLock = Mutex()
 
     /**
-     * Suggestions for the listener's shows as they are now: the stored ones when they were built
-     * today for the same shows, fresh ones otherwise. Empty when the listener has no shows yet.
+     * Rows for one open of the page, drawn from the day's pool. The pool is gathered again when it
+     * is from another day, the listener's shows changed, or [refresh] asks for new picks. Empty
+     * when the listener has no shows yet.
      */
     suspend fun forYou(
         now: Long,
-        force: Boolean = false,
+        refresh: Boolean = false,
     ): PodcastForYou {
         val followed = subscriptions.shows.first()
         val plays = history.plays.first()
@@ -107,13 +128,21 @@ class PodcastRecommender(
         if (seeds.isEmpty()) return PodcastForYou()
         val signature = seeds.map { it.first.feedUrl }.sorted().joinToString("|").hashCode().toString()
         val day = now / DAY
-        if (!force) {
-            val stored = dataStoreManager.getString(CACHE_KEY).first()?.let { runCatching { json.decodeFromString(PodcastForYou.serializer(), it) }.getOrNull() }
-            if (stored != null && stored.day == day && stored.signature == signature && stored.shows.isNotEmpty()) return stored
-        }
-        val built = build(seeds, followed.map { it.feedUrl }.toSet(), now).copy(day = day, signature = signature)
-        if (built.shows.isNotEmpty()) dataStoreManager.putString(CACHE_KEY, json.encodeToString(PodcastForYou.serializer(), built))
-        return built
+        val stored = if (refresh) null else readPool()?.takeIf { it.day == day && it.signature == signature && it.shows.isNotEmpty() }
+        val pool =
+            stored
+                ?: gather(seeds, followed.map { it.feedUrl }.toSet(), plays, now, refreshCount = if (refresh) nextRefresh() else 0)
+                    .copy(day = day, signature = signature)
+                    .also { if (it.shows.isNotEmpty()) dataStoreManager.putString(POOL_KEY, json.encodeToString(PodcastPool.serializer(), it)) }
+        val seen = readSeen(now)
+        // Followed shows leave the pool at once, without waiting for tomorrow's gathering.
+        val followedFeeds = followed.map { it.feedUrl }.toSet()
+        val random = Random(now)
+        val shows = PodcastSignals.pickShows(pool.shows.filter { it.suggestion.show.feedUrl !in followedFeeds }, seen, now, random)
+        val episodes = PodcastSignals.pickEpisodes(pool.episodes, seen, plays.map { it.episodeId }.toSet(), now, random)
+        remember(seen, shows.map { it.show.feedUrl } + episodes.map { it.episode.id }, now)
+        Logger.i(TAG, "Drawn ${shows.size} shows, ${episodes.size} episodes from ${pool.shows.size} / ${pool.episodes.size}")
+        return PodcastForYou(shows, episodes)
     }
 
     /** The newest episode of each followed show, published in the last month, newest first. */
@@ -145,23 +174,34 @@ class PodcastRecommender(
             .map { shows.getValue(it.key) to it.value.coerceAtMost(4.0) }
     }
 
-    private suspend fun build(
+    private suspend fun gather(
         seedShows: List<Pair<OpenPodcastShow, Double>>,
         followedFeeds: Set<String>,
+        plays: List<PodcastPlay>,
         now: Long,
-    ): PodcastForYou =
+        refreshCount: Int,
+    ): PodcastPool =
         coroutineScope {
-            val gate = Semaphore(4)
+            // Apple allows about twenty catalogue calls a minute, so one gathering stays near that
+            // and runs two at a time.
+            val gate = Semaphore(2)
+            // Today's draws: the same all day, other ones tomorrow or after "new picks".
+            val random = Random(now / DAY * 31 + refreshCount)
             val seeds =
                 seedShows
-                    .map { (show, weight) ->
-                        async { gate.withPermit { attempt("seed ${show.title}") { OpenPodcastDirectory.appleInfo(show) } }?.let { PodcastSeed(it.copy(show = show), weight) } }
-                    }.awaitAll()
+                    .map { (show, weight) -> async { seedInfo(show, gate, now)?.let { PodcastSeed(it.copy(show = show), weight) } } }
+                    .awaitAll()
                     .filterNotNull()
             if (seeds.isEmpty()) {
                 Logger.w(TAG, "None of ${seedShows.size} shows was found in the catalogue")
-                return@coroutineScope PodcastForYou()
+                return@coroutineScope PodcastPool()
             }
+            val listenerGenres = seeds.flatMap { it.info.genres }.toSet()
+            val persianListener = seeds.any { PodcastTaste.isPersian(it.info.show) }
+            val known = followedFeeds + seeds.map { it.info.show.feedUrl }
+            val playedEpisodes = plays.map { it.episodeId }.toSet()
+
+            // LIKE: a rotating few of the genre searches and charts the listener's shows point to.
             val persianTerms = LinkedHashSet<String>()
             val chartIds = LinkedHashSet<String>()
             for (seed in seeds) {
@@ -171,17 +211,173 @@ class PodcastRecommender(
                     chartIds += seed.info.genreIds.take(3).filter { it.isNotBlank() }
                 }
             }
-            val searches =
-                persianTerms.take(MAX_TERMS).map { term -> async { gate.withPermit { attempt("search $term") { OpenPodcastDirectory.appleCatalog(term, 50) } } } } +
-                    // The widest net over Persian shows: whatever the genre words above miss.
-                    (if (persianTerms.isNotEmpty()) listOf(async { gate.withPermit { attempt("search wide") { OpenPodcastDirectory.appleCatalog("پادکست فارسی", 200) } } }) else emptyList()) +
-                    chartIds.take(MAX_CHARTS).map { id -> async { gate.withPermit { attempt("chart $id") { OpenPodcastDirectory.appleGenreChart(id) } } } }
-            val candidates = searches.awaitAll().filterNotNull().flatten()
-            val shows = PodcastTaste.rank(seeds, candidates, followedFeeds, now)
-            val episodes = newestEpisodes(shows.take(EPISODE_SHOWS).map { it.show to it.becauseOf }, now, TRY_WITHIN_DAYS)
-            Logger.i(TAG, "For you: ${seeds.size} seeds, ${candidates.size} candidates, ${shows.size} shows, ${episodes.size} episodes")
-            PodcastForYou(shows, episodes)
+            val likeCalls =
+                persianTerms.shuffled(random).take(LIKE_TERMS).map { term -> async { gate.withPermit { attempt("search $term") { OpenPodcastDirectory.appleCatalog(term, 50) } } } } +
+                    chartIds.shuffled(random).take(LIKE_CHARTS).map { id -> async { gate.withPermit { attempt("chart $id") { OpenPodcastDirectory.appleGenreChart(id) } } } }
+
+            // TOPIC: words from the played episodes, drawn by weight so the same few do not win every day.
+            val topicTerms = PodcastSignals.drawWeighted(PodcastSignals.topics(plays, now), TOPIC_TERMS, random)
+            val topicCalls = topicTerms.map { term -> term to async { gate.withPermit { attempt("episodes $term") { OpenPodcastDirectory.appleEpisodes(term) } } } }
+
+            // EXPLORE: genres beside the listener's, never theirs.
+            val exploreGenres = EXPLORE_GENRES.filter { it.first !in listenerGenres }.shuffled(random).take(EXPLORE_COUNT)
+            val exploreCalls =
+                exploreGenres.map { (name, id) ->
+                    name to
+                        async {
+                            gate.withPermit {
+                                attempt("explore $name") {
+                                    val term = PodcastTaste.persianTerms(name).firstOrNull()
+                                    if (persianListener && term != null) OpenPodcastDirectory.appleCatalog(term, 30) else OpenPodcastDirectory.appleGenreChart(id, 30)
+                                }
+                            }
+                        }
+                }
+
+            // AI: searches proposed from the listener's shows, once a day.
+            val aiTerms = aiSearches(seeds, plays, now, refreshCount)
+            val aiCalls = aiTerms.map { term -> term to async { gate.withPermit { attempt("ai $term") { OpenPodcastDirectory.appleEpisodes(term, 20) } } } }
+
+            val shows = HashMap<String, PoolShow>()
+
+            fun offer(
+                info: PodcastInfo,
+                score: Double,
+                source: PodcastSource,
+                because: String,
+            ) {
+                val feed = info.show.feedUrl
+                if (feed in known || score <= 0.0) return
+                val entry = PoolShow(PodcastSuggestion(info.show, because, info.genres, source), score, source, info.latestEpisodeMillis)
+                val current = shows[feed]
+                // Put forward by more than one source: stronger, and named after the stronger one.
+                shows[feed] = if (current == null) entry else (if (score > current.score) entry else current).copy(score = current.score + score)
+            }
+            val episodes = ArrayList<PoolEpisode>()
+
+            fun offerEpisode(
+                info: PodcastInfo,
+                episode: OpenPodcastEpisode,
+                score: Double,
+                source: PodcastSource,
+                because: String,
+            ) {
+                if (episode.id in playedEpisodes || info.show.feedUrl in followedFeeds) return
+                episodes += PoolEpisode(EpisodeSuggestion(info.show, episode, because, source), score, source)
+            }
+
+            val likeCandidates = likeCalls.awaitAll().filterNotNull().flatten()
+            val likeByFeed = likeCandidates.associateBy { it.show.feedUrl }
+            PodcastTaste.rank(seeds, likeCandidates, followedFeeds, now, limit = 60, perSeed = 20).forEachIndexed { rank, s ->
+                val info = likeByFeed[s.show.feedUrl] ?: PodcastInfo(s.show, s.genres)
+                offer(info, rankScore(rank) * WEIGHT_LIKE * PodcastTaste.liveliness(info, now), PodcastSource.LIKE, s.becauseOf)
+            }
+            for ((term, call) in topicCalls) {
+                call.await().orEmpty().forEachIndexed { rank, (info, episode) ->
+                    val score = rankScore(rank) * WEIGHT_TOPIC
+                    offer(info, score * 0.6, PodcastSource.TOPIC, term)
+                    offerEpisode(info, episode, score, PodcastSource.TOPIC, term)
+                }
+            }
+            for ((term, call) in aiCalls) {
+                call.await().orEmpty().forEachIndexed { rank, (info, episode) ->
+                    val score = rankScore(rank) * WEIGHT_AI
+                    offer(info, score * 0.6, PodcastSource.AI, term)
+                    offerEpisode(info, episode, score, PodcastSource.AI, term)
+                }
+            }
+            for ((name, call) in exploreCalls) {
+                call.await().orEmpty()
+                    .filter { !persianListener || PodcastTaste.isPersian(it.show) }
+                    .forEachIndexed { rank, info -> offer(info, rankScore(rank) * WEIGHT_EXPLORE * PodcastTaste.liveliness(info, now), PodcastSource.EXPLORE, name) }
+            }
+
+            // The newest episode of the strongest shows, so a show suggested by kind alone has an episode to try too.
+            val strongest = shows.values.sortedByDescending { it.score }.take(EPISODE_SHOWS)
+            newestEpisodes(strongest.map { it.suggestion.show to it.suggestion.becauseOf }, now, TRY_WITHIN_DAYS).forEach { e ->
+                val from = shows[e.show.feedUrl] ?: return@forEach
+                offerEpisode(PodcastInfo(e.show), e.episode, from.score * 0.8, from.source, e.becauseOf)
+            }
+            val pool =
+                PodcastPool(
+                    shows = shows.values.sortedByDescending { it.score }.take(MAX_POOL_SHOWS),
+                    episodes = episodes.distinctBy { it.suggestion.episode.id }.sortedByDescending { it.score }.take(MAX_POOL_EPISODES),
+                )
+            Logger.i(
+                TAG,
+                "Pool: ${seeds.size} seeds, ${likeCandidates.size} like, ${topicTerms.size} topics, ${aiTerms.size} ai, " +
+                    "${exploreGenres.size} explore -> ${pool.shows.size} shows, ${pool.episodes.size} episodes",
+            )
+            pool
         }
+
+    /** 1 for the first result of a search or chart, falling off with rank. */
+    private fun rankScore(rank: Int): Double = 1.0 / (1.0 + rank * 0.12)
+
+    /** A seed's catalogue entry, kept for a week so a gathering does not spend calls on it. */
+    private suspend fun seedInfo(
+        show: OpenPodcastShow,
+        gate: Semaphore,
+        now: Long,
+    ): PodcastInfo? {
+        val cached = readSeedCache()[show.feedUrl]
+        if (cached != null && now - cached.at < 7 * DAY) return cached.info
+        val info = gate.withPermit { attempt("seed ${show.title}") { OpenPodcastDirectory.appleInfo(show) } } ?: return cached?.info
+        seedCacheLock.withLock {
+            val next = readSeedCache() + (show.feedUrl to SeedEntry(info, now))
+            val kept = next.entries.sortedByDescending { it.value.at }.take(MAX_SEED_CACHE).associate { it.key to it.value }
+            dataStoreManager.putString(SEED_KEY, json.encodeToString(SEED_MAP, kept))
+        }
+        return info
+    }
+
+    private suspend fun readSeedCache(): Map<String, SeedEntry> =
+        dataStoreManager.getString(SEED_KEY).first()?.let { runCatching { json.decodeFromString(SEED_MAP, it) }.getOrNull() } ?: emptyMap()
+
+    /** Today's AI searches: asked once a day (and again after "new picks"), kept in DataStore. */
+    private suspend fun aiSearches(
+        seeds: List<PodcastSeed>,
+        plays: List<PodcastPlay>,
+        now: Long,
+        refreshCount: Int,
+    ): List<String> {
+        val day = now / DAY
+        val stored = dataStoreManager.getString(AI_KEY).first()?.let { runCatching { json.decodeFromString(AiTerms.serializer(), it) }.getOrNull() }
+        if (stored != null && stored.day == day && stored.refresh == refreshCount) return stored.terms.take(AI_TERMS)
+        val terms = ai.searches(seeds.map { it.info }, plays.map { it.episodeTitle }.distinct())
+        if (terms.isNotEmpty()) dataStoreManager.putString(AI_KEY, json.encodeToString(AiTerms.serializer(), AiTerms(day, refreshCount, terms)))
+        return terms.take(AI_TERMS)
+    }
+
+    /** "New picks" pressed: each press gathers with other draws. */
+    private suspend fun nextRefresh(): Int {
+        val n = (dataStoreManager.getString(REFRESH_KEY).first()?.toIntOrNull() ?: 0) + 1
+        dataStoreManager.putString(REFRESH_KEY, n.toString())
+        return n
+    }
+
+    private suspend fun readPool(): PodcastPool? =
+        dataStoreManager.getString(POOL_KEY).first()?.let { runCatching { json.decodeFromString(PodcastPool.serializer(), it) }.getOrNull() }
+
+    private suspend fun readSeen(now: Long): Map<String, PodcastImpression> =
+        dataStoreManager
+            .getString(SEEN_KEY)
+            .first()
+            ?.let { runCatching { json.decodeFromString(SEEN_MAP, it) }.getOrNull() }
+            ?.filterValues { now - it.lastShown < 30 * DAY }
+            ?: emptyMap()
+
+    /** Counts this open's rows as shown once more. */
+    private suspend fun remember(
+        seen: Map<String, PodcastImpression>,
+        keys: List<String>,
+        now: Long,
+    ) {
+        val next = HashMap(seen)
+        for (key in keys) next[key] = PodcastImpression((next[key]?.count ?: 0) + 1, now)
+        val kept = next.entries.sortedByDescending { it.value.lastShown }.take(MAX_SEEN).associate { it.key to it.value }
+        dataStoreManager.putString(SEEN_KEY, json.encodeToString(SEEN_MAP, kept))
+    }
 
     /** Each show's newest episode when it is no older than [withinDays], in the order of [shows]. */
     private suspend fun newestEpisodes(
@@ -219,17 +415,72 @@ class PodcastRecommender(
             null
         }
 
+    @Serializable
+    private data class SeedEntry(
+        val info: PodcastInfo,
+        val at: Long,
+    )
+
+    @Serializable
+    private data class AiTerms(
+        val day: Long,
+        val refresh: Int,
+        val terms: List<String>,
+    )
+
     private companion object {
         const val TAG = "PodcastRec"
-        const val CACHE_KEY = "podcast_for_you_cache"
+        const val POOL_KEY = "podcast_for_you_pool"
+        const val SEEN_KEY = "podcast_seen"
+        const val SEED_KEY = "podcast_seed_info"
+        const val AI_KEY = "podcast_ai_searches"
+        const val REFRESH_KEY = "podcast_refresh_count"
         const val DAY = 86_400_000L
         const val MAX_SEEDS = 6
-        const val MAX_TERMS = 8
-        const val MAX_CHARTS = 5
-        const val EPISODE_SHOWS = 10
+        const val LIKE_TERMS = 4
+        const val LIKE_CHARTS = 3
+        const val TOPIC_TERMS = 4
+        const val AI_TERMS = 5
+        const val EXPLORE_COUNT = 2
+        const val EPISODE_SHOWS = 8
+        const val MAX_POOL_SHOWS = 120
+        const val MAX_POOL_EPISODES = 80
+        const val MAX_SEEN = 600
+        const val MAX_SEED_CACHE = 40
         const val MAX_FOLLOWED_FEEDS = 15
         const val NEW_WITHIN_DAYS = 30L
         const val TRY_WITHIN_DAYS = 90L
         const val FEED_TIMEOUT_MS = 20_000L
+        const val WEIGHT_LIKE = 1.0
+        const val WEIGHT_TOPIC = 1.1
+        const val WEIGHT_AI = 1.0
+        const val WEIGHT_EXPLORE = 0.45
+        val SEEN_MAP = MapSerializer(String.serializer(), PodcastImpression.serializer())
+        val SEED_MAP = MapSerializer(String.serializer(), SeedEntry.serializer())
+
+        // Apple's genres with their ids, for EXPLORE.
+        val EXPLORE_GENRES =
+            listOf(
+                "History" to "1487",
+                "Science" to "1533",
+                "Philosophy" to "1443",
+                "Books" to "1482",
+                "Documentary" to "1543",
+                "Fiction" to "1483",
+                "Comedy" to "1303",
+                "Technology" to "1318",
+                "Business" to "1321",
+                "Self-Improvement" to "1500",
+                "Mental Health" to "1517",
+                "Society & Culture" to "1324",
+                "Arts" to "1301",
+                "Music" to "1310",
+                "Places & Travel" to "1320",
+                "True Crime" to "1488",
+                "Film History" to "1564",
+                "Sports" to "1545",
+                "Relationships" to "1544",
+                "Politics" to "1527",
+            )
     }
 }

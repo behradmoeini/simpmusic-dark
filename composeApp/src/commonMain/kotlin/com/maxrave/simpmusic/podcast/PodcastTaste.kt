@@ -33,9 +33,10 @@ data class PodcastSeed(
 @Serializable
 data class PodcastSuggestion(
     val show: OpenPodcastShow,
-    /** Title of the listener's own show this one is closest to. */
+    /** What led here: the listener's show it is closest to, a topic or search, or a genre explored. */
     val becauseOf: String,
     val genres: List<String> = emptyList(),
+    val source: PodcastSource = PodcastSource.LIKE,
 )
 
 object PodcastTaste {

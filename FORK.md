@@ -381,3 +381,23 @@ It has to run locally: googlevideo URLs are tied to the IP that resolved them. U
 and mpv. CI builds `:mcpServer:distZip` and attaches `simpmusic-mcp.zip` to the `latest` release.
 Setup and tools: `mcpServer/README.md`.
 
+#### Four sources, a fresh draw on every open (2026-12-16)
+
+The list used to be the same for weeks: one fixed pipeline, one fixed sort, a daily cache, and no
+memory of what had already been shown. Now `PodcastRecommender` gathers a daily pool
+(`podcast_for_you_pool`) from four sources, each naming itself under its cards:
+
+- **LIKE**: the genre match above, but only a rotating few of the searches and charts each day.
+- **TOPIC**: words and two-word phrases from the titles of played episodes (`PodcastSignals.topics`:
+  recency-weighted, show names and stopwords dropped, a theme heard in one show only halved), run
+  as Apple episode searches (`OpenPodcastDirectory.appleEpisodes`, `entity=podcastEpisode`).
+- **AI**: the provider in Settings › AI (`PodcastAi`, one OpenAI-style `/chat/completions` POST,
+  once a day) proposes searches, two thirds close to the taste and a third beside it; they are run
+  against the catalogue, so it cannot invent a show. Nothing is sent without a key.
+- **EXPLORE**: two genres the listener does not listen to, at a low weight.
+
+Every open of the page draws from the pool again (`PodcastSignals.pickShows`/`pickEpisodes`:
+Gumbel-top-k by score, at most half the row from one source, four per reason, two episodes per
+show, newer episodes ahead). What was shown is counted in `podcast_seen` and loses ×0.6 per recent
+showing (10-day half-life, never below 0.05), so whatever was left alone sinks. The refresh button
+beside "Podcasts for you" gathers a new pool with other draws (`podcast_refresh_count`).
