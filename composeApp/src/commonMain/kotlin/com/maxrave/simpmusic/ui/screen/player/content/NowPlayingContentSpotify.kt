@@ -1486,12 +1486,11 @@ fun NowPlayingContentSpotify(
                         Spacer(modifier = Modifier.height(10.dp))
                         AnimatedVisibility(visible = state.screenData.songInfoData != null || state.screenData.spotifyArtist != null) {
                             // Spotify's credit for the song when it has one: YouTube's uploader channel can be
-                            // a different artist with the same name. Tapping then opens their Spotify profile.
+                            // a different artist with the same name. Tapping opens that artist's page in the app.
                             val spotifyArtist = state.screenData.spotifyArtist
-                            val artistUriHandler = LocalUriHandler.current
                             ElevatedCard(
                                 onClick = {
-                                    spotifyArtist?.let { artistUriHandler.openUri(it.profileUrl) } ?: actions.onNavigateToArtist()
+                                    actions.onNavigateToArtist()
                                 },
                                 shape = RoundedCornerShape(8.dp),
                                 colors =

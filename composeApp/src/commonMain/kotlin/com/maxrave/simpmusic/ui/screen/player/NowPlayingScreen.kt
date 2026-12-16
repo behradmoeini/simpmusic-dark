@@ -114,6 +114,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import com.maxrave.domain.utils.Resource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.abs
@@ -183,6 +185,7 @@ fun NowPlayingScreenContent(
     onDismiss: () -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val artistSearchRepository: com.maxrave.domain.repository.SearchRepository = koinInject()
 
     // ViewModel State
     val controllerState by sharedViewModel.controllerState.collectAsStateWithLifecycle()
@@ -685,16 +688,26 @@ fun NowPlayingScreenContent(
             },
             onNavigateToArtist = {
                 val song = sharedViewModel.nowPlayingState.value?.songEntity
-                (
+                val fallback =
                     song?.artistId?.firstOrNull()?.takeIf { it.isNotEmpty() }
                         ?: screenDataState.songInfoData?.authorId
-                )?.let { channelId ->
-                    onDismiss()
-                    navController.navigate(
-                        ArtistDestination(
-                            channelId = channelId,
-                        ),
-                    )
+                // The card names Spotify's credit when there is one, and YouTube's uploader can be
+                // another artist with the same name: open the in-app page of the credited artist,
+                // found by name in YouTube Music, and never leave the app for Spotify.
+                val credited = screenDataState.spotifyArtist?.name
+                coroutineScope.launch {
+                    val channelId =
+                        credited?.let { name ->
+                            val found =
+                                (artistSearchRepository.getSearchDataArtist(name).first() as? Resource.Success)
+                                    ?.data
+                                    .orEmpty()
+                            (found.firstOrNull { it.artist.equals(name, ignoreCase = true) } ?: found.firstOrNull())?.browseId
+                        } ?: fallback
+                    if (channelId != null) {
+                        onDismiss()
+                        navController.navigate(ArtistDestination(channelId = channelId))
+                    }
                 }
             },
             onOpenListenTogether = {

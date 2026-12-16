@@ -879,19 +879,6 @@ fun HomeScreen(
                                     Column(Modifier.padding(horizontal = 15.dp)) { ownShelves[index]() }
                                 }
                             }
-                            // The Persian chart (Spotify's Persian playlists) is the listener's own
-                            // pick, unlike YouTube's region charts, so the own Home keeps it.
-                            iranChart?.let { persian ->
-                                item(key = "own-iran-chart") {
-                                    Column(
-                                        Modifier
-                                            .padding(vertical = 10.dp)
-                                            .padding(horizontal = 15.dp),
-                                    ) {
-                                        IranChartData(chart = persian, navController = navController)
-                                    }
-                                }
-                            }
                         }
                         itemsIndexed(homeShelves, key = { _, item ->
                             item.hashCode().toString() + (mainHomeThumbnail ?: "nothumb")
@@ -1158,11 +1145,21 @@ fun HomeScreen(
                                                     )
                                                 }
                                             } else {
-                                                chart?.let {
-                                                    ChartData(
-                                                        chart = it,
-                                                        navController = navController,
-                                                    )
+                                                Column {
+                                                    // The Persian chart always leads the charts, whichever
+                                                    // country is picked for YouTube's chart under it.
+                                                    iranChart?.let {
+                                                        IranChartData(
+                                                            chart = it,
+                                                            navController = navController,
+                                                        )
+                                                    }
+                                                    chart?.let {
+                                                        ChartData(
+                                                            chart = it,
+                                                            navController = navController,
+                                                        )
+                                                    }
                                                 }
                                             }
                                         } else {
