@@ -126,8 +126,6 @@ import com.maxrave.simpmusic.expect.ui.fileSaverResult
 import com.maxrave.simpmusic.expect.ui.isLoginSyncHost
 import com.maxrave.simpmusic.expect.ui.isLyricsBlurSupported
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
-import com.maxrave.simpmusic.utils.chartCountryNames
-import com.maxrave.simpmusic.utils.toChartCountrySet
 import com.maxrave.simpmusic.expect.ui.isWallpaperDynamicColorSupported
 import com.maxrave.simpmusic.expect.ui.openEqResult
 import com.maxrave.simpmusic.expect.ui.rememberLocalNetworkPermission
@@ -378,8 +376,6 @@ import simpmusic.composeapp.generated.resources.login_sync_desktop_description
 import simpmusic.composeapp.generated.resources.login_sync_desktop_title
 import simpmusic.composeapp.generated.resources.login_sync_tv_description
 import simpmusic.composeapp.generated.resources.login_sync_tv_title
-import simpmusic.composeapp.generated.resources.library_chart_countries
-import simpmusic.composeapp.generated.resources.library_chart_countries_all
 import simpmusic.composeapp.generated.resources.login_sync_section
 import simpmusic.composeapp.generated.resources.lrclib
 import simpmusic.composeapp.generated.resources.lyrics
@@ -1166,35 +1162,6 @@ fun SettingScreen(
             }
             item(key = "content") {
                 SettingGroup(title = stringResource(Res.string.content)) {
-                    val chartCountriesStored by viewModel.getLibraryChartCountries().collectAsStateWithLifecycle(null)
-                    val chartCountrySelected = chartCountriesStored.toChartCountrySet()
-                    SettingItem(
-                        title = stringResource(Res.string.library_chart_countries),
-                        subtitle =
-                            if (chartCountrySelected.isEmpty()) {
-                                stringResource(Res.string.library_chart_countries_all)
-                            } else {
-                                chartCountrySelected.joinToString(", ")
-                            },
-                        onClick = {
-                            viewModel.setAlertData(
-                                SettingAlertState(
-                                    title = runBlocking { getString(Res.string.library_chart_countries) },
-                                    multipleSelect =
-                                        SettingAlertState.SelectData(
-                                            listSelect = chartCountryNames().map { (it in chartCountrySelected) to it },
-                                        ),
-                                    confirm =
-                                        runBlocking { getString(Res.string.save) } to { state ->
-                                            viewModel.setLibraryChartCountries(
-                                                state.multipleSelect?.getListSelected().orEmpty().toSet(),
-                                            )
-                                        },
-                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                ),
-                            )
-                        },
-                    )
                     SettingItem(
                         title = stringResource(Res.string.youtube_account),
                         subtitle = stringResource(Res.string.manage_your_youtube_accounts),

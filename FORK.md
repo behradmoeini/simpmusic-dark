@@ -302,18 +302,12 @@ else the first result.
   recommender shelf when it loads, and on a TV the song the remote rests on for half a second. A
   resolved stream is stored for its lifetime (about six hours) and the player uses it.
 
-## Library charts: countries and Persian
+## Library charts: your playlists only
 
-Your library shows the SimpMusic chart playlists (one "Trending Weekly" per country, from the chart
-server). Two changes on top:
+Since 2026-12-20 Your library shows no SimpMusic chart playlists ("Trending Weekly" per country,
+from the chart server), and Settings has no "Library charts" country picker. The cards there are
+only the playlists of the daily snapshot below.
 
-- **Settings → Content → Library charts** picks which countries show. Empty means all. The choice is
-  stored in DataStore key `library_chart_countries` and filtered client-side
-  (`utils/LibraryCharts.kt`).
-- **Trending Weekly - Persian** is built on the phone: `PlaylistRepositoryImpl.persianTrendingChart()`
-  runs YouTube Music's playlist search for "Persian trending songs" and uses the top result. It still
-  shows when the chart server is down. It is not verified against live results from the build
-  environment, which can only reach GitHub.
 - **The playlist cards and the Iran chart** come from `data/spotify_playlists.json`, which the
   "Spotify playlists (daily)" workflow rewrites with `scripts/spotify_playlists.py`. Since
   2026-12-20 its sources are four Spotify playlists (Today's Top Hits, Top 50 Global, Rock Classics,

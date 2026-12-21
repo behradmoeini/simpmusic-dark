@@ -31,10 +31,6 @@ import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullNameResource
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.chart.PersianTrendingChart
-import com.maxrave.simpmusic.utils.LIBRARY_CHART_COUNTRIES_KEY
-import com.maxrave.simpmusic.utils.filterByCountries
-import com.maxrave.simpmusic.utils.withFlags
-import com.maxrave.simpmusic.utils.toChartCountrySet
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -406,25 +402,14 @@ class LibraryViewModel(
 
     private val persianChart: PersianTrendingChart by inject()
 
+    /**
+     * The playlist cards in Your library: only the daily snapshot (scripts/spotify_playlists.py).
+     * SimpMusic's "Trending Weekly" country charts are not shown.
+     */
     fun getChartPlaylists() {
         _chartPlaylists.value = LocalResource.Loading()
         viewModelScope.launch {
-            playlistRepository.getChartPlaylist().collectLatest {
-                // The Spotify playlists come from the daily snapshot, so they show even when the chart server fails.
-                val spotify = persianChart.loadItems()
-                Logger.i("Library", "charts: server=${(it as? Resource.Success<*>)?.data?.let { d -> (d as? List<*>)?.size } ?: "error"}, spotify=${spotify.size}")
-                val selected = dataStoreManager.getString(LIBRARY_CHART_COUNTRIES_KEY).first().toChartCountrySet()
-                when (it) {
-                    is Resource.Success ->
-                        _chartPlaylists.value =
-                            LocalResource.Success(
-                                ((it.data ?: emptyList()) + spotify).filterByCountries(selected).withFlags(),
-                            )
-                    is Resource.Error ->
-                        _chartPlaylists.value =
-                            LocalResource.Success(spotify.filterByCountries(selected).withFlags())
-                }
-            }
+            _chartPlaylists.value = LocalResource.Success(persianChart.loadItems())
         }
     }
 
