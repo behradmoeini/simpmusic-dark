@@ -32,6 +32,8 @@ import coil3.compose.AsyncImage
 import com.maxrave.common.Config
 
 import com.maxrave.domain.data.model.browse.album.Track
+import com.maxrave.domain.data.model.searchResult.songs.Artist
+import com.maxrave.domain.data.model.searchResult.songs.Thumbnail
 import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.toTrack
@@ -139,6 +141,7 @@ internal suspend fun matchOnYouTube(
     track: SpotifySnapshotTrack,
     searchRepository: SearchRepository,
 ): Track? {
+    track.videoId?.takeIf { it.isNotBlank() }?.let { return track.asYouTubeTrack(it) }
     val durationSeconds = track.durationMs?.let { (it / 1000).toInt() }
     val queries =
         listOf(
@@ -245,4 +248,25 @@ private fun ChartTrackRow(
             )
         }
     }
+}
+
+/** A song from a YouTube playlist already names its video, so it needs no match. */
+private fun SpotifySnapshotTrack.asYouTubeTrack(videoId: String): Track {
+    val seconds = durationMs?.let { (it / 1000).toInt() }
+    return Track(
+        album = null,
+        artists = artists.map { Artist(id = null, name = it) },
+        duration = seconds?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" },
+        durationSeconds = seconds,
+        isAvailable = true,
+        isExplicit = false,
+        likeStatus = null,
+        thumbnails = artwork?.let { listOf(Thumbnail(height = 360, url = it, width = 480)) },
+        title = title,
+        videoId = videoId,
+        videoType = "MUSIC_VIDEO_TYPE_OMV",
+        category = null,
+        feedbackTokens = null,
+        resultType = null,
+    )
 }

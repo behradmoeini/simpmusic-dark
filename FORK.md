@@ -314,6 +314,14 @@ server). Two changes on top:
   runs YouTube Music's playlist search for "Persian trending songs" and uses the top result. It still
   shows when the chart server is down. It is not verified against live results from the build
   environment, which can only reach GitHub.
+- **The playlist cards and the Iran chart** come from `data/spotify_playlists.json`, which the
+  "Spotify playlists (daily)" workflow rewrites with `scripts/spotify_playlists.py`. Since
+  2026-12-20 its sources are four Spotify playlists (Today's Top Hits, Top 50 Global, Rock Classics,
+  Persian Pop Mix) and every public playlist of the YouTube channel @gooshyar, listed again each day
+  so new ones appear by themselves (42 on that day). A song from a YouTube playlist carries its
+  `videoId` and plays as that video; a Spotify song is still matched on YouTube Music by name.
+  Farsichart (`/music`, `/music/trending`, `/music/new`) was asked for too but is not read: it sits
+  behind a Cloudflare bot check that answers every scripted request with 403.
 
 ## Forced updates
 

@@ -7,7 +7,7 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** data/spotify_playlists.json on main, written daily by the spotify-playlists workflow. */
+/** data/spotify_playlists.json on main, written daily by the spotify-playlists workflow (Spotify and YouTube playlists). */
 const val SPOTIFY_SNAPSHOT_URL = "https://raw.githubusercontent.com/behradmoeini/simpmusic-dark/main/data/spotify_playlists.json"
 
 @Serializable
@@ -30,6 +30,8 @@ data class SpotifySnapshotTrack(
     val artists: List<String> = emptyList(),
     val durationMs: Long? = null,
     val artwork: String? = null,
+    /** Set for a song from a YouTube playlist: it plays as this video, with no search. */
+    val videoId: String? = null,
 )
 
 private val snapshotJson = Json { ignoreUnknownKeys = true }
@@ -50,7 +52,7 @@ suspend fun loadSpotifySnapshot(): SpotifySnapshot? {
 fun SpotifySnapshot.mergedTracks(): List<SpotifySnapshotTrack> {
     val seen = HashSet<String>()
     return playlists.flatMap { it.tracks }.filter { track ->
-        val key = track.uri ?: (track.title + "|" + track.artists.joinToString(","))
+        val key = track.uri ?: track.videoId ?: (track.title + "|" + track.artists.joinToString(","))
         seen.add(key)
     }
 }
