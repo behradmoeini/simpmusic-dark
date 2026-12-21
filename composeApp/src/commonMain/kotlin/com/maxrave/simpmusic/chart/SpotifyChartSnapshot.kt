@@ -20,6 +20,8 @@ data class SpotifySnapshot(
 data class SpotifySnapshotPlaylist(
     val id: String = "",
     val name: String = "",
+    /** The playlist's own cover, as Spotify or YouTube shows it. */
+    val artwork: String? = null,
     val tracks: List<SpotifySnapshotTrack> = emptyList(),
 )
 

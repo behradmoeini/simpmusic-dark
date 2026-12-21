@@ -64,7 +64,7 @@ def read_spotify(url: str) -> dict:
             track = spotify_track(item)
             if track:
                 tracks.append(track)
-    return {"id": pl.playlist_id, "name": head.get("name", ""), "tracks": tracks[:MAX_TRACKS]}
+    return {"id": pl.playlist_id, "name": head.get("name", ""), "artwork": _largest(_walk(head.get("images") or {}, "sources")), "tracks": tracks[:MAX_TRACKS]}
 
 
 # ---------- YouTube ----------
@@ -122,6 +122,12 @@ def _pages(url: str, limit: int = 20):
         yield page
 
 
+def _largest(source_lists) -> str | None:
+    """The widest picture among the sources (unknown widths count as 0); None when there is none."""
+    sources = [s for sources in source_lists for s in sources if s.get("url")]
+    return max(sources, key=lambda s: s.get("width") or 0)["url"] if sources else None
+
+
 def _lockups(page, content_type: str):
     for lockup in _walk(page, "lockupViewModel"):
         if lockup.get("contentType") == content_type and lockup.get("contentId"):
@@ -149,15 +155,17 @@ def _seconds(text: str | None) -> int | None:
     return total
 
 
-def youtube_channel_playlists(handle: str) -> list[tuple[str, str]]:
-    found: dict[str, str] = {}
+def youtube_channel_playlists(handle: str) -> list[tuple[str, str, str | None]]:
+    """(playlist id, name, cover) for every public playlist of the channel, in the channel's order."""
+    found: dict[str, tuple[str, str, str | None]] = {}
     for page in _pages(f"https://www.youtube.com/{handle}/playlists"):
         for lockup in _lockups(page, "LOCKUP_CONTENT_TYPE_PLAYLIST"):
-            found.setdefault(lockup["contentId"], _title(lockup))
-    return list(found.items())
+            cover = _largest(image.get("sources", []) for image in _walk(lockup.get("contentImage", {}), "image"))
+            found.setdefault(lockup["contentId"], (lockup["contentId"], _title(lockup), cover))
+    return list(found.values())
 
 
-def read_youtube_playlist(playlist_id: str, name: str) -> dict:
+def read_youtube_playlist(playlist_id: str, name: str, cover: str | None = None) -> dict:
     tracks: list[dict] = []
     seen: set[str] = set()
     for page in _pages(f"https://www.youtube.com/playlist?list={playlist_id}"):
@@ -184,7 +192,8 @@ def read_youtube_playlist(playlist_id: str, name: str) -> dict:
             )
         if len(tracks) >= MAX_TRACKS:
             break
-    return {"id": playlist_id, "name": clean_youtube_name(name), "tracks": tracks[:MAX_TRACKS]}
+    artwork = cover or (tracks[0]["artwork"] if tracks else None)
+    return {"id": playlist_id, "name": clean_youtube_name(name), "artwork": artwork, "tracks": tracks[:MAX_TRACKS]}
 
 
 # ---------- snapshot ----------
@@ -202,8 +211,8 @@ def sources() -> list[tuple[str, object]]:
         except Exception as e:
             print(f"{handle}: listing failed ({type(e).__name__}: {e})", file=sys.stderr)
             continue
-        for pid, name in playlists:
-            out.append((pid, lambda pid=pid, name=name: read_youtube_playlist(pid, name)))
+        for pid, name, cover in playlists:
+            out.append((pid, lambda pid=pid, name=name, cover=cover: read_youtube_playlist(pid, name, cover)))
     return out
 
 

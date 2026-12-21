@@ -112,6 +112,7 @@ import com.maxrave.domain.utils.toListName
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.simpmusic.Platform
+import com.maxrave.simpmusic.chart.SnapshotCovers
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.extension.getStringBlocking
 import com.maxrave.simpmusic.extension.mouseDragScroll
@@ -669,7 +670,7 @@ fun HomeItemContentPlaylist(
                     is com.maxrave.domain.data.model.mood.genre.Content -> data.thumbnail?.lastOrNull()?.url
                     is com.maxrave.domain.data.model.mood.moodmoments.Content -> data.thumbnails?.lastOrNull()?.url
                     is LocalPlaylistEntity -> data.thumbnail
-                    is ChartItem -> null
+                    is ChartItem -> SnapshotCovers.of(data.ytPlaylistId)
                     is PlaylistsResult -> data.thumbnails.lastOrNull()?.url
                     is AlbumEntity -> data.thumbnails
                     is PlaylistEntity -> data.thumbnails
@@ -682,7 +683,7 @@ fun HomeItemContentPlaylist(
                     // where the recap itself is (LibraryViewModel.getMonthlyRecaps).
                     // Deliberately null: a recap has no artwork of its own, so it falls to
                     // the title placeholder below — the same tile a local playlist without
-                    // a thumbnail gets. Same reason ChartItem above is null.
+                    // a thumbnail gets.
                     is MonthlyRecapItem -> null
                     else -> null
                 }

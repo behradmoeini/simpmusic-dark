@@ -70,7 +70,7 @@ private val IranLandscapeRowMaxWidth = 400.dp
 
 /**
  * The Iran chart, laid out like YouTube's country charts beside it: a banner, the week's top songs
- * as a ranked grid, the Persian playlists as cards, and the artists with the most charted songs.
+ * as a ranked grid, the snapshot's playlists as cards, and the artists with the most charted songs.
  * Songs play through their YouTube Music match, the same way the Persian library cards do.
  */
 @Composable
@@ -111,7 +111,7 @@ fun IranChartData(
         }
         HorizontalScrollBar(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), scrollState = songsState, flingBehavior = songsFling)
 
-        SectionTitle("Persian playlists")
+        SectionTitle("Playlists")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(chart.playlists, key = { it.id }) { playlist ->
                 PlaylistMosaicCard(playlist) { navController.navigate(SpotifyChartDestination(playlistId = playlist.id)) }
@@ -213,7 +213,7 @@ private fun IranBanner(chart: IranChart) {
     }
 }
 
-/** A playlist as a 2×2 mosaic of its first covers, its name and its length. */
+/** A playlist as its own cover (else a 2×2 mosaic of its first songs' covers), its name and its length. */
 @Composable
 private fun PlaylistMosaicCard(
     playlist: SpotifySnapshotPlaylist,
@@ -233,7 +233,14 @@ private fun PlaylistMosaicCard(
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
-            if (covers.size >= 4) {
+            if (playlist.artwork != null) {
+                AsyncImage(
+                    model = playlist.artwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (covers.size >= 4) {
                 Column {
                     covers.chunked(2).forEach { pair ->
                         Row {

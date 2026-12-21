@@ -1,9 +1,10 @@
 {
-  "updated": "2026-12-21T02:13:28+00:00",
+  "updated": "2026-12-21T02:35:36+00:00",
   "playlists": [
     {
       "id": "37i9dQZF1DXcBWIGoYBM5M",
       "name": "Today’s Top Hits",
+      "artwork": "https://i.scdn.co/image/ab67706f00000002cfa356453951f3504f0e4f41",
       "tracks": [
         {
           "uri": "spotify:track:3zOYmiNOuyDL0ClxJcEJ0T",
@@ -481,6 +482,7 @@
     {
       "id": "5FN6Ego7eLX6zHuCMovIR2",
       "name": "Top 50 Global",
+      "artwork": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000d72c8af74f0c3a3fe4a49a7d8487",
       "tracks": [
         {
           "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
@@ -965,6 +967,7 @@
     {
       "id": "37i9dQZF1DWXRqgorJj26U",
       "name": "Rock Classics",
+      "artwork": "https://i.scdn.co/image/ab67706f00000002694bf33281695f3b7542a09a",
       "tracks": [
         {
           "uri": "spotify:track:2X6gdRlGOQgfaXU9ALUQFQ",
@@ -2772,6 +2775,7 @@
     {
       "id": "37i9dQZF1EIhfXjUxAy73V",
       "name": "Persian Pop Mix",
+      "artwork": "https://seed-mix-image.spotifycdn.com/v6/img/desc/Persian%20Pop/en/default",
       "tracks": [
         {
           "uri": "spotify:track:0qCIxbq3KP3fskqsfGdJBF",
@@ -3234,6 +3238,7 @@
     {
       "id": "PLOBCHxKy3gagBy1w4hw30CAc4ZyEYTKEZ",
       "name": "Women of Persian Rap Farsi Music Videos: Top Hits by Iranian Hip-Hop Queens",
+      "artwork": "https://i.ytimg.com/vi/DHmlkPkVLM0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBE1RMrU31PD-LoDPHJrKws4L9PSg",
       "tracks": [
         {
           "videoId": "DHmlkPkVLM0",
@@ -3456,6 +3461,7 @@
     {
       "id": "PLOBCHxKy3gajSFmDexnOveia4Ezppq8aX",
       "name": "Russian Jazz: Русский Джаз",
+      "artwork": "https://i.ytimg.com/vi/C8b4fn0lTMQ/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBpCeC2uGYbH4TnM5TQolcQ2ZILVQ",
       "tracks": [
         {
           "videoId": "-io2n8S7IEc",
@@ -4191,6 +4197,7 @@
     {
       "id": "PLOBCHxKy3gajn6UTQi0fKcuXB8XYxG0xu",
       "name": "Persian Jazz: Iranian Vocal Fusion",
+      "artwork": "https://i.ytimg.com/vi/BA14VPSXoDc/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLC3oHMtEg14kiIUt_kI-0imOC2wcA",
       "tracks": [
         {
           "videoId": "saRP9ex-4no",
@@ -4557,6 +4564,7 @@
     {
       "id": "PLOBCHxKy3gagjYFZ0OwcihNeVAgzRlfBO",
       "name": "Ebrahim Monsefi: Rami’s Songs & Poetry",
+      "artwork": "https://i.ytimg.com/vi/FuvJ4hjoMjY/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB2wXEAvWKzu_8OjXyUamQ1aDzA9A",
       "tracks": [
         {
           "videoId": "FuvJ4hjoMjY",
@@ -4653,6 +4661,7 @@
     {
       "id": "PLOBCHxKy3gag7TfdZgPmM8zMGpuddfElf",
       "name": "Persian Pop 2021 Music Videos: Iranian Women of Pop Hits",
+      "artwork": "https://i.ytimg.com/vi/AidAb888spg/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDz6QuL1EArzk_7oBGMe8jhfzdjRw",
       "tracks": [
         {
           "videoId": "AidAb888spg",
@@ -5244,6 +5253,7 @@
     {
       "id": "PLOBCHxKy3gaishwDmd1xi_CKu7Mv6eQ09",
       "name": "Persian Indie Music Videos: Iranian Alternative Songs موزیک‌ ویدیوهای مستقل ایرانی",
+      "artwork": "https://i.ytimg.com/vi/vZle_cHeb_k/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCgRRBAMrCVYSa4Qd3DA8MRlnTDWQ",
       "tracks": [
         {
           "videoId": "yuNqVc1iKY8",
@@ -6024,6 +6034,7 @@
     {
       "id": "PLOBCHxKy3gajrXsmHEB5O0mwN7UQQ3xRf",
       "name": "Persian Pop 2021 Music Videos: Top New Iranian Hits",
+      "artwork": "https://i.ytimg.com/vi/1nSQEYXQN3o/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDzICnTBOVEGbeFW10uXlXjKj5mAQ",
       "tracks": [
         {
           "videoId": "7Pfr0V0w_CI",
@@ -7146,6 +7157,7 @@
     {
       "id": "PLOBCHxKy3gagi-7wnZyYSdLGu5RW2mK1O",
       "name": "Mohammad Reza Shajarian Top Hits: بهترین‌های استاد محمدرضا شجریان",
+      "artwork": "https://i.ytimg.com/vi/KKY30TffkNo/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAnkA-W2tKTzweUbr-tXU2ZfeBrzQ",
       "tracks": [
         {
           "videoId": "RywOvqqz5vg",
@@ -7287,6 +7299,7 @@
     {
       "id": "PLOBCHxKy3gaiVucbgN5FOSQva1OSax4nu",
       "name": "Persian Indie: Women of Iranian Alternative",
+      "artwork": "https://i.ytimg.com/vi/8V5O1AkjpO8/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCUS1qqg_etkgcAuf2rK2ovRmv15Q",
       "tracks": [
         {
           "videoId": "8V5O1AkjpO8",
@@ -7626,6 +7639,7 @@
     {
       "id": "PLOBCHxKy3gaiJ_HgOQn_qRwxlAcExFw6B",
       "name": "Persian Alternative Music: Iranian Indie Songs",
+      "artwork": "https://i.ytimg.com/vi/m1Mnb54dX2k/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCdys2Vp7b8hvQwwa1jWRD6RIpKWQ",
       "tracks": [
         {
           "videoId": "m1Mnb54dX2k",
@@ -8001,6 +8015,7 @@
     {
       "id": "PLOBCHxKy3gajkBLGtbdtfSLPRLV7HCeS3",
       "name": "Persian Indie: Iranian Alternative Fresh Finds",
+      "artwork": "https://i.ytimg.com/vi/Z021HyJ6YkU/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAyut6eJz0UcyJmSQMiZ-hpWhJTWA",
       "tracks": [
         {
           "videoId": "Z021HyJ6YkU",
@@ -8466,6 +8481,7 @@
     {
       "id": "PLOBCHxKy3gahYbP0c1wumhyoGPX7YfI9l",
       "name": "Persian Pop Music 2020: Top Iranian Hits New",
+      "artwork": "https://i.ytimg.com/vi/g6ZI3jb-vY4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLA5tI9YhVpl8h71zGKjiObG07MUaQ",
       "tracks": [
         {
           "videoId": "g6ZI3jb-vY4",
@@ -8949,6 +8965,7 @@
     {
       "id": "PLOBCHxKy3gagIrBKoMqPABszV84alBLOS",
       "name": "Persian Chill: Iranian Indie Vibes",
+      "artwork": "https://i.ytimg.com/vi/GmYXwYMkBcI/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCNYrZC46sNR8ctJE0B_PNvP7_ubw",
       "tracks": [
         {
           "videoId": "8QRPDFoZq9E",
@@ -9396,6 +9413,7 @@
     {
       "id": "PLOBCHxKy3gahoY2rWL0ng8qZTxqPN4QJq",
       "name": "Persian Classical: Iranian Contemporary Essentials",
+      "artwork": "https://i.ytimg.com/vi/utnOPawbfvI/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBLMa8WjN4U7MZj8jRtu-ymK1j1Bw",
       "tracks": [
         {
           "videoId": "7FY2b9Yf_UY",
@@ -9753,6 +9771,7 @@
     {
       "id": "PLOBCHxKy3gai-zlJFwtnuZkZTlzpjNnyD",
       "name": "Top Persian Hits 2020: Best New Iranian Music",
+      "artwork": "https://i.ytimg.com/vi/5TbmYhIddrg/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDZ-07qlnuyrAkLfT1_sGFK__dcew",
       "tracks": [
         {
           "videoId": "5TbmYhIddrg",
@@ -10110,6 +10129,7 @@
     {
       "id": "PLOBCHxKy3gagju3PjjO0Oc2Uz8NUwefWN",
       "name": "Persian Rap: Farsi Hip-Hop",
+      "artwork": "https://i.ytimg.com/vi/PS-ZaXxlJE4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDUYRA4X9RcDyq-63tS0bmySasiGA",
       "tracks": [
         {
           "videoId": "PS-ZaXxlJE4",
@@ -10368,6 +10388,7 @@
     {
       "id": "PLOBCHxKy3gagkB68UbNi0MVCsdTp0BLEH",
       "name": "Persian R&B: Iranian Hip-Hop & RnB Vibes",
+      "artwork": "https://i.ytimg.com/vi/yzDpstbH5cE/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLApAXLO4LpvqxDOuCFHnTY8FQPtXQ",
       "tracks": [
         {
           "videoId": "ZCIGrT_Kb_A",
@@ -10653,6 +10674,7 @@
     {
       "id": "PLOBCHxKy3gahhF5twleTvx_ZQqJ26I5FO",
       "name": "Persian Electronic Dance & House",
+      "artwork": "https://i.ytimg.com/vi/-irW4p9c0mw/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBWy5dzgfWcN9n6v8ur-MzcupMXlA",
       "tracks": [
         {
           "videoId": "ald9lyqVl0M",
@@ -11019,6 +11041,7 @@
     {
       "id": "PLOBCHxKy3gajY8dLnIkpnyDeLyQk-lOTu",
       "name": "Persian Dance Party: Top Iranian Hits",
+      "artwork": "https://i.ytimg.com/vi/wuntxks29hU/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCGFJW1RAFU_dqRwnXr_sx0LrrNoA",
       "tracks": [
         {
           "videoId": "QWLaCgM4beE",
@@ -11574,6 +11597,7 @@
     {
       "id": "PLOBCHxKy3gah-yrgkyO0M_JA1WeF0G_p5",
       "name": "Persian Pop Girls",
+      "artwork": "https://i.ytimg.com/vi/DS9_An0Gxt4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBfknZlmn9H6zj88b18ioLgvvpOQw",
       "tracks": [
         {
           "videoId": "_dHUiIGv12w",
@@ -11895,6 +11919,7 @@
     {
       "id": "PLOBCHxKy3gai3Ai6aK83K4qTL4W5b4ctR",
       "name": "Persian Remixes: Iranian Electronic Dance & House",
+      "artwork": "https://i.ytimg.com/vi/UxpTc0LmaC0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAmvxHDVBmuin-iiDqrf0CXrXgASA",
       "tracks": [
         {
           "videoId": "ald9lyqVl0M",
@@ -12297,6 +12322,7 @@
     {
       "id": "PLOBCHxKy3gaiyjz0SC86QJ78NXttvEGMH",
       "name": "Persian X: Global Crossovers by Iranian Artists",
+      "artwork": "https://i.ytimg.com/vi/Npdlk0VU_3U/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB4kA9h3zf4Mpu5OiJR1kuF3g1CqQ",
       "tracks": [
         {
           "videoId": "fNIqz-ELxks",
@@ -12506,15 +12532,6 @@
           "artwork": "https://i.ytimg.com/vi/7gwQhB5cICo/hqdefault.jpg"
         },
         {
-          "videoId": "oNy6F-VIsos",
-          "title": "White Sky",
-          "artists": [
-            "Vampire Weekend"
-          ],
-          "durationMs": 179000,
-          "artwork": "https://i.ytimg.com/vi/oNy6F-VIsos/hqdefault.jpg"
-        },
-        {
           "videoId": "R1bzk1JaQTw",
           "title": "Ego",
           "artists": [
@@ -12582,6 +12599,7 @@
     {
       "id": "PLOBCHxKy3gahz4VSIqVtD4aC6rAsJJvVN",
       "name": "Persian Jazz: Iranian Fusion",
+      "artwork": "https://i.ytimg.com/vi/NuU6Ef98JqA/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB7ynCJl2nho41efb2-tIhG_ry63g",
       "tracks": [
         {
           "videoId": "NuU6Ef98JqA",
@@ -12876,6 +12894,7 @@
     {
       "id": "PLOBCHxKy3gaif64-A2lAo90Zbg-hSvCYk",
       "name": "Persian Rock: Iranian Noise",
+      "artwork": "https://i.ytimg.com/vi/iSe413LlsZY/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLD6wYKI73-bzfsApHjM3_e02ikQkA",
       "tracks": [
         {
           "videoId": "iSe413LlsZY",
@@ -13323,6 +13342,7 @@
     {
       "id": "PLOBCHxKy3gahd853cYe0Nj-woKPgEotcE",
       "name": "Persian Folk Music from Southern Iran",
+      "artwork": "https://i.ytimg.com/vi/t3t_Byxtx6g/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLApbigWR45gbmEqGADaB8zIdXqZAw",
       "tracks": [
         {
           "videoId": "t3t_Byxtx6g",
@@ -13653,6 +13673,7 @@
     {
       "id": "PLOBCHxKy3gajZoE49JxgtuWoVgrg_Dnt1",
       "name": "Persian Rap: Farsi Alternative Hip-Hop",
+      "artwork": "https://i.ytimg.com/vi/4tYPvCMAbmE/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCzIwmIB8SCM2jvdMK4jay9nxd7aw",
       "tracks": [
         {
           "videoId": "4tYPvCMAbmE",
@@ -14037,6 +14058,7 @@
     {
       "id": "PLOBCHxKy3gajxc_Nv2kukVzwjRa_SKQtc",
       "name": "Persian Rap: Farsi Chillout Hip-Hop Vibes",
+      "artwork": "https://i.ytimg.com/vi/MHh3NSuaqVM/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLADd6mWRzasnaQ9m3WNyuoMTGbUqw",
       "tracks": [
         {
           "videoId": "GV2PW6N_J4M",
@@ -14196,6 +14218,7 @@
     {
       "id": "PLOBCHxKy3gag9DzLtQlbJL_mdZic3OTrW",
       "name": "Persian Avant-Garde: Iranian Experimental Electronica",
+      "artwork": "https://i.ytimg.com/vi/nsOFMwnjZEQ/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCart7tERS_SqjoOCvbVTIyeXDkcg",
       "tracks": [
         {
           "videoId": "nsOFMwnjZEQ",
@@ -14409,6 +14432,7 @@
     {
       "id": "PLOBCHxKy3gaiQEZbdNUpzMxuOyv8IeEOI",
       "name": "LoFi Chillout Beats: Persian Lo-Fi Vibes",
+      "artwork": "https://i.ytimg.com/vi/JX2ZhQOxBXE/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCaxz0QZgAfSu3q3tKkjAnsG0zz6g",
       "tracks": [
         {
           "videoId": "0g5e7TK7wAA",
@@ -14595,6 +14619,7 @@
     {
       "id": "PLOBCHxKy3gagXIW9lZ5qEw-dpkXLisNpr",
       "name": "Persian Dream: Relaxing Iranian Instrumental",
+      "artwork": "https://i.ytimg.com/vi/odG464e9bo4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBayztRqWM5e60GHa2yhAACTV2Lxw",
       "tracks": [
         {
           "videoId": "sEjtILu9utM",
@@ -14934,6 +14959,7 @@
     {
       "id": "PLOBCHxKy3gagVdV1LJkPyn0Pg-anP6ySr",
       "name": "Persian Tea: Iranian Instrumental Chillout",
+      "artwork": "https://i.ytimg.com/vi/Ave8uWA8hlI/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBfz0WgOtNgvDDK2MXdnu1eRWCMsQ",
       "tracks": [
         {
           "videoId": "dMVibz4_njY",
@@ -15192,6 +15218,7 @@
     {
       "id": "PLOBCHxKy3gahLUcFKUYL9wKOPncJZ7XD-",
       "name": "Persian Neo-Traditional: Iranian Modern Classical Chill",
+      "artwork": "https://i.ytimg.com/vi/WLvPMmiSm_o/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBxWymurCIug86DtZS3cXedQA7fYQ",
       "tracks": [
         {
           "videoId": "PM_eegV9Nto",
@@ -15486,6 +15513,7 @@
     {
       "id": "PLOBCHxKy3gagOJ40AR7NxWuv0KseCbYpr",
       "name": "Oud: Persian Traditional Strings",
+      "artwork": "https://i.ytimg.com/vi/5eQEj8Pdxf4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAsRkjmzCFG8eVOBLPhViW7unGzRQ",
       "tracks": [
         {
           "videoId": "PM_eegV9Nto",
@@ -15708,6 +15736,7 @@
     {
       "id": "PLOBCHxKy3gaiDgNi_yhkb20Ftv-TQ1F4y",
       "name": "Tar: Persian Traditional Strings",
+      "artwork": "https://i.ytimg.com/vi/b9Q28DAlnRA/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBlOLVGI6NyAJrrROynjAOWRiBelw",
       "tracks": [
         {
           "videoId": "GLZrnvyTAGE",
@@ -15966,6 +15995,7 @@
     {
       "id": "PLOBCHxKy3gag0ZKQlcgRfiTlORRs6rpWV",
       "name": "Tanbur: Persian Traditional Strings",
+      "artwork": "https://i.ytimg.com/vi/xpCfUU_RG9c/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDCdAYmgPHQvg540rvx7wqB_EeXYQ",
       "tracks": [
         {
           "videoId": "fJIE-dPM81o",
@@ -16224,6 +16254,7 @@
     {
       "id": "PLOBCHxKy3gajbwnuKmpiKHn2l4u5OisEp",
       "name": "Women of Persian Traditional: Iranian Classical Female Artists",
+      "artwork": "https://i.ytimg.com/vi/qrwKLuFOP0o/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCbnlhlnNQKkJ8JsqEAFHUaMXk-dA",
       "tracks": [
         {
           "videoId": "qrwKLuFOP0o",
@@ -16500,6 +16531,7 @@
     {
       "id": "PLOBCHxKy3gaiPaq48kmp0XVC-ioi_zmlF",
       "name": "Cinematic Iran: Persian Movie Soundtracks",
+      "artwork": "https://i.ytimg.com/vi/ex0i7w-mfGo/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB2B4f2GM2QlszYI3sSdpJD0yGn7w",
       "tracks": [
         {
           "videoId": "XkqCONN4-tU",
@@ -16641,6 +16673,7 @@
     {
       "id": "PLOBCHxKy3gajQq3O8TGd4gaSpmWg_ie7X",
       "name": "Kamancheh: Persian Traditional Strings",
+      "artwork": "https://i.ytimg.com/vi/grptn5Q5OsY/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDI0w8lfJfjvO8tEfFBAkdfaFmeTA",
       "tracks": [
         {
           "videoId": "xe1x_alQS7s",
@@ -16962,6 +16995,7 @@
     {
       "id": "PLOBCHxKy3gajPCMwgwX9Dl-JgzPuVmZHn",
       "name": "Kurdish: Persian Folk from Western Iran",
+      "artwork": "https://i.ytimg.com/vi/g19LEDtIxxQ/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLA27MPK4OBHC8M39K1wZbTcwaFfzA",
       "tracks": [
         {
           "videoId": "RDC8sXSdcPo",
@@ -17049,6 +17083,7 @@
     {
       "id": "PLOBCHxKy3gahE3AvB83PrS7gmufd5x9Fg",
       "name": "Persian Oldies: Iranian Funk, Psych & Pop Essentials",
+      "artwork": "https://i.ytimg.com/vi/BOYEfp1tjes/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCT_B8QswX3mu1JQ7T6asYQeS-ghw",
       "tracks": [
         {
           "videoId": "BOYEfp1tjes",
@@ -17249,15 +17284,6 @@
           "artwork": "https://i.ytimg.com/vi/ZWJ2mufaZxY/hqdefault.jpg"
         },
         {
-          "videoId": "1OdusZDeWs0",
-          "title": "Naz Kardanet Vaveyla",
-          "artists": [
-            "Sima Bina"
-          ],
-          "durationMs": 193000,
-          "artwork": "https://i.ytimg.com/vi/1OdusZDeWs0/hqdefault.jpg"
-        },
-        {
           "videoId": "ejTs3NIU1zM",
           "title": "I Need Somebody to Love",
           "artists": [
@@ -17424,6 +17450,7 @@
     {
       "id": "PLOBCHxKy3gajwV_JlhLcVkdnDutrgUcOu",
       "name": "Googoosh Top Hits: 70s Persian Pop Diva",
+      "artwork": "https://i.ytimg.com/vi/moYFhCOW3mk/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDmovN2ZSh1MNEL2FoT7Wzz1ltJnA",
       "tracks": [
         {
           "videoId": "moYFhCOW3mk",
@@ -17514,15 +17541,6 @@
           ],
           "durationMs": 286000,
           "artwork": "https://i.ytimg.com/vi/LuPSiL6UALE/hqdefault.jpg"
-        },
-        {
-          "videoId": "WfdhyuMe5RY",
-          "title": "Gol Bi Goldoon",
-          "artists": [
-            "Googoosh"
-          ],
-          "durationMs": 265000,
-          "artwork": "https://i.ytimg.com/vi/WfdhyuMe5RY/hqdefault.jpg"
         },
         {
           "videoId": "fXzCJrtmt-4",
@@ -17655,6 +17673,7 @@
     {
       "id": "PLOBCHxKy3gahOaXKrPWHROELZEByGOT0l",
       "name": "Ramesh Top Hits: 70s Persian Funk Queen",
+      "artwork": "https://i.ytimg.com/vi/3GCH7ftvtf4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCq3rbxlRU1CN9K7Wr3qxeLWm3_bg",
       "tracks": [
         {
           "videoId": "3GCH7ftvtf4",
