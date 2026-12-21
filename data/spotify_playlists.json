@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T02:35:36+00:00",
+  "updated": "2026-12-21T02:43:01+00:00",
   "playlists": [
     {
       "id": "37i9dQZF1DXcBWIGoYBM5M",
@@ -482,7 +482,7 @@
     {
       "id": "5FN6Ego7eLX6zHuCMovIR2",
       "name": "Top 50 Global",
-      "artwork": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000d72c8af74f0c3a3fe4a49a7d8487",
+      "artwork": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da848af74f0c3a3fe4a49a7d8487",
       "tracks": [
         {
           "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
@@ -12532,6 +12532,15 @@
           "artwork": "https://i.ytimg.com/vi/7gwQhB5cICo/hqdefault.jpg"
         },
         {
+          "videoId": "oNy6F-VIsos",
+          "title": "White Sky",
+          "artists": [
+            "Vampire Weekend"
+          ],
+          "durationMs": 179000,
+          "artwork": "https://i.ytimg.com/vi/oNy6F-VIsos/hqdefault.jpg"
+        },
+        {
           "videoId": "R1bzk1JaQTw",
           "title": "Ego",
           "artists": [
@@ -17284,6 +17293,15 @@
           "artwork": "https://i.ytimg.com/vi/ZWJ2mufaZxY/hqdefault.jpg"
         },
         {
+          "videoId": "1OdusZDeWs0",
+          "title": "Naz Kardanet Vaveyla",
+          "artists": [
+            "Sima Bina"
+          ],
+          "durationMs": 193000,
+          "artwork": "https://i.ytimg.com/vi/1OdusZDeWs0/hqdefault.jpg"
+        },
+        {
           "videoId": "ejTs3NIU1zM",
           "title": "I Need Somebody to Love",
           "artists": [
@@ -17541,6 +17559,15 @@
           ],
           "durationMs": 286000,
           "artwork": "https://i.ytimg.com/vi/LuPSiL6UALE/hqdefault.jpg"
+        },
+        {
+          "videoId": "WfdhyuMe5RY",
+          "title": "Gol Bi Goldoon",
+          "artists": [
+            "Googoosh"
+          ],
+          "durationMs": 265000,
+          "artwork": "https://i.ytimg.com/vi/WfdhyuMe5RY/hqdefault.jpg"
         },
         {
           "videoId": "fXzCJrtmt-4",
