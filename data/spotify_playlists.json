@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T10:49:25+00:00",
+  "updated": "2026-12-22T10:26:33+00:00",
   "playlists": [
     {
       "id": "37i9dQZF1DXcBWIGoYBM5M",
@@ -2778,6 +2778,88 @@
       "artwork": "https://seed-mix-image.spotifycdn.com/v6/img/desc/Persian%20Pop/en/default",
       "tracks": [
         {
+          "uri": "spotify:track:36niWdJDUIJlX475Llpngx",
+          "title": "Sheyda",
+          "artists": [
+            "Ashvan"
+          ],
+          "durationMs": 202358,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e026c7874c35dc7f03f21b300e8"
+        },
+        {
+          "uri": "spotify:track:3TZPd0jwdEYtln1rUnMvHm",
+          "title": "Setareh Mishi",
+          "artists": [
+            "Behnam Bani"
+          ],
+          "durationMs": 242430,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02b7846e6e8b551f1b73c7b010"
+        },
+        {
+          "uri": "spotify:track:4EHbDQpdf7bm7zNQD7mecP",
+          "title": "Che Ghad Mehrabooni",
+          "artists": [
+            "Amirabbas Golab"
+          ],
+          "durationMs": 138463,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02dbe7f57803ea9fb65293e1b7"
+        },
+        {
+          "uri": "spotify:track:5LUvK56xGZsIvrAa4V8wTo",
+          "title": "Mobham",
+          "artists": [
+            "Black Cats"
+          ],
+          "durationMs": 214831,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02481b14bc91c9dbc869fb3092"
+        },
+        {
+          "uri": "spotify:track:68aSRPLs7Fu5viVyfLw2cv",
+          "title": "Tazegia",
+          "artists": [
+            "Sami Beigi"
+          ],
+          "durationMs": 203023,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e024cf84807cff2435feb02e66d"
+        },
+        {
+          "uri": "spotify:track:6cqcWfXM90gFCGSUXxmyqY",
+          "title": "Entekhab",
+          "artists": [
+            "Shadmehr Aghili"
+          ],
+          "durationMs": 256782,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e027810a4024fa3bc7255c26541"
+        },
+        {
+          "uri": "spotify:track:6YvJgOeY5o4SMDKOMAjNJI",
+          "title": "100 Saal",
+          "artists": [
+            "Dekamond",
+            "Xaniar Khosravi"
+          ],
+          "durationMs": 254655,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0216ee37d8d477c615493a1d1e"
+        },
+        {
+          "uri": "spotify:track:3xM6hzvwL30Ipdyh74vGaG",
+          "title": "Khaterate To",
+          "artists": [
+            "Sirvan Khosravi"
+          ],
+          "durationMs": 269127,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0235c7ff77bab686b1ed34c3e6"
+        },
+        {
+          "uri": "spotify:track:5LsKs9uPw2sJrIGXeFTOki",
+          "title": "Man Bayad Miraftam",
+          "artists": [
+            "Mohsen Chavoshi"
+          ],
+          "durationMs": 225172,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02fc4e0867c463fe1538a56a8e"
+        },
+        {
           "uri": "spotify:track:0qCIxbq3KP3fskqsfGdJBF",
           "title": "Nadaramet",
           "artists": [
@@ -2785,124 +2867,6 @@
           ],
           "durationMs": 228571,
           "artwork": "https://i.scdn.co/image/ab67616d00001e02e8b6bb0930bb824c78cf29ab"
-        },
-        {
-          "uri": "spotify:track:4TW3Nw6wU4LPzY50zskKae",
-          "title": "Bi Marefat",
-          "artists": [
-            "Behnam Bani"
-          ],
-          "durationMs": 235925,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02dc15604649335a9bcdb9b14e"
-        },
-        {
-          "uri": "spotify:track:6kEYgBt0uhMp2oXBhuJ150",
-          "title": "Bi Ehsas",
-          "artists": [
-            "Shadmehr Aghili"
-          ],
-          "durationMs": 192888,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02aad3dbe02150223e79202ffd"
-        },
-        {
-          "uri": "spotify:track:5ekeVMVXKTbwoi747PET58",
-          "title": "Bezan Baran",
-          "artists": [
-            "Ehaam"
-          ],
-          "durationMs": 253584,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02cec9d6ab2c0d123e962ef677"
-        },
-        {
-          "uri": "spotify:track:5sImt3bmVrUmGM0N0Uzm3B",
-          "title": "Asiri (Gheseye Eshgh)",
-          "artists": [
-            "Shahram Shokoohi"
-          ],
-          "durationMs": 289044,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0273e7374b07662d78c0d10fb3"
-        },
-        {
-          "uri": "spotify:track:12lTSxB0qcF9a2yEjH53Ty",
-          "title": "Ziba",
-          "artists": [
-            "Majid Razavi"
-          ],
-          "durationMs": 152381,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e025a7d49341d89130078ae3f1e"
-        },
-        {
-          "uri": "spotify:track:0ZbeORKrxFe0jXLwvUVKog",
-          "title": "Maghrour",
-          "artists": [
-            "Ashvan"
-          ],
-          "durationMs": 216699,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02dc84082ffc61d31ba601cb03"
-        },
-        {
-          "uri": "spotify:track:3lDB1uORsYpPNst0ujSaQO",
-          "title": "Jadeye Yektarafe",
-          "artists": [
-            "Morteza Pashaei"
-          ],
-          "durationMs": 225947,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02fd89726ca1d71ca114b39a18"
-        },
-        {
-          "uri": "spotify:track:0Y0Avpn1mhRkXsKpQmAWlh",
-          "title": "Joz To",
-          "artists": [
-            "Mohammad Alizadeh"
-          ],
-          "durationMs": 251402,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02528fc3928b2d6fda1e55b410"
-        },
-        {
-          "uri": "spotify:track:1hiY3G7AOOQEr5JCNcHGsJ",
-          "title": "Goriz",
-          "artists": [
-            "Ebi"
-          ],
-          "durationMs": 320066,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e028fd4b64880ec1c7f99a03e91"
-        },
-        {
-          "uri": "spotify:track:4gZneJ2JYLTJDqaBqUwdeN",
-          "title": "Kojaie",
-          "artists": [
-            "Mohsen Chavoshi"
-          ],
-          "durationMs": 226899,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02b11fa9e0f8b06ca85ad58d0b"
-        },
-        {
-          "uri": "spotify:track:0LcFyvkpv5mrVWyQlNaPHO",
-          "title": "Khiale To",
-          "artists": [
-            "Mohsen Yeganeh"
-          ],
-          "durationMs": 166693,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e029641c3f64219c7feb30d92ac"
-        },
-        {
-          "uri": "spotify:track:2trgJX8hHEmxZMsGeA3NzM",
-          "title": "Vasleh",
-          "artists": [
-            "Talk Down",
-            "Sami Beigi"
-          ],
-          "durationMs": 208943,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0235087b4cd4fd175a554d298d"
-        },
-        {
-          "uri": "spotify:track:743czOeLNNRRGICx93GRBX",
-          "title": "Rabete",
-          "artists": [
-            "Shadmehr Aghili"
-          ],
-          "durationMs": 297482,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02307d2b2f835fb9ceb8c8dd6c"
         },
         {
           "uri": "spotify:track:6L4prquYmFHjAo0ksxKafT",
@@ -2914,168 +2878,32 @@
           "artwork": "https://i.scdn.co/image/ab67616d00001e02d46598a5ff53299d67d85fd3"
         },
         {
-          "uri": "spotify:track:3IKNFwlnNhwqoX41ULxoXH",
-          "title": "Dele Divone",
+          "uri": "spotify:track:5sUcUYusUiMkJyrW9gAPZ1",
+          "title": "HamDast",
           "artists": [
-            "Shahram Shokoohi"
+            "Ashvan",
+            "Mahyar"
           ],
-          "durationMs": 237897,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0273e7374b07662d78c0d10fb3"
+          "durationMs": 217032,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e021a160e92e7f310e9bec19b1d"
         },
         {
-          "uri": "spotify:track:3ab6Gu1lAh2T8kuBJzpUeb",
-          "title": "In Shaba",
-          "artists": [
-            "Dekamond",
-            "Xaniar Khosravi"
-          ],
-          "durationMs": 223935,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02407421ab520a77a14b1a2770"
-        },
-        {
-          "uri": "spotify:track:0R2fnmf2Mtx3PSucYFDuQ2",
-          "title": "Setareh",
-          "artists": [
-            "Majid Razavi"
-          ],
-          "durationMs": 141480,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e025fd43880bf5a6335c74dc62a"
-        },
-        {
-          "uri": "spotify:track:5EI7LeGyUOdVFbOmSmmYj2",
-          "title": "Alaki",
-          "artists": [
-            "Siavash Ghomayshi"
-          ],
-          "durationMs": 176169,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02c18b0b4ba9abe841f16686e3"
-        },
-        {
-          "uri": "spotify:track:7nFojayONZbKCSQHyJDwKA",
-          "title": "Baradar",
-          "artists": [
-            "Mohammad Alizadeh"
-          ],
-          "durationMs": 258586,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02e2d872ce5dcbe441b217faea"
-        },
-        {
-          "uri": "spotify:track:0hvCEnXsYOYM5T0L9Xo0wm",
-          "title": "Kojaye In Shahri",
+          "uri": "spotify:track:3YrUrLcrRwLHuhihtWjsl4",
+          "title": "Mahe Asal",
           "artists": [
             "Behnam Bani"
           ],
-          "durationMs": 169209,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02889e4d1a22c16462772746af"
+          "durationMs": 201912,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02e618a3567a37a497dbc80223"
         },
         {
-          "uri": "spotify:track:23jFrQeqeNLSjE9TQswuX3",
-          "title": "Koja Bayad Beram",
+          "uri": "spotify:track:2Ahzc2XkNh3xwSic9rFg40",
+          "title": "Amdan",
           "artists": [
-            "Roozbeh Bemani"
+            "Sina Shabankhani"
           ],
-          "durationMs": 251400,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02c6f21ef72a731f0d1e33605d"
-        },
-        {
-          "uri": "spotify:track:4l9ytEMvyXBkYCNOa96jM1",
-          "title": "Behet Ghol Midam",
-          "artists": [
-            "Mohsen Yeganeh"
-          ],
-          "durationMs": 217253,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0292a22b4d43296e571d325ea4"
-        },
-        {
-          "uri": "spotify:track:6OGWRmZUpcUpIJY7Ovkyxv",
-          "title": "In Eshghe",
-          "artists": [
-            "Sami Beigi"
-          ],
-          "durationMs": 224688,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e020e3d8d7b09dc3beabd4eca84"
-        },
-        {
-          "uri": "spotify:track:1epASSfShhRArB1UCC4OkH",
-          "title": "Taghdir",
-          "artists": [
-            "Shadmehr Aghili"
-          ],
-          "durationMs": 284746,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e028533b8bde3a96e4ce3f68598"
-        },
-        {
-          "uri": "spotify:track:19L2E3UeL2xmyqVfnB1zW7",
-          "title": "Vali Man",
-          "artists": [
-            "Shervin Hajipour"
-          ],
-          "durationMs": 135742,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0245c60ceb860a13e9cbdd65b8"
-        },
-        {
-          "uri": "spotify:track:2eoTLFOqJNwC6t1iaDTF0j",
-          "title": "Raze Penhoon",
-          "artists": [
-            "Younes Bayat"
-          ],
-          "durationMs": 131000,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e027dcabf5f768128d50b5f7c88"
-        },
-        {
-          "uri": "spotify:track:7eVWhwkfHH3SAOEe2f9VkJ",
-          "title": "Hey To",
-          "artists": [
-            "Amirabbas Golab"
-          ],
-          "durationMs": 170866,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e029bc1fe2b9f3226ae7ebf62c7"
-        },
-        {
-          "uri": "spotify:track:7c5r1PFeoP7siKt8rA57fT",
-          "title": "Ye Emshab",
-          "artists": [
-            "Masih",
-            "Arash AP"
-          ],
-          "durationMs": 144000,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e024a781b6243a4128152da6f34"
-        },
-        {
-          "uri": "spotify:track:3jCDTXlD7lBGMJPRxCaHx6",
-          "title": "Zade Baroon",
-          "artists": [
-            "Masoud Sadeghloo"
-          ],
-          "durationMs": 165903,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e020f886c26cfedb028fc54ea4d"
-        },
-        {
-          "uri": "spotify:track:6mMpzJnaKfK7oUa5a9ZlGL",
-          "title": "Negarane Mani",
-          "artists": [
-            "Morteza Pashaei"
-          ],
-          "durationMs": 232634,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e024fa885211d7a91f77d7a2948"
-        },
-        {
-          "uri": "spotify:track:6LVBQkCIzQvjAAoD8atWl0",
-          "title": "Age Be To Nemiresam",
-          "artists": [
-            "Hamid Askari"
-          ],
-          "durationMs": 236016,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e028eecc50e73d4c91025afd5f6"
-        },
-        {
-          "uri": "spotify:track:3yUaJm5JAzDHVXLzIYfeo1",
-          "title": "Derakht",
-          "artists": [
-            "Ebi"
-          ],
-          "durationMs": 410826,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02234c570997785d4780da0ab7"
+          "durationMs": 192719,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02b0b9ecde777bb0588d5c9ff4"
         },
         {
           "uri": "spotify:track:6ViaVq8O3IdJLCiA2JZxrj",
@@ -3087,50 +2915,232 @@
           "artwork": "https://i.scdn.co/image/ab67616d00001e0290b487a59d2711659470c1ae"
         },
         {
-          "uri": "spotify:track:0feAKheiOWmzqCex1rhndO",
-          "title": "Ey Daad Bar Man",
+          "uri": "spotify:track:243fL4lgnpG8tGsS2jE4xq",
+          "title": "Mirese Khabara",
           "artists": [
-            "Alireza Talischi"
+            "Ali Yasini"
           ],
-          "durationMs": 184775,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0201b20e62fdf41bda080ea32f"
+          "durationMs": 191988,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e023e49015ccacf9dac1295f8b9"
         },
         {
-          "uri": "spotify:track:1DvCfj9Lp7SX39t5EeTmsv",
-          "title": "Negahe Panjareh",
+          "uri": "spotify:track:0wRvDuV1rhUXSK0FOlb7BV",
+          "title": "Zhina",
           "artists": [
             "Shadmehr Aghili"
           ],
-          "durationMs": 267781,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e021eb58769cea67a86e880b239"
+          "durationMs": 393007,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0222ebd27b85e2c680ccbdd63e"
         },
         {
-          "uri": "spotify:track:6jVjKLaoRUqCqTSRAxMT2U",
-          "title": "Nemidunam",
+          "uri": "spotify:track:12lTSxB0qcF9a2yEjH53Ty",
+          "title": "Ziba",
           "artists": [
-            "Dekamond",
-            "Xaniar Khosravi"
+            "Majid Razavi"
           ],
-          "durationMs": 207139,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02c75fdf7386afe4cd1093d9a7"
+          "durationMs": 152381,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e025a7d49341d89130078ae3f1e"
         },
         {
-          "uri": "spotify:track:0idwLgSuUyWdRyJ1zuwLdI",
-          "title": "Gharghe Gerye",
+          "uri": "spotify:track:5HYyAVGMWY68MhGqVGI5DI",
+          "title": "Dard",
+          "artists": [
+            "Ehaam"
+          ],
+          "durationMs": 245094,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02f126f659fd3d7db4d32b90a7"
+        },
+        {
+          "uri": "spotify:track:1GNfgcUWcga5npz9bKMrZX",
+          "title": "To Dar Masafate Barani",
+          "artists": [
+            "Mohsen Chavoshi"
+          ],
+          "durationMs": 220927,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02b8e444c6fc2b2af9d730d651"
+        },
+        {
+          "uri": "spotify:track:4Zo2wpF7h1Nqfb5GewXQbB",
+          "title": "Maahe Asal",
+          "artists": [
+            "Farzad Farzin"
+          ],
+          "durationMs": 200476,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02c2e89e0435c99aa5581c9cc5"
+        },
+        {
+          "uri": "spotify:track:6V4T60MEV1h7nBplbm3lRD",
+          "title": "Shabe Royaei",
+          "artists": [
+            "Aron Afshar"
+          ],
+          "durationMs": 239490,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e026546c95235508237a828c6c1"
+        },
+        {
+          "uri": "spotify:track:2y2uVkLyfYiKUTd35jFWW4",
+          "title": "Ghasedak",
           "artists": [
             "Ashvan"
           ],
-          "durationMs": 296112,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02da9409f8b5ef4a324fdab232"
+          "durationMs": 238146,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02451acdf04c7f6318d2836b5b"
         },
         {
-          "uri": "spotify:track:12FUzaRDz0slZyNha29moo",
-          "title": "Hamino Mikham",
+          "uri": "spotify:track:0hvCEnXsYOYM5T0L9Xo0wm",
+          "title": "Kojaye In Shahri",
           "artists": [
-            "Mehrshad"
+            "Behnam Bani"
           ],
-          "durationMs": 202926,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02c9a748ef8958bbbfd462aaed"
+          "durationMs": 169209,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02889e4d1a22c16462772746af"
+        },
+        {
+          "uri": "spotify:track:60H8k5i7d3FjWMXG1V8cvR",
+          "title": "Maghrooro Ashegh",
+          "artists": [
+            "Puzzle Band"
+          ],
+          "durationMs": 237949,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e024675c48ff68c27f8392f200b"
+        },
+        {
+          "uri": "spotify:track:6I0jnPIe2Y5mXfAGM2Ypru",
+          "title": "Amaghe Darya",
+          "artists": [
+            "Younes Bayat"
+          ],
+          "durationMs": 207065,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e020f9c2eb85894ea250632c48d"
+        },
+        {
+          "uri": "spotify:track:1kr93dajcAsCK2LI7GFKvy",
+          "title": "Male Mani",
+          "artists": [
+            "Moein Z"
+          ],
+          "durationMs": 263302,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e024cc77996de9d5482fd1bd81c"
+        },
+        {
+          "uri": "spotify:track:5uScszzCJQzbtMgt9I2bYy",
+          "title": "Yakh Zadam",
+          "artists": [
+            "Shadmehr Aghili"
+          ],
+          "durationMs": 206759,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0296323b92652050a755beca0e"
+        },
+        {
+          "uri": "spotify:track:5e3cafKj4reIxXUZmIaPSI",
+          "title": "Khejalati",
+          "artists": [
+            "Majid Razavi"
+          ],
+          "durationMs": 136317,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0258f41f1a2de320622ef0997a"
+        },
+        {
+          "uri": "spotify:track:4l9ytEMvyXBkYCNOa96jM1",
+          "title": "Behet Ghol Midam",
+          "artists": [
+            "Mohsen Yeganeh"
+          ],
+          "durationMs": 217253,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0292a22b4d43296e571d325ea4"
+        },
+        {
+          "uri": "spotify:track:5PPnufmkHvvciblclyVoD4",
+          "title": "Ey Joonam",
+          "artists": [
+            "Sami Beigi"
+          ],
+          "durationMs": 216137,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e029f3cad0767aa40692d31708c"
+        },
+        {
+          "uri": "spotify:track:4jG8cwAFpojccK1TgauAql",
+          "title": "Maach",
+          "artists": [
+            "25band"
+          ],
+          "durationMs": 204444,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e020adf0eb214bef0d689bdffa7"
+        },
+        {
+          "uri": "spotify:track:5kAfm74faFX6b9UQw9aiZu",
+          "title": "Kharabesh Kardi",
+          "artists": [
+            "Farzad Farzin"
+          ],
+          "durationMs": 244115,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02dd4494aed53400df9c725b7a"
+        },
+        {
+          "uri": "spotify:track:5hf6Hudpm7NlTCmGZP3U41",
+          "title": "Mishe Bargardi Khoone",
+          "artists": [
+            "Ashvan"
+          ],
+          "durationMs": 206053,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02919f649914e11bebe06cbef7"
+        },
+        {
+          "uri": "spotify:track:7vJQrNMzm9DkHU2EhlBCP8",
+          "title": "Shabahangi",
+          "artists": [
+            "Masoud Sadeghloo"
+          ],
+          "durationMs": 154854,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0286c4c9243b3a769f326296a7"
+        },
+        {
+          "uri": "spotify:track:66sb48MMuBMoze3zA6nyjW",
+          "title": "Hezaro Yek Shab",
+          "artists": [
+            "Ebi"
+          ],
+          "durationMs": 264133,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e025f67fba7553c160e599f641b"
+        },
+        {
+          "uri": "spotify:track:0KwVuMUeqmMHMsvzIdLWUo",
+          "title": "Mahe Asal 96",
+          "artists": [
+            "Mohammad Alizadeh"
+          ],
+          "durationMs": 193593,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02c0162800c6d178b8b4064301"
+        },
+        {
+          "uri": "spotify:track:3Wf8behEJWenIR5UY4U8AJ",
+          "title": "Donyaye Dige",
+          "artists": [
+            "Arshiyas",
+            "Babak Jahanbakhsh"
+          ],
+          "durationMs": 223346,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e024b831cc32906053a170221bd"
+        },
+        {
+          "uri": "spotify:track:6kEYgBt0uhMp2oXBhuJ150",
+          "title": "Bi Ehsas",
+          "artists": [
+            "Shadmehr Aghili"
+          ],
+          "durationMs": 192888,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02aad3dbe02150223e79202ffd"
+        },
+        {
+          "uri": "spotify:track:03si6nVAMMnXWMzYgP4OUb",
+          "title": "Baroon Barid",
+          "artists": [
+            "Alishmas",
+            "Melanie",
+            "Khashayar Zikow"
+          ],
+          "durationMs": 200907,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02a68c3f98492f72c70f7ae387"
         },
         {
           "uri": "spotify:track:4R7NQbszhVXLH1u62OIo37",
@@ -3142,96 +3152,85 @@
           "artwork": "https://i.scdn.co/image/ab67616d00001e029d5c9f7c387bd896cde24e8e"
         },
         {
-          "uri": "spotify:track:6uJ6dN1syNB25gSq527xHT",
-          "title": "Noor Cheshmi",
-          "artists": [
-            "Sohrab Pakzad"
-          ],
-          "durationMs": 171075,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e0255868a0567c2c8117b1bd4e5"
-        },
-        {
-          "uri": "spotify:track:0Miu9ydeytYTUl8nBth1er",
-          "title": "Bamdad Khomar",
-          "artists": [
-            "Mohsen Chavoshi"
-          ],
-          "durationMs": 228772,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02f43be227f944b6dc0556754b"
-        },
-        {
-          "uri": "spotify:track:7Co9JVdZy5UmVZOBv8MrtZ",
-          "title": "Taghas",
-          "artists": [
-            "Hamid Askari",
-            "Iman Hojat"
-          ],
-          "durationMs": 256026,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e020e78b0d06cafd30e0a59dbf2"
-        },
-        {
-          "uri": "spotify:track:1JhEDQL5EXdugOpr6RLpUm",
-          "title": "Vaysa Donya",
-          "artists": [
-            "Reza Sadeghi"
-          ],
-          "durationMs": 286589,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02a04516316bbeacbf777b6a9f"
-        },
-        {
-          "uri": "spotify:track:27r3OpCPM7RFZW19m24Gwv",
-          "title": "Moroor",
-          "artists": [
-            "Haamim"
-          ],
-          "durationMs": 242064,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02fbc60af8661976301a671608"
-        },
-        {
-          "uri": "spotify:track:0jaYZrJM0mvUlEXlS8KmgO",
-          "title": "Parseh",
+          "uri": "spotify:track:64mKhiz2xfZWS3CbAqueZi",
+          "title": "Golaye Pooneh",
           "artists": [
             "Siavash Ghomayshi"
           ],
-          "durationMs": 280026,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e021f4373fac2cfc595a8c0b0e6"
+          "durationMs": 371121,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e022ecde2fb9e0d1c88f323ba36"
         },
         {
-          "uri": "spotify:track:7LilUjL5j3PXthKCKQFn2L",
-          "title": "Aghoosh",
+          "uri": "spotify:track:4KfkfWrcUMDqgb2u0YbpZc",
+          "title": "Gamoonam",
           "artists": [
-            "Shadmehr Aghili"
+            "Reza Sadeghi"
           ],
-          "durationMs": 274011,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e020c38ad04e03263a6e86fef8c"
+          "durationMs": 221584,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e027a876ad59d8117618657ee81"
         },
         {
-          "uri": "spotify:track:1Q6gxUQPcoFxLn8Pi9tPyz",
-          "title": "Nisti",
+          "uri": "spotify:track:2nsPp8HiDQAs6k24oL20ew",
+          "title": "Bekhab Donya",
           "artists": [
-            "Dekamond",
-            "Xaniar Khosravi"
+            "Mehdi Jahani"
           ],
-          "durationMs": 192902,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02418645ac9789315b93789cf3"
+          "durationMs": 225036,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e021bbb6b44e4b2ec58aaa09ad4"
         },
         {
-          "uri": "spotify:track:3rITtPBV7BCgFsVvp3p1ml",
-          "title": "Maghrour - Live",
+          "uri": "spotify:track:7Ab14qONFQGDRaU2iT6SAW",
+          "title": "Gharibe",
           "artists": [
             "Ashvan"
           ],
-          "durationMs": 251246,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02e9fc3c0a792082c1ced9f86a"
+          "durationMs": 193128,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02b2c1cea13568e2248edd20b5"
         },
         {
-          "uri": "spotify:track:3lF6ljzkdqNUp6oeUx7v9C",
-          "title": "Tolou",
+          "uri": "spotify:track:4TW3Nw6wU4LPzY50zskKae",
+          "title": "Bi Marefat",
           "artists": [
-            "Moein"
+            "Behnam Bani"
           ],
-          "durationMs": 299716,
-          "artwork": "https://i.scdn.co/image/ab67616d00001e02cded406979a04aef5fbb357f"
+          "durationMs": 235925,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02dc15604649335a9bcdb9b14e"
+        },
+        {
+          "uri": "spotify:track:2CEAvxndrqQdsU2HOfC3NZ",
+          "title": "Bad Adat",
+          "artists": [
+            "Sami Beigi"
+          ],
+          "durationMs": 202090,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e024bb34520fd4bb4a60ab1559a"
+        },
+        {
+          "uri": "spotify:track:0SpLhGEdamdkLhydk4txW2",
+          "title": "Shab",
+          "artists": [
+            "Arman Garshasbi"
+          ],
+          "durationMs": 251515,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e0211e43e39ebc8134688d5bf5f"
+        },
+        {
+          "uri": "spotify:track:5bAlzVk9v4uON50eGMffq1",
+          "title": "Banoo Jan",
+          "artists": [
+            "Amirabbas Golab"
+          ],
+          "durationMs": 176065,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02367c97df21f03325e501190e"
+        },
+        {
+          "uri": "spotify:track:3F3DRVxlg4bekdCWD4Dls6",
+          "title": "DORANE TO TAMOOMEH",
+          "artists": [
+            "Shadmehr Aghili"
+          ],
+          "durationMs": 242496,
+          "artwork": "https://i.scdn.co/image/ab67616d00001e02c30db68a4760a2ec675519f1"
         }
       ]
     },
