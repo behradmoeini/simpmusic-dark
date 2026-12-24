@@ -6,6 +6,9 @@ What a run learns is kept in data/audiobook_finds.json, so no run starts from no
   * titles: books that are popular or new on Spotify, Audible (Amazon's audiobooks) and Apple Books. Their
     sound is locked there; each title is looked for on YouTube once in a while until it is found.
 Nothing is ever taken out of the memory. Books are taken on what their title says and on their length.
+
+YouTube translates titles: a search in Persian names an English audiobook in Persian, whatever language
+the page is asked in. So a new book is read again from the title its uploader gave it (own_title).
 """
 import datetime
 import json
@@ -13,6 +16,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -152,6 +156,17 @@ def seconds_of(clock):
     return yt.clock(clock) if re.fullmatch(r"[\d:]+", clock or "") else 0
 
 
+def own_title(video_id):
+    """The title as its uploader wrote it. YouTube's embed address never translates it; "" for a video that may not be embedded."""
+    url = "https://www.youtube.com/oembed?" + urllib.parse.urlencode({"format": "json", "url": "https://www.youtube.com/watch?v=" + video_id})
+    try:
+        return get(url)["title"]
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return ""
+        raise
+
+
 def channels_in(page):
     for c in yt.walk(page, "channelRenderer"):
         yield {"id": c["channelId"], "title": text_of(c.get("title"))}
@@ -183,6 +198,20 @@ class YouTube:
 
     def search(self, query, filters):
         return self.ask("search", query=query, params=filters)
+
+    def own(self, video):
+        """The video under its uploader's title; None when YouTube does not tell, so that a later run asks again."""
+        if not self.open:
+            return None
+        try:
+            title = own_title(video["id"])
+            self.refused = 0
+        except Exception as e:  # noqa: BLE001
+            print(f"youtube title of {video['id']}: {e}", file=sys.stderr)
+            self.refused += 1
+            return None
+        time.sleep(0.2)
+        return dict(video, title=title or video["title"])
 
     def tab(self, channel, which, pages=1):
         """The pages of a channel's tab, the newest uploads first."""
@@ -361,6 +390,16 @@ def find_videos(memory, books, taken, youtube, writers=()):
             owners.setdefault((video["channel"], book["lang"]), [video["owner"], 0])[1] += 1
         return True
 
+    def read(video, lang):
+        """The video as a book in the language it is really in, or None. Only a new one is asked for its own title."""
+        book = book_of_video(video, lang, by_lang[lang])
+        if not book or book["id"] in books or (lang, yt.key(core(book["title"])).lower()) in names:
+            return book
+        own = youtube.own(video)
+        if own and own["title"] != video["title"]:
+            return next(filter(None, (book_of_video(own, each, by_lang[each]) for each in SEARCHES)), None)
+        return book if own else None
+
     owners = {}
     playlists = {}
     # 1. The popular and the newest of what YouTube finds.
@@ -368,7 +407,7 @@ def find_videos(memory, books, taken, youtube, writers=()):
         for query in searches:
             for filters in (LONG_POPULAR, LONG_NEWEST, LONG):
                 for video in videos_in(youtube.search(query, filters)):
-                    book = book_of_video(video, lang, by_lang[lang])
+                    book = read(video, lang)
                     if book:
                         take(book, video)
         # 2. Channels that call themselves audiobook channels.
@@ -392,7 +431,8 @@ def find_videos(memory, books, taken, youtube, writers=()):
         if not page:
             continue
         wanted["tried"] = today()
-        match = next((v for v in videos_in(page) if is_it(wanted, v)), None)
+        named = (youtube.own(v) for v in videos_in(page) if is_it(wanted, v))
+        match = next((v for v in named if v and is_it(wanted, v)), None)
         if match:
             wanted["video"] = match["id"]
             book = made(match, (core(wanted["title"]), re.sub(r"\s*\(.*?\)", "", wanted["author"].split(",")[0])), wanted["lang"])
@@ -412,7 +452,7 @@ def find_videos(memory, books, taken, youtube, writers=()):
         for page in youtube.tab(c["id"], TAB_VIDEOS, pages):
             answered = True
             for video in videos_in(page):
-                book = book_of_video(video, c["lang"], by_lang[c["lang"]])
+                book = read(video, c["lang"])
                 if book:
                     take(book, dict(video, channel=""))
                     found += 1

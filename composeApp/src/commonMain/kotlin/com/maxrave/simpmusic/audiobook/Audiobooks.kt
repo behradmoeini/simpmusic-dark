@@ -87,6 +87,21 @@ data class Audiobook(
     }
 }
 
+/** This copy of a book under the name, writer and language that [listed], the catalogue's copy, has now. */
+internal fun Audiobook.namedAs(listed: Audiobook?): Audiobook =
+    if (listed == null || listed.title.isBlank()) {
+        this
+    } else {
+        copy(
+            title = listed.title,
+            author = listed.author,
+            narrator = listed.narrator,
+            lang = listed.lang,
+            cover = listed.cover.ifBlank { cover },
+            description = if (description.isEmpty()) description else listed.description,
+        )
+    }
+
 data class AudiobookChapter(
     val title: String,
     val audioUrl: String,
@@ -503,6 +518,13 @@ class AudiobookStore(
                 finished = finished,
             )
         (listOf(entry) + list.filterNot { it.book.id == book.id }).take(MAX_PROGRESS)
+    }
+
+    /** Saved and started books are copies: a name the catalogue has corrected since is taken over, the listener's place stays. */
+    suspend fun refreshFrom(catalog: AudiobookCatalog) {
+        val listed = catalog.books.associateBy { it.id }
+        change(SAVED_KEY, SAVED) { list -> list.map { it.namedAs(listed[it.id]) } }
+        change(PROGRESS_KEY, PROGRESS) { list -> list.map { it.copy(book = it.book.namedAs(listed[it.book.id])) } }
     }
 
     suspend fun forget(bookId: String) = change(PROGRESS_KEY, PROGRESS) { list -> list.filterNot { it.book.id == bookId } }

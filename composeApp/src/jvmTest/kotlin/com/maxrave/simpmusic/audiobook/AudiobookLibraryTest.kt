@@ -110,4 +110,12 @@ class AudiobookLibraryTest {
         assertEquals(1100L, progress.secondsLeft(100_000))
         assertEquals(null, progress.copy(secondsTotal = 0).secondsLeft(0))
     }
+
+    @Test
+    fun aStartedBookTakesOverACorrectedName() {
+        val started = Audiobook(id = "yt:U4Lzr4WoRZw", source = "yt", ref = "U4Lzr4WoRZw", title = "چادر خالی", lang = "fa", cover = "c", seconds = 28397)
+        val listed = started.copy(title = "The Empty Tent", author = "Natasha Stone", lang = "en", description = "d")
+        assertEquals(listed.copy(description = ""), started.namedAs(listed))
+        assertEquals(started, started.namedAs(null))
+    }
 }

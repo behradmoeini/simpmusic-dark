@@ -96,7 +96,7 @@ class AudiobookViewModel(
         viewModelScope.launch {
             _catalog.value =
                 try {
-                    OpenPodcastLoad.Ready(AudiobookLibrary.catalog(force))
+                    OpenPodcastLoad.Ready(AudiobookLibrary.catalog(force).also { store.refreshFrom(it) })
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

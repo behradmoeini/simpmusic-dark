@@ -84,6 +84,44 @@ class Titles(unittest.TestCase):
             self.assertEqual(wanted, finds.split_english(title, ["A.J. Pine", "Harlan Coben"]), title)
 
 
+class Translated(unittest.TestCase):
+    """YouTube answered a Persian search with "چادر خالی" for the English "The Empty Tent" (2026-12-24)."""
+
+    SAID = "چادر خالی - ناتاشا استون | کتاب صوتی معمایی، هیجان‌انگیز و تعلیق کامل"
+    OWN = "The Empty Tent - Natasha Stone | Audiobook Mystery, Thriller & Suspense Full"
+
+    def found(self, said, own, writers=("Natasha Stone",), titles=()):
+        class Answers(finds.YouTube):
+            def ask(self, path, **body):
+                if path != "search" or body.get("params") == finds.CHANNELS:
+                    return {}
+                return {"videoRenderer": {"videoId": "aaaaaaaaaaa", "title": {"simpleText": said}, "lengthText": {"simpleText": "7:53:17"}}}
+
+            def own(self, video):
+                return own and dict(video, title=own)
+
+        books = {}
+        finds.find_videos({"channels": [], "titles": list(titles)}, books, set(), Answers(1), writers)
+        return [(b["title"], b["author"], b["lang"], b["description"]) for b in books.values()]
+
+    def test_an_english_book_keeps_its_english_title(self):
+        self.assertEqual([("The Empty Tent", "Natasha Stone", "en", self.OWN)], self.found(self.SAID, self.OWN))
+
+    def test_other_languages_are_not_taken_for_persian(self):
+        self.assertEqual([], self.found(self.SAID, "La tienda vacía - Natasha Stone | Audiolibro completo"))
+
+    def test_a_persian_book_stays_persian(self):
+        self.assertEqual(["fa"], [b[2] for b in self.found(self.SAID, self.SAID)])
+
+    def test_an_unknown_title_waits_for_the_next_run(self):
+        self.assertEqual([], self.found(self.SAID, None))
+
+    def test_a_shop_title_is_not_matched_by_a_translation(self):
+        wanted = {"title": "چادر خالی", "author": "ناتاشا استون", "lang": "fa", "from": "spotify", "place": 1, "seen": ""}
+        self.assertEqual([("The Empty Tent", "en")], [(b[0], b[2]) for b in self.found(self.SAID, self.OWN, titles=[wanted])])
+        self.assertNotIn("video", wanted)
+
+
 class Chapters(unittest.TestCase):
     def test_times_in_the_description(self):
         page = {"attributedDescription": {"content": "Hello\n0:00 Opening\n12:30 - Chapter 1\n1:02:03 Chapter 2\nsee you"}}

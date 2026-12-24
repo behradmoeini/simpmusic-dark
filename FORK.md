@@ -197,6 +197,10 @@ chapters when it is opened, so the catalogue holds no file links. Search looks i
 then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>" ("<query> audiobook" in
 Latin letters) that are called a book and carry the words asked for.
 
+- **A title is the uploader's own.** YouTube translates titles in its search answers, so a Persian
+  search named "The Empty Tent" «چادر خالی» and it was listed as a Persian book. Each new video is asked
+  for its own title (YouTube's embed address, never translated) and is judged by that. Started and
+  saved books take over a name the catalogue corrects (`AudiobookStore.refreshFrom`).
 - **YouTube, in Persian and English.** Three kinds of search, once a week, with everything found kept:
   - `youtube_books.py`: Persian books uploaded as a playlist. The title must name one book, the videos must carry
     that name, and the parts must run forwards. A book stays until its playlist is gone.
