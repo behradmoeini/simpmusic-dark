@@ -1,6 +1,26 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic
 
 import androidx.compose.ui.platform.LocalFocusManager
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import simpmusic.composeapp.generated.resources.ok
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.KeyEventType
@@ -12,7 +32,6 @@ import kotlinx.coroutines.delay
 import com.maxrave.simpmusic.library.link.FollowedPlaylists
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
 import com.maxrave.simpmusic.ui.component.isOk
 import com.maxrave.simpmusic.ui.theme.TvReturn
 import androidx.compose.ui.platform.LocalDensity
@@ -21,6 +40,8 @@ import androidx.compose.foundation.layout.ime
 import com.maxrave.simpmusic.ui.component.PlayLinkDialog
 import com.maxrave.simpmusic.podcast.openPodcastPlayer
 import androidx.compose.runtime.snapshotFlow
+import com.maxrave.simpmusic.ui.tips.TipLayer
+import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -48,6 +69,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -78,8 +100,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -110,10 +133,12 @@ import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.TvTopBarHeight
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
 import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar
+import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.icon.ArrowForwardIos
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.AnalyticsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
+import com.maxrave.simpmusic.ui.navigation.destination.home.ListenTogetherDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.NotificationDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.WrappedDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDestination
@@ -122,6 +147,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.MixForYouDestinat
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestination
 import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
 import com.maxrave.simpmusic.ui.navigation.graph.AppNavigationGraph
@@ -139,17 +165,23 @@ import com.maxrave.simpmusic.ui.component.tvTake
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.maxrave.simpmusic.ui.theme.AppTheme
 import com.maxrave.simpmusic.ui.theme.ForceDarkContent
+import com.maxrave.simpmusic.ui.theme.TextSize
 import com.maxrave.simpmusic.ui.theme.desktopPanelDark
 import com.maxrave.simpmusic.ui.theme.desktopWindowDark
 import com.maxrave.simpmusic.ui.theme.desktopWindowLight
 import com.maxrave.simpmusic.ui.theme.fontFamily
 import com.maxrave.simpmusic.ui.theme.parseThemeColorHex
+import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
-import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.utils.DeviceLink
+import com.maxrave.simpmusic.utils.LISTEN_TOGETHER_APP_PATH
 import com.maxrave.simpmusic.utils.VersionManager
+import com.maxrave.simpmusic.utils.usageScreenName
+import com.maxrave.domain.utils.Telemetry
+import androidx.navigation.toRoute
 import com.maxrave.simpmusic.utils.isAppLinkAvailable
 import com.maxrave.simpmusic.utils.libraryTabOf
+import com.maxrave.simpmusic.utils.normalizedRoomCode
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
@@ -174,6 +206,7 @@ import simpmusic.composeapp.generated.resources.cancel
 import simpmusic.composeapp.generated.resources.do_not_show_again
 import simpmusic.composeapp.generated.resources.download
 import simpmusic.composeapp.generated.resources.good_night
+import simpmusic.composeapp.generated.resources.later
 import simpmusic.composeapp.generated.resources.notification
 import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.sleep_timer_off
@@ -183,6 +216,9 @@ import simpmusic.composeapp.generated.resources.unknown
 import simpmusic.composeapp.generated.resources.update_available
 import simpmusic.composeapp.generated.resources.update_message
 import simpmusic.composeapp.generated.resources.yes
+import simpmusic.composeapp.generated.resources.youtube_session_expired_message
+import simpmusic.composeapp.generated.resources.youtube_session_expired_sign_in
+import simpmusic.composeapp.generated.resources.youtube_session_expired_title
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class, ExperimentalFoundationApi::class)
@@ -215,9 +251,18 @@ fun App(
     val nowPlayingData by viewModel.nowPlayingState.collectAsStateWithLifecycle()
     val intent by viewModel.intent.collectAsStateWithLifecycle()
     val linkToAdd by viewModel.linkToAdd.collectAsStateWithLifecycle()
+    val youTubeSessionExpired by viewModel.youTubeSessionExpired.collectAsStateWithLifecycle()
+    // Every time the app comes on screen; the ViewModel stops asking once it has an answer.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.checkYouTubeSession() }
 
     val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)
     val titleMarquee by viewModel.getTitleMarquee().collectAsStateWithLifecycle(false)
+    val liquidGlassTint by viewModel.getLiquidGlassTint().collectAsStateWithLifecycle(LiquidGlassLook.DEFAULT)
+    // Keyed on the stored value only: the Settings slider writes LiquidGlassLook live while dragged,
+    // and an App recomposition meanwhile must not snap it back to what is stored.
+    LaunchedEffect(liquidGlassTint) { LiquidGlassLook.tint = liquidGlassTint }
+    val systemFont by viewModel.getSystemFont().collectAsStateWithLifecycle(false)
+    val textSize by viewModel.getTextSize().collectAsStateWithLifecycle(TextSize.DEFAULT)
     // Analytics only makes sense with local tracking on, so its tab follows that setting.
     val isLocalTrackingEnabled by viewModel.getLocalTrackingEnabled().collectAsStateWithLifecycle(DataStoreManager.FALSE)
     val showAnalyticsTab = isLocalTrackingEnabled == TRUE
@@ -261,6 +306,14 @@ fun App(
     }
 
 
+    // Every dialog this file raises on its own (Fork: no update dialog, no Android notification
+    // prompt). Feature tips wait until none is up.
+    val otherAppDialogOpen = showDesktopNotificationPermissionDialog || sleepTimerState.isDone
+    val showYouTubeSessionExpiredDialog = youTubeSessionExpired && !otherAppDialogOpen
+    val appDialogOpen = otherAppDialogOpen || showYouTubeSessionExpiredDialog
+    val tipCoordinator = koinInject<FeatureTipCoordinator>()
+    LaunchedEffect(appDialogOpen) { tipCoordinator.setHold("app_dialog", appDialogOpen) }
+
     val hazeState =
         rememberHazeState()
 
@@ -290,6 +343,10 @@ fun App(
         val intent = intent ?: return@LaunchedEffect
         snapshotFlow { navigationReady }.first { it }
         val data = intent.data
+        // A link that launched the app can get here before NavHost, composed further down, has
+        // set its graph, and navigating then throws. Wait here, before any setIntent(null):
+        // clearing the intent changes this effect's key and would cancel the wait.
+        navController.currentBackStackEntryFlow.first()
         // The launcher icon's shortcuts carry no link, only what they are for.
         val shortcut: Any? =
             when (intent.action?.substringAfter("com.maxrave.simpmusic.action.", "")) {
@@ -338,6 +395,14 @@ fun App(
                 // of it. The token is handed straight to the shared view model, and the screen
                 // closes itself when it sees a session key appear.
                 token?.let { viewModel.completeLastfmLogin(it) }
+            } else if (data.scheme == "simpmusic" && data.host == "librefm-auth") {
+                // Libre.fm sends the user back here after they approve access: simpmusic://librefm-auth?token=….
+                // No navigation, as with Last.fm: the login screen is already open and closes itself
+                // once the session is stored.
+                val token = data.getQueryParameter("token")
+                Logger.d("MainActivity", "Libre.fm callback, token present: ${!token.isNullOrEmpty()}")
+                viewModel.setIntent(null)
+                token?.let { viewModel.completeLibrefmLogin(it) }
             } else if (data.scheme == "simpmusic" && data.host == "discord-auth") {
                 // Discord sends the user back here after they approve SimpMusic (Full builds):
                 // simpmusic://discord-auth?code=…&state=…. No navigation, as with Last.fm: the login
@@ -461,6 +526,19 @@ fun App(
                         }
                     }
 
+                    // simpmusic://listen-together?code=ROOMCODE — a room's QR code, read by the phone's
+                    // camera app. It only fills in the form: joining a room stays the user's tap.
+                    LISTEN_TOGETHER_APP_PATH -> {
+                        val roomCode = normalizedRoomCode(data.getQueryParameter("code"))
+                        if (roomCode != null) {
+                            viewModel.requestListenTogetherRoom(roomCode)
+                            // Single top: already on Listen Together, that screen takes the request.
+                            navController.navigate(ListenTogetherDestination) { launchSingleTop = true }
+                        } else {
+                            viewModel.makeToast(getString(Res.string.this_link_is_not_supported))
+                        }
+                    }
+
                     // simpmusic://recognize — the Quick Settings tile (Android only): Search with the
                     // song recognition sheet open.
                     "recognize" -> {
@@ -543,8 +621,18 @@ fun App(
 
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(navBackStackEntry?.id) { tipCoordinator.onNavigated() }
     LaunchedEffect(navBackStackEntry) {
         Logger.d("MainActivity", "Current destination: ${navBackStackEntry?.destination?.route}")
+        navBackStackEntry?.let { entry ->
+            val libraryList =
+                if (entry.destination.hasRoute(LibraryDynamicPlaylistDestination::class)) {
+                    entry.toRoute<LibraryDynamicPlaylistDestination>().type
+                } else {
+                    null
+                }
+            usageScreenName(entry.destination.route, libraryList)?.let { Telemetry.event("screen", "screen" to it) }
+        }
         if (navBackStackEntry?.destination?.route?.contains("FullscreenDestination") == true) {
             isShowNowPlaylistScreen = false
         }
@@ -601,7 +689,7 @@ fun App(
     var tvStarted by remember { mutableStateOf(false) }
     LaunchedEffect(tvEntryId) {
         if (!TvDevice.isTv || tvEntryId == null) return@LaunchedEffect
-        val startedAt = System.currentTimeMillis()
+        val startedAt = currentTimeMillisNow()
         // Coming back: the remote returns to the card this page was left from.
         if (TvReturn.knows(tvEntryId)) {
             val back =
@@ -637,6 +725,8 @@ fun App(
         // The setting governs Desktop too, the same as Android: off, every glass surface draws flat.
         liquidGlassEnabled = isLiquidGlassEnabled == TRUE,
         titleMarquee = titleMarquee,
+        systemFont = systemFont,
+        textSize = textSize,
     ) {
         // Fork: a build behind the "latest" release is replaced by the update screen until it updates.
         if (ForkUpdateScreenIfRequired()) return@AppTheme
@@ -711,11 +801,12 @@ fun App(
                         enter = fadeIn() + slideInHorizontally(),
                         exit = fadeOut(),
                     ) {
-                        // On Android both materials go through the folding bar, which draws the mini
-                        // player itself. Desktop keeps the always-open flat bar under its own one.
-                        // Flat (default): a full-width mini player card stacked on the full-width tab
-                        // row. Liquid glass keeps the original folding capsule bar.
-                        val useFoldingBar = isLiquidGlassEnabled == TRUE
+                        // On phones liquid glass goes through the folding capsule bar, which draws the
+                        // mini player itself. Flat (default): a full-width mini player card stacked on
+                        // the full-width tab row. Desktop has no folding bar, glass or not: it keeps
+                        // the always-open flat bar under its own mini player.
+                        val useFoldingBar =
+                            (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) && isLiquidGlassEnabled == TRUE
                         Column {
                             AnimatedVisibility(
                                 isShowMiniPlayer && !useFoldingBar,
@@ -779,58 +870,63 @@ fun App(
                         ),
                 ) {
                     val tabletMiniPlayer: @Composable (Modifier) -> Unit = { modifier ->
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = isShowMiniPlayer && isTablet && !isInFullscreen,
-                            // Up from the mini player leads into the page, not past it to the top bar.
-                            modifier = modifier.tvUpTo(TvPageFocus.requester),
-                            enter = fadeIn() + slideInHorizontally(),
-                            exit = fadeOut(),
-                        ) {
-                            MiniPlayer(
-                                if (getPlatform() == Platform.Android) {
-                                    Modifier
-                                        // Clear of what a TV may cut off at the bottom.
-                                        .padding(bottom = if (onTv) 12.dp else 0.dp)
-                                        // Glass keeps its 52dp card; the flat one is 56dp.
-                                        .height(if (onTv) 76.dp else if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
-                                        .fillMaxWidth(0.8f)
-                                        .padding(
-                                            horizontal = 12.dp,
-                                        ).padding(
-                                            bottom = 4.dp,
-                                        )
-                                } else {
-                                    // Floating capsule, Apple Music style: a fixed size so it never
-                                    // stretches to the window width, and no haze at all — the capsule
-                                    // paints its own liquid glass. Layering haze underneath blurs the
-                                    // same pixels twice and reads as a dark smear, not glass.
-                                    // padding BEFORE height: the other way round the bottom margin
-                                    // eats into the 72dp and the capsule ends up 52dp tall.
-                                    // 60dp is the floor for this layout: the content row is centred
-                                    // on the capsule's axis and the 16dp progress box hangs off the
-                                    // bottom, so the height has to cover the taller of the artwork
-                                    // (32dp) and the two text lines (~33dp), plus that 16dp, plus a
-                                    // gap. Going lower means shrinking the artwork again.
-                                    Modifier
-                                        .wrapContentWidth()
-                                        .padding(bottom = 20.dp)
-                                        .height(60.dp)
-                                },
-                                backdrop = backdrop,
-                                navController = navController,
-                                onClick = {
-                                    isShowNowPlaylistScreen = true
-                                },
-                                onClose = {
-                                    viewModel.stopPlayer()
-                                    viewModel.isServiceRunning = false
-                                },
-                                // The page lives in the Now Playing panel, so the panel opens with it.
-                                onOpenFullscreenLyrics = {
-                                    viewModel.requestFullscreenLyrics()
-                                    isShowNowPlaylistScreen = true
-                                },
-                            )
+                        // Out of the tree at once when the window turns phone-sized, with no exit animation: the
+                        // Box around it starts recording the glass source in that same frame, and a capsule still
+                        // fading out inside it would draw a layer that contains itself until the stack runs out.
+                        if (isTablet) {
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = isShowMiniPlayer && !isInFullscreen,
+                                // Up from the mini player leads into the page, not past it to the top bar.
+                                modifier = modifier.tvUpTo(TvPageFocus.requester),
+                                enter = fadeIn() + slideInHorizontally(),
+                                exit = fadeOut(),
+                            ) {
+                                MiniPlayer(
+                                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
+                                        Modifier
+                                            // Clear of what a TV may cut off at the bottom.
+                                            .padding(bottom = if (onTv) 12.dp else 0.dp)
+                                            // Glass keeps its 52dp card; the flat one is 56dp.
+                                            .height(if (onTv) 76.dp else if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
+                                            .fillMaxWidth(0.8f)
+                                            .padding(
+                                                horizontal = 12.dp,
+                                            ).padding(
+                                                bottom = 4.dp,
+                                            )
+                                    } else {
+                                        // Floating capsule, Apple Music style: a fixed size so it never
+                                        // stretches to the window width, and no haze at all — the capsule
+                                        // paints its own liquid glass. Layering haze underneath blurs the
+                                        // same pixels twice and reads as a dark smear, not glass.
+                                        // padding BEFORE height: the other way round the bottom margin
+                                        // eats into the 72dp and the capsule ends up 52dp tall.
+                                        // 60dp is the floor for this layout: the content row is centred
+                                        // on the capsule's axis and the 16dp progress box hangs off the
+                                        // bottom, so the height has to cover the taller of the artwork
+                                        // (32dp) and the two text lines (~33dp), plus that 16dp, plus a
+                                        // gap. Going lower means shrinking the artwork again.
+                                        Modifier
+                                            .wrapContentWidth()
+                                            .padding(bottom = 20.dp)
+                                            .height(60.dp)
+                                    },
+                                    backdrop = backdrop,
+                                    navController = navController,
+                                    onClick = {
+                                        isShowNowPlaylistScreen = true
+                                    },
+                                    onClose = {
+                                        viewModel.stopPlayer()
+                                        viewModel.isServiceRunning = false
+                                    },
+                                    // The page lives in the Now Playing panel, so the panel opens with it.
+                                    onOpenFullscreenLyrics = {
+                                        viewModel.requestFullscreenLyrics()
+                                        isShowNowPlaylistScreen = true
+                                    },
+                                )
+                            }
                         }
                     }
                     Row(
@@ -1025,13 +1121,15 @@ fun App(
                                                 LocalAppBackdrop provides if (isDesktopShell) backdrop else null,
                                                 LocalAppWindowHeight provides LocalWindowInfo.current.containerSize.height,
                                             ) {
-                                                NowPlayingScreenContent(
-                                                    navController = navController,
-                                                    sharedViewModel = viewModel,
-                                                    isExpanded = true,
-                                                    dismissIcon = SimpIcons.ArrowForwardIos,
-                                                ) {
-                                                    isShowNowPlaylistScreen = false
+                                                TipLayer(modal = false) {
+                                                    NowPlayingScreenContent(
+                                                        navController = navController,
+                                                        sharedViewModel = viewModel,
+                                                        isExpanded = true,
+                                                        dismissIcon = SimpIcons.ArrowForwardIos,
+                                                    ) {
+                                                        isShowNowPlaylistScreen = false
+                                                    }
                                                 }
                                             }
                                         }
@@ -1065,7 +1163,7 @@ fun App(
                         val changed = !tvSongId.isNullOrEmpty() && tvSongId != tvLastSongId
                         tvLastSongId = tvSongId
                         if (first || !changed || isInFullscreen) return@LaunchedEffect
-                        if (TvPageFocus.inContent && System.currentTimeMillis() - TvIdle.lastOkAt < TV_PLAYER_AFTER_CHOICE_MS) {
+                        if (TvPageFocus.inContent && currentTimeMillisNow() - TvIdle.lastOkAt < TV_PLAYER_AFTER_CHOICE_MS) {
                             isShowNowPlaylistScreen = true
                         }
                     }
@@ -1076,10 +1174,10 @@ fun App(
                     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                     LaunchedEffect(playing.isPlaying, isShowNowPlaylistScreen, isInFullscreen, inFront, keyboardOpen) {
                         if (!playing.isPlaying || isShowNowPlaylistScreen || isInFullscreen || !inFront || keyboardOpen) return@LaunchedEffect
-                        TvIdle.lastKeyAt = System.currentTimeMillis()
+                        TvIdle.lastKeyAt = currentTimeMillisNow()
                         while (true) {
                             kotlinx.coroutines.delay(5_000)
-                            if (System.currentTimeMillis() - TvIdle.lastKeyAt >= TV_PLAYER_AFTER_IDLE_MS) {
+                            if (currentTimeMillisNow() - TvIdle.lastKeyAt >= TV_PLAYER_AFTER_IDLE_MS) {
                                 isShowNowPlaylistScreen = true
                                 return@LaunchedEffect
                             }
@@ -1095,6 +1193,44 @@ fun App(
                             isShowNowPlaylistScreen = false
                         }
                     }
+                }
+
+                if (showYouTubeSessionExpiredDialog) {
+                    AlertDialog(
+                        onDismissRequest = viewModel::dismissYouTubeSessionExpired,
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    viewModel.dismissYouTubeSessionExpired()
+                                    // On a phone the player is a full-screen sheet and would hide the login page.
+                                    isShowNowPlaylistScreen = false
+                                    navController.navigate(LoginDestination) { launchSingleTop = true }
+                                },
+                            ) {
+                                Text(
+                                    stringResource(Res.string.youtube_session_expired_sign_in),
+                                    color = LocalContentColor.current,
+                                )
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = viewModel::dismissYouTubeSessionExpired) {
+                                Text(
+                                    stringResource(Res.string.later),
+                                    color = LocalContentColor.current,
+                                )
+                            }
+                        },
+                        title = {
+                            Text(
+                                stringResource(Res.string.youtube_session_expired_title),
+                                style = typo().titleSmall,
+                            )
+                        },
+                        text = {
+                            Text(stringResource(Res.string.youtube_session_expired_message))
+                        },
+                    )
                 }
 
                 if (sleepTimerState.isDone) {

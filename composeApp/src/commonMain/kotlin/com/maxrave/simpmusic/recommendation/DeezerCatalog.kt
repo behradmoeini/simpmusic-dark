@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.link.SourceListing
 import com.maxrave.simpmusic.library.link.SourcePages
 import io.ktor.client.request.get
@@ -35,12 +36,12 @@ object DeezerCatalog {
     /** Deezer allows 50 requests in 5 seconds, over the whole app: the [LIMIT]st waits until the first is that old. */
     private suspend fun waitTurn() =
         turn.withLock {
-            while (sent.isNotEmpty() && System.currentTimeMillis() - sent.first() > WINDOW_MS) sent.removeFirst()
+            while (sent.isNotEmpty() && currentTimeMillisNow() - sent.first() > WINDOW_MS) sent.removeFirst()
             if (sent.size >= LIMIT) {
-                delay((WINDOW_MS - (System.currentTimeMillis() - sent.first())).coerceAtLeast(0))
+                delay((WINDOW_MS - (currentTimeMillisNow() - sent.first())).coerceAtLeast(0))
                 sent.removeFirst()
             }
-            sent.addLast(System.currentTimeMillis())
+            sent.addLast(currentTimeMillisNow())
         }
 
     /** Any other of Deezer's public answers, behind the same limit; empty when there is no such thing. */

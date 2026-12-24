@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.recommendation.picks
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import com.maxrave.simpmusic.extension.todayEpochDay
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.logger.Logger
@@ -14,6 +16,7 @@ import com.maxrave.simpmusic.recommendation.SpotifyListing
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -28,7 +31,6 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -106,7 +108,7 @@ class PlaylistShelves(
         withContext(Dispatchers.IO) {
             making.withLock {
                 showLast()
-                val today = LocalDate.now().toEpochDay()
+                val today = todayEpochDay()
                 val last = _state.value
                 if (last.day == today && today - last.artistsDay < ARTISTS_DAYS) return@withLock
                 val random = Random(today)
@@ -136,7 +138,7 @@ class PlaylistShelves(
 
     /** The listener's playlists: those of the library, and those of other services they came back to or played. */
     private suspend fun sources(): List<Source> {
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val links = followed.all.value
         val added = links.values.mapTo(HashSet()) { PlaylistPick.keyOf(it.service, it.id) }
         val opened =
@@ -282,7 +284,7 @@ class PlaylistShelves(
                 .distinctBy { it.id }
                 .filter { meaning in PlaylistMeaning.of(it.name, it.about) && !it.id.startsWith(ONE_ARTIST_LISTS) }
                 .take(OPENED)
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val judged = each(toOpen) { listing -> picks.open(LinkService.SPOTIFY, listing.id, listing.name, listing.imageUrl)?.let { PickScoring.judge(taste, it, now) } }
         Logger.i(TAG, "$meaning as $queries: ${toOpen.size} read, ${judged.size} fit")
         return PickScoring.choose(judged, taste, SHELF).map { PlaylistPick(LinkService.SPOTIFY, it.playlist.id, it.playlist.name, it.playlist.image, PlaylistKinship.prominent(it.playlist.songs), it.newSongs, it.artistKeys) }

@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.ui.screen.other
 
 import com.maxrave.domain.extension.epochMillisToLocalDateTime
@@ -7,10 +26,9 @@ import com.maxrave.simpmusic.expect.shareImage
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.utils.VersionManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.number
-import java.io.File
-import java.io.RandomAccessFile
 import kotlin.time.Instant
 
 // Reading back the files Logger.enableFileLogging writes: parsing, tailing and exporting.
@@ -62,9 +80,9 @@ internal class LogTail(
 
     /** True when [lines] changed. */
     fun poll(): Boolean {
-        val files = Logger.logFiles(name).map(::File)
+        val files = Logger.logFiles(name)
         val live = files.lastOrNull() ?: return false
-        val size = live.length()
+        val size = logFileLength(live)
         return when {
             // First read, or the live file rolled over and started again from empty.
             liveOffset < 0 || size < liveOffset -> {
@@ -84,7 +102,7 @@ internal class LogTail(
         }
     }
 
-    private fun reload(files: List<File>) {
+    private fun reload(files: List<String>) {
         nextId = 0
         // Only the end of the log is read: the screen keeps [keep] lines, and the files together hold
         // several megabytes, which is a lot to allocate as one string.
@@ -118,50 +136,45 @@ internal class LogTail(
 private const val LOG_TAIL_BYTES = 1_500_000
 
 /**
- * The last [maxBytes] of [file] as whole lines (a first line cut by the limit is dropped), and the
- * offset just past the last complete line.
+ * The last [maxBytes] of the file at [path] as whole lines (a first line cut by the limit is dropped),
+ * and the offset just past the last complete line.
  */
 private fun tailOf(
-    file: File,
+    path: String,
     maxBytes: Int,
 ): Pair<String, Long> {
-    if (!file.exists()) return "" to 0L
-    val start = (file.length() - maxBytes).coerceAtLeast(0)
-    val (text, end) = readCompleteLines(file, start)
+    if (!logFileExists(path)) return "" to 0L
+    val start = (logFileLength(path) - maxBytes).coerceAtLeast(0)
+    val (text, end) = readCompleteLines(path, start)
     return (if (start > 0) text.substringAfter('\n', "") else text) to end
 }
 
-/** The end of every file in [files] (oldest first), at most [maxBytes] in all. */
+/** The end of every file in [paths] (oldest first), at most [maxBytes] in all. */
 private fun tailOfAll(
-    files: List<File>,
+    paths: List<String>,
     maxBytes: Int,
 ): String {
     var text = ""
-    for (file in files.asReversed()) {
+    for (path in paths.asReversed()) {
         val room = maxBytes - text.length
         if (room <= 0) break
-        text = tailOf(file, room).first + text
+        text = tailOf(path, room).first + text
     }
     return text
 }
 
+// File access: java.io on Android and Desktop (AppLogFiles.android.kt / AppLogFiles.jvm.kt), okio on iOS.
+internal expect fun logFileExists(path: String): Boolean
+
+internal expect fun logFileLength(path: String): Long
+
+internal expect fun readLogFileText(path: String): String
+
 /** Everything from [from] to the last complete line, and the offset just past it. */
-private fun readCompleteLines(
-    file: File,
+internal expect fun readCompleteLines(
+    path: String,
     from: Long,
-): Pair<String, Long> {
-    if (!file.exists()) return "" to 0L
-    RandomAccessFile(file, "r").use { raf ->
-        val length = raf.length()
-        if (length <= from) return "" to from
-        val bytes = ByteArray((length - from).toInt())
-        raf.seek(from)
-        raf.readFully(bytes)
-        val end = bytes.lastIndexOf('\n'.code.toByte())
-        if (end < 0) return "" to from
-        return bytes.decodeToString(0, end + 1) to from + end + 1
-    }
-}
+): Pair<String, Long>
 
 private class ParsedLog(
     val leading: String,
@@ -245,7 +258,7 @@ internal suspend fun exportLog(
             withContext(Dispatchers.IO) {
                 runCatching {
                     val lines =
-                        tailOfAll(Logger.logFiles(Logger.APP_LOG).map(::File), EXPORT_TAIL_BYTES)
+                        tailOfAll(Logger.logFiles(Logger.APP_LOG), EXPORT_TAIL_BYTES)
                             .lineSequence()
                             .map { it.take(MAX_LOG_LINE_CHARS) }
                             .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
@@ -256,9 +269,9 @@ internal suspend fun exportLog(
                         Logger
                             .logFiles(Logger.APP_LOG)
                             .firstOrNull()
-                            ?.let { File(File(it).parentFile, "crash.log") }
-                            ?.takeIf(File::exists)
-                            ?.readText()
+                            ?.let { it.substring(0, it.lastIndexOfAny(charArrayOf('/', '\\')) + 1) + "crash.log" }
+                            ?.takeIf(::logFileExists)
+                            ?.let(::readLogFileText)
                             ?.takeLast(SHORT_REPORT_CRASH_CHARS)
                     buildString {
                         appendLine("Listen ${VersionManager.getVersionName()} · ${getPlatform().osName()} · short report")
@@ -282,7 +295,7 @@ internal suspend fun exportLog(
                     for (name in listOf(Logger.APP_LOG, Logger.ERROR_LOG)) {
                         appendLine()
                         appendLine("===== $name.log =====")
-                        append(redactLog(tailOfAll(Logger.logFiles(name).map(::File), EXPORT_TAIL_BYTES)))
+                        append(redactLog(tailOfAll(Logger.logFiles(name), EXPORT_TAIL_BYTES)))
                     }
                 }.encodeToByteArray()
             }.getOrNull()

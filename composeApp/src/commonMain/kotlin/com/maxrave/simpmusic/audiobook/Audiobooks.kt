@@ -3,8 +3,10 @@ package com.maxrave.simpmusic.audiobook
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
 import com.maxrave.simpmusic.podcast.SpokenLanguage
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -153,8 +155,8 @@ object AudiobookLibrary {
      */
     suspend fun catalog(force: Boolean = false): AudiobookCatalog =
         reading.withLock {
-            current.value?.takeIf { !force && System.currentTimeMillis() - askedAt in 0 until CATALOG_FRESH_MS }
-                ?: read(if (force) 0L else CATALOG_FRESH_MS).also { askedAt = System.currentTimeMillis() }
+            current.value?.takeIf { !force && currentTimeMillisNow() - askedAt in 0 until CATALOG_FRESH_MS }
+                ?: read(if (force) 0L else CATALOG_FRESH_MS).also { askedAt = currentTimeMillisNow() }
         }
 
     /** The copy on this device, whatever its age, to have something on screen at once; the server's when there is none. */

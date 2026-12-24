@@ -159,7 +159,7 @@ internal object SourcePages {
                 artists = listOfNotNull(row.at("artist", "name").text()),
                 seconds = row.at("duration").text()?.toIntOrNull(),
                 image = row.at("album", "cover_big").text() ?: row.at("album", "cover_medium").text(),
-                addedAt = row.at("time_add").text()?.toLongOrNull()?.let { java.time.Instant.ofEpochSecond(it).toString() },
+                addedAt = row.at("time_add").text()?.toLongOrNull()?.let { com.maxrave.simpmusic.extension.isoInstantOfEpochSecond(it) },
             )
         }
 

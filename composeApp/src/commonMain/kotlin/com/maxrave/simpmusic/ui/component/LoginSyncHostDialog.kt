@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.model.loginsync.LoginSyncHostState
 import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.encodeQr
+import com.maxrave.simpmusic.expect.ui.encodeQrMatrix
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.LoginSyncHostViewModel
@@ -192,7 +192,7 @@ internal fun QrCode(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val matrix = remember(text) { encodeQr(text) }
+    val matrix = remember(text) { encodeQrMatrix(text) }
     Canvas(
         modifier
             .clip(RoundedCornerShape(8.dp))
@@ -203,7 +203,7 @@ internal fun QrCode(
         for (y in 0 until matrix.size) {
             for (x in 0 until matrix.size) {
                 // Half a pixel of overlap hides the seams between fractional-width modules.
-                if (matrix.isDark(x, y)) drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
+                if (matrix[x, y]) drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
             }
         }
     }

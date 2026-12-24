@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.viewModel
 
 import simpmusic.composeapp.generated.resources.removed_download
@@ -45,6 +64,7 @@ import com.maxrave.simpmusic.library.link.FollowedPlaylists
 import com.maxrave.simpmusic.pagination.PagingActions
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -88,6 +108,7 @@ import simpmusic.composeapp.generated.resources.unsyncing
 import simpmusic.composeapp.generated.resources.updated
 import simpmusic.composeapp.generated.resources.updated_to_youtube_playlist
 import simpmusic.composeapp.generated.resources.updating
+import com.maxrave.ktorext.network.AppNetwork
 
 class LocalPlaylistViewModel(
     private val dataStoreManager: DataStoreManager,
@@ -194,9 +215,15 @@ class LocalPlaylistViewModel(
                                                     downloadState != STATE_DOWNLOADING
                                                 ) {
                                                     updatePlaylistDownloadState(uiState.value.id, STATE_DOWNLOADING)
-                                                } else if (notDownloadedList.isNotEmpty()) {
-                                                    updatePlaylistDownloadState(uiState.value.id, STATE_DOWNLOADING)
-                                                    downloadTracks(notDownloadedList)
+                                                } else if (notDownloadedList.isNotEmpty() && !AppNetwork.current.offlineOnly) {
+                                                    // Downloaded music only holds every automatic download: the missing songs wait.
+                                                    // So does a song waiting for Resume or Retry, which is the user's to restart.
+                                                    val waiting = songRepository.getPendingDownloads().first().mapTo(HashSet()) { it.videoId }
+                                                    val toStart = notDownloadedList.filterNot { it in waiting }
+                                                    if (toStart.isNotEmpty()) {
+                                                        updatePlaylistDownloadState(uiState.value.id, STATE_DOWNLOADING)
+                                                        downloadTracks(toStart)
+                                                    }
                                                 }
                                             }
                                     }

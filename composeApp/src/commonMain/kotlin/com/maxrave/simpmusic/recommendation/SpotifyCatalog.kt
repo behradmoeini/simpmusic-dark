@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.recommendation
 
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -155,7 +156,7 @@ object SpotifyCatalog {
     private var webValuesAt = 0L
 
     private suspend fun web(): WebValues {
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         if (now - webValuesAt > WEB_VALUES_MS) {
             webValuesAt = now
             try {
@@ -708,11 +709,11 @@ object SpotifyCatalog {
     /** Runs [call] with fresh tokens; asks once more with new ones when Spotify refuses them. */
     private suspend fun authorized(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject =
         try {
-            authorizedCall(call).also { _status.update { it.copy(answeredAt = System.currentTimeMillis()) } }
+            authorizedCall(call).also { _status.update { it.copy(answeredAt = currentTimeMillisNow()) } }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _status.update { it.copy(failedAt = System.currentTimeMillis(), failure = e.message) }
+            _status.update { it.copy(failedAt = currentTimeMillisNow(), failure = e.message) }
             throw e
         }
 
@@ -731,7 +732,7 @@ object SpotifyCatalog {
 
     private suspend fun tokens(forceNew: Boolean): Pair<String, String>? =
         lock.withLock {
-            val now = System.currentTimeMillis()
+            val now = currentTimeMillisNow()
             if (forceNew || token == null || now > tokenExpiresAt - 60_000) {
                 val fresh = anonymousToken() ?: return@withLock null
                 token = fresh.first
@@ -787,7 +788,7 @@ object SpotifyCatalog {
                 }.bodyAsText(),
             ) as? JsonObject ?: return null
         val access = body.str("accessToken") ?: return null
-        val expires = body.str("accessTokenExpirationTimestampMs")?.toLongOrNull() ?: (System.currentTimeMillis() + 30 * 60_000)
+        val expires = body.str("accessTokenExpirationTimestampMs")?.toLongOrNull() ?: (currentTimeMillisNow() + 30 * 60_000)
         return access to expires
     }
 
@@ -819,7 +820,7 @@ object SpotifyCatalog {
         val granted = body["granted_token"] as? JsonObject ?: return null
         val value = granted.str("token") ?: return null
         val seconds = granted.str("expires_after_seconds")?.toLongOrNull() ?: 3_600
-        return value to System.currentTimeMillis() + seconds * 1_000
+        return value to currentTimeMillisNow() + seconds * 1_000
     }
 
     /** The key the TOTP is made with: each byte XORed with its position, the numbers written out as text. */

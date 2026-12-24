@@ -1,9 +1,31 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.ui.navigation.graph
 
+import com.maxrave.simpmusic.ui.navigation.destination.home.AndroidAutoDestination
+import com.maxrave.simpmusic.ui.screen.home.AndroidAutoScreen
+import com.maxrave.simpmusic.ui.navigation.destination.home.ScrobblingDestination
+import com.maxrave.simpmusic.ui.screen.home.ScrobblingScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.maxrave.simpmusic.ui.navigation.destination.home.AppLogDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.ChartsDestination
@@ -23,55 +45,75 @@ import com.maxrave.simpmusic.ui.screen.home.SettingScreen
 import com.maxrave.simpmusic.ui.screen.other.AppLogScreen
 import com.maxrave.simpmusic.ui.screen.other.CreditScreen
 import com.maxrave.simpmusic.ui.screen.other.RadioBuilderScreen
+import com.maxrave.simpmusic.ui.navigation.destination.home.MediaQualityDestination
+import com.maxrave.simpmusic.ui.screen.home.MediaQualityScreen
 
 fun NavGraphBuilder.homeScreenGraph(
     innerPadding: PaddingValues,
     navController: NavController,
 ) {
-    composable<CreditDestination> {
+    screen<CreditDestination> {
         CreditScreen(
             paddingValues = innerPadding,
             navController = navController,
         )
     }
-    composable<AppLogDestination> {
+    screen<MediaQualityDestination> {
+        MediaQualityScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<AndroidAutoDestination> {
+        AndroidAutoScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<ScrobblingDestination> {
+        ScrobblingScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<AppLogDestination> {
         AppLogScreen(
             paddingValues = innerPadding,
             navController = navController,
         )
     }
-    composable<MoodDestination> { entry ->
+    screen<MoodDestination> { entry ->
         val params = entry.toRoute<MoodDestination>().params
         MoodScreen(
             navController = navController,
             params = params,
         )
     }
-    composable<ChartsDestination> { ChartsScreen(navController = navController) }
-    composable<ListenTogetherDestination> {
+    screen<ChartsDestination> { ChartsScreen(navController = navController) }
+    screen<ListenTogetherDestination> {
         ListenTogetherScreen(
             navController = navController,
             innerPadding = innerPadding,
         )
     }
-    composable<RadioBuilderDestination> {
+    screen<RadioBuilderDestination> {
         RadioBuilderScreen(
             navController = navController,
             innerPadding = innerPadding,
         )
     }
-    composable<ListenTogetherSettingsDestination> {
+    screen<ListenTogetherSettingsDestination> {
         ListenTogetherSettingsScreen(
             navController = navController,
             innerPadding = innerPadding,
         )
     }
-    composable<NotificationDestination> {
+    screen<NotificationDestination> {
         NotificationScreen(
             navController = navController,
         )
     }
-    composable<SettingsDestination> {
+    screen<SettingsDestination> {
         SettingScreen(
             navController = navController,
             innerPadding = innerPadding,

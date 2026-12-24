@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -50,7 +51,7 @@ object ListenBrainzCatalog {
     /** MusicBrainz id of the artist called [name], or null when no artist of that name is listed. */
     suspend fun mbid(name: String): String? =
         musicBrainzTurn.withLock {
-            val wait = MUSICBRAINZ_GAP_MS - (System.currentTimeMillis() - lastMusicBrainzCall)
+            val wait = MUSICBRAINZ_GAP_MS - (currentTimeMillisNow() - lastMusicBrainzCall)
             if (wait > 0) delay(wait)
             try {
                 val response =
@@ -71,7 +72,7 @@ object ListenBrainzCatalog {
                 // neighbourhood onto the listener's map.
                 artists.firstOrNull { SimilarMix.key(it.str("name").orEmpty()) == wanted }?.str("id")
             } finally {
-                lastMusicBrainzCall = System.currentTimeMillis()
+                lastMusicBrainzCall = currentTimeMillisNow()
             }
         }
 

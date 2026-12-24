@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic
 
 import android.annotation.SuppressLint
@@ -32,6 +51,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import multiplatform.network.cmptoast.AppContext
+import com.maxrave.ktorext.network.applyAppNetwork
 import okhttp3.OkHttpClient
 import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
@@ -41,12 +61,14 @@ import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
+import com.maxrave.simpmusic.carlights.carLightsModule
 import org.koin.core.logger.Level
 import org.simpmusic.crashlytics.configCrashlytics
 import org.simpmusic.discord.configDiscord
 import org.simpmusic.lastfm.configLastfm
 import java.io.File
 import java.lang.reflect.Field
+import com.maxrave.simpmusic.utils.SmallerArtworkInterceptor
 
 class SimpMusicApplication :
     Application(),
@@ -62,7 +84,7 @@ class SimpMusicApplication :
         super.onCreate()
         // First, so the rest of startup reaches the App log too (Settings → Developer option).
         Logger.enableFileLogging(File(filesDir, "logs").path)
-        configCrashlytics(this, BuildKonfig.sentryDsn)
+        configCrashlytics(this, BuildKonfig.sentryDsn, isDevBuild = BuildConfig.DEBUG)
         configLastfm(BuildKonfig.lastfmApiKey, BuildKonfig.lastfmSecret)
         // Before Koin: DiscordRepository is created at start and reads which login this build uses.
         configDiscord(BuildKonfig.discordClientId)
@@ -78,6 +100,7 @@ class SimpMusicApplication :
                 ),
             )
             loadKoinModules(viewModelModule)
+            loadKoinModules(carLightsModule)
         }
         // Audio log for "playing but silent" bugs (kept seven days in logs/audio-*.log).
         com.maxrave.simpmusic.diagnostics.AudioDiagnostics.start(
@@ -146,11 +169,12 @@ class SimpMusicApplication :
             ImageLoader
                 .Builder(context)
                 .components {
+                    add(SmallerArtworkInterceptor())
                     add(NetworkFirstInterceptor { imageLoader })
                     add(
                         OkHttpNetworkFetcherFactory(
                             callFactory = {
-                                OkHttpClient()
+                                OkHttpClient.Builder().applyAppNetwork().build()
                             },
                         ),
                     )

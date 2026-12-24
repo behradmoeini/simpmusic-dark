@@ -7,6 +7,7 @@ import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.simpmusic.audiobook.Audiobook
 import com.maxrave.simpmusic.audiobook.AudiobookChapter
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -163,7 +164,7 @@ class SpokenDownloads internal constructor(
             }
         }
 
-    private fun now() = System.currentTimeMillis()
+    private fun now() = currentTimeMillisNow()
 }
 
 private val spokenDownloadsInstance by lazy { SpokenDownloads(getKoin().get(), getKoin().get()) }

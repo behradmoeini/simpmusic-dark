@@ -1,5 +1,10 @@
 package com.maxrave.simpmusic.recommendation
 
+import kotlinx.datetime.LocalDate
+import com.maxrave.simpmusic.extension.minusDays
+import com.maxrave.simpmusic.extension.localDateOfEpochDay
+import com.maxrave.simpmusic.extension.today
+import com.maxrave.simpmusic.extension.todayEpochDay
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.AnalyticsRepository
 import com.maxrave.domain.repository.SongRepository
@@ -14,7 +19,6 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.time.LocalDate
 import kotlin.random.Random
 
 @Serializable
@@ -53,7 +57,7 @@ class HomeShelvesLoader(
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun load(): HomeShelves {
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         val cached =
             dataStoreManager
                 .getString(CACHE_KEY)
@@ -128,7 +132,7 @@ class HomeShelvesLoader(
                 HomeShelves(
                     day = today,
                     moreLike = moreLike.await().takeIf { it.size >= 3 }?.let { MoreLikeShelf(moreLikeArtist, it) },
-                    newReleases = HomeShelvesLogic.newReleases(releases.awaitAll().flatten(), LocalDate.ofEpochDay(today), MAX_RELEASES),
+                    newReleases = HomeShelvesLogic.newReleases(releases.awaitAll().flatten(), localDateOfEpochDay(today), MAX_RELEASES),
                     albums = albums,
                 )
             Logger.i(TAG, "Shelves: more like ${shelves.moreLike?.tracks?.size ?: 0}, releases ${shelves.newReleases.size}, albums ${albums.size}")
@@ -145,7 +149,7 @@ class HomeShelvesLoader(
         known: List<DeezerArtist>,
         names: List<String>,
     ): List<DeezerAlbum> {
-        val today = LocalDate.now()
+        val today = today()
         val limit = Semaphore(PARALLEL)
         val knownKeys = known.map { SimilarMix.key(it.name) }.toSet()
         val looked =
@@ -171,7 +175,7 @@ class HomeShelvesLoader(
     suspend fun saveReleases(releases: List<DeezerAlbum>) {
         val cached =
             dataStoreManager.getString(CACHE_KEY).first()?.let { runCatching { json.decodeFromString(HomeShelves.serializer(), it) }.getOrNull() } ?: return
-        if (cached.day != LocalDate.now().toEpochDay()) return
+        if (cached.day != todayEpochDay()) return
         dataStoreManager.putString(CACHE_KEY, json.encodeToString(HomeShelves.serializer(), cached.copy(newReleases = releases)))
     }
 
@@ -237,10 +241,10 @@ object HomeShelvesLogic {
             albums
                 .mapNotNull { album ->
                     val date = runCatching { LocalDate.parse(album.releaseDate) }.getOrNull() ?: return@mapNotNull null
-                    if (date.isAfter(today) || date.isBefore(today.minusDays(LATEST_RELEASE_DAYS))) null else album to date
+                    if (date > today || date < today.minusDays(LATEST_RELEASE_DAYS)) null else album to date
                 }.sortedByDescending { it.second }
                 .distinctBy { SimilarMix.trackKey(it.first.artist, it.first.title) }
-        val recent = dated.filter { !it.second.isBefore(today.minusDays(NEW_RELEASE_DAYS)) }
+        val recent = dated.filter { it.second >= today.minusDays(NEW_RELEASE_DAYS) }
         return (if (recent.size >= MIN_RELEASES) recent else dated).take(max).map { it.first }
     }
 }

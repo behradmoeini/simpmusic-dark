@@ -8,6 +8,7 @@ import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.SpotifyImporter
 import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import com.maxrave.simpmusic.recommendation.SongMatch
@@ -17,6 +18,7 @@ import com.maxrave.simpmusic.soundcloud.standIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -186,7 +188,7 @@ class FollowedPlaylists(
                 val read = reader.playlist(followed.service, followed.id)
                 turn.withLock {
                     if (read == null) {
-                        change(localId) { it.copy(gone = true, checkedAt = System.currentTimeMillis()) }
+                        change(localId) { it.copy(gone = true, checkedAt = currentTimeMillisNow()) }
                     } else {
                         take(localId, read)
                     }
@@ -208,7 +210,7 @@ class FollowedPlaylists(
             restored.join()
             val followed = _all.value[localId] ?: return@launch
             waiting.update { all -> if (localId in all) listOf(localId) + (all - localId) else all }
-            if (System.currentTimeMillis() - followed.checkedAt > OPENED_FRESH_MS) check(localId)
+            if (currentTimeMillisNow() - followed.checkedAt > OPENED_FRESH_MS) check(localId)
         }
     }
 
@@ -216,7 +218,7 @@ class FollowedPlaylists(
     fun checkAll(olderThanMs: Long = FRESH_MS): Job =
         scope.launch {
             restored.join()
-            val now = System.currentTimeMillis()
+            val now = currentTimeMillisNow()
             _all.value.values.sortedBy { it.checkedAt }.forEach { followed ->
                 if (now - followed.checkedAt > olderThanMs) {
                     check(followed.localId)
@@ -263,7 +265,7 @@ class FollowedPlaylists(
             }
         }
         val next = write(localId, old.copy(songs = songs, found = found, standIns = standIns, nowhere = old.nowhere.filterKeys { it in keys }), read) ?: return
-        change(localId) { it.copy(checkedAt = System.currentTimeMillis(), gone = false, songs = next.songs.size, notFound = next.songs.count { s -> s.key in next.nowhere }) }
+        change(localId) { it.copy(checkedAt = currentTimeMillisNow(), gone = false, songs = next.songs.size, notFound = next.songs.count { s -> s.key in next.nowhere }) }
         lookUp(localId)
     }
 
@@ -351,7 +353,7 @@ class FollowedPlaylists(
         localId: Long,
         songs: Songs,
     ): List<SourceSong> {
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val lacking = songs.songs.filter { song -> song.key !in songs.found && now - (songs.nowhere[song.key] ?: 0) > NOWHERE_AGAIN_MS }
         val due = songs.songs.filter { song -> songs.standIns[song.key]?.let { now - it > STAND_IN_AGAIN_MS } == true }
         // One that was liked, downloaded or taken out here by hand stays as it is.
@@ -383,8 +385,8 @@ class FollowedPlaylists(
             // Read again: the original may have been read in the meantime.
             val now = songsOf(localId)
             val found = answers.mapNotNull { (song, answer) -> (answer as? Answer.Found)?.let { song.key to it.id } }
-            val standIns = answers.filter { (it.second as? Answer.Found)?.standIn == true }.associate { it.first.key to System.currentTimeMillis() }
-            val nowhere = answers.filter { it.second is Answer.Nowhere }.associate { it.first.key to System.currentTimeMillis() }
+            val standIns = answers.filter { (it.second as? Answer.Found)?.standIn == true }.associate { it.first.key to currentTimeMillisNow() }
+            val nowhere = answers.filter { it.second is Answer.Nowhere }.associate { it.first.key to currentTimeMillisNow() }
             val next = write(localId, now.copy(found = now.found + found, standIns = now.standIns - found.map { it.first }.toSet() + standIns, nowhere = now.nowhere - found.map { it.first }.toSet() + nowhere)) ?: return Step.DONE
             change(localId) { it.copy(notFound = next.songs.count { song -> song.key in next.nowhere }) }
         }

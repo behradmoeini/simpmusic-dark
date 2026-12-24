@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -114,7 +116,7 @@ fun SourcePlaylistScreen(
             }
         loading = false
         // Home goes back to it, and finds others like it.
-        playlist?.takeIf { it.songs.isNotEmpty() }?.let { visits.note(PlaylistVisit(service, id, it.name, it.image, System.currentTimeMillis())) }
+        playlist?.takeIf { it.songs.isNotEmpty() }?.let { visits.note(PlaylistVisit(service, id, it.name, it.image, currentTimeMillisNow())) }
     }
 
     val name = playlist?.name.orEmpty()
@@ -133,7 +135,7 @@ fun SourcePlaylistScreen(
         skipMissing: Boolean,
     ) {
         scope.launch {
-            visits.note(PlaylistVisit(service, id, name, playlist?.image, System.currentTimeMillis(), played = true))
+            visits.note(PlaylistVisit(service, id, name, playlist?.image, currentTimeMillisNow(), played = true))
             listPlayer
                 .play(songs, name, skipMissing)
                 .message()

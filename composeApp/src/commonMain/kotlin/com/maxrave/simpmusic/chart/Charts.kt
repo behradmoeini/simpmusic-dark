@@ -6,12 +6,15 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.link.LinkService
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
 import com.maxrave.simpmusic.recommendation.SpotifyShelf
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,7 +97,7 @@ class ChartShelves(
             scope.launch {
                 show(FarsiChart.last())
                 val persian = launch { show(FarsiChart.get()) }
-                val world = launch { if (System.currentTimeMillis() - worldReadAt > WORLD_FRESH_MS) readWorld() }
+                val world = launch { if (currentTimeMillisNow() - worldReadAt > WORLD_FRESH_MS) readWorld() }
                 persian.join()
                 world.join()
                 _state.value = _state.value.copy(loading = false)
@@ -127,7 +130,7 @@ class ChartShelves(
                 emptyList()
             }
         if (shelves.isEmpty()) return readYouTube()
-        worldReadAt = System.currentTimeMillis()
+        worldReadAt = currentTimeMillisNow()
         synchronized(this) {
             spotify = shelves
             _state.value = _state.value.copy(shelves = shelvesWith(spotify, iran), world = emptyList())

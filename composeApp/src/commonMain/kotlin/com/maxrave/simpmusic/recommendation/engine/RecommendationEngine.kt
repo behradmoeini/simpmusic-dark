@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.recommendation.engine
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import com.maxrave.simpmusic.extension.mondayOfEpochDay
+import com.maxrave.simpmusic.extension.todayEpochDay
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.recommendation.OwnRadioSource
@@ -23,8 +26,10 @@ import com.maxrave.simpmusic.recommendation.SpotifySong
 import com.maxrave.simpmusic.recommendation.YouTubeMatcher
 import com.maxrave.simpmusic.recommendation.picks.LikedArtist
 import com.maxrave.simpmusic.recommendation.picks.ListenerTaste
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -42,7 +47,6 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import java.time.LocalDate
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -268,7 +272,7 @@ class RecommendationEngine(
     suspend fun refreshDaily(newVariant: Boolean = false) =
         dailyLock.withLock {
             withContext(Dispatchers.IO) {
-                val today = LocalDate.now().toEpochDay()
+                val today = todayEpochDay()
                 val last =
                     _daily.value ?: read(DAILY_FILE, DailyLists.serializer())?.let { saved ->
                         val hide = Hidden(hidden())
@@ -416,7 +420,7 @@ class RecommendationEngine(
                 val snap = snapshot()
                 spotifyMix(mix, snap)?.let { return@withContext it }
                 val restart = mix.artists.ifEmpty { listOf(mix.key) }.associateWith { (snap.taste.artist[it] ?: 0.0).coerceAtLeast(0.05) } + (mix.key to 1.0)
-                val built = build(restart, snap, RadioSession(), Random(LocalDate.now().toEpochDay() + mix.key.hashCode()), freshArtists = 10, knownSongs = 12, allowHome = true)
+                val built = build(restart, snap, RadioSession(), Random(todayEpochDay() + mix.key.hashCode()), freshArtists = 10, knownSongs = 12, allowHome = true)
                 val (theirs, others) = built.partition { track -> track.artists.orEmpty().any { SimilarMix.key(it.name) == mix.key } }
                 val opening =
                     theirs.ifEmpty {
@@ -432,7 +436,7 @@ class RecommendationEngine(
         song: NamedSong,
         track: Track,
     ) = withContext(Dispatchers.IO) {
-        if (song.track == null) remember(listOf(track to SimilarMix.key(song.artists.firstOrNull().orEmpty())), LocalDate.now().toEpochDay(), queued = true)
+        if (song.track == null) remember(listOf(track to SimilarMix.key(song.artists.firstOrNull().orEmpty())), todayEpochDay(), queued = true)
     }
 
     private fun Track.named() = NamedSong(title, artists.orEmpty().map { it.name }, durationSeconds, track = this)
@@ -459,7 +463,7 @@ class RecommendationEngine(
 
                 val g = graph()
                 seedArtists.forEach { (key, name) -> g.upsert(GraphNode(key, name)) }
-                val today = LocalDate.now().toEpochDay()
+                val today = todayEpochDay()
                 // The seed's own artist gets both sources at once: its neighbourhood is the radio.
                 expand(g, seedArtists.take(1).map { it.first }, today, listenBrainz = true, budget = 1)
                 expand(g, seedArtists.drop(1).map { it.first }, today, listenBrainz = false, budget = 3)
@@ -511,7 +515,7 @@ class RecommendationEngine(
         knownSongs: Int,
         allowHome: Boolean,
     ): List<Track> {
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         val g = graph()
         restart.keys.forEach { key -> if (g.node(key) == null) g.upsert(GraphNode(key, snap.taste.names[key] ?: key)) }
         expand(g, restart.entries.sortedByDescending { it.value }.map { it.key }, today, listenBrainz = false, budget = 6)
@@ -814,7 +818,7 @@ class RecommendationEngine(
         mix: TasteMix,
         snap: Snapshot,
     ): List<NamedSong>? {
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         val random = Random(today + mix.key.hashCode())
         val radios = spotifyRadios(mixSeeds(mix, snap, today), today)
         if (radios.isEmpty()) return null
@@ -846,7 +850,7 @@ class RecommendationEngine(
     /** This week's list of songs new to the listener; null until there is one. */
     val weekly: StateFlow<WeeklyList?> = _weekly
 
-    private fun mondayOf(day: Long): Long = LocalDate.ofEpochDay(day).with(java.time.DayOfWeek.MONDAY).toEpochDay()
+    private fun mondayOf(day: Long): Long = mondayOfEpochDay(day)
 
     private fun readWeekly(): WeeklyList? = _weekly.value ?: read(WEEKLY_FILE, WeeklyList.serializer())?.also { _weekly.value = it }
 
@@ -911,7 +915,7 @@ class RecommendationEngine(
         snap: Snapshot,
         session: RadioSession,
     ): List<Track>? {
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         val hide = Hidden(hidden())
         val skippedNow =
             session.played
@@ -1059,7 +1063,7 @@ class RecommendationEngine(
         withContext(Dispatchers.IO) {
             val snap = snapshot()
             if (snap.taste.isEmpty) return@withContext null
-            val today = LocalDate.now().toEpochDay()
+            val today = todayEpochDay()
             val g = graph()
             val hide = Hidden(hidden())
             val best = snap.taste.liked().filter { it.first !in hide.artists }.take(TASTE_ARTISTS)
@@ -1103,7 +1107,7 @@ class RecommendationEngine(
      */
     suspend fun tasteOf(songs: List<Pair<List<String>, String>>): ListenerTaste? =
         withContext(Dispatchers.IO) {
-            val today = LocalDate.now().toEpochDay()
+            val today = todayEpochDay()
             val g = graph()
             val count = HashMap<String, Double>()
             val names = HashMap<String, String>()
@@ -1228,7 +1232,7 @@ class RecommendationEngine(
     /* ------------------------------------------------------- history, log */
 
     private suspend fun snapshot(force: Boolean = false): Snapshot {
-        snapshot?.takeIf { !force && System.currentTimeMillis() - it.builtAt < SNAPSHOT_MS }?.let { return it }
+        snapshot?.takeIf { !force && currentTimeMillisNow() - it.builtAt < SNAPSHOT_MS }?.let { return it }
         val history = songRepository.getPlayHistory(HISTORY_DAYS)
         val liked = songRepository.getLikedSongs().first()
         val ids = (history.map { it.videoId } + liked.map { it.videoId }).distinct()
@@ -1270,7 +1274,7 @@ class RecommendationEngine(
             }
             plays = plays + account.mapIndexed { index, track -> Play(track.videoId, index * ACCOUNT_HISTORY_DAYS / account.size.coerceAtLeast(1), 200, 200) }
         }
-        return Snapshot(Taste.build(plays, facts), songs, facts, plays.groupBy { it.videoId }, System.currentTimeMillis()).also { snapshot = it }
+        return Snapshot(Taste.build(plays, facts), songs, facts, plays.groupBy { it.videoId }, currentTimeMillisNow()).also { snapshot = it }
     }
 
     /** The signed-in account's liked songs, read once a day; nothing when signed out. */
@@ -1286,7 +1290,7 @@ class RecommendationEngine(
         fetch: suspend () -> List<Track>?,
     ): List<Track> {
         if (dataStoreManager.cookie.first().isBlank()) return emptyList()
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         val cached = read(file, AccountLikes.serializer())
         if (cached != null && cached.day == today) return cached.tracks
         val fetched =

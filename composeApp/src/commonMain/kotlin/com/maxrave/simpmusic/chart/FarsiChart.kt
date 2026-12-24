@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.chart
 
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.link.SourcePages
 import com.maxrave.simpmusic.library.link.at
 import com.maxrave.simpmusic.library.link.list
@@ -13,6 +14,7 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -85,7 +87,7 @@ object FarsiChart {
     suspend fun get(): List<FarsiChartPlaylist> =
         turn.withLock {
             withContext(Dispatchers.IO) {
-                val now = System.currentTimeMillis()
+                val now = currentTimeMillisNow()
                 val old = kept()
                 if (old.playlists.any { it.songs.any { song -> song.page.isNotEmpty() } } && now - old.readAt < FRESH_MS || now - triedAt < RETRY_MS) return@withContext old.playlists
                 triedAt = now
@@ -125,7 +127,7 @@ object FarsiChart {
 
     /** The songs of one of the site's charts, the ones read last while it cannot be reached; null when it never was. */
     private suspend fun rowsOf(chart: FarsiChartLists.Chart): List<FarsiChartSong>? {
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val kept = synchronized(rows) { rows[chart.address] }
         if (kept != null && now - kept.first < FRESH_MS) return kept.second
         return try {

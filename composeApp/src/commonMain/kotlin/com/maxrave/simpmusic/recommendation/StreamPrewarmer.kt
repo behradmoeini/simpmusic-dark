@@ -6,9 +6,11 @@ import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.StreamRepository
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.launch
@@ -38,7 +40,7 @@ class StreamPrewarmer(
     /** Does nothing on mobile data: most of what is resolved ahead is never played. */
     fun prewarm(videoIds: List<String>) {
         if (!isOnUnmeteredNetwork()) return
-        val nowMs = System.currentTimeMillis()
+        val nowMs = currentTimeMillisNow()
         val wanted =
             synchronized(asked) {
                 videoIds

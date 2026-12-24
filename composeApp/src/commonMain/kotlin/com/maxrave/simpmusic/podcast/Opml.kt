@@ -1,8 +1,6 @@
 package com.maxrave.simpmusic.podcast
 
-import org.w3c.dom.Element
-import java.io.ByteArrayInputStream
-import javax.xml.parsers.DocumentBuilderFactory
+import com.maxrave.simpmusic.compat.Xml
 
 /** The list of followed shows as OPML, the file every podcast app imports and exports. */
 internal object Opml {
@@ -22,15 +20,13 @@ internal object Opml {
     /** The shows of an OPML file, folders or not. Empty when [bytes] is something else. */
     fun read(bytes: ByteArray): List<OpenPodcastShow> =
         runCatching {
-            val factory = DocumentBuilderFactory.newInstance().apply { isExpandEntityReferences = false }
-            runCatching { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-            val nodes = factory.newDocumentBuilder().parse(ByteArrayInputStream(bytes)).getElementsByTagName("outline")
-            (0 until nodes.length)
-                .mapNotNull { nodes.item(it) as? Element }
+            // Any element named "outline", at any depth: folders nest them.
+            val root = Xml.parse(bytes)
+            (listOfNotNull(root.takeIf { it.name == "outline" }) + root.descendants("outline"))
                 .mapNotNull { outline ->
-                    val url = outline.getAttribute("xmlUrl").trim().replace(Regex("^(feed|podcast|itpc|pcast)://"), "https://")
+                    val url = outline.attr("xmlUrl").trim().replace(Regex("^(feed|podcast|itpc|pcast)://"), "https://")
                     if (!url.startsWith("http")) return@mapNotNull null
-                    val title = outline.getAttribute("title").ifBlank { outline.getAttribute("text") }.ifBlank { url }
+                    val title = outline.attr("title").ifBlank { outline.attr("text") }.ifBlank { url }
                     OpenPodcastShow(feedUrl = url, title = title, author = "", imageUrl = null)
                 }.distinctBy { it.feedUrl }
         }.getOrDefault(emptyList())

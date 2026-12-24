@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.recommendation.picks
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import com.maxrave.simpmusic.extension.isoInstantMillis
+import com.maxrave.simpmusic.extension.todayEpochDay
 import com.maxrave.domain.data.model.searchResult.SearchKind
 import com.maxrave.domain.data.model.searchResult.SearchPriority
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
@@ -19,6 +22,7 @@ import com.maxrave.simpmusic.recommendation.engine.Calibration
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -35,8 +39,6 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
-import java.time.Instant
-import java.time.LocalDate
 
 /** A playlist picked for this listener. */
 @Serializable
@@ -138,7 +140,7 @@ class PlaylistPicks(
             making.withLock {
                 val last = kept()
                 show(last)
-                val today = LocalDate.now().toEpochDay()
+                val today = todayEpochDay()
                 if (last.day == today && !force) return@withLock
                 _state.value = _state.value.copy(making = true)
                 try {
@@ -163,7 +165,7 @@ class PlaylistPicks(
 
     /** They were on screen. */
     suspend fun shown(picks: List<PlaylistPick>) {
-        val today = LocalDate.now().toEpochDay()
+        val today = todayEpochDay()
         change { all ->
             val fresh = picks.filter { today !in all.history[it.key]?.shownOn.orEmpty() }
             if (fresh.isEmpty()) all else all.copy(history = all.history + fresh.associate { p -> p.key to (all.history[p.key] ?: PickHistory()).let { it.copy(shownOn = it.shownOn + today) } })
@@ -171,7 +173,7 @@ class PlaylistPicks(
     }
 
     suspend fun opened(pick: PlaylistPick) =
-        change { all -> all.copy(history = all.history + (pick.key to (all.history[pick.key] ?: PickHistory()).copy(openedOn = LocalDate.now().toEpochDay()))) }
+        change { all -> all.copy(history = all.history + (pick.key to (all.history[pick.key] ?: PickHistory()).copy(openedOn = todayEpochDay()))) }
 
     /** "Not for me": it goes, and playlists of the same artists go down. */
     suspend fun refuse(pick: PlaylistPick) =
@@ -211,10 +213,10 @@ class PlaylistPicks(
             )
         }.filter { PlaylistPick.keyOf(it.service, it.id) !in away }
 
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val judged =
             (opened + charts).distinctBy { it.service to it.id }.mapNotNull { playlist ->
-                val newest = playlist.songs.mapNotNull { it.addedAt }.maxOrNull()?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+                val newest = playlist.songs.mapNotNull { it.addedAt }.maxOrNull()?.let { isoInstantMillis(it) }
                 PickScoring.judge(taste, playlist, now, newest)
             }.map { it.copy(score = it.score * PickRest.likeness(it.artistKeys, last.refused.map { r -> r.artists })) }
         val chosen = PickScoring.choose(judged, taste, COUNT)
@@ -249,7 +251,7 @@ class PlaylistPicks(
             }.awaitAll()
         }
         // YouTube has no such page for an artist; its playlist search is asked for a few favourites, each day for others.
-        val day = LocalDate.now().toEpochDay()
+        val day = todayEpochDay()
         val asked = seeds.take(YOUTUBE_FROM).let { s -> List(minOf(YOUTUBE_SEARCHES, s.size)) { s[((day * YOUTUBE_SEARCHES + it) % s.size).toInt()] } }.distinct()
         for (seed in asked) {
             quietly("YouTube playlists") { searchRepository.searchPage(SearchKind.PLAYLIST, seed.name, priority = SearchPriority.BACKGROUND).valueOrNull() }
@@ -336,7 +338,7 @@ class PlaylistPicks(
                 val before = kept()
                 val next = how(before)
                 if (next == before) return@withLock
-                saved = next.copy(history = PickRest.pruned(next.history, LocalDate.now().toEpochDay()))
+                saved = next.copy(history = PickRest.pruned(next.history, todayEpochDay()))
                 files.write(FILE, Saved.serializer(), saved!!)
                 show(saved!!)
             }

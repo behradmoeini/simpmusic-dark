@@ -3,8 +3,10 @@ package com.maxrave.simpmusic.podcast
 import com.maxrave.data.io.fileDir
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -46,7 +48,7 @@ internal object WebCache {
             val name = DirectAudio.stableKey(url)
             val body = File(dir, "$name.body")
             val meta = File(dir, "$name.meta")
-            val now = System.currentTimeMillis()
+            val now = currentTimeMillisNow()
             val held = body.isFile
             // meta: when it was last asked about, ETag, Last-Modified.
             val lines = if (held) runCatching { meta.readLines() }.getOrDefault(emptyList()) else emptyList()

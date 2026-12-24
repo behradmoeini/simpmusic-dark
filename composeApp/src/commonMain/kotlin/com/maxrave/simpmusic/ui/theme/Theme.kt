@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.ui.theme
 
 import androidx.compose.ui.unit.Density
@@ -23,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
@@ -88,6 +106,12 @@ val LocalLiquidGlassEnabled = staticCompositionLocalOf { true }
  * outside it; true elsewhere, which is today's behaviour.
  */
 val LocalTitleMarquee = staticCompositionLocalOf { false }
+
+/**
+ * Whether text uses the device's font instead of Poppins ([fontFamily]). Provided by [AppTheme] from the
+ * "Use system font" setting, and by the Desktop mini player window, which sits outside it; false elsewhere.
+ */
+val LocalSystemFont = staticCompositionLocalOf { false }
 
 /** Whether the AMOLED theme is on: pure black pages, which the Desktop panels follow too ([desktopPanelDark]). */
 val LocalIsAmoled = staticCompositionLocalOf { false }
@@ -197,6 +221,8 @@ fun AppTheme(
     customThemeColor: Color? = null,
     liquidGlassEnabled: Boolean = true,
     titleMarquee: Boolean = false,
+    systemFont: Boolean = false,
+    textSize: TextSize = TextSize.DEFAULT,
     content:
         @Composable()
         () -> Unit,
@@ -243,42 +269,45 @@ fun AppTheme(
             )
         }
     SystemBarAppearanceEffect(isDark)
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        content = {
-            // A TV is driven by focus alone, so focus has to be seen from across the room.
-            val onTv = isTelevision()
-            TvDevice.isTv = onTv
-            TvFocusColor.accent = colorScheme.primary
-            val tvRipple = remember(colorScheme.primary) { tvRippleConfiguration(colorScheme.primary) }
-            val tvPivot = with(LocalDensity.current) { 150.dp.toPx() }
-            val tvBringIntoView = remember(tvPivot) { TvBringIntoViewSpec(tvPivot) }
-            // Text sized for a hand at 30 cm is too small from a sofa.
-            val density = LocalDensity.current
-            val readable = remember(density, onTv) { if (onTv) Density(density.density, density.fontScale * TV_TEXT_SCALE) else density }
-            CompositionLocalProvider(
-                LocalDensity provides readable,
-                LocalBringIntoViewSpec provides if (onTv) tvBringIntoView else LocalBringIntoViewSpec.current,
-                LocalRippleConfiguration provides if (onTv) tvRipple else SoftRippleConfiguration,
-                LocalIndication provides if (onTv) TvFocusIndication else LocalIndication.current,
-                // No blur on a TV: with the frosted bar over Home every frame waited ~80 ms on the
-                // Google TV Streamer's graphics chip, against ~5 ms on a screen without it. Each bar
-                // style already names the opaque colour it falls back to.
-                LocalHazeBlurStyle provides if (onTv) TvNoBlurStyle else LocalHazeBlurStyle.current,
-                LocalContentColor provides colorScheme.onSurfaceVariant,
-                LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
-                LocalIsDarkTheme provides isDark,
-                LocalForcedDarkColorScheme provides forcedDarkScheme,
-                LocalAppColorScheme provides colorScheme,
-                LocalAppIsDark provides isDark,
-                LocalLiquidGlassEnabled provides liquidGlassEnabled,
-                LocalTitleMarquee provides titleMarquee,
-                LocalIsAmoled provides isAmoled,
-                content = content,
-            )
-        },
-        typography = typo(colorScheme),
-    )
+    // Provided outside the theme: typo() below reads them while building the theme's typography.
+    CompositionLocalProvider(LocalSystemFont provides systemFont, LocalTextScale provides textSize.scale) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            content = {
+                // A TV is driven by focus alone, so focus has to be seen from across the room.
+                val onTv = isTelevision()
+                TvDevice.isTv = onTv
+                TvFocusColor.accent = colorScheme.primary
+                val tvRipple = remember(colorScheme.primary) { tvRippleConfiguration(colorScheme.primary) }
+                val tvPivot = with(LocalDensity.current) { 150.dp.toPx() }
+                val tvBringIntoView = remember(tvPivot) { TvBringIntoViewSpec(tvPivot) }
+                // Text sized for a hand at 30 cm is too small from a sofa.
+                val density = LocalDensity.current
+                val readable = remember(density, onTv) { if (onTv) Density(density.density, density.fontScale * TV_TEXT_SCALE) else density }
+                CompositionLocalProvider(
+                    LocalDensity provides readable,
+                    LocalBringIntoViewSpec provides if (onTv) tvBringIntoView else LocalBringIntoViewSpec.current,
+                    LocalRippleConfiguration provides if (onTv) tvRipple else SoftRippleConfiguration,
+                    LocalIndication provides if (onTv) TvFocusIndication else LocalIndication.current,
+                    // No blur on a TV: with the frosted bar over Home every frame waited ~80 ms on the
+                    // Google TV Streamer's graphics chip, against ~5 ms on a screen without it. Each bar
+                    // style already names the opaque colour it falls back to.
+                    LocalHazeBlurStyle provides if (onTv) TvNoBlurStyle else LocalHazeBlurStyle.current,
+                    LocalContentColor provides colorScheme.onSurfaceVariant,
+                    LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
+                    LocalIsDarkTheme provides isDark,
+                    LocalForcedDarkColorScheme provides forcedDarkScheme,
+                    LocalAppColorScheme provides colorScheme,
+                    LocalAppIsDark provides isDark,
+                    LocalLiquidGlassEnabled provides liquidGlassEnabled,
+                    LocalTitleMarquee provides titleMarquee,
+                    LocalIsAmoled provides isAmoled,
+                    content = content,
+                )
+            },
+            typography = typo(colorScheme),
+        )
+    }
 }
 
 /**

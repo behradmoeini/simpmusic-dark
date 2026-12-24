@@ -1,6 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,7 +19,7 @@ class HomeShelvesLogicTest {
 
     @Test
     fun newReleasesKeepRecentOnesNewestFirstWithoutDuplicates() {
-        val today = LocalDate.of(2026, 11, 22)
+        val today = LocalDate(2026, 11, 22)
         val out =
             HomeShelvesLogic.newReleases(
                 listOf(
@@ -38,7 +38,7 @@ class HomeShelvesLogicTest {
 
     @Test
     fun aQuietSeasonFallsBackToTheNewestOfTheYear() {
-        val today = LocalDate.of(2026, 11, 22)
+        val today = LocalDate(2026, 11, 22)
         val out =
             HomeShelvesLogic.newReleases(
                 listOf(

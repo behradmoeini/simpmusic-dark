@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.ui.component.WholeCover
 import com.maxrave.simpmusic.ui.icon.MoreVert
 import com.maxrave.simpmusic.ui.icon.Fullscreen
@@ -154,7 +155,7 @@ fun TvNowPlaying(
     // something focused; the ambient view removes every button, and Back then did nothing at all
     // while only an arrow key brought the controls back, with none of them selected (2026-11-23).
     val viewFocus = remember { FocusRequester() }
-    var lastKeyAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var lastKeyAt by remember { mutableLongStateOf(currentTimeMillisNow()) }
     var ambient by remember { mutableStateOf(false) }
     var hideMenu by remember { mutableStateOf(false) }
     var showQueue by remember { mutableStateOf(false) }
@@ -177,7 +178,7 @@ fun TvNowPlaying(
         } else {
             // Only until the first key: asked again after it, Play pulled the remote back from
             // wherever the person had just moved it.
-            val woke = System.currentTimeMillis()
+            val woke = currentTimeMillisNow()
             repeat(3) {
                 delay(120)
                 if (lastKeyAt > woke) return@LaunchedEffect
@@ -191,7 +192,7 @@ fun TvNowPlaying(
         if (!control.isPlaying) ambient = false
         while (true) {
             delay(2_000)
-            val idle = System.currentTimeMillis() - lastKeyAt
+            val idle = currentTimeMillisNow() - lastKeyAt
             if (control.isPlaying && idle >= AMBIENT_AFTER_MS && !covered) ambient = true
         }
     }
@@ -221,7 +222,7 @@ fun TvNowPlaying(
                             return@onPreviewKeyEvent true
                         }
                         if (event.type == KeyEventType.KeyDown) {
-                            lastKeyAt = System.currentTimeMillis()
+                            lastKeyAt = currentTimeMillisNow()
                             if (ambient) {
                                 // The first key only wakes the controls; it does not also press one. The
                                 // media keys say what they want, so they go on to the player.
@@ -460,11 +461,11 @@ private fun SkipButton(
 /** The time, moving a little every minute so nothing stays burnt into the screen. */
 @Composable
 private fun AmbientClock() {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(currentTimeMillisNow()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(60_000 - System.currentTimeMillis() % 60_000)
-            now = System.currentTimeMillis()
+            delay(60_000 - currentTimeMillisNow() % 60_000)
+            now = currentTimeMillisNow()
         }
     }
     val time = remember(now) { Instant.fromEpochMilliseconds(now).toLocalDateTime(TimeZone.currentSystemDefault()).time }

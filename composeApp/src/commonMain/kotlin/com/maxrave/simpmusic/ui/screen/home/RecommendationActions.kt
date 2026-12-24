@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.simpmusic.expect.ui.isTelevision
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -69,7 +70,7 @@ internal fun Modifier.songCardActions(
     val press = remember { OkPress() }
     return onPreviewKeyEvent { event ->
         if (event.key != Key.DirectionCenter && event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         when (event.type) {
             KeyEventType.KeyDown -> {
                 val repeat = press.downAt != 0L && now - press.lastEventAt <= NEW_PRESS_GAP_MS
@@ -118,11 +119,11 @@ private const val REPEAT_GAP_MS = 300L
  */
 @Composable
 internal fun Modifier.ignoreHeldOk(): Modifier {
-    val guard = remember { HeldOk(System.currentTimeMillis()) }
+    val guard = remember { HeldOk(currentTimeMillisNow()) }
     return onPreviewKeyEvent { event ->
         if (guard.released) return@onPreviewKeyEvent false
         if (event.key != Key.DirectionCenter && event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillisNow()
         val quiet = now - guard.lastEventAt > REPEAT_GAP_MS
         guard.lastEventAt = now
         when {

@@ -4,6 +4,7 @@ import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.repository.ImportRepository
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.recommendation.NamedSong
 import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import com.maxrave.simpmusic.recommendation.SongMatch
@@ -12,6 +13,7 @@ import com.maxrave.simpmusic.recommendation.YouTubeMatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -146,7 +148,7 @@ class SpotifyImporter(
         val missing = progress.missing.groupBy({ it.first }, { it.second })
         val lists = missing.mapNotNull { (list, songs) -> work.lists.getOrNull(list)?.let { all -> all.copy(songs = songs.mapNotNull { all.songs.getOrNull(it) }) } }
         if (lists.isEmpty()) return
-        start(Work(lists, again = true, startedAt = System.currentTimeMillis()))
+        start(Work(lists, again = true, startedAt = currentTimeMillisNow()))
     }
 
     fun stop() {
@@ -200,7 +202,7 @@ class SpotifyImporter(
                         Work(
                             lists = lists.map { if (it.name.isBlank() && !it.liked) it.copy(name = unnamed) else it },
                             partial = partial,
-                            startedAt = System.currentTimeMillis(),
+                            startedAt = currentTimeMillisNow(),
                         ),
                     )
                 } catch (e: CancellationException) {

@@ -21,6 +21,8 @@ import com.maxrave.simpmusic.audiobook.AudiobookLibrary
 import com.maxrave.simpmusic.audiobook.AudiobookStore
 import com.maxrave.simpmusic.audiobook.namedAs
 import com.maxrave.simpmusic.audiobook.partAt
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -267,7 +269,7 @@ private class MusicQueuePodcastPlayer(
                 .distinctUntilChanged()
                 .collect { playing ->
                     val (id, queued) = playing ?: return@collect
-                    val now = System.currentTimeMillis()
+                    val now = currentTimeMillisNow()
                     queued.episodes.firstOrNull { sameAudio(it.episode.audioId, id) }?.let { history.record(it.show, it.episode, now) }
                     val chapters = queued.chapters.map { it.toChapter() }
                     val index = chapters.indexOfFirst { sameAudio(it.audioId, id) }
@@ -305,7 +307,7 @@ private class MusicQueuePodcastPlayer(
                     val position = (inVideo - chapters[index].startMs).coerceAtLeast(0L)
                     val length = handler.player.duration
                     val ended = index == queued.chapters.lastIndex && length > 0 && length - inVideo < 30_000
-                    bookStore.record(book, chapters, index, System.currentTimeMillis(), position, ended)
+                    bookStore.record(book, chapters, index, currentTimeMillisNow(), position, ended)
                 }
             }
         }

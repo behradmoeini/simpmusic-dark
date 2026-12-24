@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import com.maxrave.simpmusic.recommendation.StreamPrewarmer
@@ -92,7 +94,7 @@ object TvPageFocus {
 /** Marks the area every screen is drawn in (see [TvPageFocus.content]). */
 fun Modifier.tvContent(): Modifier =
     onFocusChanged {
-        if (TvPageFocus.inContent && !it.hasFocus) TvPageFocus.leftContentAt = System.currentTimeMillis()
+        if (TvPageFocus.inContent && !it.hasFocus) TvPageFocus.leftContentAt = currentTimeMillisNow()
         TvPageFocus.inContent = it.hasFocus
     }.focusRequester(TvPageFocus.content)
         .focusGroup()
@@ -178,7 +180,7 @@ object TvIdle {
     /** Called for every key, from whichever window has it. */
     fun stamp(event: KeyEvent) {
         if (event.type != KeyEventType.KeyDown) return
-        lastKeyAt = System.currentTimeMillis()
+        lastKeyAt = currentTimeMillisNow()
         if (event.isOk()) lastOkAt = lastKeyAt
     }
 }

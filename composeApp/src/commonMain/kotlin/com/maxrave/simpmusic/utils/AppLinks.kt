@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.utils
 
 import com.eygraber.uri.Uri
@@ -7,7 +26,7 @@ import com.maxrave.simpmusic.getPlatform
 
 // Every path the deep-link router in App.kt opens; anything else gets its "link not supported" toast.
 // A path added there must be added here too, or no launch banner can point at it.
-private val APP_LINK_PATHS = setOf("notification", "watch", "playlist", "channel", "c", "album", "library", "analytics", "taste", "recognize")
+private val APP_LINK_PATHS = setOf("notification", "watch", "playlist", "channel", "c", "album", "library", "analytics", "taste", "recognize", LISTEN_TOGETHER_APP_PATH)
 
 /**
  * Whether the screen a `simpmusic://` link opens exists for this user right now. Analytics, the
@@ -25,7 +44,7 @@ fun isAppLinkAvailable(
     when {
         appPath !in APP_LINK_PATHS -> false
         appPath == "analytics" || appPath == "taste" -> localTrackingOn
-        appPath == "recognize" -> getPlatform() == Platform.Android
+        appPath == "recognize" -> getPlatform() == Platform.Android || getPlatform() == Platform.iOS
         appPath == "library" && libraryTab == LibraryChipType.WRAPPED -> localTrackingOn
         appPath == "library" && libraryTab == LibraryChipType.YOUTUBE_MUSIC_PLAYLIST -> youTubeLoggedIn
         else -> true

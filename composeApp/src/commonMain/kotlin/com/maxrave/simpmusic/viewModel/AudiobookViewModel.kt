@@ -19,6 +19,7 @@ import com.maxrave.simpmusic.audiobook.AudiobookStore
 import com.maxrave.simpmusic.audiobook.cutLongVideos
 import com.maxrave.simpmusic.audiobook.isTheBook
 import com.maxrave.simpmusic.audiobook.namedAs
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayer
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayerState
 import com.maxrave.simpmusic.podcast.SpokenDownload
@@ -215,7 +216,7 @@ class AudiobookViewModel(
         val chapter = chapters.firstOrNull { playerState.value.isChapter(it) } ?: return
         val position = (mediaPlayerHandler.player.currentPosition - chapter.startMs).coerceAtLeast(0L)
         viewModelScope.launch {
-            store.addBookmark(AudiobookBookmark(book.id, chapter.audioId, chapter.title, position, System.currentTimeMillis()))
+            store.addBookmark(AudiobookBookmark(book.id, chapter.audioId, chapter.title, position, currentTimeMillisNow()))
             makeToast(getString(Res.string.audiobooks_bookmark_added))
         }
     }

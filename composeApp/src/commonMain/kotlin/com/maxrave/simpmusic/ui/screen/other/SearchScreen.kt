@@ -1,5 +1,25 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.utils.withoutService
 import simpmusic.composeapp.generated.resources.voice_search_prompt
 import simpmusic.composeapp.generated.resources.voice_search
@@ -8,6 +28,7 @@ import com.maxrave.simpmusic.expect.ui.rememberVoiceSearch
 import com.maxrave.simpmusic.expect.ui.isTelevision
 import com.maxrave.simpmusic.ui.component.tvTake
 import com.maxrave.simpmusic.ui.component.TvTypeOnOk
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -232,7 +253,7 @@ fun SearchScreen(
     // press means the person is steering and ends the wait.
     LaunchedEffect(searchUIType) {
         if (!TvDevice.isTv || searchUIType != SearchUIType.SEARCH_RESULTS) return@LaunchedEffect
-        val startedAt = System.currentTimeMillis()
+        val startedAt = currentTimeMillisNow()
         repeat(20) {
             delay(250)
             if (pageHasFocus || TvIdle.lastKeyAt > startedAt) return@LaunchedEffect
@@ -1002,16 +1023,18 @@ fun SearchScreen(
                                 IconButton(onClick = voiceSearch, modifier = Modifier.clip(CircleShape)) {
                                     Icon(SimpIcons.Mic, contentDescription = stringResource(Res.string.voice_search))
                                 }
-                            } else if (getPlatform() == Platform.Android && !onTv) {
-                                // An empty field offers song recognition instead (Android only).
-                                IconButton(
-                                    modifier = Modifier.clip(CircleShape),
-                                    onClick = { showRecognition = true },
-                                ) {
-                                    Icon(
-                                        imageVector = SimpIcons.GraphicEq,
-                                        contentDescription = stringResource(Res.string.recognize_song),
-                                    )
+                            } else if ((getPlatform() == Platform.Android || getPlatform() == Platform.iOS) && !onTv) {
+                                // An empty field offers song recognition instead (Android and iOS).
+                                FeatureTip("search_recognize") {
+                                    IconButton(
+                                        modifier = Modifier.clip(CircleShape),
+                                        onClick = { showRecognition = true },
+                                    ) {
+                                        Icon(
+                                            imageVector = SimpIcons.GraphicEq,
+                                            contentDescription = stringResource(Res.string.recognize_song),
+                                        )
+                                    }
                                 }
                             }
                         },
@@ -1038,24 +1061,26 @@ fun SearchScreen(
                 // results branch. That way searchBarHeight covers them too, results scroll
                 // underneath the whole thing, and the glass has something to blur.
                 AnimatedVisibility(visible = searchUIType == SearchUIType.SEARCH_RESULTS) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .horizontalScroll(chipRowState)
-                                .padding(top = 10.dp)
-                                .padding(horizontal = 12.dp),
-                    ) {
-                        SearchType.entries.forEach { id ->
-                            val isSelected = id == searchScreenState.searchType
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Chip(
-                                isSelected = isSelected,
-                                text = stringResource(id.toStringRes()),
-                                backdrop = chipBackdrop,
-                            ) {
-                                searchViewModel.setSearchType(id)
+                    FeatureTip("search_filters") {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .horizontalScroll(chipRowState)
+                                    .padding(top = 10.dp)
+                                    .padding(horizontal = 12.dp),
+                        ) {
+                            SearchType.entries.forEach { id ->
+                                val isSelected = id == searchScreenState.searchType
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Chip(
+                                    isSelected = isSelected,
+                                    text = stringResource(id.toStringRes()),
+                                    backdrop = chipBackdrop,
+                                ) {
+                                    searchViewModel.setSearchType(id)
+                                }
+                                Spacer(modifier = Modifier.width(4.dp))
                             }
-                            Spacer(modifier = Modifier.width(4.dp))
                         }
                     }
                 }

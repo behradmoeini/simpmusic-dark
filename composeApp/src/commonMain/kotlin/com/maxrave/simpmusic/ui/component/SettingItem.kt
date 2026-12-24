@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.ui.component
 
 import androidx.compose.foundation.background
@@ -38,7 +57,7 @@ import com.maxrave.simpmusic.extension.greyScale
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme
 import com.maxrave.simpmusic.ui.theme.typo
-import java.text.Normalizer
+import androidx.compose.material3.RadioButton
 
 @Composable
 fun SettingItem(
@@ -51,6 +70,9 @@ fun SettingItem(
     otherView: @Composable (() -> Unit)? = null,
     /** Shown only with "Advanced settings" on, or while Settings is searched. */
     advanced: Boolean = false,
+    // One choice of a list shown on the page itself (Media quality): a radio at the end, picked with
+    // [onClick]. A choice may have no subtitle; only such rows drop the subtitle line.
+    selected: Boolean? = null,
 ) {
     if (advanced && !LocalAdvancedSettings.current) return
     // While Settings is searched, a row that answers nothing typed is not drawn at all; a group left
@@ -119,23 +141,33 @@ fun SettingItem(
                     style = typo().labelMedium,
                     color = if (isEnable) MaterialTheme.colorScheme.onSurface else disabledContentColor,
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = subtitle,
-                    style = if (smallSubtitle) typo().bodySmall else typo().bodyMedium,
-                    color = if (isEnable) Color.Unspecified else disabledContentColor,
-                    // No maxLines: with a cap and no overflow set, Compose defaults to Clip and cut
-                    // the second line through the middle of the glyphs, with no ellipsis to show
-                    // anything was missing. A settings list scrolls vertically anyway, and these
-                    // descriptions are translated — German and Vietnamese run longer than the
-                    // English they were sized against, so any fixed cap just moves the problem to
-                    // another language.
-                )
+                if (selected == null || subtitle.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = subtitle,
+                        style = if (smallSubtitle) typo().bodySmall else typo().bodyMedium,
+                        color = if (isEnable) Color.Unspecified else disabledContentColor,
+                        // No maxLines: with a cap and no overflow set, Compose defaults to Clip and cut
+                        // the second line through the middle of the glyphs, with no ellipsis to show
+                        // anything was missing. A settings list scrolls vertically anyway, and these
+                        // descriptions are translated — German and Vietnamese run longer than the
+                        // English they were sized against, so any fixed cap just moves the problem to
+                        // another language.
+                    )
+                }
 
                 otherView?.let {
                     Spacer(Modifier.height(16.dp))
                     it.invoke()
                 }
+            }
+            if (selected != null) {
+                Spacer(Modifier.width(10.dp))
+                RadioButton(
+                    selected = selected,
+                    onClick = onClick,
+                    enabled = isEnable,
+                )
             }
             if (switch != null) {
                 Spacer(Modifier.width(10.dp))
@@ -235,9 +267,11 @@ val LocalSettingSearch = compositionLocalOf { "" }
 val LocalAdvancedSettings = compositionLocalOf { false }
 
 /** Lower case, accents dropped and đ read as d, so typing "loi bai hat" finds "Lời bài hát". */
+/** Canonical decomposition (NFD): java.text.Normalizer on Android and Desktop, Foundation on iOS. */
+internal expect fun normalizeNfd(text: String): String
+
 fun searchKey(text: String): String =
-    Normalizer
-        .normalize(text.lowercase(), Normalizer.Form.NFD)
+    normalizeNfd(text.lowercase())
         .replace(CombiningMarks, "")
         .replace('đ', 'd')
 

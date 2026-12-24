@@ -1,15 +1,39 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.Config
+import com.maxrave.domain.data.model.blocked.withoutBlocked
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.mood.Mood
 import com.maxrave.domain.manager.DataStoreManager
+import com.maxrave.domain.manager.DataStoreManager.Values.FALSE
+import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.manager.NetworkPrefs
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.recommendation.OwnRadio
+import com.maxrave.domain.repository.BlockedContentRepository
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
@@ -28,6 +52,7 @@ import com.maxrave.simpmusic.recommendation.engine.HiddenItem
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
 import com.maxrave.simpmusic.recommendation.engine.TasteMix
 import com.maxrave.simpmusic.recommendation.engine.WeeklyList
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import com.maxrave.simpmusic.recommendation.picks.HomePlaylists
@@ -64,6 +89,7 @@ import simpmusic.composeapp.generated.resources.search_refused
 import simpmusic.composeapp.generated.resources.song
 import simpmusic.composeapp.generated.resources.view_count
 import simpmusic.composeapp.generated.resources.you_are_offline
+import com.maxrave.ktorext.network.AppNetwork
 
 /**
  * Home has two pages. The All page ([params] null) is the listener's own: every shelf comes from the
@@ -74,6 +100,7 @@ class HomeViewModel(
     private val dataStoreManager: DataStoreManager,
     private val homeRepository: HomeRepository,
     private val historyLoader: HomeHistoryLoader,
+    private val blockedContentRepository: BlockedContentRepository,
 ) : BaseViewModel() {
     private val _params: MutableStateFlow<String?> = MutableStateFlow(null)
     val params: StateFlow<String?> = _params
@@ -153,6 +180,14 @@ class HomeViewModel(
 
     fun refusePick(pick: PlaylistPick) {
         viewModelScope.launch { picks.refuse(pick) }
+    }
+
+    // Downloaded music only: Home shows its own state instead of the feed.
+    private val _offlineOnly = MutableStateFlow(false)
+    val offlineOnly: StateFlow<Boolean> = _offlineOnly
+
+    fun turnOffOfflineOnly() {
+        viewModelScope.launch { dataStoreManager.putString(NetworkPrefs.OFFLINE_ONLY, FALSE) }
     }
 
     init {
@@ -587,6 +622,26 @@ class HomeViewModel(
 
     // Last in the class: it starts at once, and uses what is declared above.
     init {
+        viewModelScope.launch {
+            dataStoreManager.getString(NetworkPrefs.OFFLINE_ONLY).map { it == TRUE }.distinctUntilChanged().collect { on ->
+                val wasOn = _offlineOnly.value
+                _offlineOnly.value = on
+                if (wasOn && !on) {
+                    // The network gate opens when AppNetwork hears of it, which can be a moment after this.
+                    AppNetwork.settings.first { !it.offlineOnly }
+                    // Fork: the page that is up is loaded again, the listener's own Home or the Mood page.
+                    val params = _params.value
+                    if (params == null) loadOwn() else loadMoodPage(params)
+                }
+            }
+        }
+        // A page arrives without what was blocked before it; this takes out what is blocked while it is up.
+        viewModelScope.launch {
+            blockedContentRepository.blocked.collect { blocked ->
+                _homeItemList.update { it.withoutBlocked(blocked) }
+                _newRelease.update { it.withoutBlocked(blocked) }
+            }
+        }
         viewModelScope.launch {
             // Everything a page depends on, in one place: Home loads once at launch, and again only
             // when one of these really changes.

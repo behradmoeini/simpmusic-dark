@@ -1,3 +1,22 @@
+/*
+ * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
 package com.maxrave.simpmusic.viewModel
 
 import com.eygraber.uri.Uri
@@ -109,14 +128,38 @@ actual fun getPackageName(): String = ""
 
 actual fun getFileDir(): String = ""
 
+private val INITIAL_SYSTEM_LOCALE: Locale = Locale.getDefault()
+private val ANDROID_REGION_SUBTAG_REGEX = Regex("-r([A-Za-z]{2})(?=-|$)")
+
+internal fun resolveDesktopLocale(
+    storedLanguage: String?,
+    systemDefault: Locale = INITIAL_SYSTEM_LOCALE,
+): Locale {
+    val primaryTag =
+        storedLanguage
+            ?.substringBefore(',')
+            ?.trim()
+            .orEmpty()
+    if (primaryTag.isEmpty()) {
+        return systemDefault
+    }
+    val normalized =
+        primaryTag
+            .replace('_', '-')
+            .replace(ANDROID_REGION_SUBTAG_REGEX, "-$1")
+    val mapped =
+        if (normalized.equals("id-ID", ignoreCase = true)) {
+            "in-ID"
+        } else {
+            normalized
+        }
+    val parsed = Locale.forLanguageTag(mapped)
+    if (parsed.language.isBlank() || parsed.language.equals("und", ignoreCase = true)) {
+        return systemDefault
+    }
+    return parsed
+}
+
 actual fun changeLanguageNative(code: String) {
-    Locale.setDefault(
-        Locale.forLanguageTag(
-            if (code == "id-ID") {
-                "in-ID"
-            } else {
-                code
-            },
-        ),
-    )
+    Locale.setDefault(resolveDesktopLocale(code))
 }
