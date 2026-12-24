@@ -1,0 +1,120 @@
+name: iPhone check
+
+# Listen's own check of the iPhone app (it is not one of the original project's workflows, which stay
+# out of this fork). It builds the simulator app on GitHub's free Mac runner, opens it in an iPhone
+# simulator, follows the steps in .github/ios-check/steps.txt and keeps the screenshots and logs as an
+# artifact. Nothing is published, and no secret is used.
+#
+# The built app is cached by the tree it was built from, so a push that only changes the steps file
+# skips the build and takes about five minutes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [listen-ios]
+    paths-ignore:
+      - '**.md'
+
+# Actions are pinned to a commit, since a tag can be moved.
+permissions: {}
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Run in an iPhone simulator
+    runs-on: xcode-27
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_27.2.app ]; then sudo xcode-select -s /Applications/Xcode_27.2.app; fi
+          xcodebuild -version
+
+      # Everything the app is built from, without this folder: a new steps file must not rebuild it.
+      - name: Read versions
+        id: versions
+        run: |
+          echo "tree=$(git ls-tree HEAD | grep -v '\.github$' | shasum -a 256 | cut -c1-24)" >> "$GITHUB_OUTPUT"
+          echo "kotlin=$(python3 -c 'import tomllib; print(tomllib.load(open("gradle/libs.versions.toml", "rb"))["versions"]["kotlin"])')" >> "$GITHUB_OUTPUT"
+          echo "xcode=$(xcodebuild -version | shasum -a 256 | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Built app from an earlier run
+        id: app
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build/ios-sim/Build/Products/Debug-iphonesimulator/SimpMusic.app
+          key: ios-sim-app-${{ steps.versions.outputs.xcode }}-${{ steps.versions.outputs.tree }}
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        if: steps.app.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Kotlin/Native
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.konan
+          key: konan-sim-${{ runner.os }}-${{ runner.arch }}-${{ steps.versions.outputs.kotlin }}-${{ steps.versions.outputs.xcode }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts') }}
+          restore-keys: |
+            konan-sim-${{ runner.os }}-${{ runner.arch }}-${{ steps.versions.outputs.kotlin }}-${{ steps.versions.outputs.xcode }}-
+
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+        if: steps.app.outputs.cache-hit != 'true'
+
+      # Built here rather than by Xcode's build phase (SKIP_KOTLIN_BUILD below), so the heap fits the
+      # runner's 7 GB.
+      - name: Build Kotlin framework (Debug, simulator)
+        if: steps.app.outputs.cache-hit != 'true'
+        run: >-
+          python3 scripts/build-ios-framework.py :iosFramework:linkDebugFrameworkIosSimulatorArm64
+          "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC"
+          --max-workers=2
+
+      - name: Build app for the simulator
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project iosApp/SimpMusic.xcodeproj \
+            -scheme SimpMusic \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-sim \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            SKIP_KOTLIN_BUILD=YES | tail -40
+
+      # Taps and the screen's element list come from idb. Without it the run still opens the app and
+      # takes its screenshots.
+      - name: Install the tap tool
+        continue-on-error: true
+        run: |
+          brew tap facebook/fb
+          brew install idb-companion
+          python3 -m venv "$HOME/idb-venv"
+          "$HOME/idb-venv/bin/pip" install --quiet fb-idb
+          "$HOME/idb-venv/bin/idb" --help | head -3
+
+      - name: Open the app and follow the steps
+        run: bash .github/ios-check/run.sh build/ios-sim/Build/Products/Debug-iphonesimulator/SimpMusic.app .github/ios-check/steps.txt ios-check-out
+
+      - name: Keep the screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-check
+          path: ios-check-out
+          if-no-files-found: warn
+          retention-days: 7

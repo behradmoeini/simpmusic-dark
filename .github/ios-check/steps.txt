@@ -1,0 +1,12 @@
+# First look: does the app open, and what is on its first screens.
+wait 8
+shot 01-after-8s
+tree 01-after-8s
+wait 20
+shot 02-after-28s
+tree 02-after-28s
+alive
+wait 30
+shot 03-after-58s
+tree 03-after-58s
+alive
