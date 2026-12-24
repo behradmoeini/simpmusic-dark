@@ -21,6 +21,8 @@ import com.maxrave.simpmusic.recommendation.SongMatch
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
 import com.maxrave.simpmusic.recommendation.SpotifySong
 import com.maxrave.simpmusic.recommendation.YouTubeMatcher
+import com.maxrave.simpmusic.recommendation.picks.LikedArtist
+import com.maxrave.simpmusic.recommendation.picks.ListenerTaste
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -1048,6 +1050,52 @@ class RecommendationEngine(
         return found.values.toList()
     }
 
+    /**
+     * The listener as whole playlists are judged by, or null while nothing is known of them. The artist map
+     * is grown first where it lacks their artists, which on a new device takes some seconds.
+     */
+    suspend fun listenerTaste(): ListenerTaste? =
+        withContext(Dispatchers.IO) {
+            val snap = snapshot()
+            if (snap.taste.isEmpty) return@withContext null
+            val today = LocalDate.now().toEpochDay()
+            val g = graph()
+            val hide = Hidden(hidden())
+            val best = snap.taste.liked().filter { it.first !in hide.artists }.take(TASTE_ARTISTS)
+            best.forEach { (key, _) -> g.upsert(GraphNode(key, snap.taste.names[key] ?: key)) }
+            var read = expand(g, best.map { it.first }, today, listenBrainz = false, budget = TASTE_ARTISTS)
+            // Those around them too: a playlist is judged by every artist in it, and most of them are one step further.
+            val around = Walk.score(g.adjacency(), best.associate { (key, liking) -> g.canonical(key) to liking }, emptyMap())
+            read += expand(g, around.entries.sortedByDescending { it.value }.take(TASTE_RING).map { it.key }, today, listenBrainz = false, budget = TASTE_RING)
+            if (read > 0) saveGraph(g)
+            val bySong =
+                snap.facts.values
+                    .filter { it.title.isNotBlank() }
+                    .groupBy { SimilarMix.key(it.artists.firstOrNull().orEmpty()) }
+                    .mapValues { (_, songs) -> songs.maxBy { snap.taste.tracks[it.videoId]?.score ?: if (it.liked) 0.5 else 0.0 } }
+            // Two spellings of one artist are one artist.
+            val liked =
+                best.groupBy { g.canonical(it.first) }.map { (key, spellings) ->
+                    val song = spellings.firstNotNullOfOrNull { bySong[it.first] }
+                    LikedArtist(
+                        key = key,
+                        name = snap.taste.names[spellings.first().first] ?: g.node(key)?.name ?: key,
+                        weight = spellings.maxOf { it.second },
+                        song = song?.title,
+                        songSeconds = song?.let { snap.songs[it.videoId]?.durationSeconds },
+                        deezerId = g.node(key)?.deezerId,
+                    )
+                }
+            ListenerTaste.of(
+                liked = liked,
+                adjacency = g.adjacency(),
+                refused = (snap.taste.disliked().keys + hide.artists).map { g.canonical(it) }.toSet() - liked.map { it.key }.toSet(),
+                playedKeys = snap.taste.playedKeys + hide.songs,
+                titles = snap.facts.values.filter { it.title.isNotBlank() }.map { it.title + " " + it.artists.firstOrNull().orEmpty() },
+                canonical = { g.canonical(it) },
+            )
+        }
+
     /* ------------------------------------------------------------ the map */
 
     /**
@@ -1294,6 +1342,7 @@ class RecommendationEngine(
         const val HISTORY_DAYS = 730
         const val SNAPSHOT_MS = 120_000L
         const val TASTE_ARTISTS = 30
+        const val TASTE_RING = 110
         const val FRONTIER = 24
         const val MAX_GROUPS = 5
         const val MAX_MIXES = 6

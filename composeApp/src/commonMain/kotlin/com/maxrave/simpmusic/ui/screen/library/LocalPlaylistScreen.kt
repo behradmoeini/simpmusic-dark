@@ -3,6 +3,7 @@ package com.maxrave.simpmusic.ui.screen.library
 import simpmusic.composeapp.generated.resources.tv_move_hint
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
+import com.maxrave.simpmusic.ui.component.FollowedPlaylistLine
 import com.maxrave.simpmusic.ui.component.tvTake
 import com.maxrave.simpmusic.expect.ui.isTelevision
 import simpmusic.composeapp.generated.resources.playlist_change_order
@@ -561,6 +562,7 @@ fun LocalPlaylistScreen(
                     MoreListButton(onPlaylistMoreClick)
                 }
                 Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
+                    FollowedPlaylistLine(uiState.id)
                     AnimatedVisibility(visible = shouldShowSuggestions) {
                         Column(
                             modifier = Modifier.animateContentSize(),

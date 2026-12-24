@@ -270,7 +270,9 @@ object OpenPodcastDirectory {
     suspend fun appleGenreChart(
         genreId: String,
         limit: Int = 50,
-    ): List<PodcastInfo> = inCountry { appleGenreChart(it, genreId, limit) }
+        /** Another country's chart than the listener's own. */
+        of: String? = null,
+    ): List<PodcastInfo> = if (of != null) appleGenreChart(of, genreId, limit) else inCountry { appleGenreChart(it, genreId, limit) }
 
     private suspend fun appleGenreChart(
         country: String,

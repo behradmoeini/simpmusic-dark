@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.simpmusic.library.link.SourceListing
+import com.maxrave.simpmusic.library.link.SourcePages
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -40,6 +42,18 @@ object DeezerCatalog {
             }
             sent.addLast(System.currentTimeMillis())
         }
+
+    /** Any other of Deezer's public answers, behind the same limit; empty when there is no such thing. */
+    internal suspend fun read(
+        path: String,
+        vararg params: Pair<String, String>,
+    ): JsonObject = getJson(path, *params)
+
+    /** The playlists Deezer shows on the artist's page. */
+    internal suspend fun artistPlaylists(
+        id: Long,
+        limit: Int = 12,
+    ): List<SourceListing> = SourcePages.deezerPlaylists(getJson("/artist/$id/playlists", "limit" to limit.toString()))
 
     private suspend fun getJson(
         path: String,

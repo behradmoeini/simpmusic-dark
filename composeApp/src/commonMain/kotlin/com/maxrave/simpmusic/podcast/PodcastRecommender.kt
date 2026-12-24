@@ -141,7 +141,8 @@ class PodcastRecommender(
         val plays = history.plays.first()
         val seeds = seedShows(followed, plays, now)
         if (seeds.isEmpty()) return PodcastForYou()
-        val signature = seeds.map { it.first.feedUrl }.sorted().joinToString("|").hashCode().toString()
+        // POOL_VERSION: a pool gathered by older rules is not drawn from until tomorrow, but thrown away.
+        val signature = (seeds.map { it.first.feedUrl }.sorted() + POOL_VERSION).joinToString("|").hashCode().toString()
         val day = now / DAY
         val stored = if (refresh) null else readPool()?.takeIf { it.day == day && it.signature == signature && it.shows.isNotEmpty() }
         val pool =
@@ -204,7 +205,13 @@ class PodcastRecommender(
             val random = Random(now / DAY * 31 + refreshCount)
             val seeds =
                 seedShows
-                    .map { (show, weight) -> async { seedInfo(show, gate, now)?.let { PodcastSeed(it.copy(show = show), weight) } } }
+                    .map { (show, weight) -> async {
+                            seedInfo(show, gate, now)?.let {
+                                val titles = plays.filter { play -> play.show.feedUrl == show.feedUrl }.map { play -> play.episodeTitle }
+                                PodcastSeed(it.copy(show = show, language = languageOf(show, titles)), weight)
+                            }
+                        }
+                    }
                     .awaitAll()
                     .filterNotNull()
             if (seeds.isEmpty()) {
@@ -212,23 +219,28 @@ class PodcastRecommender(
                 return@coroutineScope PodcastPool()
             }
             val listenerGenres = seeds.flatMap { it.info.genres }.toSet()
-            val persianListener = seeds.any { PodcastTaste.isPersian(it.info.show) }
+            // Only what the listener listens in is suggested. Names that tell nothing count as Persian, this app's main audience.
+            val languages = PodcastTaste.languages(seeds).ifEmpty { setOf(SpokenLanguage.PERSIAN) }
+            val persianListener = SpokenLanguage.PERSIAN in languages
             val known = followedFeeds + seeds.map { it.info.show.feedUrl }
             val playedEpisodes = plays.map { it.episodeId }.toSet()
 
             // LIKE: a rotating few of the genre searches and charts the listener's shows point to.
             val persianTerms = LinkedHashSet<String>()
-            val chartIds = LinkedHashSet<String>()
+            // Genre id and the country whose chart to read: null for the listener's own.
+            val charts = LinkedHashSet<Pair<String, String?>>()
             for (seed in seeds) {
-                if (PodcastTaste.isPersian(seed.info.show)) {
+                val language = PodcastTaste.languageOf(seed.info)
+                if (language == SpokenLanguage.PERSIAN || language == null) {
                     seed.info.genres.take(3).forEach { persianTerms += PodcastTaste.persianTerms(it) }
                 } else {
-                    chartIds += seed.info.genreIds.take(3).filter { it.isNotBlank() }
+                    val country = ARABIC_CHART.takeIf { language == SpokenLanguage.ARABIC }
+                    seed.info.genreIds.take(3).filter { it.isNotBlank() }.forEach { charts += it to country }
                 }
             }
             val likeCalls =
                 persianTerms.shuffled(random).take(LIKE_TERMS).map { term -> async { gate.withPermit { attempt("search $term") { OpenPodcastDirectory.appleCatalog(term, 50) } } } } +
-                    chartIds.shuffled(random).take(LIKE_CHARTS).map { id -> async { gate.withPermit { attempt("chart $id") { OpenPodcastDirectory.appleGenreChart(id) } } } }
+                    charts.shuffled(random).take(LIKE_CHARTS).map { (id, country) -> async { gate.withPermit { attempt("chart $id") { OpenPodcastDirectory.appleGenreChart(id, of = country) } } } }
 
             // TOPIC: words from the played episodes, drawn by weight so the same few do not win every day.
             val topicTerms = PodcastSignals.drawWeighted(PodcastSignals.topics(plays, now), TOPIC_TERMS, random)
@@ -254,6 +266,15 @@ class PodcastRecommender(
             val aiCalls = aiTerms.map { term -> term to async { gate.withPermit { attempt("ai $term") { OpenPodcastDirectory.appleEpisodes(term, 20) } } } }
 
             val shows = HashMap<String, PoolShow>()
+            // Shows whose names do not tell their language: looked into below, before the pool is made.
+            val untold = HashSet<String>()
+
+            /** Whether a candidate is in a language the listener listens in; one that does not tell passes for now. */
+            fun fits(info: PodcastInfo): Boolean {
+                val language = PodcastTaste.languageOf(info)
+                if (language == null) untold += info.show.feedUrl
+                return language == null || language in languages
+            }
 
             fun offer(
                 info: PodcastInfo,
@@ -262,7 +283,7 @@ class PodcastRecommender(
                 because: String,
             ) {
                 val feed = info.show.feedUrl
-                if (feed in known || score <= 0.0) return
+                if (feed in known || score <= 0.0 || !fits(info)) return
                 val entry = PoolShow(PodcastSuggestion(info.show, because, info.genres, source), score, source, info.latestEpisodeMillis)
                 val current = shows[feed]
                 // Put forward by more than one source: stronger, and named after the stronger one.
@@ -277,7 +298,7 @@ class PodcastRecommender(
                 source: PodcastSource,
                 because: String,
             ) {
-                if (episode.id in playedEpisodes || info.show.feedUrl in followedFeeds) return
+                if (episode.id in playedEpisodes || info.show.feedUrl in followedFeeds || !fits(info)) return
                 episodes += PoolEpisode(EpisodeSuggestion(info.show, episode, because, source), score, source)
             }
 
@@ -288,14 +309,17 @@ class PodcastRecommender(
                 offer(info, rankScore(rank) * WEIGHT_LIKE * PodcastTaste.liveliness(info, now), PodcastSource.LIKE, s.becauseOf)
             }
             for ((term, call) in topicCalls) {
-                call.await().orEmpty().forEachIndexed { rank, (info, episode) ->
-                    val score = rankScore(rank) * WEIGHT_TOPIC
+                val about = call.await().orEmpty().map { (info, episode) -> info.toldBy(episode) to episode }.filter { (info, episode) -> PodcastSignals.isAbout(term, episode.title, info.show.title) }
+                about.forEachIndexed { rank, (info, episode) ->
+                    // The same word in a kind of show the listener never plays is more likely another subject.
+                    val kind = if (info.genres.any { it in listenerGenres }) 1.0 else OTHER_KIND
+                    val score = rankScore(rank) * WEIGHT_TOPIC * kind
                     offer(info, score * 0.6, PodcastSource.TOPIC, term)
                     offerEpisode(info, episode, score, PodcastSource.TOPIC, term)
                 }
             }
             for ((term, call) in aiCalls) {
-                call.await().orEmpty().forEachIndexed { rank, (info, episode) ->
+                call.await().orEmpty().map { (info, episode) -> info.toldBy(episode) to episode }.forEachIndexed { rank, (info, episode) ->
                     val score = rankScore(rank) * WEIGHT_AI
                     offer(info, score * 0.6, PodcastSource.AI, term)
                     offerEpisode(info, episode, score, PodcastSource.AI, term)
@@ -303,15 +327,22 @@ class PodcastRecommender(
             }
             for ((name, call) in exploreCalls) {
                 call.await().orEmpty()
-                    .filter { !persianListener || PodcastTaste.isPersian(it.show) }
+                    .filter { PodcastTaste.languageOf(it).let { l -> l == null || l in languages } }
                     .forEachIndexed { rank, info -> offer(info, rankScore(rank) * WEIGHT_EXPLORE * PodcastTaste.liveliness(info, now), PodcastSource.EXPLORE, name) }
             }
+
+            // An unclear name is settled by the show's own episodes; what stays unclear is left out.
+            val unclear = shows.values.filter { it.suggestion.show.feedUrl in untold }.sortedByDescending { it.score }.map { it.suggestion.show }
+            val settled = languagesFromFeeds(unclear.take(MAX_UNCLEAR))
+            val out = untold.filter { settled[it] !in languages }.toSet()
+            shows.keys.removeAll(out)
+            episodes.removeAll { it.suggestion.show.feedUrl in out }
 
             // The newest episode of the strongest shows, so a show suggested by kind alone has an episode to try too.
             val strongest = shows.values.sortedByDescending { it.score }.take(EPISODE_SHOWS)
             newestEpisodes(strongest.map { it.suggestion.show to it.suggestion.becauseOf }, now, TRY_WITHIN_DAYS).forEach { e ->
                 val from = shows[e.show.feedUrl] ?: return@forEach
-                offerEpisode(PodcastInfo(e.show), e.episode, from.score * 0.8, from.source, e.becauseOf)
+                offerEpisode(PodcastInfo(e.show, language = settled[e.show.feedUrl]).toldBy(e.episode), e.episode, from.score * 0.8, from.source, e.becauseOf)
             }
             val pool =
                 PodcastPool(
@@ -324,6 +355,31 @@ class PodcastRecommender(
                     "${exploreGenres.size} explore -> ${pool.shows.size} shows, ${pool.episodes.size} episodes",
             )
             pool
+        }
+
+    private fun languageOf(
+        show: OpenPodcastShow,
+        episodeTitles: List<String>,
+    ): SpokenLanguage? = SpokenLanguage.of(listOf(show.title, show.author) + episodeTitles)
+
+    /** This show with its language read from [episode]'s title too. */
+    private fun PodcastInfo.toldBy(episode: OpenPodcastEpisode): PodcastInfo = if (language != null) this else copy(language = languageOf(show, listOf(episode.title)))
+
+    /** The languages of [shows] told by the titles of their episodes, by feed address. */
+    private suspend fun languagesFromFeeds(shows: List<OpenPodcastShow>): Map<String, SpokenLanguage> =
+        coroutineScope {
+            val gate = Semaphore(4)
+            shows
+                .map { show ->
+                    async {
+                        gate.withPermit {
+                            val feed = attempt("language ${show.title}") { withTimeoutOrNull(FEED_TIMEOUT_MS) { OpenPodcastDirectory.feed(show.feedUrl, show, maxAgeMs = FEED_MAX_AGE_MS) } }
+                            feed?.let { languageOf(show, it.episodes.take(20).map { e -> e.title }) }?.let { show.feedUrl to it }
+                        }
+                    }
+                }.awaitAll()
+                .filterNotNull()
+                .toMap()
         }
 
     /** 1 for the first result of a search or chart, falling off with rank. */
@@ -359,7 +415,7 @@ class PodcastRecommender(
         val day = now / DAY
         val stored = dataStoreManager.getString(AI_KEY).first()?.let { runCatching { json.decodeFromString(AiTerms.serializer(), it) }.getOrNull() }
         if (stored != null && stored.day == day && stored.refresh == refreshCount) return stored.terms.take(AI_TERMS)
-        val terms = ai.searches(seeds.map { it.info }, plays.map { it.episodeTitle }.distinct())
+        val terms = ai.searches(seeds.map { it.info }, plays.map { it.episodeTitle }.distinct(), languages = PodcastTaste.languages(seeds))
         if (terms.isNotEmpty()) dataStoreManager.putString(AI_KEY, json.encodeToString(AiTerms.serializer(), AiTerms(day, refreshCount, terms)))
         return terms.take(AI_TERMS)
     }
@@ -458,7 +514,14 @@ class PodcastRecommender(
         const val TOPIC_TERMS = 4
         const val AI_TERMS = 5
         const val EXPLORE_COUNT = 2
-        const val EPISODE_SHOWS = 8
+        // Topics are fewer now that they have to recur, so more shows bring an episode of their own.
+        const val EPISODE_SHOWS = 16
+        const val MAX_UNCLEAR = 20
+        const val POOL_VERSION = "2"
+        const val OTHER_KIND = 0.4
+
+        /** Whose chart stands for Arabic shows: the largest Arabic one Apple keeps. */
+        const val ARABIC_CHART = "sa"
         const val MAX_POOL_SHOWS = 120
         const val MAX_POOL_EPISODES = 80
         const val MAX_SEEN = 600

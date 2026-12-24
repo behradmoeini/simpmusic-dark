@@ -65,6 +65,8 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.add_link
+import simpmusic.composeapp.generated.resources.add_link_description
 import simpmusic.composeapp.generated.resources.create
 import simpmusic.composeapp.generated.resources.create_playlist_description
 import simpmusic.composeapp.generated.resources.create_radio_description
@@ -76,12 +78,10 @@ import simpmusic.composeapp.generated.resources.playlist_name
 import simpmusic.composeapp.generated.resources.playlist_name_cannot_be_empty
 import simpmusic.composeapp.generated.resources.radio
 import simpmusic.composeapp.generated.resources.settings
-import simpmusic.composeapp.generated.resources.spotify_import
-import simpmusic.composeapp.generated.resources.spotify_import_description
 
 /**
  * The top-bar "+" (Spotify's Create): a local playlist, a radio built from picked artists, a
- * playlist brought from Spotify, or a Listen Together room.
+ * playlist from a link, or a Listen Together room.
  *
  * With liquid glass on it is a glass pill, shared with Settings when [onSettings] is given, like the
  * like/search/more pill on the playlist screens; [backdrop] must be a sibling of this, never an
@@ -98,7 +98,6 @@ fun CreateActions(
     val room by koinInject<ListenTogetherRepository>().room.collectAsStateWithLifecycle()
     var showCreate by remember { mutableStateOf(false) }
     var showPlaylistName by remember { mutableStateOf(false) }
-    var showImport by remember { mutableStateOf(false) }
     val tint = MaterialTheme.colorScheme.onBackground
 
     val createButton: @Composable () -> Unit = {
@@ -171,7 +170,7 @@ fun CreateActions(
             },
             onImport = {
                 showCreate = false
-                showImport = true
+                sharedViewModel.addFromLink()
             },
             onListenTogether = {
                 showCreate = false
@@ -179,7 +178,6 @@ fun CreateActions(
             },
         )
     }
-    if (showImport) SpotifyImportSheet(onDismiss = { showImport = false })
     if (showPlaylistName) {
         CreateLocalPlaylistSheet(
             onDismiss = { showPlaylistName = false },
@@ -231,8 +229,8 @@ private fun CreateSheet(
                 )
                 CreateRow(
                     icon = SimpIcons.Download,
-                    title = stringResource(Res.string.spotify_import),
-                    subtitle = stringResource(Res.string.spotify_import_description),
+                    title = stringResource(Res.string.add_link),
+                    subtitle = stringResource(Res.string.add_link_description),
                     onClick = onImport,
                 )
                 CreateRow(

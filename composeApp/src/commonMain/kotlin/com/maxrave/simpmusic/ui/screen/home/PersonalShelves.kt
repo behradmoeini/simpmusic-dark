@@ -88,12 +88,13 @@ internal fun ShelfCard(
     busy: Boolean = false,
     size: Dp = CARD,
     band: String? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     Column(
         Modifier
             .tvHero(TvHeroItem(title = title.ifEmpty { band.orEmpty() }, subtitle = subtitle, artwork = cover))
             .width(size)
-            .clickable(onClick = onClick),
+            .then(if (onLongClick == null) Modifier.clickable(onClick = onClick) else Modifier.songCardActions(onClick = onClick, onLongClick = onLongClick)),
     ) {
         Box(Modifier.size(size).clip(RoundedCornerShape(8.dp))) {
             if (cover == null && band != null) {

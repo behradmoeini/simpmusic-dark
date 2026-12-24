@@ -36,6 +36,7 @@ class PodcastAi(
         shows: List<PodcastInfo>,
         recentEpisodes: List<String>,
         count: Int = 8,
+        languages: Set<SpokenLanguage> = emptySet(),
     ): List<String> {
         if (dataStoreManager.podcastAiEnabled.first() != DataStoreManager.TRUE) return emptyList()
         val key = dataStoreManager.aiApiKey.first().trim()
@@ -44,7 +45,7 @@ class PodcastAi(
         val base = baseUrl(provider, dataStoreManager.customOpenAIBaseUrl.first()) ?: return emptyList()
         val model =
             dataStoreManager.customModelId.first().trim().ifEmpty { defaultModel(provider) }
-        val prompt = prompt(shows, recentEpisodes, count)
+        val prompt = prompt(shows, recentEpisodes, count, languages)
         return try {
             val reply = chat(base, key, model, prompt)
             parseSearches(reply).take(count).also { Logger.i(TAG, "AI searches: ${it.size}") }
@@ -141,6 +142,7 @@ class PodcastAi(
             shows: List<PodcastInfo>,
             recentEpisodes: List<String>,
             count: Int,
+            languages: Set<SpokenLanguage> = emptySet(),
         ): String =
             buildString {
                 appendLine("You suggest podcast searches for one listener.")
@@ -156,6 +158,7 @@ class PodcastAi(
                 appendLine("Give $count short searches (2 to 4 words each) for Apple Podcasts that would find shows or episodes this listener has not heard but would want.")
                 appendLine("About two thirds close to their taste, the rest a step beside it: a neighbouring subject, not a random one.")
                 appendLine("Write each search in the language of the shows it is meant to find: Persian words for Persian shows.")
+                if (languages == setOf(SpokenLanguage.PERSIAN)) appendLine("This listener listens in Persian only: every search in Persian, for Persian (not Arabic) shows.")
                 appendLine("Do not repeat the names of the shows above.")
                 appendLine()
                 append("Answer with JSON only: {\"searches\": [\"...\", \"...\"]}")

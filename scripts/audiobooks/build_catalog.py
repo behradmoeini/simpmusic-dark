@@ -9,6 +9,7 @@ Sources, all public and keyless:
   * Ganjoor (api.ganjoor.net): classical Persian poetry and prose, one recitation per poem. A book
     is a work or one large section of it; its chapters go to data/audiobook_chapters/gj/<book>.json,
     which the app reads when the book is opened.
+  * YouTube: Persian audiobooks uploaded as a playlist, one playlist a book (youtube_books.py).
 
 For archive.org and feeds only book-level data is stored: the app reads the chapters from
 archive.org (or the feed) when the book is opened, so a file that moves or is added needs no new
@@ -23,6 +24,8 @@ import shutil
 import sys
 import urllib.parse
 import urllib.request
+
+from youtube_books import youtube_books
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "data", "audiobooks.json")
@@ -543,6 +546,7 @@ SHELVES = [
     ("feeds", "کتاب، داستان و نمایش در قالب پادکست"),
     ("feeds_classic", "شاهنامه، مثنوی، حافظ و سعدی در پادکست"),
     ("feeds_kids", "قصه برای کودکان"),
+    ("youtube", "کتاب صوتی در یوتیوب"),
     ("en_top", "English: most downloaded"),
     ("en_month", "English: trending this month"),
     ("en_classic", "English classics"),
@@ -574,13 +578,14 @@ def main():
         print(f"feeds: only {len(feeds)} found, keeping the {len(old_feeds)} known", file=sys.stderr)
         known = {b["ref"] for b in feeds}
         feeds += [b for b in old_feeds if b["ref"] not in known]
+    youtube = youtube_books(previous_books("yt"), [b["author"] for b in persian])
     try:
         poetry, chapter_files = ganjoor_books()
     except Exception as e:  # noqa: BLE001
         # Ganjoor down: the books already published keep their chapter files.
         print("ganjoor failed:", e, file=sys.stderr)
         poetry, chapter_files = [dict(b, shelf="poetry") for b in previous_books("list")], None
-    books = persian + english + feeds + poetry
+    books = persian + english + feeds + poetry + youtube
 
     def ids_of(pool, key, limit=None, minimum=0):
         ranked = sorted(pool, key=lambda b: -b[key])
@@ -596,6 +601,7 @@ def main():
         shelves[key] = ids_of([b for b in feeds if b["shelf"] == key], "chapters")
     order = {name: index for index, name in enumerate(GANJOOR_FIRST)}
     shelves["poetry"] = [b["id"] for b in sorted(poetry, key=lambda b: (order.get(b.get("poet"), 99), -b["chapters"]))]
+    shelves["youtube"] = [b["id"] for b in youtube]
     # Whole shelves: a book on none can only be found by searching for it.
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
         shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
@@ -621,7 +627,7 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(content, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}")
+    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}, youtube {len(youtube)}")
 
 
 def previous_books(source):

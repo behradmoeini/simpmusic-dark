@@ -41,6 +41,7 @@ import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.library.link.FollowedPlaylists
 import com.maxrave.simpmusic.pagination.PagingActions
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Dispatchers
@@ -132,6 +133,17 @@ class LocalPlaylistViewModel(
     }
 
     private var newUpdateJob: Job? = null
+    private val followed: FollowedPlaylists by inject<FollowedPlaylists>()
+
+    // A playlist that follows one elsewhere is read again when it is opened, and shown as it changes.
+    init {
+        viewModelScope.launch {
+            uiState.map { it.id }.distinctUntilChanged().collect { followed.opened(it) }
+        }
+        viewModelScope.launch {
+            followed.changed.collect { id -> if (id == uiState.value.id) updatePlaylistState(id, refresh = true) }
+        }
+    }
 
     init {
         viewModelScope.launch {

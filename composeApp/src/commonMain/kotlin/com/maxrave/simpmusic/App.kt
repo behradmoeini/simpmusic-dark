@@ -4,6 +4,15 @@ import androidx.compose.ui.platform.LocalFocusManager
 import simpmusic.composeapp.generated.resources.ok
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.KeyEventType
+import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
+import com.maxrave.simpmusic.ui.component.AddFromLinkSheet
+import com.maxrave.simpmusic.library.link.PastedLink
+import com.maxrave.simpmusic.library.link.LinkService
+import kotlinx.coroutines.delay
+import com.maxrave.simpmusic.library.link.FollowedPlaylists
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import com.maxrave.simpmusic.ui.component.isOk
 import com.maxrave.simpmusic.ui.theme.TvReturn
 import androidx.compose.ui.platform.LocalDensity
@@ -200,6 +209,7 @@ fun App(
     val sleepTimerState by viewModel.sleepTimerState.collectAsStateWithLifecycle()
     val nowPlayingData by viewModel.nowPlayingState.collectAsStateWithLifecycle()
     val intent by viewModel.intent.collectAsStateWithLifecycle()
+    val linkToAdd by viewModel.linkToAdd.collectAsStateWithLifecycle()
 
     val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)
     val titleMarquee by viewModel.getTitleMarquee().collectAsStateWithLifecycle(false)
@@ -249,6 +259,18 @@ fun App(
     val hazeState =
         rememberHazeState()
 
+    // Playlists that follow one elsewhere are read again when the app comes to the front, and hourly while it stays there.
+    val followedPlaylists: FollowedPlaylists = koinInject()
+    val appLifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(appLifecycle) {
+        appLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                followedPlaylists.checkAll()
+                delay(60 * 60_000L)
+            }
+        }
+    }
+
     // A link can arrive before there is a page to open it on: the update screen and the first-launch
     // artist picker stand in front of the navigation. It waits here until they are gone.
     var navigationReady by remember { mutableStateOf(false) }
@@ -278,7 +300,14 @@ fun App(
         }
         Logger.d("MainActivity", "onCreate: $data")
         if (data != null) {
-            if (data.scheme == "simpmusic" && data.host == "notification") {
+            // A playlist or a profile on another service (or a YouTube @name, which has no page of its own
+            // here) shared to the app. Shared text may have words around the link.
+            val pasted = PastedLink.of(data.toString())
+            val ownPage = (pasted as? PastedLink.Playlist)?.service == LinkService.YOUTUBE || (pasted as? PastedLink.Profile)?.id?.startsWith("channel/") == true
+            if (pasted != null && !ownPage) {
+                viewModel.setIntent(null)
+                viewModel.addFromLink(data.toString())
+            } else if (data.scheme == "simpmusic" && data.host == "notification") {
                 viewModel.setIntent(null)
                 navController.navigate(
                     NotificationDestination,
@@ -607,6 +636,13 @@ fun App(
                     viewModel.loadSharedMediaItem(videoId)
                 },
                 onDismiss = { linkToConfirm = null },
+            )
+        }
+        linkToAdd?.let { link ->
+            AddFromLinkSheet(
+                shared = link,
+                onDismiss = viewModel::addFromLinkDone,
+                onOpen = { navController.navigate(LocalPlaylistDestination(it)) },
             )
         }
         // Read inside AppTheme so MaterialTheme reflects the resolved scheme.

@@ -1340,7 +1340,7 @@
     <string name="home_on_repeat">On repeat</string>
     <string name="home_on_repeat_subtitle">The songs you played most this month</string>
     <string name="home_favourite_artists">Your favourite artists</string>
-    <string name="home_playlists">Playlists, updated daily</string>
+    <string name="home_playlists">Playlists for you</string>
     <string name="home_moods">Pick a mood</string>
     <string name="update_automatic">Listen updates itself when a new version is out</string>
     <string name="update_found">A newer version is ready</string>
@@ -1410,27 +1410,82 @@
     <string name="library_pin">Pin to the top</string>
     <string name="library_unpin">Unpin</string>
     <string name="library_pinned">Pinned</string>
-    <string name="library_hide">Hide this playlist</string>
+    <string name="library_hide">Not for me</string>
     <string name="library_show_hidden">Show %1$d hidden</string>
     <string name="library_more_for">Options for %1$s</string>
     <string name="library_empty">Your library is empty. Like songs, make a playlist or follow an artist, or bring your Spotify library here.</string>
     <string name="library_empty_here">Nothing here yet</string>
+    <!-- Charts on the Search page -->
+    <string name="charts">Charts</string>
+    <string name="charts_persian">Persian charts</string>
+    <string name="charts_persian_kinds">Persian playlists by mood and decade</string>
+    <string name="charts_persian_singers">Best of Persian singers</string>
+    <string name="charts_world">World charts</string>
+    <string name="charts_none">The charts could not be read. Check your connection and open this page again.</string>
+    <!-- Add a playlist from a link -->
+    <string name="add_link">Add a playlist from a link</string>
+    <string name="add_link_description">Spotify, YouTube, SoundCloud, Apple Music, Deezer or TIDAL</string>
+    <string name="add_link_intro">Paste the link of any public playlist and it is here at once, kept the same as the original from then on. Paste someone’s profile to choose from their playlists.</string>
+    <string name="add_link_field">Link to a playlist or a profile</string>
+    <string name="add_link_paste">Paste</string>
+    <string name="add_link_start">Add</string>
+    <string name="add_link_reading">Reading the playlist…</string>
+    <string name="add_link_choose">Choose the playlists to add</string>
+    <string name="add_link_choose_none">Choose some playlists</string>
+    <string name="add_link_select_all">Select all</string>
+    <string name="add_link_select_none">Select none</string>
+    <string name="add_link_in_library">In your library</string>
+    <plurals name="add_link_n">
+        <item quantity="one">Add %1$d playlist</item>
+        <item quantity="other">Add %1$d playlists</item>
+    </plurals>
+    <string name="add_link_adding">%1$d of %2$d playlists added</string>
+    <string name="add_link_leave">You can close this; it carries on.</string>
+    <plurals name="add_link_added_all">
+        <item quantity="one">%1$d playlist is in your library.</item>
+        <item quantity="other">%1$d playlists are in your library.</item>
+    </plurals>
+    <string name="add_link_failed_some">These could not be read: %1$s</string>
+    <string name="add_link_bad">That is not a link to a playlist or a profile on Spotify, YouTube, SoundCloud, Apple Music, Deezer or TIDAL.</string>
+    <string name="add_link_unsupported">%1$s does not let other apps read its playlists.</string>
+    <string name="add_link_not_there">Nothing to see behind that link. Check that the playlist or the profile is public.</string>
+    <string name="add_link_no_playlists">This profile shows no public playlists.</string>
+    <string name="add_link_unreachable">Could not read it. Check that it is public and that you are online, then try again.</string>
+    <string name="add_link_spotify_more">Spotify Liked Songs, or an export file</string>
+    <string name="add_link_spotify_more_hint">Two things a link cannot bring</string>
+    <!-- A playlist kept the same as one on another service -->
+    <string name="follow_same_as">Kept the same as on %1$s</string>
+    <string name="follow_updated">Checked %1$s</string>
+    <string name="follow_reading">Checking for changes…</string>
+    <string name="follow_finding">Finding songs: %1$d of %2$d</string>
+    <string name="follow_waiting">Waiting to look for the rest of the songs</string>
+    <string name="follow_failed">%1$s did not answer. It is tried again by itself.</string>
+    <string name="follow_gone">The original on %1$s is gone or private. Your songs stay.</string>
+    <string name="follow_not_found">%1$d of %2$d songs were not found anywhere yet. They are looked for again every day.</string>
+    <string name="follow_now">Check for changes now</string>
+    <string name="follow_open">Open on %1$s</string>
+    <string name="follow_stop">Stop following the original</string>
+    <!-- Playlists picked for the listener -->
+    <string name="picks_because">%1$s · %2$d new songs</string>
+    <string name="picks_new">%1$d new songs</string>
+    <string name="picks_unknown">Play or like some songs first. Playlists around the artists you listen to show up here.</string>
+    <string name="picks_none">No playlists found yet. Check your connection and try again.</string>
     <!-- Import from Spotify -->
-    <string name="spotify_import">Import from Spotify</string>
+    <string name="spotify_import">Spotify Liked Songs or a file</string>
     <string name="spotify_import_description">Bring your playlists and Liked Songs here. No Spotify sign-in.</string>
-    <string name="spotify_import_intro">Paste the link of a public Spotify playlist of any size. Listen reads the song names and finds each one on YouTube Music.</string>
-    <string name="spotify_import_link">Link to a Spotify playlist</string>
+    <string name="spotify_import_intro">Listen reads the song names and finds each one on YouTube Music.</string>
+    <string name="spotify_import_link">Link to the playlist with your Liked Songs</string>
     <string name="spotify_import_as_liked">These are my Liked Songs</string>
     <string name="spotify_import_as_liked_hint">Likes the songs here instead of making a playlist</string>
     <string name="spotify_import_start">Import</string>
-    <string name="spotify_import_file">Choose a file instead</string>
+    <string name="spotify_import_file">Choose a file</string>
     <string name="spotify_import_file_hint">A .csv from Exportify, or the .zip or .json from Spotify’s “Download your data”</string>
     <string name="spotify_import_liked_title">How to bring your Liked Songs</string>
     <string name="spotify_import_liked_steps">Spotify keeps Liked Songs private, so their link does not work.
 
 1. In Spotify on a computer, open Liked Songs and select all of them.
 2. Add them to a new playlist and make that playlist public.
-3. Paste its link above and turn on “These are my Liked Songs”.
+3. Paste its link here.
 
 Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Download your data” holds them too.</string>
     <string name="spotify_import_unnamed">Spotify playlist</string>

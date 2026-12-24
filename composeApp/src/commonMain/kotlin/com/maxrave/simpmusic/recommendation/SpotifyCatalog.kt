@@ -10,6 +10,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +54,10 @@ data class SpotifySong(
     val durationMs: Long = 0,
     /** Spotify ids of [artists], same order; empty for songs read off an embed page. */
     val artistIds: List<String> = emptyList(),
+    /** Its album's cover; only for songs read off a playlist. */
+    val image: String? = null,
+    /** The day it was put in the playlist it was read off, as "2026-12-06T…". */
+    val addedAt: String? = null,
 ) {
     val artist: String get() = artists.firstOrNull().orEmpty()
 }
@@ -65,6 +70,21 @@ data class SpotifyPlaylist(
     val songs: List<SpotifySong>,
     /** False when only the first songs could be read, off the embed page. */
     val complete: Boolean,
+)
+
+/** A public playlist as a profile or an artist's page lists it: named, not read. */
+data class SpotifyListing(
+    val id: String,
+    val name: String,
+    val imageUrl: String?,
+    val owner: String?,
+)
+
+/** A person's profile, with the playlists anyone may see. */
+data class SpotifyProfile(
+    val name: String,
+    val imageUrl: String?,
+    val playlists: List<SpotifyListing>,
 )
 
 /** Up to a hundred rows of a playlist. */
@@ -314,6 +334,9 @@ object SpotifyCatalog {
         return SpotifyPlaylist(id, first.name, first.imageUrl, songs, complete = read >= first.total)
     }
 
+    /** The first hundred rows of the playlist [id]: enough to tell what it is. */
+    suspend fun playlistStart(id: String): SpotifyPlaylistPage? = playlistPage(id, 0)
+
     /** Null when Spotify has no such playlist for a visitor. Asked up to three times: a long list is many calls. */
     private suspend fun playlistPage(
         id: String,
@@ -366,7 +389,15 @@ object SpotifyCatalog {
                 val credits = data.path("artists", "items").array().mapNotNull { it as? JsonObject }
                 val artists = credits.mapNotNull { it.path("profile", "name").string() }
                 val artistIds = credits.mapNotNull { it.str("uri")?.substringAfterLast(':') }.takeIf { it.size == artists.size }.orEmpty()
-                SpotifySong(id, name, artists, data.path("trackDuration", "totalMilliseconds").string()?.toLongOrNull() ?: 0, artistIds)
+                SpotifySong(
+                    id = id,
+                    title = name,
+                    artists = artists,
+                    durationMs = data.path("trackDuration", "totalMilliseconds").string()?.toLongOrNull() ?: 0,
+                    artistIds = artistIds,
+                    image = data.path("albumOfTrack", "coverArt", "sources").array().firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
+                    addedAt = row.path("addedAt", "isoString").string(),
+                )
             }
         return SpotifyPlaylistPage(
             name = playlist.str("name").orEmpty(),
@@ -382,6 +413,105 @@ object SpotifyCatalog {
             rows = rows.size,
             songs = songs,
         )
+    }
+
+    /** The profile [id] and its public playlists, or null when there is none. */
+    suspend fun profile(id: String): SpotifyProfile? {
+        val user = id.encodeURLPathPart()
+        val head =
+            authorizedOrMissing { access, _ ->
+                client.get("$PROFILES/$user") {
+                    parameter("playlist_limit", 10)
+                    parameter("artist_limit", 0)
+                    parameter("episode_limit", 0)
+                    parameter("market", "from_token")
+                    header("Authorization", "Bearer $access")
+                    header("User-Agent", UA)
+                }
+            } ?: return null
+        val playlists = LinkedHashMap<String, SpotifyListing>()
+        var offset = 0
+        while (offset < MAX_PROFILE_PLAYLISTS) {
+            val page =
+                authorizedOrMissing { access, _ ->
+                    client.get("$PROFILES/$user/playlists") {
+                        parameter("offset", offset)
+                        parameter("limit", PROFILE_PAGE)
+                        parameter("market", "from_token")
+                        header("Authorization", "Bearer $access")
+                        header("User-Agent", UA)
+                    }
+                } ?: break
+            val rows = parseProfilePlaylists(page)
+            rows.forEach { playlists.getOrPut(it.id) { it } }
+            offset += PROFILE_PAGE
+            if ((page["public_playlists"].array()).size < PROFILE_PAGE) break
+        }
+        return SpotifyProfile(head.str("name") ?: id, head.str("image_url")?.takeIf { it.startsWith("http") }, playlists.values.toList())
+    }
+
+    /** The playlists in one answer of a profile's list. */
+    fun parseProfilePlaylists(body: JsonObject): List<SpotifyListing> =
+        body["public_playlists"].array().mapNotNull { row ->
+            val o = row as? JsonObject ?: return@mapNotNull null
+            val id = o.str("uri")?.let(::playlistId) ?: return@mapNotNull null
+            SpotifyListing(id, o.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null, o.str("image_url")?.let(::pictureOf), o.str("owner_name"))
+        }
+
+    /** Spotify's apps name some pictures as `spotify:image:…` or `spotify:mosaic:…`; only the first is one address. */
+    private fun pictureOf(image: String): String? =
+        when {
+            image.startsWith("http") -> image
+            image.startsWith("spotify:image:") -> "https://i.scdn.co/image/" + image.substringAfterLast(':')
+            else -> null
+        }
+
+    /**
+     * The public playlists people find the artist [id] on, and the ones made around them, best first:
+     * "Discovered on" and "Featuring" of the artist's page.
+     */
+    suspend fun playlistsAround(id: String): List<SpotifyListing> {
+        val variables = buildJsonObject { put("uri", "spotify:artist:$id"); put("locale", ""); put("includePrerelease", false) }.toString()
+        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().artistHash) } }.toString()
+        return parsePlaylistsAround(
+            authorized { access, ct ->
+                client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
+                    parameter("operationName", "queryArtistOverview")
+                    parameter("variables", variables)
+                    parameter("extensions", extensions)
+                    header("Authorization", "Bearer $access")
+                    header("Client-Token", ct)
+                    header("App-Platform", "WebPlayer")
+                    header("User-Agent", UA)
+                }
+            },
+        )
+    }
+
+    fun parsePlaylistsAround(body: JsonObject): List<SpotifyListing> {
+        val related = body.path("data", "artistUnion", "relatedContent")
+        return listOf("discoveredOnV2", "featuringV2").flatMap { related.path(it, "items").array() }.mapNotNull { row ->
+            val data = row.path("data") as? JsonObject ?: return@mapNotNull null
+            val listed = data.str("uri")?.let(::playlistId) ?: return@mapNotNull null
+            SpotifyListing(
+                id = listed,
+                name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null,
+                imageUrl =
+                    data.path("images", "items").array().firstOrNull().path("sources").array()
+                        .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
+                owner = data.path("ownerV2", "data", "name").string(),
+            )
+        }.distinctBy { it.id }
+    }
+
+    /** [authorized], with "there is no such thing" as null. */
+    private suspend fun authorizedOrMissing(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject? {
+        var missing = false
+        return try {
+            authorized { access, ct -> call(access, ct).also { missing = it.status.value == 404 } }
+        } catch (e: SpotifyUnavailable) {
+            if (missing) null else throw e
+        }
     }
 
     private suspend fun embedPlaylist(id: String): SpotifyPlaylist? {
@@ -418,6 +548,9 @@ object SpotifyCatalog {
     private val PLAYLIST_ID = Regex("playlist[/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])")
     private val SHORT_LINK = Regex("(?:spotify\\.link|spotify\\.app\\.link)/[A-Za-z0-9]+")
     private const val PLAYLIST_PAGE = 100
+    private const val PROFILES = "https://spclient.wg.spotify.com/user-profile-view/v3/profile"
+    private const val PROFILE_PAGE = 200
+    private const val MAX_PROFILE_PLAYLISTS = 1_000
     private const val EMBED_SONGS = 100
 
     /**

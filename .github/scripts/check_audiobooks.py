@@ -1,6 +1,6 @@
 """Refuses an audiobook catalogue that lost a large part of a source: check_audiobooks.py <old> <new>.
 
-Every source is read from another site (archive.org, podcast feeds, Ganjoor), and a site that is down
+Every source is read from another site (archive.org, podcast feeds, Ganjoor, YouTube), and a site that is down
 or answers half leaves its books out without an error. The old catalogue then stays until the next
 run. A source that really shrank is let through by starting the workflow by hand with "force".
 """
@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-NAMES = {"ia": "archive.org", "rss": "podcast feeds", "list": "Ganjoor"}
+NAMES = {"ia": "archive.org", "rss": "podcast feeds", "list": "Ganjoor", "yt": "YouTube"}
 SMALL = 10
 SHARE = 0.6
 

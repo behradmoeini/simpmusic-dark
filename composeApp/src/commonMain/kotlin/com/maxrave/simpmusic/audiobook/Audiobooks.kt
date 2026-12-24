@@ -4,6 +4,7 @@ import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
+import com.maxrave.simpmusic.podcast.SpokenLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -318,6 +319,34 @@ internal object NaturalOrder : Comparator<String> {
     }
 }
 
+/**
+ * Whether a YouTube playlist's title says which book it is, in a language the listener asked for.
+ * "کتاب صوتی کامل" names none, and an Arabic book is only wanted when the search itself is Arabic.
+ */
+fun namesABook(
+    title: String,
+    query: String,
+): Boolean {
+    val language = SpokenLanguage.of(title)
+    if (language != SpokenLanguage.PERSIAN && language != null && language != SpokenLanguage.LATIN && language != SpokenLanguage.of(query)) return false
+    return title
+        .lowercase()
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+        .replace('\u200c', ' ')
+        .split(Regex("[^\\p{L}]+"))
+        .any { it.length > 1 && it !in SAYS_NOTHING }
+}
+
+/** Words of a title that do not tell one book from another. */
+private val SAYS_NOTHING =
+    setOf(
+        "کتاب", "کتابهای", "های", "ها", "صوتی", "گویا", "کامل", "رایگان", "فارسی", "رمان", "داستان", "قسمت", "فصل", "بخش", "جلد", "پلی", "لیست",
+        "بهترین", "مجموعه", "دانلود", "با", "صدای", "از", "و", "به", "در", "شنیدن", "شنیدنی", "خلاصه", "جدید", "قدیمی", "همه",
+        "audio", "book", "books", "audiobook", "audiobooks", "full", "complete", "free", "persian", "farsi", "iranian", "iran", "novel", "novels",
+        "playlist", "part", "chapter", "best", "the", "of", "in", "my", "all", "new", "story", "stories", "ketab", "soti", "sooti", "ketabe",
+    )
+
 /** Where the listener is in a book, for the "Continue listening" shelf and the Resume button. */
 @Serializable
 data class AudiobookProgress(
@@ -336,6 +365,8 @@ data class AudiobookProgress(
     /** The place in the chapter, for YouTube chapters only: the others' is in SpokenWord. */
     val positionMs: Long = 0,
     val finished: Boolean = false,
+    /** Taken off "Continue listening". The place is kept; listening on brings the book back. */
+    val dropped: Boolean = false,
 ) {
     /** The reached chapter's place in [chapters] as they are now, or null when it is gone. */
     fun indexIn(chapters: List<AudiobookChapter>): Int? {
@@ -422,6 +453,10 @@ class AudiobookStore(
     }
 
     suspend fun forget(bookId: String) = change(PROGRESS_KEY, PROGRESS) { list -> list.filterNot { it.book.id == bookId } }
+
+    /** Takes the book off "Continue listening" without losing the listener's place in it. */
+    suspend fun dropFromContinue(bookId: String) =
+        change(PROGRESS_KEY, PROGRESS) { list -> list.map { if (it.book.id == bookId) it.copy(dropped = true) else it } }
 
     suspend fun addBookmark(bookmark: AudiobookBookmark) =
         change(BOOKMARKS_KEY, BOOKMARKS) { list ->

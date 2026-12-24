@@ -19,6 +19,8 @@ data class PodcastInfo(
     val genres: List<String> = emptyList(),
     val latestEpisodeMillis: Long? = null,
     val episodeCount: Int = 0,
+    /** The language, when more than the show's own name was looked at to tell it. */
+    val language: SpokenLanguage? = null,
     /** Apple's numeric ids of [genres], in the same order, and of the show itself. */
     val genreIds: List<String> = emptyList(),
     val appleId: String = "",
@@ -40,11 +42,22 @@ data class PodcastSuggestion(
 )
 
 object PodcastTaste {
-    private val PERSIAN = Regex("[\\u0600-\\u06FF]")
     private const val DAY = 86_400_000L
+    private const val MIN_LANGUAGE_SHARE = 0.2
 
-    /** Persian (or Arabic-script) shows are suggested to listeners of such shows, and only to them. */
-    fun isPersian(show: OpenPodcastShow): Boolean = PERSIAN.containsMatchIn(show.title + " " + show.author)
+    /** The language of a show; null when its name does not tell. */
+    fun languageOf(info: PodcastInfo): SpokenLanguage? = info.language ?: SpokenLanguage.of(info.show.title, info.show.author)
+
+    /**
+     * The languages the listener listens in: those that make up at least [MIN_LANGUAGE_SHARE] of what
+     * they follow and play, so one stray episode does not open the page to a whole language.
+     */
+    fun languages(seeds: List<PodcastSeed>): Set<SpokenLanguage> {
+        val weight = HashMap<SpokenLanguage, Double>()
+        for (seed in seeds) languageOf(seed.info)?.let { weight[it] = (weight[it] ?: 0.0) + seed.weight }
+        val total = weight.values.sum()
+        return weight.filterValues { it >= total * MIN_LANGUAGE_SHARE }.keys
+    }
 
     /** What to type into a catalogue search to find Persian shows of [genre]. */
     fun persianTerms(genre: String): List<String> = PERSIAN_TERMS[genre].orEmpty()
@@ -109,7 +122,7 @@ object PodcastTaste {
         val b = candidate.genres.toSet()
         if (a.isEmpty() || b.isEmpty()) return 0.0
         val shared = a.intersect(b).size.toDouble() / a.union(b).size
-        return if (isPersian(seed.show) == isPersian(candidate.show)) shared else shared * 0.1
+        return if (languageOf(seed) == languageOf(candidate)) shared else shared * 0.1
     }
 
     /** 1 for a show that publishes; less for one silent for months or with only a few episodes. */

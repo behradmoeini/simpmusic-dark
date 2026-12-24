@@ -33,9 +33,6 @@ class LibraryPrefs(
     /** Keys of the pinned entries, first pinned first. Liked songs is pinned until the listener unpins it. */
     val pins: Flow<List<String>> = stored(PINS_KEY).map { decode(it, KEYS) ?: listOf(LIKED_KEY) }
 
-    /** Keys of the ready-made playlists the listener hid. */
-    val hidden: Flow<List<String>> = stored(HIDDEN_KEY).map { decode(it, KEYS).orEmpty() }
-
     /** When each entry was last opened from the library, by key. */
     val opened: Flow<Map<String, Long>> = stored(OPENED_KEY).map { decode(it, DATES).orEmpty() }
 
@@ -47,13 +44,6 @@ class LibraryPrefs(
     suspend fun setSort(sort: LibrarySort) = dataStoreManager.putString(SORT_KEY, sort.key)
 
     suspend fun togglePin(key: String) = change(PINS_KEY, KEYS) { toggledPins(it ?: listOf(LIKED_KEY), key) }
-
-    suspend fun setHidden(
-        key: String,
-        hide: Boolean,
-    ) = change(HIDDEN_KEY, KEYS) { hidden -> if (hide) (hidden.orEmpty() + key).distinct() else hidden.orEmpty() - key }
-
-    suspend fun showAllHidden() = dataStoreManager.putString(HIDDEN_KEY, "")
 
     suspend fun markOpened(
         key: String,
@@ -86,7 +76,6 @@ class LibraryPrefs(
         private const val SORT_KEY = "library_sort"
         private const val SONG_SORT_KEY = "library_song_sort_"
         private const val PINS_KEY = "library_pins"
-        private const val HIDDEN_KEY = "library_hidden"
         private const val OPENED_KEY = "library_opened"
         private const val ADDED_KEY = "library_added"
         private const val MAX_OPENED = 300

@@ -66,7 +66,7 @@ fun LibrarySpokenWord(
     val continuing by podcasts.continueListening.collectAsStateWithLifecycle()
     val downloads by podcasts.downloads.collectAsStateWithLifecycle()
     val saved by audiobooks.saved.collectAsStateWithLifecycle()
-    val progress by audiobooks.progress.collectAsStateWithLifecycle()
+    val progress by audiobooks.continuing.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxWidth()) {
         val begun = progress.filter { !it.finished }
@@ -74,7 +74,9 @@ fun LibrarySpokenWord(
             AudiobookSectionTitle(stringResource(Res.string.spoken_continue))
             if (begun.isNotEmpty()) {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(begun, key = { it.book.id }) { entry -> ProgressCard(entry) { navController.openAudiobook(entry.book) } }
+                    items(begun, key = { it.book.id }) { entry ->
+                        ProgressCard(entry, onRemove = { audiobooks.dropFromContinue(entry.book.id) }) { navController.openAudiobook(entry.book) }
+                    }
                 }
             }
             continuing.take(3).forEach { hit ->

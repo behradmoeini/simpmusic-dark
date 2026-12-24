@@ -77,8 +77,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -114,7 +117,11 @@ import com.maxrave.domain.utils.connectArtists
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
+import com.maxrave.simpmusic.chart.ChartShelves
 import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
+import com.maxrave.simpmusic.library.link.PastedLink
+import com.maxrave.simpmusic.ui.navigation.destination.home.ChartsDestination
+import com.maxrave.simpmusic.ui.screen.home.ChartRow
 import com.maxrave.simpmusic.expect.ui.SongRecognitionSheet
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
@@ -175,6 +182,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.albums
 import simpmusic.composeapp.generated.resources.artists
+import simpmusic.composeapp.generated.resources.charts_persian
+import simpmusic.composeapp.generated.resources.charts_world
 import simpmusic.composeapp.generated.resources.clear_search_history
 import simpmusic.composeapp.generated.resources.in_search
 import simpmusic.composeapp.generated.resources.playlists
@@ -205,7 +214,12 @@ fun SearchScreen(
 
     var searchUIType by rememberSaveable { mutableStateOf(SearchUIType.EMPTY) }
     var searchText by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(Unit) { searchViewModel.loadMoods() }
+    val chartShelves: ChartShelves = koinInject()
+    val charts by chartShelves.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        searchViewModel.loadMoods()
+        chartShelves.load()
+    }
     var isSearchSubmitted by rememberSaveable { mutableStateOf(false) }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -231,19 +245,41 @@ fun SearchScreen(
 
     val onTv = isTelevision()
     // On a TV focus has to go somewhere: cleared, it fell back to the first tab of the top bar.
+    // So it does on a phone with a hardware keyboard, where it falls back into this very field.
+    val inputModes = LocalInputModeManager.current
+    // The results may not be there yet to take the focus: for a moment the field does not take it back.
+    var fieldLeft by remember { mutableIntStateOf(0) }
+    var fieldBack by remember { mutableIntStateOf(0) }
+    LaunchedEffect(fieldLeft) {
+        delay(500)
+        fieldBack = fieldLeft
+    }
     val leaveField: () -> Unit = {
-        if (!onTv || !(pageFocus.tvTake() || TvPageFocus.header.tvTake())) focusManager.clearFocus()
+        val byKeys = onTv || (getPlatform() == Platform.Android && inputModes.inputMode == InputMode.Keyboard)
+        if (byKeys && !onTv) fieldLeft++
+        if (!byKeys || !(pageFocus.tvTake() || TvPageFocus.header.tvTake())) focusManager.clearFocus()
     }
 
     val isSearchPanelVisible =
         searchUIType == SearchUIType.SEARCH_HISTORY || searchUIType == SearchUIType.SEARCH_SUGGESTIONS
     val dismissSearchPanel: () -> Unit = {
-        // Backing out of typing leaves the last search as it was, words and results together.
-        searchText = searchScreenState.query
+        // Backing out of typing leaves the last search as it was, words and results together. A field
+        // that was emptied is done with that search: Back goes to the page with the charts and moods.
+        if (searchText.isEmpty()) searchViewModel.clear() else searchText = searchScreenState.query
         isExpanded = false
         leaveField()
         keyboardController?.hide()
     }
+    // From the results back to the page a search starts from.
+    val leaveResults: () -> Unit = {
+        searchText = ""
+        isSearchSubmitted = false
+        isExpanded = false
+        searchViewModel.clear()
+        leaveField()
+        keyboardController?.hide()
+    }
+    PlatformBackHandler(enabled = searchUIType == SearchUIType.SEARCH_RESULTS, onBack = leaveResults)
     PlatformBackHandler(enabled = isSearchPanelVisible, onBack = dismissSearchPanel)
 
     // The bar floats OVER the content (a Box, not a Column) so there is something behind it to
@@ -428,12 +464,15 @@ fun SearchScreen(
             }
     }
 
-    //On search icon click while on search screen, open keyboard. Android only feature
-    if (getPlatform() == Platform.Android) {
+    // The Search tab pressed on this very page: results give way to the page before them, and there the
+    // keyboard opens (Android only).
+    run {
         val reloadDestination by sharedViewModel.reloadDestination.collectAsStateWithLifecycle()
         LaunchedEffect(reloadDestination) {
             if (reloadDestination == SearchDestination::class) {
-                if (!selectionState.isActive && searchUIType == SearchUIType.EMPTY) {
+                if (!selectionState.isActive && searchUIType == SearchUIType.SEARCH_RESULTS) {
+                    leaveResults()
+                } else if (!selectionState.isActive && searchUIType == SearchUIType.EMPTY && getPlatform() == Platform.Android) {
                     isExpanded = true
                     focusRequester.requestFocus()
                     keyboardController?.show()
@@ -699,6 +738,17 @@ fun SearchScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            val openCharts = { navController.navigate(ChartsDestination) }
+                            if (charts.persian.isNotEmpty()) {
+                                item(key = "charts_persian", span = { GridItemSpan(maxLineSpan) }) {
+                                    ChartRow(stringResource(Res.string.charts_persian), charts.persian + charts.persianKinds, navController, openCharts)
+                                }
+                            }
+                            if (charts.world.isNotEmpty()) {
+                                item(key = "charts_world", span = { GridItemSpan(maxLineSpan) }) {
+                                    ChartRow(stringResource(Res.string.charts_world), charts.world, navController, openCharts)
+                                }
+                            }
                             mood.sections.forEach { section ->
                                 item(span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
@@ -859,6 +909,11 @@ fun SearchScreen(
                             if (deepLink != null) {
                                 leaveField()
                                 sharedViewModel.setIntent(GenericIntent(data = deepLink))
+                            } else if (PastedLink.of(query) != null) {
+                                // A playlist or a person on another service: the sheet that brings it here.
+                                searchText = ""
+                                leaveField()
+                                sharedViewModel.addFromLink(query)
                             } else if (query.isNotBlank()) {
                                 submit(query.trim())
                             }
@@ -901,7 +956,7 @@ fun SearchScreen(
                         },
                         leadingIcon = {
                             Crossfade(
-                                targetState = isSearchPanelVisible,
+                                targetState = isSearchPanelVisible || searchUIType == SearchUIType.SEARCH_RESULTS,
                                 modifier = Modifier.size(48.dp),
                                 animationSpec = tween(200),
                                 label = "search_back_icon",
@@ -912,8 +967,8 @@ fun SearchScreen(
                                 ) {
                                     if (showBack) {
                                         IconButton(
-                                            onClick = dismissSearchPanel,
-                                            enabled = isSearchPanelVisible,
+                                            onClick = { if (isSearchPanelVisible) dismissSearchPanel() else leaveResults() },
+                                            enabled = isSearchPanelVisible || searchUIType == SearchUIType.SEARCH_RESULTS,
                                         ) {
                                             Icon(
                                                 imageVector = SimpIcons.ArrowBackIosNew,
@@ -972,6 +1027,7 @@ fun SearchScreen(
                 field
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
+                    .focusProperties { canFocus = fieldLeft == fieldBack }
                     .onFocusChanged {
                         isFocused = it.isFocused
                     },

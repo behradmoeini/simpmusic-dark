@@ -134,6 +134,11 @@ it there. Followed shows are checked for new episodes in the background, which n
 
 ### Podcasts for you
 
+**Language and words (2026-12-24)**: `SpokenLanguage` reads the language off a title's letters, so somebody who
+hears Persian shows gets no Arabic, Urdu or Kurdish ones, whatever the feed says. A word met in one title
+is no reason to suggest anything: a phrase counts from two episodes on, a single word from two shows or three
+episodes.
+
 The page leads with the listener, not the charts: "Your shows", "New from your shows" (the newest
 episode of each followed show from the last month), "Podcasts for you" and "Episodes for you".
 Trending is a card at the bottom that opens its own list.
@@ -186,13 +191,17 @@ Home has an Audiobooks chip (a tab in the TV's top bar). Its books come from ope
 last-month download counts); the `audiobooks` workflow runs it every Monday. The app reads that
 file (`audiobook/Audiobooks.kt`) and asks archive.org's metadata API, or the feed, for a book's
 chapters when it is opened, so the catalogue holds no file links. Search looks in the catalogue,
-then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>", which open as
-ordinary YouTube playlists; the same search without a query fills the "Audiobooks on YouTube" shelf.
+then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>" that name a book.
+
+- **YouTube.** `scripts/audiobooks/youtube_books.py` searches for Persian audiobooks uploaded as a playlist, every
+  Monday and in other places each week. A playlist counts when its title names one book in Persian, its videos
+  carry that name and its parts run forwards. The list only grows: a book leaves when its playlist is gone.
 
 A book plays through the music player as a queue of its chapters (`OpenPodcastPlayer.playBook`),
 each a `DirectAudio` track like a podcast episode. The position in a chapter is kept with the
 podcast positions; the chapter reached is kept per book (DataStore `audiobook_progress`), which
-fills "Continue listening" and the Resume button. Saved books are in `audiobook_saved`.
+fills "Continue listening" and the Resume button. Holding a book there removes it from the row; the place is
+kept, and listening on brings it back. Saved books are in `audiobook_saved`.
 
 Looked at and left out: a wider archive.org search (what it adds is Russian audiobooks with
 machine-translated Persian titles, music and sermons). Not there: books that only
@@ -350,20 +359,29 @@ are kept (`MatchStore`), so a name is searched for once.
   periodic save (`mayBeSaveRecentPosition`, both handlers) now writes the whole queue when it is not the one saved last.
 - **Sheets that are always dark set `contentColor = Color.White`**: Material picks the clock and battery colour from it.
 
-## Library charts: your playlists only
+## Playlists from a link, charts and recommended playlists
 
-Since 2026-12-20 Your library shows no SimpMusic chart playlists ("Trending Weekly" per country,
-from the chart server), and Settings has no "Library charts" country picker. The cards there are
-only the playlists of the daily snapshot below.
+Since 2026-12-24 no playlist is built into the app: the daily snapshot (`data/spotify_playlists.json`), its
+workflow and its cards are gone. Playlists come from three places, all read when they are asked for.
 
-- **The playlist cards and the Iran chart** come from `data/spotify_playlists.json`, which the
-  "Spotify playlists (daily)" workflow rewrites with `scripts/spotify_playlists.py`. Since
-  2026-12-20 its sources are four Spotify playlists (Today's Top Hits, Top 50 Global, Rock Classics,
-  Persian Pop Mix) and every public playlist of the YouTube channel @gooshyar, listed again each day
-  so new ones appear by themselves (42 on that day). A song from a YouTube playlist carries its
-  `videoId` and plays as that video; a Spotify song is still matched on YouTube Music by name.
-  Farsichart (`/music`, `/music/trending`, `/music/new`) was asked for too but is not read: it sits
-  behind a Cloudflare bot check that answers every scripted request with 403.
+- **From a link** (Library, +, "Add a playlist from a link"; `library/link/`): a playlist of Spotify, YouTube,
+  SoundCloud, Apple Music, Deezer or TIDAL becomes a playlist in the library at once, or a profile, whose public
+  playlists are listed to choose from. `SourceReader` reads the public pages, no account and no key. It **follows
+  the original** (`FollowedPlaylists`): read again when it is opened, every hour while the app is open and every
+  six hours in the background; songs added, moved or taken out there change here too. A song taken out here by
+  hand stays out. What is known lies in files of the `recommender` folder (`followed-*.json`), not in Room.
+- **Songs** are looked up on YouTube Music by name, length and artist; one that is not there is taken from
+  SoundCloud. While YouTube refuses to be searched, SoundCloud's version stands in and is swapped for YouTube's
+  later, unless the song was liked or downloaded in the meantime.
+- **SoundCloud as a backup** (`soundcloud/`, core's `BackupAudio`, ids `soundcloud-<id>`): only streams SoundCloud
+  serves openly; nothing that is locked. Used too when a YouTube song cannot be played or downloaded.
+- **Charts** (`chart/`, Search's page and its "See all"): FarsiChart's 52 playlists, read live from its own data
+  address, and YouTube Music's world and country charts.
+- **Playlists for you** (Home, `recommendation/picks/`): real playlists of Spotify and YouTube, not made here. The
+  own recommender's artists and the artists around them give the listener's taste and scenes; playlists found
+  through them are opened and scored by the share of their songs from those artists, by scene and by language.
+  A list of one artist, or mostly of strangers, is left out. Rebuilt daily.
+- **Search**: Back goes from the results to the page with the charts, and only then to Home.
 
 ## Updates
 

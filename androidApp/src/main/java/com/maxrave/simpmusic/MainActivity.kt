@@ -2,6 +2,7 @@ package com.maxrave.simpmusic
 
 import android.provider.MediaStore
 import android.app.SearchManager
+import com.maxrave.simpmusic.library.link.scheduleFollowedPlaylistChecks
 import com.maxrave.simpmusic.podcast.scheduleNewEpisodeChecks
 import android.content.pm.PackageManager
 import android.Manifest
@@ -248,6 +249,7 @@ class MainActivity : AppCompatActivity() {
         WorkManager.getInstance(this).cancelUniqueWork("Blog RSS Worker")
 
         scheduleNewEpisodeChecks(this)
+        scheduleFollowedPlaylistChecks(this)
 
         // A TV shows no notifications, so there is nothing to ask for there.
         if (!packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&

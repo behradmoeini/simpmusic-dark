@@ -2,6 +2,7 @@ package com.maxrave.simpmusic.ui.screen.home
 
 import com.maxrave.simpmusic.ui.component.TvTypeOnOk
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -19,6 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +55,7 @@ import com.maxrave.simpmusic.ui.component.SpokenProgressLine
 import com.maxrave.simpmusic.ui.component.rememberSpokenProgress
 import com.maxrave.simpmusic.ui.component.spokenLength
 import com.maxrave.simpmusic.ui.icon.Close
+import com.maxrave.simpmusic.ui.icon.MoreVert
 import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
@@ -69,6 +75,7 @@ import simpmusic.composeapp.generated.resources.audiobooks_saved
 import simpmusic.composeapp.generated.resources.audiobooks_search_hint
 import simpmusic.composeapp.generated.resources.audiobooks_source
 import simpmusic.composeapp.generated.resources.spoken_downloaded
+import simpmusic.composeapp.generated.resources.spoken_remove_continue
 import simpmusic.composeapp.generated.resources.spoken_time_left
 
 internal fun NavController.openAudiobook(book: Audiobook) =
@@ -101,8 +108,8 @@ internal fun compactCount(value: Long): String =
 
 /**
  * Home's Audiobooks filter: the books being listened to, saved books, a search, and the
- * catalogue's shelves (Persian and English, most downloaded first). Books play from archive.org
- * or a feed; YouTube only supplies the playlists of its own shelf, which open as books too.
+ * catalogue's shelves (Persian and English, most downloaded first). Books play from archive.org,
+ * a feed or a YouTube playlist; the search also asks YouTube itself.
  */
 @Composable
 internal fun HomeAudiobooksView(
@@ -112,10 +119,9 @@ internal fun HomeAudiobooksView(
 ) {
     val catalog by viewModel.catalog.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
-    val progress by viewModel.progress.collectAsStateWithLifecycle()
+    val progress by viewModel.continuing.collectAsStateWithLifecycle()
     val results by viewModel.search.collectAsStateWithLifecycle()
     val downloaded by viewModel.downloadedBooks.collectAsStateWithLifecycle()
-    val youtubeShelf by viewModel.youtubeShelf.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) { viewModel.loadCatalog() }
@@ -186,7 +192,7 @@ internal fun HomeAudiobooksView(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(progress, key = { it.book.id }) { entry ->
-                        ProgressCard(entry) { navController.openAudiobook(entry.book) }
+                        ProgressCard(entry, onRemove = { viewModel.dropFromContinue(entry.book.id) }) { navController.openAudiobook(entry.book) }
                     }
                 }
             }
@@ -203,18 +209,11 @@ internal fun HomeAudiobooksView(
         when (val c = catalog) {
             is OpenPodcastLoad.Ready -> {
                 val byId = c.value.books.associateBy { it.id }
-                c.value.shelves.forEachIndexed { index, shelf ->
+                c.value.shelves.forEach { shelf ->
                     val books = shelf.books.mapNotNull { byId[it] }
-                    if (books.isEmpty()) return@forEachIndexed
+                    if (books.isEmpty()) return@forEach
                     item(key = "shelf" + shelf.id) { AudiobookSectionTitle(shelf.title) }
                     item(key = "row" + shelf.id) { BookRow(books) { navController.openAudiobook(it) } }
-                    // YouTube's shelf sits after the Persian ones and before the English ones.
-                    if (youtubeShelf.isNotEmpty() && c.value.shelves.getOrNull(index + 1)?.id == "en_top") {
-                        item(key = "yt-title") { AudiobookSectionTitle(stringResource(Res.string.audiobooks_from_youtube)) }
-                        item(key = "yt-row") {
-                            YouTubeRow(youtubeShelf) { navController.openAudiobook(AudiobookViewModel.bookOf(it)) }
-                        }
-                    }
                 }
             }
 
@@ -283,14 +282,16 @@ internal fun BookRow(
 @Composable
 internal fun ProgressCard(
     entry: AudiobookProgress,
+    onRemove: () -> Unit,
     onOpen: () -> Unit,
 ) {
+    var menu by remember { mutableStateOf(false) }
     val position = rememberSpokenProgress(entry.chapterId)?.takeIf { !it.finished }?.positionMs ?: entry.positionMs
     val left = entry.secondsLeft(position)
     Column(
         Modifier
             .width(140.dp)
-            .clickable(onClick = onOpen),
+            .combinedClickable(onClick = onOpen, onLongClick = { menu = true }),
     ) {
         OpenPodcastCover(entry.book.cover, 140.dp, title = entry.book.title)
         if (entry.chapterCount > 0) {
@@ -298,13 +299,36 @@ internal fun ProgressCard(
             SpokenProgressLine(entry.fraction(position), Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = entry.book.title,
-            style = typo().titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = entry.book.title,
+                style = typo().titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Box {
+                IconButton(onClick = { menu = true }, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        SimpIcons.MoreVert,
+                        contentDescription = stringResource(Res.string.spoken_remove_continue),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.spoken_remove_continue)) },
+                        leadingIcon = { Icon(SimpIcons.Close, contentDescription = null) },
+                        onClick = {
+                            menu = false
+                            onRemove()
+                        },
+                    )
+                }
+            }
+        }
         Text(
             text =
                 when {
@@ -359,42 +383,6 @@ internal fun AudiobookRow(
 }
 
 private fun PlaylistsResult.cover(): String? = thumbnails.maxByOrNull { it.width }?.url
-
-@Composable
-private fun YouTubeRow(
-    playlists: List<PlaylistsResult>,
-    onOpen: (PlaylistsResult) -> Unit,
-) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(playlists, key = { it.browseId }) { playlist ->
-            Column(
-                Modifier
-                    .width(140.dp)
-                    .clickable { onOpen(playlist) },
-            ) {
-                OpenPodcastCover(playlist.cover(), 140.dp)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = playlist.title,
-                    style = typo().titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = playlist.author,
-                    style = typo().bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun YouTubePlaylistRow(

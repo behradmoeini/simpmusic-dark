@@ -13,11 +13,6 @@ import com.maxrave.domain.recommendation.OwnRadio
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
-import com.maxrave.simpmusic.chart.IRAN_CHART_KEY
-import com.maxrave.simpmusic.chart.IranChart
-import com.maxrave.simpmusic.chart.SnapshotStore
-import com.maxrave.simpmusic.chart.SpotifySnapshotPlaylist
-import com.maxrave.simpmusic.chart.toIranChart
 import com.maxrave.simpmusic.recommendation.DeezerAlbum
 import com.maxrave.simpmusic.recommendation.DeezerArtist
 import com.maxrave.simpmusic.recommendation.HomeHistory
@@ -33,6 +28,10 @@ import com.maxrave.simpmusic.recommendation.engine.HiddenItem
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
 import com.maxrave.simpmusic.recommendation.engine.TasteMix
 import com.maxrave.simpmusic.recommendation.engine.WeeklyList
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import com.maxrave.simpmusic.recommendation.picks.PlaylistPicks
+import com.maxrave.simpmusic.recommendation.picks.PlaylistPick
 import com.maxrave.simpmusic.utils.withoutYouTubePodcasts
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.CancellationException
@@ -130,10 +129,24 @@ class HomeViewModel(
     /** Jump back in, recently played, on repeat, favourite artists. */
     val history: StateFlow<HomeHistory> = _history
 
-    private val _playlists = MutableStateFlow<List<SpotifySnapshotPlaylist>>(emptyList())
+    private val picks: PlaylistPicks by lazy { get() }
 
-    /** The daily playlists, as cards. */
-    val playlists: StateFlow<List<SpotifySnapshotPlaylist>> = _playlists
+    /** Playlists picked for this listener, best first. */
+    val playlists: StateFlow<List<PlaylistPick>> by lazy {
+        picks.open.map { it.orEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }
+
+    fun pickShown(pick: PlaylistPick) {
+        viewModelScope.launch { picks.shown(listOf(pick)) }
+    }
+
+    fun pickOpened(pick: PlaylistPick) {
+        viewModelScope.launch { picks.opened(pick) }
+    }
+
+    fun refusePick(pick: PlaylistPick) {
+        viewModelScope.launch { picks.refuse(pick) }
+    }
 
     init {
         viewModelScope.launch {
@@ -156,10 +169,12 @@ class HomeViewModel(
                 _ownLoading.value = true
                 try {
                     quietly("history") { _history.value = withContext(Dispatchers.IO) { historyLoader.load() } }
-                    launch { quietly("playlists") { SnapshotStore.get()?.let { s -> _playlists.value = s.playlists.filter { it.tracks.isNotEmpty() } } } }
+                    launch { quietly("playlists") { picks.showLast() } }
                     quietly("shelves") { _homeShelves.value = homeShelvesLoader.load() }
                     quietly("daily lists") { engine.refreshDaily(newVariant) }
                     _ownLoading.value = false
+                    // After the daily lists: it judges with the map of artists they have just brought up to date.
+                    launch { quietly("playlists") { picks.refresh() } }
                     quietly("releases") { fillReleases() }
                 } finally {
                     _ownLoading.value = false
@@ -341,10 +356,6 @@ class HomeViewModel(
     private val _chart: MutableStateFlow<Chart?> = MutableStateFlow(null)
     val chart: StateFlow<Chart?> = _chart
 
-    // Iran has no YouTube chart; it is built from the daily playlists instead.
-    private val _iranChart: MutableStateFlow<IranChart?> = MutableStateFlow(null)
-    val iranChart: StateFlow<IranChart?> = _iranChart
-
     private val _newRelease: MutableStateFlow<List<HomeItem>> = MutableStateFlow(emptyList())
     val newRelease: StateFlow<List<HomeItem>> = _newRelease
 
@@ -401,7 +412,7 @@ class HomeViewModel(
             viewModelScope.launch {
                 // Every part is fetched on its own and retried until it answers, and none of them can
                 // overwrite another. What is already here from an earlier Mood page is not asked again.
-                if (_chart.value == null && _iranChart.value == null) launch { exploreChart(dataStoreManager.chartKey.first()) }
+                if (_chart.value == null) launch { exploreChart(dataStoreManager.chartKey.first()) }
                 if (_newRelease.value.isEmpty()) {
                     launch {
                         _newRelease.value =
@@ -528,21 +539,17 @@ class HomeViewModel(
         chartJob =
             viewModelScope.launch {
                 _loadingChart.value = true
-                _regionCodeChart.value = region
-                dataStoreManager.setChartKey(region)
-                // The Persian chart leads the page whichever country is picked.
-                _iranChart.value = SnapshotStore.get()?.toIranChart()
+                // "IR" was a chart of this app's own, made from playlists that are gone.
+                val country = if (region == "IR") "ZZ" else region
+                _regionCodeChart.value = country
+                dataStoreManager.setChartKey(country)
+                // No YouTube podcast shows in the chart either.
                 _chart.value =
-                    if (region == IRAN_CHART_KEY) {
-                        null
-                    } else {
-                        // No YouTube podcast shows in the chart either.
-                        homeRepository
-                            .getChartData(region)
-                            .lastOrNull()
-                            ?.data
-                            ?.copy(podcasts = null)
-                    }
+                    homeRepository
+                        .getChartData(country)
+                        .lastOrNull()
+                        ?.data
+                        ?.copy(podcasts = null)
                 _loadingChart.value = false
             }
     }

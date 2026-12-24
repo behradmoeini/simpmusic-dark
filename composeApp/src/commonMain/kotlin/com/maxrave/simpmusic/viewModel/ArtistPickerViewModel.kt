@@ -3,7 +3,7 @@ package com.maxrave.simpmusic.viewModel
 import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
-import com.maxrave.simpmusic.chart.SnapshotStore
+import com.maxrave.simpmusic.chart.FarsiChart
 import com.maxrave.simpmusic.recommendation.DeezerArtist
 import com.maxrave.simpmusic.recommendation.DeezerCatalog
 import com.maxrave.simpmusic.recommendation.SimilarMix
@@ -63,7 +63,7 @@ class ArtistPickerViewModel(
             _state.update { it.copy(loading = true, failed = false) }
             val popular = quietly { DeezerCatalog.chartArtists(POPULAR) }.orEmpty()
             _state.update { it.copy(artists = popular, loading = popular.isEmpty()) }
-            // The daily playlists name the artists people here listen to; the world chart has none of them.
+            // The Persian charts name the artists people here listen to; the world chart has none of them.
             val names = quietly { playlistArtists() }.orEmpty()
             val local =
                 coroutineScope {
@@ -78,12 +78,11 @@ class ArtistPickerViewModel(
     }
 
     private suspend fun playlistArtists(): List<String> =
-        SnapshotStore
+        FarsiChart
             .get()
-            ?.playlists
-            .orEmpty()
-            .flatMap { it.tracks }
-            .mapNotNull { it.artists.firstOrNull()?.trim()?.takeIf(String::isNotEmpty) }
+            .flatMap { it.songs }
+            .distinct()
+            .mapNotNull { it.artist.split(',', '&').first().trim().takeIf(String::isNotEmpty) }
             .groupingBy { it }
             .eachCount()
             .entries

@@ -47,8 +47,6 @@ import com.maxrave.domain.data.entities.PlaylistEntity
 import com.maxrave.domain.data.entities.PodcastsEntity
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.type.ChartItem
-import com.maxrave.simpmusic.chart.SPOTIFY_CHART_PREFIX
-import com.maxrave.simpmusic.ui.navigation.destination.list.openSnapshotPlaylist
 import com.maxrave.domain.data.type.MonthlyRecapItem
 import com.maxrave.domain.data.type.PlaylistType
 import com.maxrave.domain.utils.LocalResource
@@ -237,16 +235,12 @@ internal inline fun <reified T> GridLibraryPlaylist(
                             onClick = {
                                 when (item) {
                                     is ChartItem -> {
-                                        if (item.ytPlaylistId.startsWith(SPOTIFY_CHART_PREFIX)) {
-                                            navController.openSnapshotPlaylist(item.ytPlaylistId.removePrefix(SPOTIFY_CHART_PREFIX))
-                                        } else {
-                                            navController.navigate(
-                                                PlaylistDestination(
-                                                    playlistId = item.ytPlaylistId,
-                                                    isYourYouTubePlaylist = false,
-                                                ),
-                                            )
-                                        }
+                                        navController.navigate(
+                                            PlaylistDestination(
+                                                playlistId = item.ytPlaylistId,
+                                                isYourYouTubePlaylist = false,
+                                            ),
+                                        )
                                     }
 
                                     is LocalPlaylistEntity -> {

@@ -200,6 +200,16 @@ class SearchViewModel(
         }
     }
 
+    /** Back to the page before the search: its words and results are gone, the chip starts at All. */
+    fun clear() {
+        searchJob?.cancel()
+        podcastJob?.cancel()
+        suggestJob?.cancel()
+        listJobs.values.forEach { it.cancel() }
+        listJobs.clear()
+        _state.value = SearchScreenState()
+    }
+
     private fun loadList(
         type: SearchType,
         query: String,

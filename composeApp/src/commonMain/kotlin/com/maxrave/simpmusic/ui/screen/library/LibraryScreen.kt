@@ -141,7 +141,9 @@ import simpmusic.composeapp.generated.resources.library_show_as_list
 import simpmusic.composeapp.generated.resources.library_show_hidden
 import simpmusic.composeapp.generated.resources.library_sort_creator
 import simpmusic.composeapp.generated.resources.no_YouTube_playlists
-import simpmusic.composeapp.generated.resources.no_charts_found
+import simpmusic.composeapp.generated.resources.picks_none
+import simpmusic.composeapp.generated.resources.picks_unknown
+import simpmusic.composeapp.generated.resources.add_link
 import simpmusic.composeapp.generated.resources.playlists
 import simpmusic.composeapp.generated.resources.recently_added
 import simpmusic.composeapp.generated.resources.recents
@@ -203,7 +205,7 @@ fun LibraryScreen(
         when (tab) {
             LibraryTab.YOUTUBE -> if (youTubePlaylist.data.isNullOrEmpty()) viewModel.getYouTubePlaylist()
             LibraryTab.WRAPPED -> viewModel.getMonthlyRecaps()
-            LibraryTab.FOR_YOU -> viewModel.loadReadyMade()
+            LibraryTab.FOR_YOU -> viewModel.loadForYou()
             else -> Unit
         }
     }
@@ -264,6 +266,7 @@ fun LibraryScreen(
             else ->
                 LibraryList(
                     viewModel = viewModel,
+                    sharedViewModel = sharedViewModel,
                     tab = tab,
                     query = query,
                     contentPadding = innerPadding.copy(top = topAppBarHeight),
@@ -408,10 +411,11 @@ private fun LibrarySort.label(): String =
         },
     )
 
-/** The one list (and, under "Playlists for you", the ready-made playlists), as rows or a grid. */
+/** The one list (and, under "Playlists for you", the ones picked for the listener), as rows or a grid. */
 @Composable
 private fun LibraryList(
     viewModel: LibraryViewModel,
+    sharedViewModel: SharedViewModel,
     tab: LibraryTab?,
     query: String,
     contentPadding: PaddingValues,
@@ -420,15 +424,15 @@ private fun LibraryList(
     onScrolling: (onTop: Boolean) -> Unit,
 ) {
     val list by viewModel.list.collectAsStateWithLifecycle()
-    val readyMade by viewModel.readyMade.collectAsStateWithLifecycle()
+    val picked by viewModel.forYou.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val grid by viewModel.grid.collectAsStateWithLifecycle()
     val importState by koinInject<SpotifyImporter>().state.collectAsStateWithLifecycle()
     var menuFor by remember { mutableStateOf<LibraryEntry?>(null) }
     var choosingSort by remember { mutableStateOf(false) }
     val forYou = tab == LibraryTab.FOR_YOU
-    val entries = if (forYou) readyMade.entries else list.entries
-    val loading = if (forYou) readyMade.loading else list.loading
+    val entries = if (forYou) picked.entries else list.entries
+    val loading = if (forYou) picked.loading else list.loading
     // A long press opens the menu on a phone; a remote and a mouse get a button they can reach.
     val showMore = isTelevision() || getPlatform() == Platform.Desktop
 
@@ -477,7 +481,6 @@ private fun LibraryList(
                 wide("import") { ImportRow(importState, onImport) }
             }
             items(entries, key = { it.key }) { entry ->
-                // In the ready-made list a pin says "also in your library".
                 val pinned = entry.key in list.pins
                 if (grid) {
                     LibraryTile(entry, pinned, showMore, onClick = { onOpen(entry) }, onMenu = { menuFor = entry })
@@ -485,10 +488,10 @@ private fun LibraryList(
                     LibraryRow(entry, pinned, showMore, onClick = { onOpen(entry) }, onMenu = { menuFor = entry })
                 }
             }
-            if (forYou && readyMade.hiddenCount > 0) {
+            if (forYou && picked.hiddenCount > 0) {
                 wide("hidden") {
                     TextButton(onClick = viewModel::showAllHidden) {
-                        Text(stringResource(Res.string.library_show_hidden, readyMade.hiddenCount), style = typo().labelMedium)
+                        Text(stringResource(Res.string.library_show_hidden, picked.hiddenCount), style = typo().labelMedium)
                     }
                 }
             }
@@ -496,10 +499,10 @@ private fun LibraryList(
                 query.isNotBlank() -> if (entries.isEmpty()) wide("nothing") { Note(stringResource(Res.string.search_nothing_for, query.trim())) }
 
                 forYou ->
-                    if (entries.isEmpty() && readyMade.hiddenCount == 0) {
+                    if (entries.isEmpty() && picked.hiddenCount == 0) {
                         wide("nothing") {
-                            Note(stringResource(Res.string.no_charts_found)) {
-                                Button(onClick = viewModel::loadReadyMade) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.onPrimary) }
+                            Note(stringResource(if (picked.unknownListener) Res.string.picks_unknown else Res.string.picks_none)) {
+                                Button(onClick = viewModel::loadForYou) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.onPrimary) }
                             }
                         }
                     }
@@ -508,7 +511,7 @@ private fun LibraryList(
                 list.nothingKept && (tab == null || tab == LibraryTab.PLAYLISTS) ->
                     wide("nothing") {
                         Note(stringResource(Res.string.library_empty)) {
-                            Button(onClick = onImport) { Text(stringResource(Res.string.spotify_import), color = MaterialTheme.colorScheme.onPrimary) }
+                            Button(onClick = { sharedViewModel.addFromLink() }) { Text(stringResource(Res.string.add_link), color = MaterialTheme.colorScheme.onPrimary) }
                         }
                     }
 
@@ -525,7 +528,8 @@ private fun LibraryList(
         LibraryEntrySheet(
             entry = entry,
             pinned = entry.key in list.pins,
-            onPin = { viewModel.togglePin(entry) },
+            onPin = if (forYou) null else ({ viewModel.togglePin(entry) }),
+            onSave = if (forYou) ({ viewModel.linkOf(entry)?.let(sharedViewModel::addFromLink) }) else null,
             onHide = if (forYou) ({ viewModel.hide(entry) }) else null,
             onDismiss = { menuFor = null },
         )

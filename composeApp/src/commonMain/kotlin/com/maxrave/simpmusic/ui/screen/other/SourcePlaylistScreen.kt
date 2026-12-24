@@ -1,5 +1,17 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
+import com.maxrave.simpmusic.ui.icon.CheckCircle
+import com.maxrave.simpmusic.library.link.playlistUrl
+import com.maxrave.simpmusic.library.link.SourceSong
+import com.maxrave.simpmusic.library.link.SourceReader
+import com.maxrave.simpmusic.library.link.SourcePlaylist
+import com.maxrave.simpmusic.library.link.LinkService
+import com.maxrave.simpmusic.library.link.FollowedPlaylists
+import com.maxrave.logger.Logger
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,14 +35,6 @@ import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.searchResult.SearchPriority
 import com.maxrave.domain.utils.toSongEntity
-import com.maxrave.simpmusic.chart.SnapshotStore
-import com.maxrave.simpmusic.chart.SpotifySnapshot
-import com.maxrave.simpmusic.chart.SpotifySnapshotTrack
-import com.maxrave.simpmusic.chart.asRow
-import com.maxrave.simpmusic.chart.named
-import com.maxrave.simpmusic.library.ImportedList
-import com.maxrave.simpmusic.library.ImportedSong
-import com.maxrave.simpmusic.library.SpotifyImporter
 import com.maxrave.domain.recommendation.GrowingQueue
 import com.maxrave.simpmusic.recommendation.NamedSong
 import com.maxrave.simpmusic.recommendation.NamedSongsPlayer
@@ -45,7 +49,6 @@ import com.maxrave.simpmusic.ui.component.PlaylistHeader
 import com.maxrave.simpmusic.ui.component.PlaylistTopBar
 import com.maxrave.simpmusic.ui.component.RippleIconButton
 import com.maxrave.simpmusic.ui.component.SongFullWidthItems
-import com.maxrave.simpmusic.ui.component.SpotifyImportSheet
 import com.maxrave.simpmusic.ui.component.rememberCoverColor
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.component.songListLength
@@ -54,6 +57,7 @@ import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.viewModel.SharedViewModel
+import com.maxrave.simpmusic.soundcloud.findAnywhere
 import com.maxrave.simpmusic.viewModel.UIEvent
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -63,42 +67,51 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.home_shelf_not_found
-import simpmusic.composeapp.generated.resources.playlist
+import simpmusic.composeapp.generated.resources.add_link_in_library
 import simpmusic.composeapp.generated.resources.ready_made_save
 import simpmusic.composeapp.generated.resources.search_refused
 import simpmusic.composeapp.generated.resources.you_are_offline
 
 /**
- * A ready-made playlist (Gooshyar and the others): songs known by their Spotify names, looked up on
- * YouTube as they are played. It has the same page as any other playlist.
+ * A playlist of another service, as it is there now, before it is in the library: its songs are looked up
+ * on YouTube as they are played. It has the same page as any other playlist.
  */
 @Composable
-fun SpotifyChartScreen(
-    playlistId: String,
+fun SourcePlaylistScreen(
+    service: LinkService,
+    id: String,
     navController: NavController,
     sharedViewModel: SharedViewModel = koinInject(),
     listPlayer: NamedSongsPlayer = koinInject(),
     matcher: YouTubeMatcher = koinInject(),
-    importer: SpotifyImporter = koinInject(),
+    reader: SourceReader = koinInject(),
+    followed: FollowedPlaylists = koinInject(),
 ) {
     val scope = rememberCoroutineScope()
-    var snapshot by remember { mutableStateOf<SpotifySnapshot?>(null) }
+    var playlist by remember { mutableStateOf<SourcePlaylist?>(null) }
     var loading by remember { mutableStateOf(true) }
     var attempt by remember { mutableIntStateOf(0) }
-    var saving by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<SongEntity?>(null) }
     var cover by remember { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(attempt) {
         loading = true
-        snapshot = SnapshotStore.get()
+        playlist =
+            try {
+                withContext(Dispatchers.IO) { reader.seen(service, id) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w("SourcePlaylist", "${service.label} playlist: ${e.message}")
+                null
+            }
         loading = false
     }
 
-    // The playlist's own order, as Spotify lists it.
-    val playlist = snapshot?.playlists?.firstOrNull { it.id == playlistId }
     val name = playlist?.name.orEmpty()
-    val tracks = playlist?.tracks.orEmpty()
+    val tracks = playlist?.songs.orEmpty()
+    val all by followed.all.collectAsStateWithLifecycle()
+    val inLibrary = all.values.firstOrNull { it.service == service && it.id == id }?.localId
 
     val nowPlaying by sharedViewModel.nowPlayingState.collectAsStateWithLifecycle()
     val player by sharedViewModel.controllerState.collectAsStateWithLifecycle()
@@ -120,11 +133,11 @@ fun SpotifyChartScreen(
 
     /** Finds the row's song on YouTube, then hands it over; says so when it cannot. */
     fun withSong(
-        song: SpotifySnapshotTrack,
+        song: SourceSong,
         use: (Track) -> Unit,
     ) {
         scope.launch {
-            when (val match = matcher.find(song.named(), SearchPriority.USER)) {
+            when (val match = matcher.findAnywhere(song.named(), SearchPriority.USER)) {
                 is SongMatch.Found -> use(match.track)
                 is SongMatch.NotThere -> sharedViewModel.makeToast(getString(Res.string.home_shelf_not_found))
                 is SongMatch.Unavailable ->
@@ -161,10 +174,10 @@ fun SpotifyChartScreen(
                 title = name,
                 color = color,
                 cover = { modifier ->
-                    PlaylistCover(playlist?.artwork ?: tracks.first().artwork, rememberHolderPainter(), modifier) { cover = it }
+                    PlaylistCover(playlist?.image ?: tracks.first().image, rememberHolderPainter(), modifier) { cover = it }
                 },
                 onBack = { navController.navigateUp() },
-                details = stringResource(Res.string.playlist) + " • " + songListLength(tracks.size, tracks.sumOf { it.durationMs ?: 0L } / 1000),
+                details = service.label + " • " + songListLength(tracks.size, tracks.sumOf { (it.seconds ?: 0).toLong() }),
                 isPlaying = listIsPlaying,
                 onPlay = {
                     if (listIsPlaying) {
@@ -175,26 +188,23 @@ fun SpotifyChartScreen(
                 },
                 onShuffle = { play(tracks.shuffled().map { it.named() }, skipMissing = true) },
             ) {
-                RippleIconButton(SimpIcons.AddCircleOutline, contentDescription = stringResource(Res.string.ready_made_save)) {
-                    importer.importSongs(
-                        ImportedList(
-                            // The key a pasted link to it would have, so neither makes a second copy.
-                            key = "spotify:$playlistId",
-                            name = name,
-                            songs = tracks.map { ImportedSong(it.title, it.artists, it.durationMs ?: 0) },
-                            image = playlist?.artwork,
-                        ),
-                    )
-                    saving = true
+                if (inLibrary == null) {
+                    RippleIconButton(SimpIcons.AddCircleOutline, contentDescription = stringResource(Res.string.ready_made_save)) {
+                        sharedViewModel.addFromLink(service.playlistUrl(id))
+                    }
+                } else {
+                    RippleIconButton(SimpIcons.CheckCircle, contentDescription = stringResource(Res.string.add_link_in_library)) {
+                        navController.navigate(LocalPlaylistDestination(inLibrary))
+                    }
                 }
             }
         }
         // A list may hold a song twice, so the place in it is part of the key.
-        itemsIndexed(tracks, key = { index, track -> "$index-${track.uri ?: track.title}" }) { index, track ->
+        itemsIndexed(tracks, key = { index, track -> "$index-${track.key}" }) { index, track ->
             // Asked again whenever another song starts: that is when new ones have been found.
             val found = remember(track, nowPlaying?.songEntity?.videoId) { matcher.foundBefore(track.named())?.videoId }
             SongFullWidthItems(
-                track = remember(track, found) { track.asRow(found ?: "$UNKNOWN$index") },
+                track = remember(track, found) { track.asTrack(found ?: "$UNKNOWN$index") },
                 isPlaying = found != null && found == nowPlaying?.songEntity?.videoId,
                 onMoreClickListener = { withSong(track) { menuFor = it.toSongEntity() } },
                 onClickListener = { play(tracks.drop(index).map { it.named() }, skipMissing = false) },
@@ -211,7 +221,6 @@ fun SpotifyChartScreen(
         hazeState = hazeState,
         onBack = { navController.navigateUp() },
     )
-    if (saving) SpotifyImportSheet(onDismiss = { saving = false })
     menuFor?.let { song ->
         NowPlayingBottomSheet(onDismiss = { menuFor = null }, navController = navController, song = song)
     }

@@ -112,19 +112,15 @@ class SpotifyImporter(
             show(if (progress.done < total()) SpotifyImportState.Step.STOPPED else SpotifyImportState.Step.DONE)
         }
 
-    /** Imports the public playlist [link] names; as liked songs when [liked]. */
-    fun importLink(
-        link: String,
-        liked: Boolean,
-    ) = begin {
+    /** Adds the songs of the public playlist [link] names to the liked songs. As a playlist it is followed instead. */
+    fun importLiked(link: String) = begin {
         if (LIKED_LINK.containsMatchIn(link)) fail(SpotifyImportState.Failure.LIKED_LINK)
         val id = SpotifyCatalog.playlistIdOf(link) ?: fail(SpotifyImportState.Failure.BAD_LINK)
         val playlist =
             SpotifyCatalog.playlist(id) { read, total -> _state.update { it.copy(done = read, total = total) } }
                 ?: fail(SpotifyImportState.Failure.NOT_PUBLIC)
         val songs = playlist.songs.map { ImportedSong(it.title, it.artists, it.durationMs) }
-        val list = if (liked) SpotifyExport.likedList(songs) else ImportedList("spotify:$id", playlist.name, songs, playlist.imageUrl)
-        listOf(list) to !playlist.complete
+        listOf(SpotifyExport.likedList(songs)) to !playlist.complete
     }
 
     /** Imports an export file; [liked] says that a single list in it is the liked songs. */
@@ -138,8 +134,11 @@ class SpotifyImporter(
         (if (liked && lists.size == 1) listOf(SpotifyExport.likedList(lists[0].songs)) else lists) to false
     }
 
-    /** Keeps the songs of a playlist the app already knows by name, such as a ready-made one. */
-    fun importSongs(list: ImportedList) = begin { listOf(list) to false }
+    /** The local playlist an import kept the list [key] as, if there was one. */
+    suspend fun playlistOf(key: String): Long? {
+        restored.join()
+        return progress.playlists[key]
+    }
 
     /** Looks again for the songs that were not found. */
     fun retryNotFound() {

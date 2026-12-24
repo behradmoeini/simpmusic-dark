@@ -59,29 +59,42 @@ data class PodcastImpression(
 object PodcastSignals {
     private const val DAY = 86_400_000L
 
-    // Words that say nothing about a topic: grammar, and the words every episode title carries.
+    // Words that say nothing about a topic: grammar, time, and the words every episode title carries.
     private val STOP =
-        setOf(
-            // Persian
-            "و", "در", "به", "از", "که", "این", "با", "را", "برای", "یک", "تا", "هم", "آن", "است", "های", "ها",
-            "می", "بر", "اما", "یا", "چه", "چرا", "چگونه", "چطور", "کی", "کجا", "هر", "همه", "ما", "من", "تو",
-            "او", "شما", "آنها", "بود", "شد", "شده", "کرد", "کردن", "کنیم", "کنید", "دارد", "داریم", "نیست",
-            "باید", "بدون", "بین", "روی", "زیر", "پیش", "پس", "اگر", "ولی", "خود", "خودم", "دیگر", "چند",
-            "قسمت", "اپیزود", "پادکست", "فصل", "بخش", "شماره", "جلسه", "ویژه", "برنامه", "گفتگو", "گفت‌وگو",
-            "مهمان", "اول", "دوم", "سوم", "چهارم", "پنجم", "نهایی", "جدید",
-            // English
-            "the", "and", "for", "with", "from", "that", "this", "what", "why", "how", "who", "when", "your",
-            "you", "are", "was", "were", "our", "out", "about", "into", "not", "but", "all", "can", "will",
-            "its", "has", "have", "had", "his", "her", "they", "them", "their", "more", "most", "than",
-            "episode", "episodes", "part", "podcast", "season", "show", "ep", "feat", "featuring", "live",
-            "special", "bonus", "interview", "trailer", "new", "vs",
-        )
+        """
+        و در به از که این با را برای یک تا هم آن است های ها می بر اما یا چه چرا چگونه چطور کی کجا هر همه ما من تو
+        او شما آنها بود شد شده کرد کردن کنیم کنید دارد داریم نیست باید بدون بین روی زیر پیش پس اگر ولی خود خودم
+        دیگر چند بعد قبل بعدی قبلی حالا الان امروز دیروز فردا امسال پارسال همیشه هنوز هیچ هیچوقت وقتی زمانی
+        سال سالها ماه هفته روز روزها شب ساعت دقیقه لحظه بار دوباره باز همین همان همون اون اینجا آنجا جایی جا
+        داشتن بودن شدن گفتن رفتن آمدن دادن گرفتن دیدن دانستن خواستن توانستن ساختن یافتن داشت دارند دارم داری
+        بودند بودم هست هستند هستم هستیم هستید باشد باشه باشیم نباشد شود میشود شوند شدند شدیم کند کنند کنم کنی
+        کردند کردم کردیم گفت گوید گفته رفت آمد داد دهد گرفت توان تواند خواهد یعنی یعنی خیلی بسیار کمی بیشتر
+        کمتر بهتر بدتر بهترین بزرگ بزرگترین کوچک خوب چیز چیزی چیزها کسی کسانی یکی دیگری دیگه طور طوری مثل مانند
+        درباره دربارهی مورد علیه ضد طرف میان کنار درون داخل خارج بالا پایین جلو عقب همراه توسط سوی غیر نیز فقط
+        البته شاید حتی چون زیرا بلکه سپس آیا نه بله هایی هایش هاش مان تان شان ایم اند ای اش ام
+        خودت خودش خودمان خودشان همدیگر یکدیگر
+        قسمت اپیزود پادکست فصل بخش شماره جلسه ویژه برنامه گفتگو گفت‌وگو گفت گو مهمان معرفی مقدمه نسخه کامل صوتی
+        منتخب خلاصه ادامه پایان آخر آخرین اولین اول دوم سوم چهارم پنجم ششم هفتم هشتم نهم دهم یازدهم دوازدهم
+        نهایی جدید تازه رادیو دکتر استاد آقای خانم روایت داستان ماجرا نگاه نگاهی دیگران
+        یک دو سه چهار پنج شش هفت هشت نه ده بیست سی چهل پنجاه شصت هفتاد هشتاد نود صد دویست هزار
+
+        the and for with from that this what why how who when your you are was were our out about into not but all
+        can will its has have had his her they them their more most than then there here where which while after
+        before again still just only also even ever never always today tomorrow yesterday now one two three four
+        five six seven eight nine ten first second third last next year years day days week month time times part
+        episode episodes podcast season show ep feat featuring live special bonus interview trailer new vs best
+        really very much many some any other another thing things way ways get got make made does did doing being
+        been would could should may might let lets over under off per via your yours mine she him we us dr mr
+        introduction intro conversation talk talks story stories big good great
+        """.replace('\u200C', ' ').split(Regex("\\s+")).filter { it.isNotEmpty() }.toSet()
 
     /**
-     * Words and two-word phrases the listener's plays are about, strongest first. A play counts
-     * for less the older it is (half after [halfLifeDays]); a word counts once per play; the words
-     * of the shows' own names are left out, since searching them only finds the same shows again;
-     * a word that only ever came from one show counts for less than one heard across shows.
+     * What the listener's plays are about, strongest first. Only what comes back counts: a word met in
+     * one title says nothing about taste. So a two-word phrase needs two episodes, and a single word,
+     * which is vaguer, two shows or three episodes. A play counts for less the older it is (half after
+     * [halfLifeDays]); the words of the shows' own names are left out, since searching them only finds
+     * the same shows again. A listener whose titles share nothing gets no topics, and the page fills
+     * from the other sources.
      */
     fun topics(
         plays: List<PodcastPlay>,
@@ -93,40 +106,86 @@ object PodcastSignals {
         val showWords = plays.flatMap { words(it.show.title) + words(it.show.author) }.toSet()
         val weight = HashMap<String, Double>()
         val shows = HashMap<String, MutableSet<String>>()
+        val episodes = HashMap<String, MutableSet<String>>()
         for (play in plays) {
             val ageDays = ((now - play.at).coerceAtLeast(0) / DAY).toDouble()
             val w = 0.5.pow(ageDays / halfLifeDays)
-            val tokens = words(play.episodeTitle).filter { it !in showWords }
             val terms = LinkedHashSet<String>()
-            terms += tokens
-            // Neighbouring words, so "انقلاب مشروطه" is searched as one idea and not as two.
-            for (i in 0 until tokens.size - 1) terms += tokens[i] + " " + tokens[i + 1]
+            for (run in runs(play.episodeTitle)) {
+                // Words that really stand side by side, so "انقلاب مشروطه" is one idea, while the two
+                // ends of "بازی و تاج" do not become a phrase nobody wrote.
+                for (i in run.indices) {
+                    if (run[i] in showWords) continue
+                    terms += run[i]
+                    if (i + 1 < run.size && run[i + 1] !in showWords) terms += run[i] + " " + run[i + 1]
+                }
+            }
             for (term in terms) {
-                val bonus = if (' ' in term) 1.5 else 1.0
-                weight[term] = (weight[term] ?: 0.0) + w * bonus
+                weight[term] = (weight[term] ?: 0.0) + w * (if (' ' in term) 1.5 else 1.0)
                 shows.getOrPut(term) { HashSet() } += play.show.feedUrl
+                episodes.getOrPut(term) { HashSet() } += play.episodeId
             }
         }
+
+        fun heard(term: String) = episodes[term]?.size ?: 0
+
+        fun spread(term: String) = shows[term]?.size ?: 0
+        val phrases = weight.keys.filter { ' ' in it && heard(it) >= 2 }
         return weight.entries
-            .map { (term, w) ->
+            .filter { (term, _) ->
+                if (' ' in term) {
+                    heard(term) >= 2
+                } else {
+                    // A word that only ever comes inside a phrase is already covered by the phrase.
+                    (spread(term) >= 2 || heard(term) >= 3) && phrases.none { term in it.split(' ') && heard(it) == heard(term) }
+                }
+            }.map { (term, w) ->
                 // Heard in one show only: half, so one show's running theme does not fill the list.
-                val spread = if ((shows[term]?.size ?: 0) > 1) 1.0 else 0.5
-                // A two-word phrase met once is noise; a single word met once is still a hint.
-                term to w * spread
-            }.filter { (term, w) -> w > 0.0 && (' ' !in term || (weight[term] ?: 0.0) >= 1.4) }
-            .sortedByDescending { it.second }
+                term to w * (if (spread(term) > 1) 1.0 else 0.5)
+            }.sortedByDescending { it.second }
             .take(limit)
     }
 
+    /** Whether every word of [term] is in [texts]: Apple also answers with episodes that only mention it in their notes. */
+    fun isAbout(
+        term: String,
+        vararg texts: String,
+    ): Boolean {
+        val have = texts.flatMap { text -> letters(text) }.toSet()
+        return letters(term).all { it in have }
+    }
+
     /** The letters-only words of [text], Arabic ي/ك folded to Persian, three letters or more. */
-    internal fun words(text: String): List<String> =
+    internal fun words(text: String): List<String> = letters(text).filter(::matters)
+
+    private fun matters(word: String) = word.length >= 3 && word !in STOP
+
+    private fun letters(text: String): List<String> = fold(text).split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+
+    /** The words that matter in [text], in groups that stand next to each other: grammar, numbers and punctuation part them. */
+    private fun runs(text: String): List<List<String>> {
+        val out = ArrayList<List<String>>()
+        for (piece in fold(text).split(Regex("[^\\p{L}\\s]+"))) {
+            var run = ArrayList<String>()
+            for (word in piece.split(Regex("\\s+"))) {
+                if (matters(word)) {
+                    run += word
+                } else if (run.isNotEmpty()) {
+                    out += run
+                    run = ArrayList()
+                }
+            }
+            if (run.isNotEmpty()) out += run
+        }
+        return out
+    }
+
+    private fun fold(text: String): String =
         text
             .replace('ي', 'ی')
             .replace('ك', 'ک')
-            .replace('‌', ' ')
+            .replace('\u200C', ' ')
             .lowercase()
-            .split(Regex("[^\\p{L}]+"))
-            .filter { it.length >= 3 && it !in STOP }
 
     /**
      * [count] of [items] drawn with no repeat, weight-proportional: each item's chance follows

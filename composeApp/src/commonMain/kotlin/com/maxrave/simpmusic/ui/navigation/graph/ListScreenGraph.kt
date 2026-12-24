@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.navigation.graph
 
+import com.maxrave.simpmusic.library.link.LinkService
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,8 +17,8 @@ import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.OpenPodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.SpotifyChartDestination
-import com.maxrave.simpmusic.ui.screen.other.SpotifyChartScreen
+import com.maxrave.simpmusic.ui.navigation.destination.list.SourcePlaylistDestination
+import com.maxrave.simpmusic.ui.screen.other.SourcePlaylistScreen
 import com.maxrave.simpmusic.ui.screen.library.LocalPlaylistScreen
 import com.maxrave.simpmusic.ui.screen.other.AlbumScreen
 import com.maxrave.simpmusic.ui.screen.other.ArtistScreen
@@ -71,10 +72,10 @@ fun NavGraphBuilder.listScreenGraph(
             id = data.id,
         )
     }
-    composable<SpotifyChartDestination> { entry ->
-        val data = entry.toRoute<SpotifyChartDestination>()
+    composable<SourcePlaylistDestination> { entry ->
+        val data = entry.toRoute<SourcePlaylistDestination>()
         ForceDarkContent {
-            SpotifyChartScreen(playlistId = data.playlistId, navController = navController)
+            SourcePlaylistScreen(service = LinkService.valueOf(data.service), id = data.id, navController = navController)
         }
     }
     composable<BrowseDestination> { entry ->

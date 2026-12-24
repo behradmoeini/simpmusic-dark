@@ -8,7 +8,9 @@ import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.recommendation.GrowingQueue
+import com.maxrave.domain.data.player.BackupAudio
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.soundcloud.findAnywhere
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -68,10 +70,10 @@ class NamedSongsPlayer(
         var first: Track? = null
         while (first == null) {
             val song = songs.getOrNull(index) ?: return Started.NOT_THERE
-            when (val match = matcher.find(song, SearchPriority.USER)) {
+            when (val match = matcher.findAnywhere(song, SearchPriority.USER)) {
                 is SongMatch.Found -> {
                     first = match.track
-                    onFound(song, match.track)
+                    if (!BackupAudio.isOwn(match.track.videoId)) onFound(song, match.track)
                 }
                 is SongMatch.NotThere -> if (!skipMissing) return Started.NOT_THERE
                 is SongMatch.Unavailable -> return if (match.refused) Started.REFUSED else Started.OFFLINE
@@ -117,7 +119,7 @@ class NamedSongsPlayer(
                     queue?.data?.playlistId != id || queue.data.listTracks.size - index <= AHEAD
                 }.first { it }
                 if (!isCurrent(id)) return
-                var match = matcher.find(song)
+                var match = matcher.findAnywhere(song)
                 // Refused or offline: the list goes on once that is over. Only when the last song is
                 // already playing does the queue carry on without the rest.
                 while (match is SongMatch.Unavailable) {
@@ -126,14 +128,14 @@ class NamedSongsPlayer(
                         return
                     }
                     delay(RETRY_MS)
-                    match = matcher.find(song)
+                    match = matcher.findAnywhere(song)
                 }
                 when (match) {
                     is SongMatch.Found -> {
                         if (!isCurrent(id)) return
                         if (queued.add(match.track.videoId)) {
                             handler.loadMoreCatalog(arrayListOf(match.track))
-                            onFound(song, match.track)
+                            if (!BackupAudio.isOwn(match.track.videoId)) onFound(song, match.track)
                         }
                     }
                     else -> Unit

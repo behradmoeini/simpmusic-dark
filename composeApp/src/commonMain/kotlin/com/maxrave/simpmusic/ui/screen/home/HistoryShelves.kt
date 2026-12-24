@@ -1,5 +1,20 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import simpmusic.composeapp.generated.resources.ready_made_save
+import simpmusic.composeapp.generated.resources.picks_new
+import simpmusic.composeapp.generated.resources.picks_because
+import simpmusic.composeapp.generated.resources.library_hide
+import org.koin.compose.koinInject
+import com.maxrave.simpmusic.viewModel.SharedViewModel
+import com.maxrave.simpmusic.ui.icon.VisibilityOff
+import com.maxrave.simpmusic.ui.icon.AddCircleOutline
+import com.maxrave.simpmusic.ui.component.SheetRow
+import com.maxrave.simpmusic.ui.component.PlainSheet
+import com.maxrave.simpmusic.recommendation.picks.PlaylistPick
+import com.maxrave.simpmusic.library.link.playlistUrl
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +53,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPla
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.openSnapshotPlaylist
+import com.maxrave.simpmusic.ui.navigation.destination.list.playlistPageOf
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
@@ -175,28 +190,60 @@ internal fun FavouriteArtistsShelf(
     }
 }
 
-/** The daily playlists. They open without a search, so this shelf is there for a listener with no history too. */
+/** Playlists picked for this listener out of those other people made. */
 @Composable
-internal fun DailyPlaylistsShelf(
+internal fun PlaylistPicksShelf(
     viewModel: HomeViewModel,
     navController: NavController,
 ) {
-    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-    if (playlists.isEmpty()) return
+    val picks by viewModel.playlists.collectAsStateWithLifecycle()
+    var menuFor by remember { mutableStateOf<PlaylistPick?>(null) }
+    if (picks.isEmpty()) return
+    val sharedViewModel: SharedViewModel = koinInject()
     Column(Modifier.fillMaxWidth()) {
         ShelfTitle(stringResource(Res.string.home_playlists))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(playlists, key = { it.id }) { list ->
+            items(picks, key = { it.key }) { pick ->
+                LaunchedEffect(pick.key) { viewModel.pickShown(pick) }
                 ShelfCard(
-                    cover = list.artwork ?: list.tracks.firstOrNull()?.artwork,
-                    title = list.name,
-                    subtitle = list.tracks.flatMap { it.artists.take(1) }.distinct().take(3).joinToString(),
-                    onClick = { navController.openSnapshotPlaylist(list.id) },
+                    cover = pick.image,
+                    title = pick.name,
+                    subtitle = pick.reason(),
+                    onClick = {
+                        viewModel.pickOpened(pick)
+                        navController.navigate(playlistPageOf(pick.service, pick.id))
+                    },
+                    onLongClick = { menuFor = pick },
                 )
             }
         }
     }
+    menuFor?.let { pick ->
+        PlainSheet(pick.name, onDismiss = { menuFor = null }) {
+            SheetRow(
+                text = stringResource(Res.string.ready_made_save),
+                icon = SimpIcons.AddCircleOutline,
+                onClick = {
+                    menuFor = null
+                    sharedViewModel.addFromLink(pick.service.playlistUrl(pick.id))
+                },
+            )
+            SheetRow(
+                text = stringResource(Res.string.library_hide),
+                icon = SimpIcons.VisibilityOff,
+                onClick = {
+                    menuFor = null
+                    viewModel.refusePick(pick)
+                },
+            )
+        }
+    }
 }
+
+/** Why it is here: "Shadmehr, Ebi, Moein · 18 new songs". */
+@Composable
+internal fun PlaylistPick.reason(): String =
+    if (because.isEmpty()) stringResource(Res.string.picks_new, newSongs) else stringResource(Res.string.picks_because, because.take(3).joinToString(), newSongs)
 
 /** The moods, the ones that suit the hour first. */
 @Composable

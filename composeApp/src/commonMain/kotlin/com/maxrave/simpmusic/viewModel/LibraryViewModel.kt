@@ -16,10 +16,10 @@ import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.utils.Resource
+import com.maxrave.simpmusic.recommendation.picks.PlaylistPicks
+import com.maxrave.simpmusic.recommendation.picks.PlaylistPick
+import com.maxrave.simpmusic.library.link.playlistUrl
 import com.maxrave.simpmusic.audiobook.AudiobookStore
-import com.maxrave.simpmusic.chart.PersianTrendingChart
-import com.maxrave.simpmusic.chart.SPOTIFY_CHART_PREFIX
-import com.maxrave.simpmusic.chart.SnapshotCovers
 import com.maxrave.simpmusic.library.LibraryEntry
 import com.maxrave.simpmusic.library.LibraryFilter
 import com.maxrave.simpmusic.library.LibraryKind
@@ -37,7 +37,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestina
 import com.maxrave.simpmusic.ui.navigation.destination.list.OpenPodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.SpotifyChartDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.playlistPageOf
 import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullNameResource
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
@@ -120,9 +120,11 @@ data class LibraryListState(
     val nothingKept: Boolean = false,
 )
 
-/** The ready-made playlists, as the "Playlists for you" chip shows them. */
-data class ReadyMadeState(
+/** The playlists picked for the listener, as the "Playlists for you" chip shows them. */
+data class ForYouState(
     val loading: Boolean = true,
+    /** Nothing was played or liked yet. */
+    val unknownListener: Boolean = false,
     val entries: List<LibraryEntry> = emptyList(),
     val hiddenCount: Int = 0,
 )
@@ -136,7 +138,7 @@ class LibraryViewModel(
     libraryRepository: LibraryRepository,
 ) : BaseViewModel() {
     private val prefs = LibraryPrefs(dataStoreManager)
-    private val persianChart: PersianTrendingChart by inject()
+    private val picks: PlaylistPicks by inject()
 
     private val _tab = MutableStateFlow<LibraryTab?>(null)
     val tab: StateFlow<LibraryTab?> = _tab.asStateFlow()
@@ -173,9 +175,6 @@ class LibraryViewModel(
 
     /** The Replay Mix's count and top artwork, read each time the screen is shown: it changes daily. */
     private val replayMix = MutableStateFlow<LibraryCollectionPreview?>(null)
-
-    /** Null until the daily snapshot has been read, empty when it could not be. */
-    private val readyMadeCards = MutableStateFlow<List<LibraryEntry>?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val youtubeLoggedIn = dataStoreManager.loggedIn.mapLatest { it == DataStoreManager.TRUE }
@@ -370,15 +369,14 @@ class LibraryViewModel(
 
     val list: StateFlow<LibraryListState> =
         combine(
-            combine(special, kept, spoken, readyMadeCards) { special, kept, spoken, cards -> Triple(special, kept + spoken, cards.orEmpty()) },
+            combine(special, kept, spoken) { special, kept, spoken -> special to kept + spoken },
             combine(_tab, _query, ::Pair),
             prefs.sort,
             prefs.pins,
             prefs.opened,
-        ) { (special, kept, cards), (tab, query), sort, pins, opened ->
-            // A ready-made playlist is in the library once it is pinned there.
+        ) { (special, kept), (tab, query), sort, pins, opened ->
             val all =
-                (special + kept + cards.filter { it.key in pins }).map { entry ->
+                (special + kept).map { entry ->
                     opened[entry.key]?.let { entry.copy(openedAt = maxOf(it, entry.openedAt)) } ?: entry
                 }
             LibraryListState(
@@ -390,15 +388,28 @@ class LibraryViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryListState())
 
-    val readyMade: StateFlow<ReadyMadeState> =
-        combine(readyMadeCards, prefs.hidden, _query) { cards, hidden, query ->
-            ReadyMadeState(
-                loading = cards == null,
-                // In the snapshot's own order: it is an edited list, not a pile.
-                entries = arrangeLibrary(cards.orEmpty().filterNot { it.key in hidden }, null, LibrarySort.RECENTLY_ADDED, query, emptyList()),
-                hiddenCount = cards.orEmpty().count { it.key in hidden },
+    val forYou: StateFlow<ForYouState> =
+        combine(picks.state, picks.open, _query) { state, open, query ->
+            ForYouState(
+                loading = open == null || open.isEmpty() && state.making,
+                unknownListener = state.unknownListener,
+                // Best first, as they were judged.
+                entries = open.orEmpty().map { it.asEntry() }.filter { it.title.contains(query.trim(), ignoreCase = true) || it.creator.contains(query.trim(), ignoreCase = true) },
+                hiddenCount = state.refused,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReadyMadeState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ForYouState())
+
+    private fun PlaylistPick.asEntry() =
+        LibraryEntry(
+            key = key,
+            kind = LibraryKind.PLAYLIST,
+            title = name,
+            creator = because.take(3).joinToString(),
+            image = image,
+            destination = playlistPageOf(service, id),
+        )
+
+    private fun pickOf(entry: LibraryEntry): PlaylistPick? = picks.state.value.picks?.firstOrNull { it.key == entry.key }
 
     init {
         viewModelScope.launch {
@@ -416,10 +427,6 @@ class LibraryViewModel(
                 val dates = datesAdded(known, keys, System.currentTimeMillis())
                 if (dates != known) prefs.setAdded(dates)
             }
-        }
-        // Pinned ready-made playlists are part of the list from the start.
-        viewModelScope.launch {
-            if (prefs.pins.first().any { it.startsWith(READY_MADE_KEY) }) loadReadyMade()
         }
     }
 
@@ -450,15 +457,20 @@ class LibraryViewModel(
     }
 
     fun hide(entry: LibraryEntry) {
-        viewModelScope.launch { prefs.setHidden(entry.key, hide = true) }
+        viewModelScope.launch { pickOf(entry)?.let { picks.refuse(it) } }
     }
 
     fun showAllHidden() {
-        viewModelScope.launch { prefs.showAllHidden() }
+        viewModelScope.launch { picks.forgetRefused() }
     }
 
+    /** The link of the playlist behind a card of "Playlists for you", to put it in the library. */
+    fun linkOf(entry: LibraryEntry): String? = pickOf(entry)?.let { it.service.playlistUrl(it.id) }
+
     fun opened(entry: LibraryEntry) {
-        viewModelScope.launch { prefs.markOpened(entry.key, System.currentTimeMillis()) }
+        viewModelScope.launch {
+            pickOf(entry)?.let { picks.opened(it) } ?: prefs.markOpened(entry.key, System.currentTimeMillis())
+        }
     }
 
     fun refreshReplayMixPreview() {
@@ -556,27 +568,9 @@ class LibraryViewModel(
         }
     }
 
-    /** Reads the ready-made playlists: only the daily snapshot (scripts/spotify_playlists.py). */
-    fun loadReadyMade() {
-        if (!readyMadeCards.value.isNullOrEmpty()) return
-        readyMadeCards.value = null
-        viewModelScope.launch {
-            val cards = persianChart.loadItems()
-            readyMadeCards.value =
-                cards.mapIndexed { index, card ->
-                    val id = card.ytPlaylistId.removePrefix(SPOTIFY_CHART_PREFIX)
-                    LibraryEntry(
-                        key = READY_MADE_KEY + id,
-                        kind = LibraryKind.PLAYLIST,
-                        title = card.name,
-                        image = SnapshotCovers.of(card.ytPlaylistId),
-                        // Not a date but the snapshot's order, which "recently added" then keeps.
-                        addedAt = (cards.size - index).toLong(),
-                        // The same choice openSnapshotPlaylist makes.
-                        destination = if (id.startsWith("PL")) PlaylistDestination(playlistId = id) else SpotifyChartDestination(playlistId = id),
-                    )
-                }
-        }
+    /** Today's picks; costs nothing when they are made already. */
+    fun loadForYou() {
+        viewModelScope.launch { picks.refresh() }
     }
 
     private suspend fun name(res: org.jetbrains.compose.resources.StringResource): String =
@@ -589,8 +583,6 @@ class LibraryViewModel(
         /** How far back the Wrapped tab offers recaps, counting the current month as the first. */
         private const val MONTHS_OF_RECAP = 12
 
-        /** What the keys of the ready-made playlists start with. */
-        const val READY_MADE_KEY = "chart_"
         private const val YOUTUBE_LIKED_ID = "LM"
         private const val YOUTUBE_LIKED_IMAGE = "https://www.gstatic.com/youtube/media/ytm/images/pbg/liked-songs-delhi-1200.png"
     }

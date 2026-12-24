@@ -158,6 +158,7 @@ private fun Start(
         )
     }
     Quiet(stringResource(Res.string.spotify_import_intro))
+    TwoLines(stringResource(Res.string.spotify_import_liked_title), stringResource(Res.string.spotify_import_liked_steps), Modifier.fillMaxWidth())
     OutlinedTextField(
         value = link,
         onValueChange = { link = it },
@@ -165,6 +166,13 @@ private fun Start(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
+    Button(
+        onClick = { importer.importLiked(link.trim()) },
+        enabled = link.isNotBlank(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Text(stringResource(Res.string.spotify_import_start), color = MaterialTheme.colorScheme.onPrimary)
+    }
     Row(
         modifier =
             Modifier
@@ -177,19 +185,11 @@ private fun Start(
         TwoLines(stringResource(Res.string.spotify_import_as_liked), stringResource(Res.string.spotify_import_as_liked_hint), Modifier.weight(1f))
         Switch(checked = liked, onCheckedChange = null)
     }
-    Button(
-        onClick = { importer.importLink(link.trim(), liked) },
-        enabled = link.isNotBlank(),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-    ) {
-        Text(stringResource(Res.string.spotify_import_start), color = MaterialTheme.colorScheme.onPrimary)
-    }
     TwoLines(
         stringResource(Res.string.spotify_import_file),
         stringResource(Res.string.spotify_import_file_hint),
         Modifier.fillMaxWidth().clickable { picker.launch() }.padding(vertical = 10.dp),
     )
-    TwoLines(stringResource(Res.string.spotify_import_liked_title), stringResource(Res.string.spotify_import_liked_steps), Modifier.fillMaxWidth())
 }
 
 @Composable

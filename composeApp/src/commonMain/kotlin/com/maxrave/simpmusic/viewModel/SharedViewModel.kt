@@ -287,6 +287,8 @@ class SharedViewModel(
     init {
         // Fork: what plays after a song comes from the own recommender, not from YouTube's radio.
         com.maxrave.domain.recommendation.OwnRadio.source = get<com.maxrave.simpmusic.recommendation.engine.RecommendationEngine>()
+        // Fork: and a song YouTube does not hand over comes from SoundCloud, playing or downloading.
+        com.maxrave.domain.data.player.BackupAudio.source = get<com.maxrave.simpmusic.soundcloud.SoundCloudBackup>()
         viewModelScope.launch {
             log("SharedViewModel init")
             if (dataStoreManager.appVersion.first() != VersionManager.getVersionName()) {
@@ -609,6 +611,19 @@ class SharedViewModel(
         checkAllDownloadingSongs()
         checkAllDownloadingPlaylists()
         checkAllDownloadingLocalPlaylists()
+    }
+
+    private val _linkToAdd = MutableStateFlow<String?>(null)
+
+    /** The sheet that adds a playlist from a link is open while this is set; blank asks for the link. */
+    val linkToAdd: StateFlow<String?> = _linkToAdd
+
+    fun addFromLink(link: String = "") {
+        _linkToAdd.value = link
+    }
+
+    fun addFromLinkDone() {
+        _linkToAdd.value = null
     }
 
     fun setIntent(intent: GenericIntent?) {

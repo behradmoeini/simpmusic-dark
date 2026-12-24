@@ -40,6 +40,40 @@ class PodcastSignalsTest {
         assertTrue("قسمت" !in topics, "stopwords are dropped")
     }
 
+    /** Reported 2026-12-24: "About بعد" (after) and "About داشتن" (to have), each from one title. */
+    @Test
+    fun oneTitleMakesNoTopic() {
+        val plays =
+            listOf(
+                play("پرگار", "«پوست در بازی داشتن» یعنی چه؟", 0),
+                play("عبدی مدیا", "بعد از انقلاب چه بر سر اقتصاد ایران آمد؟", 0),
+                play("بی‌پلاس", "زندگی بعد از مرگ", 0),
+            )
+        assertEquals(emptyList(), PodcastSignals.topics(plays, now))
+    }
+
+    @Test
+    fun wordsWithSomethingBetweenThemAreNoPhrase() {
+        val plays = listOf(play("الف", "نفت از کودتا", 0), play("ب", "نفت، کودتا", 0))
+        val topics = PodcastSignals.topics(plays, now).map { it.first }
+        assertEquals(setOf("نفت", "کودتا"), topics.toSet())
+    }
+
+    @Test
+    fun aResultMustNameTheTopic() {
+        assertTrue(PodcastSignals.isAbout("انقلاب مشروطه", "انقلاب مشروطه چطور شکل گرفت"))
+        assertTrue(!PodcastSignals.isAbout("انقلاب مشروطه", "حکمرانی پادشاهان قاجار", "ایران و انقلاب"))
+    }
+
+    @Test
+    fun aPersianListenerHearsPersianOnly() {
+        fun seed(name: String, weight: Double) = PodcastSeed(PodcastInfo(show(name)), weight)
+        val mostlyPersian = listOf(seed("پادکست پرچم سفید", 4.0), seed("رادیو مرز", 3.0), seed("بعد أمس", 1.0))
+        assertEquals(setOf(SpokenLanguage.PERSIAN), PodcastTaste.languages(mostlyPersian))
+        val both = listOf(seed("رادیو مرز", 2.0), seed("The Daily", 2.0))
+        assertEquals(setOf(SpokenLanguage.PERSIAN, SpokenLanguage.LATIN), PodcastTaste.languages(both))
+    }
+
     @Test
     fun seenPenaltyFadesButNeverZeroes() {
         assertEquals(1.0, PodcastSignals.seenPenalty(null, now))

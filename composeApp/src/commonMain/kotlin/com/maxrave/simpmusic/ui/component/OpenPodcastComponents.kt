@@ -308,7 +308,9 @@ fun SpokenEpisodeRow(
                     left?.let { stringResource(Res.string.spoken_time_left, spokenLength(it)) },
                     stringResource(Res.string.spoken_played).takeIf { played },
                     downloadText(download),
-                ).filter { it.isNotBlank() }.joinToString(" · ")
+                ).filter { it.isNotBlank() }
+                    // Each part keeps its own direction: a Persian show name used to pull the day out of "3 Jan 2025".
+                    .joinToString(" · ") { "\u2068$it\u2069" }
             if (line.isNotEmpty()) {
                 Text(
                     text = line,

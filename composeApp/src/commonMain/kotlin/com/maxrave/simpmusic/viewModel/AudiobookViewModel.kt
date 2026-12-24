@@ -16,6 +16,7 @@ import com.maxrave.simpmusic.audiobook.AudiobookChapter
 import com.maxrave.simpmusic.audiobook.AudiobookLibrary
 import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.audiobook.AudiobookStore
+import com.maxrave.simpmusic.audiobook.namesABook
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayer
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayerState
 import com.maxrave.simpmusic.podcast.SpokenDownload
@@ -62,6 +63,10 @@ class AudiobookViewModel(
         store.saved.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val progress: StateFlow<List<AudiobookProgress>> =
         store.progress.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** [progress] without the books taken off the row by hand. */
+    val continuing: StateFlow<List<AudiobookProgress>> =
+        store.progress.map { all -> all.filter { !it.dropped } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val bookmarks: StateFlow<List<AudiobookBookmark>> =
         store.bookmarks.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val downloadStates: StateFlow<Map<String, SpokenDownloadState>> = spokenDownloads().states
@@ -80,10 +85,6 @@ class AudiobookViewModel(
     val search: StateFlow<OpenPodcastLoad<AudiobookSearch>> = _search
     private var searchJob: Job? = null
 
-    /** YouTube's playlists for "کتاب صوتی", shown as a shelf of their own. */
-    private val _youtubeShelf = MutableStateFlow<List<PlaylistsResult>>(emptyList())
-    val youtubeShelf: StateFlow<List<PlaylistsResult>> = _youtubeShelf
-
     private val _chapters = MutableStateFlow<OpenPodcastLoad<List<AudiobookChapter>>>(OpenPodcastLoad.Idle)
     val chapters: StateFlow<OpenPodcastLoad<List<AudiobookChapter>>> = _chapters
 
@@ -101,9 +102,6 @@ class AudiobookViewModel(
                     OpenPodcastLoad.Failed
                 }
         }
-        if (_youtubeShelf.value.isEmpty()) {
-            viewModelScope.launch { _youtubeShelf.value = youtubePlaylists(YOUTUBE_SHELF_QUERY) }
-        }
     }
 
     /** Debounced. The catalogue answers at once; archive.org and YouTube are asked alongside. */
@@ -120,7 +118,7 @@ class AudiobookViewModel(
                 delay(500)
                 coroutineScope {
                     val archive = async { runCatching { AudiobookLibrary.searchArchive(query) }.getOrDefault(emptyList()) }
-                    val youtube = async { youtubePlaylists("$YOUTUBE_PREFIX $query") }
+                    val youtube = async { youtubePlaylists("$YOUTUBE_PREFIX $query").filter { namesABook(it.title, query) } }
                     val books = (local + archive.await()).distinctBy { it.id }
                     _search.value = OpenPodcastLoad.Ready(AudiobookSearch(books = books))
                     _search.value = OpenPodcastLoad.Ready(AudiobookSearch(books = books, youtube = youtube.await()))
@@ -166,6 +164,10 @@ class AudiobookViewModel(
 
     fun toggleSaved(book: Audiobook) {
         viewModelScope.launch { store.toggleSaved(book) }
+    }
+
+    fun dropFromContinue(bookId: String) {
+        viewModelScope.launch { store.dropFromContinue(bookId) }
     }
 
     fun forgetProgress(bookId: String) {
@@ -239,6 +241,5 @@ class AudiobookViewModel(
 
         private const val TAG = "Audiobook"
         private const val YOUTUBE_PREFIX = "کتاب صوتی"
-        private const val YOUTUBE_SHELF_QUERY = "کتاب صوتی کامل"
     }
 }

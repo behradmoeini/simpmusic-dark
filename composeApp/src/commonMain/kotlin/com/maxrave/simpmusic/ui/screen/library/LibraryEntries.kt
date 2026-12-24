@@ -39,6 +39,7 @@ import com.maxrave.simpmusic.ui.component.PlainSheet
 import com.maxrave.simpmusic.ui.component.SheetRow
 import com.maxrave.simpmusic.ui.component.playlistTitleGradient
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
+import com.maxrave.simpmusic.ui.icon.AddCircleOutline
 import com.maxrave.simpmusic.ui.icon.Album
 import com.maxrave.simpmusic.ui.icon.DownloadForOffline
 import com.maxrave.simpmusic.ui.icon.Favorite
@@ -64,6 +65,7 @@ import simpmusic.composeapp.generated.resources.library_artist_count
 import simpmusic.composeapp.generated.resources.library_audiobook
 import simpmusic.composeapp.generated.resources.library_favorite_empty_hint
 import simpmusic.composeapp.generated.resources.library_hide
+import simpmusic.composeapp.generated.resources.ready_made_save
 import simpmusic.composeapp.generated.resources.library_more_for
 import simpmusic.composeapp.generated.resources.library_pin
 import simpmusic.composeapp.generated.resources.library_pinned
@@ -275,24 +277,37 @@ private fun IconPicture(
     }
 }
 
-/** What can be done with an entry: pin it, and for a ready-made playlist also hide it ([onHide]). */
+/** What can be done with an entry: pin it, or, for a playlist picked for the listener, save it or say no to it. */
 @Composable
 internal fun LibraryEntrySheet(
     entry: LibraryEntry,
     pinned: Boolean,
-    onPin: () -> Unit,
+    onPin: (() -> Unit)?,
+    onSave: (() -> Unit)?,
     onHide: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     PlainSheet(entry.title, onDismiss) {
-        SheetRow(
-            text = stringResource(if (pinned) Res.string.library_unpin else Res.string.library_pin),
-            icon = SimpIcons.PushPin,
-            onClick = {
-                onPin()
-                onDismiss()
-            },
-        )
+        if (onPin != null) {
+            SheetRow(
+                text = stringResource(if (pinned) Res.string.library_unpin else Res.string.library_pin),
+                icon = SimpIcons.PushPin,
+                onClick = {
+                    onPin()
+                    onDismiss()
+                },
+            )
+        }
+        if (onSave != null) {
+            SheetRow(
+                text = stringResource(Res.string.ready_made_save),
+                icon = SimpIcons.AddCircleOutline,
+                onClick = {
+                    onDismiss()
+                    onSave()
+                },
+            )
+        }
         if (onHide != null) {
             SheetRow(
                 text = stringResource(Res.string.library_hide),

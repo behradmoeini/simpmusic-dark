@@ -78,15 +78,21 @@ val viewModelModule =
         viewModel { CommentsViewModel(get(), get()) }
         viewModel { OpenPodcastViewModel(get()) }
         viewModel { com.maxrave.simpmusic.viewModel.AudiobookViewModel(get(), get()) }
-        single { com.maxrave.simpmusic.chart.PersianTrendingChart() }
         // The own recommender: Home's shelves and the player's radio share its map and its memory.
         // One matcher, so a song is searched for on YouTube Music once, whoever asks.
         single { com.maxrave.simpmusic.recommendation.YouTubeMatcher(get()) }
         single { com.maxrave.simpmusic.recommendation.NamedSongsPlayer(get(), get()) }
+        single { com.maxrave.simpmusic.soundcloud.SoundCloudBackup(get()) }
         // Outlives the page an import from Spotify is started on.
         single { com.maxrave.simpmusic.library.SpotifyImporter(get(), get()) }
         single { com.maxrave.simpmusic.library.PlaylistAdder(get(), get(), get()) }
+        single { com.maxrave.simpmusic.chart.ChartShelves(get(), get()) }
+        // Playlists from a link, kept the same as their original.
+        single { com.maxrave.simpmusic.library.link.SourceReader(get()) }
+        single { com.maxrave.simpmusic.library.link.FollowedPlaylists(get(), get(), get(), get(), get()) }
+        single { com.maxrave.simpmusic.library.link.LinkAdder(get(), get()) }
         single { com.maxrave.simpmusic.recommendation.engine.RecommendationEngine(get(), get(), get(), get()) }
+        single { com.maxrave.simpmusic.recommendation.picks.PlaylistPicks(get(), get(), get(), get()) }
         single { com.maxrave.simpmusic.recommendation.HomeHistoryLoader(get(), get(), get(), get(), get()) }
         // Resolves the streams of songs about to be pressed, so they start sooner.
         single { com.maxrave.simpmusic.recommendation.StreamPrewarmer(get(), get()) }
