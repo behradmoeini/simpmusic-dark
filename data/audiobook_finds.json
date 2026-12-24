@@ -366,7 +366,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC9NXhE730jtLC1hIB7uD2dQ",
@@ -374,7 +374,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCH7m7YKcH5CmFm5Hbi0Sqpg",
@@ -382,7 +382,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCZHEUdlF7RWKs0vnUwgGtUA",
@@ -390,7 +390,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCQ6Gldc6PJ_xBX5ks2zHX9g",
@@ -398,15 +398,15 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UClWd4xPqj8Rq3IOsbGT9Ryw",
    "title": "The Audiobook Nation",
    "lang": "en",
-   "books": 0,
+   "books": 2,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCq9ce6Sms3RET-0Ja7DSS5w",
@@ -414,7 +414,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCpo-6P7YZ3z5IwQfyDc91kg",
@@ -422,7 +422,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC2TNJGmfnjsdWMBsG6O-ReA",
@@ -430,7 +430,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCW_XJz9fx-S1qOWM0f8KPTQ",
@@ -438,31 +438,31 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCN1fIJ3-3LDfSXvUuNev6Rg",
    "title": "Classic Audiobooks Library",
    "lang": "en",
-   "books": 0,
+   "books": 41,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCOGaLZWzaOAr2g6fhdE1r5Q",
    "title": "MissingAudiobooks",
    "lang": "en",
-   "books": 0,
+   "books": 7,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCRUc8XfRLeQLUl_JRdTXB5A",
    "title": "Audiobook Full Unabridged",
    "lang": "en",
-   "books": 0,
+   "books": 1,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCFAe_ngN6yBrHAlMt2BHqPg",
@@ -470,15 +470,15 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCWKYYfhMkNrcURrdA65PytA",
    "title": "AudioBooks Unabridged",
    "lang": "en",
-   "books": 0,
+   "books": 24,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCtGKAQQN5n7Mv-PIFuEVXzg",
@@ -486,7 +486,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCkFGKLP476glGN0SRoVK4Bg",
@@ -494,23 +494,23 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCqHasB0iku8hGXioQXVBDtA",
    "title": "GOAT Audiobooks",
    "lang": "en",
-   "books": 0,
+   "books": 12,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCdQpq4ier6nLpvNZ8h6daAg",
    "title": "NightTale Audiobooks",
    "lang": "en",
-   "books": 0,
+   "books": 70,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC5BDJDHoCPiGAcBCfbHXPsQ",
@@ -518,23 +518,23 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC8CCRXTewhBFNl2IJWkacfw",
    "title": "Jennifer Joy Audiobooks",
    "lang": "en",
-   "books": 0,
+   "books": 4,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCrJGt8eKpdV9xdCizZKeW3w",
    "title": "Classic Audiobook Archive",
    "lang": "en",
-   "books": 0,
+   "books": 5,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC36uD4bzji6e1g6PDc145rg",
@@ -542,15 +542,15 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UClihfoyr4KBpD9ZJgHMgLWg",
    "title": "H. P. Lovecraft Audiobook",
    "lang": "en",
-   "books": 0,
+   "books": 9,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCA0mbaKU6cF7jkY2_rqZrig",
@@ -558,7 +558,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCycre4hdhul0-PnkUD-J8fA",
@@ -566,7 +566,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCa4Hyr9FCz27oDbf0VQH2fw",
@@ -574,7 +574,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCLIfkVhUxQsW7VyzrLjvZFA",
@@ -582,7 +582,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC4nzqitXAHcwzCIl1VAUqbQ",
@@ -590,7 +590,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC0JeKJ82OByDAM2ffDH1g8A",
@@ -598,7 +598,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCs82cQITsKaZWq7cZyTbn4g",
@@ -606,7 +606,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UC_2P7D_nCnaDERn5TmyJu0Q",
@@ -614,7 +614,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCiANBWQ7pIT1OkyB93ANkUA",
@@ -622,7 +622,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCdDKkCVU-IG-2qc_WWh6hXQ",
@@ -630,7 +630,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UClAwT4lAULGEsMvEQqNo0bw",
@@ -638,7 +638,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCB6OQxMwjfm3TElvwO9uuAQ",
@@ -646,7 +646,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCKhtzmGf_IYO-3E1iGUnTNw",
@@ -654,23 +654,23 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCZPlyHKwrCEmr_l9sBQGbcA",
    "title": "Shelfie Romance AudioBook",
    "lang": "en",
-   "books": 0,
+   "books": 4,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCIrn5mle7HPZzoKj6JhwGkg",
    "title": "Audiobook Audiobook",
    "lang": "en",
-   "books": 0,
+   "books": 1,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCEe1728lyQaUwBPDdSCp_Ig",
@@ -678,7 +678,7 @@
    "lang": "en",
    "books": 0,
    "first": "2026-12-24",
-   "read": ""
+   "read": "2026-12-24"
   },
   {
    "id": "UCSyV5r40D0SoFxyHijFKGoQ",
@@ -799,6 +799,126 @@
    "books": 11,
    "first": "2026-12-24",
    "read": "2026-12-24"
+  },
+  {
+   "id": "UChhzRGR1p01BQKIOc7qwfqw",
+   "title": "ketabe man کتاب صوتی فارسی و حاشیه",
+   "lang": "fa",
+   "books": 28,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCG-NudOQ-LqfPfWhUR2DE4Q",
+   "title": "Mashaledanesh Audiobooks -  کتاب های گویای مشعل ",
+   "lang": "fa",
+   "books": 23,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCv0XNSyKYcUloTA3iQznuNw",
+   "title": "کتاب صوتی",
+   "lang": "fa",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCt22wguPzyi_ZTiSQWZkQ5Q",
+   "title": "کتاب صوتی | توسعه فردی",
+   "lang": "fa",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCe8FKQ8TsqrtOrtKhKXakhQ",
+   "title": "ketab sowty | کتاب صوتی",
+   "lang": "fa",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCJJYxWhu77PG_o7nbU_2tXQ",
+   "title": "کتاب صوتی بنگالی اثر فهیم",
+   "lang": "fa",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCBnL3a7TppL2Qsrlk5b5Drg",
+   "title": "Full Audiobooks",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCEAicpFvN83--eoloOo7IGQ",
+   "title": "Audiobook Studio",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCfb0VEGmouie2rp61M0pndw",
+   "title": "Muhid's Audiobook",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UC6s_bawwg1i1Tk1madqrpnQ",
+   "title": "Audiobook Universe",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCex-P2ibmpO5TE0Jtq3ytdA",
+   "title": "Audiobook Vault23",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCO-ZYf48pL8SoEXvZneFXHQ",
+   "title": "Audiobook Throne 🎧",
+   "lang": "en",
+   "books": 0,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCKT0Obw6_oNH3bpxc4Rm3qQ",
+   "title": "Full Audiobooks",
+   "lang": "en",
+   "books": 106,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCTfxMluLWaPjRzU9gqtEhAQ",
+   "title": "Aural Audiobook",
+   "lang": "en",
+   "books": 119,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
+  },
+  {
+   "id": "UCu7QtAx_CPRFzGFbrhZgnXw",
+   "title": "آکادمی  ذهن زیبا",
+   "lang": "fa",
+   "books": 70,
+   "first": "2026-12-24",
+   "read": "2026-12-24"
   }
  ],
  "titles": [
@@ -821,7 +941,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 70500,
-   "place": 1,
+   "place": 8,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -833,7 +953,7 @@
    "from": "audible",
    "released": "2026-12-24",
    "seconds": 20040,
-   "place": 2,
+   "place": 1,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -845,7 +965,7 @@
    "from": "audible",
    "released": "2026-12-23",
    "seconds": 38340,
-   "place": 3,
+   "place": 2,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -857,7 +977,7 @@
    "from": "audible",
    "released": "2026-12-21",
    "seconds": 7440,
-   "place": 4,
+   "place": 3,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -869,7 +989,7 @@
    "from": "audible",
    "released": "2026-12-20",
    "seconds": 42180,
-   "place": 5,
+   "place": 0,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -881,7 +1001,7 @@
    "from": "audible",
    "released": "2026-11-12",
    "seconds": 20940,
-   "place": 6,
+   "place": 4,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -894,7 +1014,7 @@
    "from": "audible",
    "released": "2026-12-17",
    "seconds": 12720,
-   "place": 7,
+   "place": 19,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -906,7 +1026,7 @@
    "from": "audible",
    "released": "2026-12-17",
    "seconds": 15600,
-   "place": 8,
+   "place": 5,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -918,7 +1038,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 78240,
-   "place": 9,
+   "place": 6,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -930,7 +1050,7 @@
    "from": "audible",
    "released": "2026-12-15",
    "seconds": 37920,
-   "place": 10,
+   "place": 7,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -942,7 +1062,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 58980,
-   "place": 11,
+   "place": 9,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -954,7 +1074,7 @@
    "from": "audible",
    "released": "2026-12-21",
    "seconds": 12660,
-   "place": 12,
+   "place": 10,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -966,7 +1086,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 14820,
-   "place": 13,
+   "place": 51,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -978,7 +1098,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 2760,
-   "place": 14,
+   "place": 12,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -990,7 +1110,7 @@
    "from": "audible",
    "released": "2026-12-05",
    "seconds": 2220,
-   "place": 15,
+   "place": 14,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1002,7 +1122,7 @@
    "from": "audible",
    "released": "2026-12-05",
    "seconds": 1860,
-   "place": 16,
+   "place": 13,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1014,7 +1134,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 11460,
-   "place": 17,
+   "place": 11,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1026,7 +1146,7 @@
    "from": "audible",
    "released": "2026-11-26",
    "seconds": 28320,
-   "place": 18,
+   "place": 15,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1038,7 +1158,7 @@
    "from": "audible",
    "released": "2026-12-17",
    "seconds": 41100,
-   "place": 19,
+   "place": 16,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1050,7 +1170,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 35820,
-   "place": 20,
+   "place": 17,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1062,7 +1182,7 @@
    "from": "audible",
    "released": "2026-12-05",
    "seconds": 38340,
-   "place": 21,
+   "place": 18,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1074,7 +1194,7 @@
    "from": "audible",
    "released": "2026-11-12",
    "seconds": 13860,
-   "place": 22,
+   "place": 20,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1086,7 +1206,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 19680,
-   "place": 23,
+   "place": 21,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1110,7 +1230,7 @@
    "from": "audible",
    "released": "2026-12-03",
    "seconds": 28380,
-   "place": 25,
+   "place": 29,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1122,7 +1242,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 10020,
-   "place": 26,
+   "place": 23,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1134,7 +1254,7 @@
    "from": "audible",
    "released": "2026-11-12",
    "seconds": 30480,
-   "place": 27,
+   "place": 24,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -1147,7 +1267,7 @@
    "from": "audible",
    "released": "2026-12-23",
    "seconds": 8040,
-   "place": 28,
+   "place": 57,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1159,7 +1279,7 @@
    "from": "audible",
    "released": "2026-12-20",
    "seconds": 30840,
-   "place": 29,
+   "place": 25,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1171,7 +1291,7 @@
    "from": "audible",
    "released": "2026-12-18",
    "seconds": 37260,
-   "place": 30,
+   "place": 26,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1183,7 +1303,7 @@
    "from": "audible",
    "released": "2021-12-08",
    "seconds": 36060,
-   "place": 31,
+   "place": 27,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1195,7 +1315,7 @@
    "from": "audible",
    "released": "2026-10-13",
    "seconds": 34200,
-   "place": 32,
+   "place": 28,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1219,7 +1339,7 @@
    "from": "audible",
    "released": "2026-12-10",
    "seconds": 76860,
-   "place": 34,
+   "place": 30,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1243,7 +1363,7 @@
    "from": "audible",
    "released": "2026-12-10",
    "seconds": 24240,
-   "place": 36,
+   "place": 31,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1255,7 +1375,7 @@
    "from": "audible",
    "released": "2026-12-21",
    "seconds": 5520,
-   "place": 37,
+   "place": 34,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1267,7 +1387,7 @@
    "from": "audible",
    "released": "2026-12-08",
    "seconds": 87240,
-   "place": 38,
+   "place": 35,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1279,7 +1399,7 @@
    "from": "audible",
    "released": "2020-09-24",
    "seconds": 61020,
-   "place": 39,
+   "place": 36,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1291,7 +1411,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 23820,
-   "place": 40,
+   "place": 37,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1303,7 +1423,7 @@
    "from": "audible",
    "released": "2022-06-14",
    "seconds": 69900,
-   "place": 41,
+   "place": 33,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1327,7 +1447,7 @@
    "from": "audible",
    "released": "2016-02-09",
    "seconds": 78600,
-   "place": 43,
+   "place": 38,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1339,7 +1459,7 @@
    "from": "audible",
    "released": "2026-12-14",
    "seconds": 64200,
-   "place": 44,
+   "place": 39,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1351,7 +1471,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 46680,
-   "place": 78,
+   "place": 77,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1363,7 +1483,7 @@
    "from": "audible",
    "released": "2026-12-11",
    "seconds": 42660,
-   "place": 46,
+   "place": 40,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1375,7 +1495,7 @@
    "from": "audible",
    "released": "2026-12-07",
    "seconds": 45000,
-   "place": 47,
+   "place": 41,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -1400,7 +1520,7 @@
    "from": "audible",
    "released": "2007-10-01",
    "seconds": 32220,
-   "place": 49,
+   "place": 43,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -1413,7 +1533,7 @@
    "from": "audible",
    "released": "2026-10-31",
    "seconds": 2160,
-   "place": 50,
+   "place": 44,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1425,7 +1545,7 @@
    "from": "audible",
    "released": "2026-10-20",
    "seconds": 51300,
-   "place": 51,
+   "place": 45,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1437,7 +1557,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 34680,
-   "place": 52,
+   "place": 46,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1449,7 +1569,7 @@
    "from": "audible",
    "released": "2026-11-05",
    "seconds": 14880,
-   "place": 53,
+   "place": 47,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1461,7 +1581,7 @@
    "from": "audible",
    "released": "2026-08-19",
    "seconds": 75780,
-   "place": 54,
+   "place": 48,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1473,7 +1593,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 28020,
-   "place": 55,
+   "place": 52,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1485,7 +1605,7 @@
    "from": "audible",
    "released": "2025-12-04",
    "seconds": 3660,
-   "place": 56,
+   "place": 50,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1497,7 +1617,7 @@
    "from": "audible",
    "released": "2026-12-18",
    "seconds": 27060,
-   "place": 57,
+   "place": 53,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1509,7 +1629,7 @@
    "from": "audible",
    "released": "2017-08-08",
    "seconds": 28560,
-   "place": 58,
+   "place": 54,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1521,7 +1641,7 @@
    "from": "audible",
    "released": "2025-08-04",
    "seconds": 48960,
-   "place": 77,
+   "place": 82,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1533,7 +1653,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 104520,
-   "place": 60,
+   "place": 58,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1545,7 +1665,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 34740,
-   "place": 61,
+   "place": 59,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1557,7 +1677,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 36660,
-   "place": 62,
+   "place": 60,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1569,7 +1689,7 @@
    "from": "audible",
    "released": "2026-12-10",
    "seconds": 31500,
-   "place": 63,
+   "place": 76,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1581,7 +1701,7 @@
    "from": "audible",
    "released": "2021-09-07",
    "seconds": 88740,
-   "place": 64,
+   "place": 61,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1593,7 +1713,7 @@
    "from": "audible",
    "released": "2026-11-29",
    "seconds": 39480,
-   "place": 65,
+   "place": 62,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1605,7 +1725,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 35040,
-   "place": 66,
+   "place": 63,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1617,7 +1737,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 169500,
-   "place": 67,
+   "place": 32,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1629,7 +1749,7 @@
    "from": "audible",
    "released": "2026-12-16",
    "seconds": 65280,
-   "place": 68,
+   "place": 64,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1641,7 +1761,7 @@
    "from": "audible",
    "released": "2022-05-03",
    "seconds": 33600,
-   "place": 69,
+   "place": 66,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1653,7 +1773,7 @@
    "from": "audible",
    "released": "2021-05-18",
    "seconds": 79260,
-   "place": 70,
+   "place": 67,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1665,7 +1785,7 @@
    "from": "audible",
    "released": "2026-09-30",
    "seconds": 26520,
-   "place": 71,
+   "place": 68,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1677,7 +1797,7 @@
    "from": "audible",
    "released": "2021-09-16",
    "seconds": 74760,
-   "place": 72,
+   "place": 70,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1689,7 +1809,7 @@
    "from": "audible",
    "released": "2026-11-02",
    "seconds": 16380,
-   "place": 73,
+   "place": 71,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1701,7 +1821,7 @@
    "from": "audible",
    "released": "2022-06-28",
    "seconds": 56940,
-   "place": 75,
+   "place": 72,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1713,7 +1833,7 @@
    "from": "audible",
    "released": "2026-12-05",
    "seconds": 2340,
-   "place": 76,
+   "place": 73,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1761,7 +1881,7 @@
    "from": "audible",
    "released": "2023-11-16",
    "seconds": 19440,
-   "place": 81,
+   "place": 79,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1773,7 +1893,7 @@
    "from": "audible",
    "released": "2025-12-31",
    "seconds": 40620,
-   "place": 82,
+   "place": 80,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1785,7 +1905,7 @@
    "from": "audible",
    "released": "2024-10-15",
    "seconds": 48360,
-   "place": 83,
+   "place": 81,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1797,7 +1917,7 @@
    "from": "audible",
    "released": "2026-10-22",
    "seconds": 31260,
-   "place": 84,
+   "place": 82,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1809,7 +1929,7 @@
    "from": "audible",
    "released": "2018-01-16",
    "seconds": 84180,
-   "place": 85,
+   "place": 83,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1821,7 +1941,7 @@
    "from": "audible",
    "released": "2026-12-21",
    "seconds": 13620,
-   "place": 86,
+   "place": 69,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1833,7 +1953,7 @@
    "from": "audible",
    "released": "2026-12-08",
    "seconds": 18420,
-   "place": 87,
+   "place": 84,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1857,7 +1977,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 31320,
-   "place": 89,
+   "place": 86,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1869,7 +1989,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 88140,
-   "place": 90,
+   "place": 87,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1881,7 +2001,7 @@
    "from": "audible",
    "released": "2026-11-18",
    "seconds": 4560,
-   "place": 91,
+   "place": 88,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1893,7 +2013,7 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 22500,
-   "place": 92,
+   "place": 89,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1905,7 +2025,7 @@
    "from": "audible",
    "released": "2026-12-20",
    "seconds": 69900,
-   "place": 93,
+   "place": 90,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1917,7 +2037,7 @@
    "from": "audible",
    "released": "2026-09-08",
    "seconds": 125100,
-   "place": 94,
+   "place": 91,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1929,7 +2049,7 @@
    "from": "audible",
    "released": "2017-05-02",
    "seconds": 90540,
-   "place": 95,
+   "place": 92,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -1942,7 +2062,7 @@
    "from": "audible",
    "released": "2016-09-06",
    "seconds": 91080,
-   "place": 96,
+   "place": 93,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1954,7 +2074,7 @@
    "from": "audible",
    "released": "2021-09-02",
    "seconds": 64560,
-   "place": 97,
+   "place": 94,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1966,7 +2086,7 @@
    "from": "audible",
    "released": "2025-05-20",
    "seconds": 69960,
-   "place": 98,
+   "place": 95,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1978,7 +2098,7 @@
    "from": "audible",
    "released": "2026-10-22",
    "seconds": 28560,
-   "place": 99,
+   "place": 96,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -1990,7 +2110,7 @@
    "from": "audible",
    "released": "2026-11-20",
    "seconds": 89220,
-   "place": 100,
+   "place": 97,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -2002,9 +2122,10 @@
    "from": "audible",
    "released": "2022-12-06",
    "seconds": 73680,
-   "place": 101,
+   "place": 98,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Butterfly 6 : Phase 2 \"Chrysalis\"",
@@ -2013,9 +2134,10 @@
    "from": "audible",
    "released": "2026-11-17",
    "seconds": 40020,
-   "place": 102,
+   "place": 99,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "He Who Fights with Monsters 4",
@@ -2024,9 +2146,10 @@
    "from": "audible",
    "released": "2021-12-28",
    "seconds": 80400,
-   "place": 103,
+   "place": 100,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Primal Hunter 3",
@@ -2035,9 +2158,10 @@
    "from": "audible",
    "released": "2022-08-30",
    "seconds": 66180,
-   "place": 104,
+   "place": 101,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "This Inevitable Ruin",
@@ -2058,9 +2182,11 @@
    "from": "audible",
    "released": "2016-05-03",
    "seconds": 83760,
-   "place": 106,
+   "place": 103,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "GG0sPN19HwQ"
   },
   {
    "title": "A Game of Thrones",
@@ -2069,7 +2195,7 @@
    "from": "audible",
    "released": "2004-01-13",
    "seconds": 121560,
-   "place": 74,
+   "place": 75,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -2094,9 +2220,10 @@
    "from": "audible",
    "released": "2026-10-07",
    "seconds": 6900,
-   "place": 109,
+   "place": 106,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Business Decisions That Create Wealth",
@@ -2105,9 +2232,10 @@
    "from": "audible",
    "released": "2026-04-27",
    "seconds": 10860,
-   "place": 110,
+   "place": 107,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Guarded by the Phantom",
@@ -2116,9 +2244,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 35040,
-   "place": 111,
+   "place": 108,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Christmas Confidential",
@@ -2127,9 +2256,10 @@
    "from": "audible",
    "released": "2026-10-15",
    "seconds": 18420,
-   "place": 112,
+   "place": 109,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Harry Potter and the Sorcerer's Stone, Book 1",
@@ -2138,9 +2268,10 @@
    "from": "audible",
    "released": "2015-11-20",
    "seconds": 29880,
-   "place": 113,
+   "place": 110,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Light Bringer",
@@ -2149,9 +2280,10 @@
    "from": "audible",
    "released": "2023-07-25",
    "seconds": 108480,
-   "place": 114,
+   "place": 111,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Not Another Christmas Rom Com",
@@ -2160,9 +2292,10 @@
    "from": "audible",
    "released": "2024-12-05",
    "seconds": 22020,
-   "place": 115,
+   "place": 112,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Lord of Chaos",
@@ -2171,9 +2304,10 @@
    "from": "audible",
    "released": "2005-08-02",
    "seconds": 149520,
-   "place": 116,
+   "place": 113,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Last Ride",
@@ -2182,9 +2316,10 @@
    "from": "audible",
    "released": "2026-12-08",
    "seconds": 68100,
-   "place": 117,
+   "place": 115,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Catching Fire",
@@ -2206,9 +2341,10 @@
    "from": "audible",
    "released": "2026-12-18",
    "seconds": 16800,
-   "place": 141,
+   "place": 142,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Kingdom of Ash",
@@ -2217,9 +2353,10 @@
    "from": "audible",
    "released": "2018-10-23",
    "seconds": 119460,
-   "place": 120,
+   "place": 118,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Art of Allowing",
@@ -2228,9 +2365,10 @@
    "from": "audible",
    "released": "2026-12-08",
    "seconds": 30120,
-   "place": 121,
+   "place": 119,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Fellowship of the Ring",
@@ -2253,7 +2391,8 @@
    "seconds": 91080,
    "place": 123,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Rhythm of War",
@@ -2264,7 +2403,8 @@
    "seconds": 206760,
    "place": 124,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Belmont Affair: Book 2 The Alexander Wolfe Series",
@@ -2275,7 +2415,8 @@
    "seconds": 28320,
    "place": 125,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Iron Flame",
@@ -2284,9 +2425,10 @@
    "from": "audible",
    "released": "2023-11-07",
    "seconds": 101760,
-   "place": 126,
+   "place": 128,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Threshing Day (Wing and Claw Collection)",
@@ -2295,9 +2437,11 @@
    "from": "audible",
    "released": "2026-09-29",
    "seconds": 21120,
-   "place": 127,
+   "place": 129,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "MbyZMm0Kem8"
   },
   {
    "title": "Defiance of the Fall 17",
@@ -2306,9 +2450,10 @@
    "from": "audible",
    "released": "2026-09-16",
    "seconds": 89100,
-   "place": 128,
+   "place": 130,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Wrath of Terra",
@@ -2317,9 +2462,10 @@
    "from": "audible",
    "released": "2026-11-21",
    "seconds": 54360,
-   "place": 129,
+   "place": 144,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "New Life as a Max Level Archmage 2: An OP MC LitRPG Adventure",
@@ -2328,9 +2474,10 @@
    "from": "audible",
    "released": "2026-11-17",
    "seconds": 91140,
-   "place": 130,
+   "place": 131,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Queen of Shadows",
@@ -2339,9 +2486,10 @@
    "from": "audible",
    "released": "2015-09-01",
    "seconds": 74580,
-   "place": 131,
+   "place": 132,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Rhys's Peace",
@@ -2350,9 +2498,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 43860,
-   "place": 132,
+   "place": 133,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Chronicles of Narnia Complete Audio Collection",
@@ -2361,9 +2510,10 @@
    "from": "audible",
    "released": "2019-12-27",
    "seconds": 121500,
-   "place": 133,
+   "place": 134,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Fourth Wing",
@@ -2372,9 +2522,10 @@
    "from": "audible",
    "released": "2023-05-02",
    "seconds": 79320,
-   "place": 134,
+   "place": 135,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Spotted Deer of Moonfern Vale",
@@ -2383,9 +2534,10 @@
    "from": "audible",
    "released": "2026-08-31",
    "seconds": 1920,
-   "place": 135,
+   "place": 136,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Harry Potter and the Half-Blood Prince (Full-Cast Edition)",
@@ -2394,9 +2546,10 @@
    "from": "audible",
    "released": "2026-04-14",
    "seconds": 62640,
-   "place": 136,
+   "place": 137,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Hobbit",
@@ -2405,7 +2558,7 @@
    "from": "audible",
    "released": "2020-09-21",
    "seconds": 37500,
-   "place": 73,
+   "place": 74,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -2418,9 +2571,10 @@
    "from": "audible",
    "released": "2019-03-26",
    "seconds": 68880,
-   "place": 138,
+   "place": 139,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Hell Difficulty Tutorial 7: A LitRPG Adventure",
@@ -2429,9 +2583,10 @@
    "from": "audible",
    "released": "2026-12-02",
    "seconds": 63540,
-   "place": 139,
+   "place": 140,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Wicked Vows",
@@ -2440,9 +2595,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 34560,
-   "place": 140,
+   "place": 141,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Well of Ascension",
@@ -2451,9 +2607,10 @@
    "from": "audible",
    "released": "2009-03-09",
    "seconds": 104160,
-   "place": 142,
+   "place": 143,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Zenith Academy 6",
@@ -2462,9 +2619,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 40320,
-   "place": 143,
+   "place": 145,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Tower of Dawn",
@@ -2473,9 +2631,10 @@
    "from": "audible",
    "released": "2017-09-05",
    "seconds": 81540,
-   "place": 144,
+   "place": 146,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "House of Sky and Breath",
@@ -2484,9 +2643,10 @@
    "from": "audible",
    "released": "2022-02-15",
    "seconds": 99720,
-   "place": 145,
+   "place": 147,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Crown of Midnight",
@@ -2495,9 +2655,10 @@
    "from": "audible",
    "released": "2021-01-28",
    "seconds": 45780,
-   "place": 146,
+   "place": 148,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "A Storm of Swords",
@@ -2506,9 +2667,10 @@
    "from": "audible",
    "released": "2004-03-16",
    "seconds": 171240,
-   "place": 147,
+   "place": 149,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Etherious: Fringe Walker",
@@ -2517,9 +2679,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 52260,
-   "place": 148,
+   "place": 151,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Pleasure Island",
@@ -2528,9 +2691,10 @@
    "from": "audible",
    "released": "2026-11-30",
    "seconds": 50580,
-   "place": 149,
+   "place": 152,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Leveling My Farm on the Monster Frontier 2 (Isekai Farming)",
@@ -2539,9 +2703,10 @@
    "from": "audible",
    "released": "2026-12-18",
    "seconds": 29100,
-   "place": 150,
+   "place": 154,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Back Home For Christmas: An Enemies to Lovers Holiday Romance (Cape Shore Romance Book 1)",
@@ -2550,9 +2715,10 @@
    "from": "audible",
    "released": "2026-12-17",
    "seconds": 18060,
-   "place": 151,
+   "place": 155,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Accidental Champion 6: A LitRPG Adventure",
@@ -2561,9 +2727,10 @@
    "from": "audible",
    "released": "2026-12-16",
    "seconds": 64920,
-   "place": 152,
+   "place": 156,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "One Stop: Euphoria",
@@ -2572,9 +2739,10 @@
    "from": "audible",
    "released": "2026-12-22",
    "seconds": 19200,
-   "place": 153,
+   "place": 55,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Murder at the Winter Fair: An utterly gripping historical cozy murder mystery (A Lady Eleanor Swift Mystery Book 27)",
@@ -2583,9 +2751,10 @@
    "from": "audible",
    "released": "2026-12-09",
    "seconds": 31980,
-   "place": 154,
+   "place": 157,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Sunrise on the Reaping (The Hunger Games)",
@@ -2594,7 +2763,7 @@
    "from": "audible",
    "released": "2025-03-18",
    "seconds": 46080,
-   "place": 84,
+   "place": 83,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -2607,9 +2776,10 @@
    "from": "audible",
    "released": "2026-11-17",
    "seconds": 75000,
-   "place": 156,
+   "place": 159,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "A Court of Frost and Starlight",
@@ -2618,9 +2788,11 @@
    "from": "audible",
    "released": "2018-05-01",
    "seconds": 22980,
-   "place": 158,
+   "place": 161,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "HVKlcy5cjXw"
   },
   {
    "title": "Dirty Hit",
@@ -2631,7 +2803,8 @@
    "seconds": 61260,
    "place": 159,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Unbridled",
@@ -2642,7 +2815,8 @@
    "seconds": 38820,
    "place": 160,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Butcher's Masquerade",
@@ -2665,7 +2839,9 @@
    "seconds": 50280,
    "place": 162,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "taPdkqB1oX0"
   },
   {
    "title": "Out of Times Square",
@@ -2676,7 +2852,8 @@
    "seconds": 4080,
    "place": 163,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Dungeon Crawler Carl: Dungeon Crawler Carl, Book 1",
@@ -2755,7 +2932,7 @@
    "lang": "en",
    "from": "apple",
    "released": "2007-05-29",
-   "place": 7,
+   "place": 69,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -2767,7 +2944,7 @@
    "lang": "en",
    "from": "apple",
    "released": "2018-10-16",
-   "place": 76,
+   "place": 77,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -2872,7 +3049,7 @@
    "lang": "en",
    "from": "apple",
    "released": "2015-11-20",
-   "place": 83,
+   "place": 84,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -2883,9 +3060,11 @@
    "lang": "en",
    "from": "apple",
    "released": "2026-06-02",
-   "place": 102,
+   "place": 100,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "5k5hWGE9jGs"
   },
   {
    "title": "Peculiar Stars: A Novel",
@@ -2920,7 +3099,8 @@
    "place": 29,
    "first": "2026-12-24",
    "seen": "2026-12-24",
-   "tried": "2026-12-24"
+   "tried": "2026-12-24",
+   "video": "V-62UmgAum0"
   },
   {
    "title": "The Housemaid's Secret",
@@ -2964,7 +3144,9 @@
    "released": "2020-09-08",
    "place": 101,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "w79pimvvifg"
   },
   {
    "title": "The Let Them Theory: A Life-Changing Tool That Millions of People Can’t Stop Talking About",
@@ -2997,7 +3179,8 @@
    "released": "2023-07-11",
    "place": 107,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Mockingjay: Special Edition",
@@ -3019,7 +3202,9 @@
    "released": "2026-09-08",
    "place": 104,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "PXmePMnRy3A"
   },
   {
    "title": "The Courage to Be Disliked",
@@ -3084,7 +3269,7 @@
    "lang": "en",
    "from": "apple",
    "released": "2018-10-30",
-   "place": 72,
+   "place": 73,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3291,7 +3476,7 @@
    "author": "Fyodor Dostoevsky, پرویز شهدی(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 57,
+   "place": 58,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3515,7 +3700,7 @@
    "author": "احمدرضا صالحی",
    "lang": "fa",
    "from": "spotify",
-   "place": 58,
+   "place": 57,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3535,7 +3720,7 @@
    "author": "آندژی ساپکوفسکی, سینا طاوسی مسرور(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 61,
+   "place": 63,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3545,7 +3730,7 @@
    "author": "آندژی ساپکوفسکی, سینا طاوسی مسرور(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 62,
+   "place": 61,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3555,7 +3740,7 @@
    "author": "Aldous Huxley, سعید حمیدیان(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 63,
+   "place": 64,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3566,7 +3751,7 @@
    "author": "آلبرت اچ. زد. کار, نفیسه تنکابنی(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 64,
+   "place": 67,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3576,7 +3761,7 @@
    "author": "کنت بلانچارد, حسین معارف بند(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 65,
+   "place": 66,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3586,7 +3771,7 @@
    "author": "لوئیز. ال.هی, شریل ریچارد سر, مینا اعظامی(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 66,
+   "place": 68,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3596,7 +3781,7 @@
    "author": "سوزان جفرز, بهار صادقیان(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 67,
+   "place": 65,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3606,7 +3791,7 @@
    "author": "Robert T. Kiyosaki, دونالد جی ترامپ, رامین بختیاری(مترجم)",
    "lang": "fa",
    "from": "spotify",
-   "place": 68,
+   "place": 62,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3616,7 +3801,7 @@
    "author": "Mark Manson",
    "lang": "en",
    "from": "spotify",
-   "place": 69,
+   "place": 71,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3629,14 +3814,16 @@
    "from": "spotify",
    "place": 125,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "_lOyCUiGL4U"
   },
   {
    "title": "The Art of War",
    "author": "Sun Tzu",
    "lang": "en",
    "from": "spotify",
-   "place": 71,
+   "place": 70,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3649,7 +3836,9 @@
    "from": "spotify",
    "place": 120,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "5jjnIBITmbg"
   },
   {
    "title": "Icebreaker: A Novel",
@@ -3677,9 +3866,10 @@
    "author": "Freida McFadden",
    "lang": "en",
    "from": "spotify",
-   "place": 124,
+   "place": 149,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "101 Essays That Will Change The Way You Think",
@@ -3696,7 +3886,7 @@
    "author": "Sarah J. Maas",
    "lang": "en",
    "from": "spotify",
-   "place": 82,
+   "place": 81,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3707,7 +3897,7 @@
    "author": "Shirtaloon, Travis Deverell",
    "lang": "en",
    "from": "spotify",
-   "place": 85,
+   "place": 86,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3719,14 +3909,16 @@
    "from": "spotify",
    "place": 131,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "4FS7PibPxVM"
   },
   {
    "title": "Dracula Audiobook",
    "author": "Bram Stoker, Classic Audiobooks, English Audiobooks",
    "lang": "en",
    "from": "spotify",
-   "place": 87,
+   "place": 88,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3737,7 +3929,7 @@
    "author": "Fyodor Dostoevsky, English Audiobooks, Classic Audiobooks",
    "lang": "en",
    "from": "spotify",
-   "place": 88,
+   "place": 89,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3748,7 +3940,7 @@
    "author": "Brüder Grimm, Classic Audiobooks, Hörbuch Klassiker",
    "lang": "en",
    "from": "spotify",
-   "place": 89,
+   "place": 90,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3758,7 +3950,7 @@
    "author": "Brüder Grimm, Classic Audiobooks",
    "lang": "en",
    "from": "spotify",
-   "place": 90,
+   "place": 91,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3768,7 +3960,7 @@
    "author": "Susan Wise Bauer",
    "lang": "en",
    "from": "spotify",
-   "place": 91,
+   "place": 92,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3778,7 +3970,7 @@
    "author": "Victor Hugo, Classic Audiobooks, Hörbuch Klassiker",
    "lang": "en",
    "from": "spotify",
-   "place": 92,
+   "place": 93,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24",
@@ -3789,7 +3981,7 @@
    "author": "Susan Wise Bauer",
    "lang": "en",
    "from": "spotify",
-   "place": 93,
+   "place": 95,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3851,7 +4043,7 @@
    "author": "Lisa Jewell",
    "lang": "en",
    "from": "spotify",
-   "place": 100,
+   "place": 102,
    "first": "2026-12-24",
    "seen": "2026-12-24",
    "tried": "2026-12-24"
@@ -3863,7 +4055,9 @@
    "from": "spotify",
    "place": 103,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "P_OaGM_Sxus"
   },
   {
    "title": "The Night We Met",
@@ -3872,7 +4066,9 @@
    "from": "spotify",
    "place": 105,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "gBliOWYUaOM"
   },
   {
    "title": "East of Eden",
@@ -3881,7 +4077,9 @@
    "from": "spotify",
    "place": 106,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "oE_M68YnvSc"
   },
   {
    "title": "The Unknown: A Novel",
@@ -3890,7 +4088,8 @@
    "from": "spotify",
    "place": 108,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "11/22/63: A Novel",
@@ -3899,7 +4098,8 @@
    "from": "spotify",
    "place": 109,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Retírate joven y rico (Bestseller): ¡Cómo volverse rico pronto y para siempre!",
@@ -3908,7 +4108,8 @@
    "from": "spotify",
    "place": 110,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Life on Earth: A Top 100 Sunday Times Bestseller of the Past 50 Years",
@@ -3917,7 +4118,8 @@
    "from": "spotify",
    "place": 111,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Killer’s Christmas List: The instant bestseller: a gripping festive detective crime thriller novel with a chilling twist (DI Tom Stonem, Book 1)",
@@ -3926,7 +4128,8 @@
    "from": "spotify",
    "place": 112,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "James Acaster's Classic Scrapes - The Hilarious Sunday Times Bestseller",
@@ -3935,7 +4138,8 @@
    "from": "spotify",
    "place": 113,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Hello Boys and Girls!: The Must-have Heavy Metal Memoir for 2026. A SUNDAY TIMES BESTSELLER.",
@@ -3944,7 +4148,8 @@
    "from": "spotify",
    "place": 114,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Daily Show with Jon Stewart Presents America (The Audiobook): A Citizen's Guide to Democracy Inaction",
@@ -3953,7 +4158,8 @@
    "from": "spotify",
    "place": 115,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "War Lord: The No.1 Sunday Times bestseller, the epic new historical fiction book for 2020 (The Last Kingdom Series, Book 13)",
@@ -3962,7 +4168,8 @@
    "from": "spotify",
    "place": 116,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Sword of Kings: The gripping historical fiction bestseller in the Last Kingdom series (The Last Kingdom Series, Book 12)",
@@ -3971,7 +4178,8 @@
    "from": "spotify",
    "place": 117,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Have You Seen Her: A gripping and addictive psychological thriller full of shocking twists from bestseller Lisa Hall – the perfect must-read for Alice Feeney and Freida McFadden fans in 2026!",
@@ -3980,7 +4188,9 @@
    "from": "spotify",
    "place": 118,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "imjvmW00C_Y"
   },
   {
    "title": "Le divorce parfait - La suite du Mariage Parfait, le bestseller de Jeneva Rose",
@@ -3989,7 +4199,8 @@
    "from": "spotify",
    "place": 119,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Truth Or Date: A laugh-out-loud, opposites attract, forced proximity rom-com from bestseller Portia MacIntosh, author of Wish You Weren’t Here",
@@ -3998,7 +4209,9 @@
    "from": "spotify",
    "place": 121,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "NyYnCikVWpU"
   },
   {
    "title": "Pet Sematary",
@@ -4007,7 +4220,8 @@
    "from": "spotify",
    "place": 122,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "It",
@@ -4016,7 +4230,9 @@
    "from": "spotify",
    "place": 123,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "uN9lCGWaGiI"
   },
   {
    "title": "Best Offer Wins: A Novel",
@@ -4025,7 +4241,8 @@
    "from": "spotify",
    "place": 126,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "'Salem's Lot",
@@ -4034,7 +4251,9 @@
    "from": "spotify",
    "place": 127,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "ExdsYLskJzw"
   },
   {
    "title": "The Talisman",
@@ -4043,7 +4262,8 @@
    "from": "spotify",
    "place": 128,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "New Moon",
@@ -4052,7 +4272,8 @@
    "from": "spotify",
    "place": 129,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Adventures of Paddington – The Third Story Collection: Six hilarious new audiobook stories about Paddington bear!",
@@ -4061,7 +4282,8 @@
    "from": "spotify",
    "place": 130,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "New You, New Life: Reprogram Your Mind and Body to Create the Future You Want",
@@ -4070,7 +4292,8 @@
    "from": "spotify",
    "place": 132,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Johnny Cash Reading the New Testament Audio Bible - New King James Version, NKJV: New Testament: NKJV Audio Bible",
@@ -4079,7 +4302,8 @@
    "from": "spotify",
    "place": 133,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "New Morning Mercies: A Daily Gospel Devotional",
@@ -4088,7 +4312,8 @@
    "from": "spotify",
    "place": 134,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Secret Library of Infinite Powers 📚⚡ | Every Book Unlocks a New Ability! | Epic Fantasy Audiobook | Part 1: The Secret Library of Infinite Powers",
@@ -4097,7 +4322,8 @@
    "from": "spotify",
    "place": 135,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "David Suchet Audio Bible - New International Version, NIV: New Testament",
@@ -4106,7 +4332,8 @@
    "from": "spotify",
    "place": 136,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "News from Lake Wobegon: Winter",
@@ -4115,7 +4342,8 @@
    "from": "spotify",
    "place": 137,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Influence, New and Expanded: The Essential Guide to the Psychology of Influence and Persuasion in Everyday Life",
@@ -4124,7 +4352,8 @@
    "from": "spotify",
    "place": 138,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Big Bad Wolf: A brand new romance from the #1 New York Times bestselling author of The Pumpkin Spice Café (Maple Hollow, Book 1)",
@@ -4133,7 +4362,8 @@
    "from": "spotify",
    "place": 139,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Holy Bible — Volume II: The New Testament - Audiobook",
@@ -4142,7 +4372,8 @@
    "from": "spotify",
    "place": 140,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Daisy Chain Flower Shop: The small-town cozy spicy summer romance from the #1 New York Times bestselling author of the Dream Harbor series (Dream Harbor, Book 6)",
@@ -4151,7 +4382,8 @@
    "from": "spotify",
    "place": 141,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Island House: Clean and Sweet Romantic Women's Fiction",
@@ -4160,7 +4392,8 @@
    "from": "spotify",
    "place": 142,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Three Waves of Volunteers & The New Earth",
@@ -4169,7 +4402,8 @@
    "from": "spotify",
    "place": 143,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The New Wife: The BRAND NEW unputdownable domestic thriller from Gemma Rogers for 2026",
@@ -4178,7 +4412,8 @@
    "from": "spotify",
    "place": 144,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Eclipse",
@@ -4187,7 +4422,8 @@
    "from": "spotify",
    "place": 145,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Older",
@@ -4196,7 +4432,8 @@
    "from": "spotify",
    "place": 146,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "If She Knew (A Kate Wise Mystery—Book 1)",
@@ -4205,7 +4442,8 @@
    "from": "spotify",
    "place": 147,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Next Door (A Chloe Fine Psychological Suspense Mystery—Book 1)",
@@ -4214,16 +4452,18 @@
    "from": "spotify",
    "place": 148,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Girl He Pined (A Paige King FBI Suspense Thriller—Book 1)",
    "author": "Blake Pierce",
    "lang": "en",
    "from": "spotify",
-   "place": 149,
+   "place": 151,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Twilight",
@@ -4232,34 +4472,39 @@
    "from": "spotify",
    "place": 150,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24",
+   "video": "9QMG1wdiiJE"
   },
   {
    "title": "Midnight Sun",
    "author": "Stephenie Meyer",
    "lang": "en",
    "from": "spotify",
-   "place": 151,
+   "place": 152,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Wild Irish Heart",
    "author": "Tricia O'Malley",
    "lang": "en",
    "from": "spotify",
-   "place": 152,
+   "place": 153,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Killing Game (An Alexa Chase Suspense Thriller—Book 1)",
    "author": "Kate Bold",
    "lang": "en",
    "from": "spotify",
-   "place": 153,
+   "place": 154,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Wrong Girl (A Miles Sterling FBI Suspense Thriller—Book One)",
@@ -4268,7 +4513,8 @@
    "from": "spotify",
    "place": 154,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Cause to Kill (An Avery Black Mystery—Book 1)",
@@ -4277,7 +4523,8 @@
    "from": "spotify",
    "place": 155,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "The Coven's Secret",
@@ -4286,7 +4533,8 @@
    "from": "spotify",
    "place": 156,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Soul Ties: A Novel: Soul Ties, Book 1",
@@ -4295,7 +4543,8 @@
    "from": "spotify",
    "place": 157,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   },
   {
    "title": "Girl, Alone (An Ella Dark FBI Suspense Thriller—Book 1)",
@@ -4304,7 +4553,116 @@
    "from": "spotify",
    "place": 158,
    "first": "2026-12-24",
-   "seen": "2026-12-24"
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "The Timekeeper Kids: Old Testament Heroes: 25 Time-Travel Adventures Where Kids Meet Brave Heroes from the Bible and Learn Life Lessons",
+   "author": "L.D. Wilds",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-19",
+   "seconds": 14880,
+   "place": 22,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "Strongpoint: A Military Base-Building LitRPG Apocalypse",
+   "author": "Reid Halvorsen",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-21",
+   "seconds": 53340,
+   "place": 65,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "Mistletoe Murders 5",
+   "author": "Ken Cuperus",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-11-05",
+   "seconds": 14280,
+   "place": 114,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "The Girl with the Perfect Life (Emma Griffin® FBI Mystery Book 47)",
+   "author": "A.J. Rivers",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-18",
+   "seconds": 30360,
+   "place": 120,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "Sealed with Strength: A Christian K9 Suspense (Called To Protect Book 4)",
+   "author": "Laura Scott",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-20",
+   "seconds": 25560,
+   "place": 122,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "Wizard with a Greatsword 2",
+   "author": "Amelia Crawford",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-22",
+   "seconds": 49980,
+   "place": 126,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "Bone Deep",
+   "author": "JP Joseph",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-22",
+   "seconds": 53040,
+   "place": 127,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "The Primal Hunter 5",
+   "author": "Zogarth",
+   "lang": "en",
+   "from": "audible",
+   "released": "2023-05-17",
+   "seconds": 64020,
+   "place": 150,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
+  },
+  {
+   "title": "The Fanged and the Furious: The Complete Omnibus: A Humorous Fantasy Adventure",
+   "author": "Landon Scott",
+   "lang": "en",
+   "from": "audible",
+   "released": "2026-12-23",
+   "seconds": 98820,
+   "place": 153,
+   "first": "2026-12-24",
+   "seen": "2026-12-24",
+   "tried": "2026-12-24"
   }
  ]
 }
