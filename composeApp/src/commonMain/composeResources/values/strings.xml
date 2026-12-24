@@ -119,7 +119,7 @@
     <string name="moods_amp_moment"><![CDATA[Moods & Moment]]></string>
     <string name="mood">Mood</string>
     <string name="genre">Genre</string>
-    <string name="what_is_best_choice_today">Today\'s picks</string>
+    <string name="what_is_best_choice_today">Today’s picks</string>
     <string name="chart">Chart</string>
     <string name="global">Global</string>
     <string name="top_tracks">Top tracks</string>
@@ -1263,7 +1263,7 @@
     <string name="you_are_offline">No connection. Check your internet and try again.</string>
     <string name="home_because">Because you play %1$s</string>
     <string name="home_weekly_name">New this week</string>
-    <string name="home_weekly_subtitle">Songs you haven\'t played, new every Monday</string>
+    <string name="home_weekly_subtitle">Songs you haven’t played, new every Monday</string>
     <string name="home_shelf_not_found">Couldn't find it on YouTube Music</string>
     <string name="discover_mix_title">Same vibe, new artists</string>
     <string name="discover_mix_subtitle">Artists you haven't played yet, close to what you listen to</string>
@@ -1320,7 +1320,7 @@
     <string name="replay_mix">Replay Mix</string>
     <string name="replay_mix_subtitle">Your most played lately · updated daily</string>
     <string name="app_icon_title">App icon</string>
-    <string name="app_icon_liquid_glass">Liquid Glass</string>
+    <string name="app_icon_liquid_glass">Listen</string>
     <string name="app_icon_old_school">Old-school</string>
     <string name="app_icon_minimalism_light">Minimalism Light</string>
     <string name="app_icon_minimalism_dark">Minimalism Dark</string>

@@ -73,7 +73,7 @@ class TvHeroState {
 val LocalTvHero = staticCompositionLocalOf<TvHeroState?> { null }
 
 /** The hero's height: Home's lists keep the focused shelf this much further down. */
-val TvHeroHeight: Dp = 120.dp
+val TvHeroHeight: Dp = 84.dp
 
 fun Content.toTvHero(): TvHeroItem =
     TvHeroItem(
@@ -131,7 +131,7 @@ fun TvHomeHero(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = shown.title,
-                    style = typo().titleLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold),
+                    style = typo().titleLarge.copy(fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -141,7 +141,7 @@ fun TvHomeHero(
                         text = shown.subtitle,
                         style = typo().bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

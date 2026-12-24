@@ -199,7 +199,8 @@ fun PlaylistHeader(
             .windowInsetsPadding(WindowInsets.statusBars),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            RippleIconButton(SimpIcons.ArrowBackIosNew, onClick = onBack)
+            // The remote has a Back key of its own; with no button here a TV lands on Play.
+            if (!isTelevision()) RippleIconButton(SimpIcons.ArrowBackIosNew, onClick = onBack)
             Spacer(Modifier.weight(1f))
             corner()
         }
@@ -384,7 +385,7 @@ fun PlaylistTopBar(
             title = {
                 Text(title, style = typo().titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             },
-            navigationIcon = { RippleIconButton(SimpIcons.ArrowBackIosNew, onClick = onBack) },
+            navigationIcon = { if (!isTelevision()) RippleIconButton(SimpIcons.ArrowBackIosNew, onClick = onBack) },
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             modifier = Modifier.hazeBlur(HazeInput.Sources(hazeState), barBlurStyle(color, 0.55f)),

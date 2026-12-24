@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import kotlinx.coroutines.delay
 import com.maxrave.common.Config
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.searchResult.SearchPriority
@@ -99,6 +100,9 @@ class NamedSongsPlayer(
         return Started.PLAYING
     }
 
+    /** Songs from the playing one to the end of the queue, both counted. */
+    private fun left(): Int = handler.queueData.value?.data?.listTracks.orEmpty().size - handler.currentSongIndex.value
+
     private suspend fun fill(
         id: String,
         rest: List<NamedSong>,
@@ -113,7 +117,18 @@ class NamedSongsPlayer(
                     queue?.data?.playlistId != id || queue.data.listTracks.size - index <= AHEAD
                 }.first { it }
                 if (!isCurrent(id)) return
-                when (val match = matcher.find(song)) {
+                var match = matcher.find(song)
+                // Refused or offline: the list goes on once that is over. Only when the last song is
+                // already playing does the queue carry on without the rest.
+                while (match is SongMatch.Unavailable) {
+                    if (!isCurrent(id) || left() < 2) {
+                        Logger.w(TAG, "The rest of the list cannot be looked up now (refused: ${match.refused})")
+                        return
+                    }
+                    delay(RETRY_MS)
+                    match = matcher.find(song)
+                }
+                when (match) {
                     is SongMatch.Found -> {
                         if (!isCurrent(id)) return
                         if (queued.add(match.track.videoId)) {
@@ -121,18 +136,14 @@ class NamedSongsPlayer(
                             onFound(song, match.track)
                         }
                     }
-                    is SongMatch.NotThere -> Unit
-                    is SongMatch.Unavailable -> {
-                        Logger.w(TAG, "The rest of the list cannot be looked up now (refused: ${match.refused})")
-                        return
-                    }
+                    else -> Unit
                 }
             }
         } finally {
             if (GrowingQueue.id == id) {
                 GrowingQueue.id = null
                 // From here on the queue carries on like any other.
-                if (isCurrent(id) && handler.queueData.value?.data?.listTracks.orEmpty().size - handler.currentSongIndex.value < 3) handler.loadMore()
+                if (isCurrent(id) && left() < 3) handler.loadMore()
             }
         }
     }
@@ -142,5 +153,8 @@ class NamedSongsPlayer(
     private companion object {
         const val TAG = "NamedSongs"
         const val AHEAD = 12
+
+        /** How long to leave YouTube alone before asking for the next song again. */
+        private const val RETRY_MS = 60_000L
     }
 }

@@ -744,7 +744,7 @@ fun FullscreenLyricsContent(
                                                     Icon(
                                                         imageVector = SimpIcons.QueueMusic,
                                                         tint = Color.White,
-                                                        contentDescription = null,
+                                                        contentDescription = SimpIcons.QueueMusic.spokenName(),
                                                     )
                                                 }
                                             }

@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.viewModel
 
+import com.maxrave.domain.recommendation.GrowingQueue
 import com.maxrave.domain.repository.SearchRepository
 import simpmusic.composeapp.generated.resources.home_shelf_not_found
 import androidx.compose.ui.graphics.ImageBitmap
@@ -584,7 +585,7 @@ class SharedViewModel(
                         _nowPlayingScreenData.update {
                             it.copy(
                                 playlistName = queue?.data?.playlistName ?: "",
-                                isRadioQueue = queue?.data?.playlistId?.isEndlessQueueId() == true,
+                                isRadioQueue = queue?.data?.playlistId?.let { it.isEndlessQueueId() && !it.startsWith(GrowingQueue.ID_PREFIX) } == true,
                             )
                         }
                     }

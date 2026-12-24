@@ -3,7 +3,6 @@ package com.maxrave.simpmusic.ui.component.lyrics
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,9 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.painterResource
-import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.mono
 
 /**
  * The card's preferred width — a ceiling, not a fixed size.
@@ -149,32 +143,13 @@ internal fun ShareLyricsCard(
     }
 }
 
-/**
- * Whose app made the card — the last thing on every share card, lyrics and taste alike.
- *
- * Disc + glyph, the way Spotify signs its card. The circle is filled with the content colour and
- * the logo prints on it through shareTintOn — the same rule as every other inverted surface here,
- * so the mark keeps the card's hue and still reads on a near-white palette swatch as well as on a
- * dark one.
- */
+/** The app's name, small, at the foot of a card that leaves the app. */
 @Composable
 internal fun ShareCardSignature(
     content: Color,
     background: Color,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier.size(14.dp).clip(CircleShape).background(content),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.mono),
-                contentDescription = null,
-                tint = background.shareTintOn(content),
-                modifier = Modifier.size(10.dp),
-            )
-        }
-        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = "Listen",
             color = content.copy(alpha = 0.68f),

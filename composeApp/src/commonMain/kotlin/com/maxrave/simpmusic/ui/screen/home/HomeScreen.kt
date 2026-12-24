@@ -442,14 +442,14 @@ fun HomeScreen(
                     artwork = track.thumbnails?.maxByOrNull { it.width }?.url,
                 )
             }
-    // With the hero the header is ~180dp tall, more than the app-wide 150dp a focused item is kept
+    // With the hero the header is ~150dp tall, more than the app-wide 150dp a focused item is kept
     // from its list's edge, so the focused shelf would sit behind it. The page keeps it the header's
     // own height down, plus room for the shelf's title.
     val rowBringIntoView = LocalBringIntoViewSpec.current
     val shelfPivotPx = topAppBarHeightPx + with(LocalDensity.current) { 76.dp.toPx() }
     // The mini player lies over the bottom of the page: a focused card stops above it, so the
     // card's title and artist can be read.
-    val miniPlayerPx = with(LocalDensity.current) { 72.dp.toPx() }
+    val miniPlayerPx = with(LocalDensity.current) { 92.dp.toPx() }
     val shelfBringIntoView = remember(shelfPivotPx, miniPlayerPx) { TvBringIntoViewSpec(shelfPivotPx, miniPlayerPx) }
     val hazeState =
         rememberHazeState()

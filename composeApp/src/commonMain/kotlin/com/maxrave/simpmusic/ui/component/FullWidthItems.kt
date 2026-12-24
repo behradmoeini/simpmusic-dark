@@ -346,7 +346,7 @@ fun SongFullWidthItems(
                                 Icon(
                                     imageVector = SimpIcons.DownloadForOffline,
                                     tint = contentColor,
-                                    contentDescription = null,
+                                    contentDescription = SimpIcons.DownloadForOffline.spokenName(),
                                     modifier = Modifier.size(16.dp).padding(2.dp),
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))

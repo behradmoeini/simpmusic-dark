@@ -1,11 +1,11 @@
 package com.maxrave.simpmusic.ui.theme
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import kotlin.math.abs
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.focus.requestFocus
-import androidx.compose.ui.focus.FocusRequesterModifierNode
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.IndicationNodeFactory
@@ -37,8 +37,7 @@ internal object TvFocusColor {
 }
 
 /**
- * What a `clickable` shows on a TV: the item the remote is on grows a little and is filled with the
- * accent. No outline: a thick frame looked crude, and next to the fill it said the same thing twice.
+ * What a `clickable` shows on a TV: the item the remote is on is filled with the accent. No outline: a thick frame looked crude, and next to the fill it said the same thing twice.
  *
  * The app-wide ripple paints focus as a 4% tint, which is right for a phone and invisible from a sofa.
  */
@@ -78,27 +77,60 @@ internal object TvReturn {
     /** Whether page [entryId] was left from a card. */
     fun knows(entryId: String): Boolean = entryId in places
 
-    /** Gives the remote to what stands where the pressed card stood; false while nothing does. */
-    fun restore(entryId: String): Boolean {
-        val wanted = places[entryId] ?: return false
-        val node =
-            live.firstOrNull { node ->
-                val place = node.place() ?: return@firstOrNull false
-                abs(place.left - wanted.left) < SLACK_PX && abs(place.top - wanted.top) < SLACK_PX && abs(place.width - wanted.width) < SLACK_PX
-            } ?: return false
-        if (!node.takeFocus()) return false
-        places -= entryId
-        return true
+    /** Lists hold still while the remote is walked back: the remembered place is a place on the screen. */
+    var walking = false
+        private set
+
+    /**
+     * Walks the remote from wherever [enter] puts it on the page to the card that stood where the
+     * pressed one stood. It has to walk: a card draws its focus with a node that only exists once it
+     * has been focused, so the others cannot be asked where they are.
+     */
+    suspend fun restore(
+        entryId: String,
+        focus: FocusManager,
+        enter: () -> Boolean,
+        interrupted: () -> Boolean,
+    ): Boolean {
+        val wanted = places.remove(entryId) ?: return false
+        walking = true
+        try {
+            // The page is built again first.
+            repeat(12) {
+                delay(80)
+                if (interrupted()) return true
+                if (enter()) {
+                    repeat(MAX_STEPS) {
+                        delay(STEP_MS)
+                        if (interrupted()) return true
+                        val at = live.firstOrNull { it.focused }?.place() ?: return@repeat
+                        if (abs(at.left - wanted.left) < SLACK_PX && abs(at.top - wanted.top) < SLACK_PX) return true
+                        val sameRow = abs(at.center.y - wanted.center.y) < minOf(at.height, wanted.height) / 2
+                        val direction =
+                            when {
+                                sameRow -> if (wanted.center.x > at.center.x) FocusDirection.Right else FocusDirection.Left
+                                else -> if (wanted.center.y > at.center.y) FocusDirection.Down else FocusDirection.Up
+                            }
+                        if (!focus.moveFocus(direction)) return true
+                    }
+                    return true
+                }
+            }
+            return false
+        } finally {
+            walking = false
+        }
     }
 
+    private const val MAX_STEPS = 16
+    private const val STEP_MS = 40L
     private const val SLACK_PX = 12f
 }
 
 internal class TvFocusNode(
     private val interactionSource: InteractionSource,
 ) : Modifier.Node(),
-    DrawModifierNode,
-    FocusRequesterModifierNode {
+    DrawModifierNode {
     var focused = false
         private set
     private var pressed = false
@@ -130,8 +162,6 @@ internal class TvFocusNode(
 
     fun place(): Rect? = if (isAttached) runCatching { requireLayoutCoordinates().takeIf { it.isAttached }?.boundsInWindow() }.getOrNull() else null
 
-    fun takeFocus(): Boolean = isAttached && runCatching { requestFocus() }.getOrDefault(false)
-
     override fun ContentDrawScope.draw() {
         if (!focused && !pressed) {
             drawContent()
@@ -141,13 +171,10 @@ internal class TvFocusNode(
         val radius = minOf(8.dp.toPx(), size.minDimension / 2)
         val corner = CornerRadius(radius, radius)
         val accent = TvFocusColor.accent
-        // Wide rows only fill: grown, they would push past the edge of the screen.
-        val grow = if (size.width < 320.dp.toPx()) 1.05f else 1f
-        scale(grow) {
-            drawRoundRect(accent.copy(alpha = 0.30f), cornerRadius = corner)
-            this@draw.drawContent()
-            drawRoundRect(accent.copy(alpha = if (pressed) 0.38f else 0.22f), cornerRadius = corner)
-        }
+        // Filled, not grown: a row cuts whatever reaches past its first card's edge.
+        drawRoundRect(accent.copy(alpha = 0.30f), cornerRadius = corner)
+        drawContent()
+        drawRoundRect(accent.copy(alpha = if (pressed) 0.38f else 0.22f), cornerRadius = corner)
     }
 }
 
@@ -172,6 +199,7 @@ internal class TvBringIntoViewSpec(
         size: Float,
         containerSize: Float,
     ): Float {
+        if (TvReturn.walking) return 0f
         // An item too large to sit at the pivot goes as far in as still fits whole.
         val target = minOf(pivotPx, (containerSize - coveredEndPx - size).coerceAtLeast(0f))
         return offset - target

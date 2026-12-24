@@ -146,6 +146,14 @@ fun typo(
                     textDirection = textDirection,
                     textAlign = textAlign,
                 ),
+            // A button's own words. No colour: the button decides it (black on the accent).
+            labelLarge =
+                TextStyle(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = fontFamily,
+                    textDirection = textDirection,
+                ),
             labelMedium =
                 TextStyle(
                     fontSize = 16.sp,

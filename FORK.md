@@ -1,7 +1,7 @@
-# SimpMusic Dark (personal fork)
+# Listen (personal fork of SimpMusic)
 
 A private fork of [SimpMusic](https://github.com/maxrave-dev/SimpMusic) v2.5.0 (GPL-3.0) with a
-dark streaming-app look and a Podcasts view on Home. The YouTube Music code is upstream's, unchanged.
+streaming-app look, its own recommender, open podcasts and audiobooks, and a TV layout.
 
 ## What this fork changes
 
@@ -12,7 +12,7 @@ dark streaming-app look and a Podcasts view on Home. The YouTube Music code is u
 | Mini player | Card tinted from the artwork, square cover, plain heart and play icons, thin progress line |
 | Chips | Filled grey pills, accent fill when selected |
 | Home | The All page is built by the fork's own recommender, not by YouTube (see "The own recommender"); no YouTube Music podcast cards or podcast chart |
-| Podcasts | Home's Podcasts chip reads open sources only: fyyd.de for search and trending, each show's RSS feed for episodes, played by the music player |
+| Podcasts | Home's Podcasts chip reads open sources only: Apple's podcast catalogue and charts (keyless) with fyyd.de beside it for search, each show's RSS feed for episodes, played by the music player. Audiobooks come from archive.org's LibriVox and Persian collections and from YouTube playlists |
 | Search | Large title and a white search field; one request answers All (see "Search") |
 | Library | "Your Library" title, + button for a new playlist, Playlists / Podcasts / Downloaded first |
 
@@ -23,8 +23,8 @@ Files touched are under `composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/
 
 The same APK installs on Android TV: the manifest declares a `LEANBACK_LAUNCHER` entry and a home
 screen tile (`androidApp/src/main/res/drawable-xhdpi/tv_banner.png`), and marks touchscreen as not
-required. The wide layout (navigation rail) is what a TV shows. A 32-bit TV such as the Google TV
-Streamer needs the `universal` APK; the forced update already picks it there.
+required. The wide layout (navigation rail) is what a TV shows. A 32-bit TV takes the
+`armeabi-v7a` APK; the update picks the right file by itself.
 
 What is different on a TV (`isTelevision()`, the `leanback` system feature):
 
@@ -33,12 +33,24 @@ What is different on a TV (`isTelevision()`, the `leanback` system feature):
   its sign-ins over the local network. For that the host side of login sync also runs on Android
   (core: `LoginSyncServer` in loginSync's `commonMain`, `LoginSyncHostRepositoryImpl` in
   `data/src/jvmAndroidMain`, compiled by both the Android and JVM source sets).
-- **Focus is a white outline** (`ui/theme/TvFocus.kt`), provided as `LocalIndication`, plus a strong
-  focus tint for Material components that bring their own ripple. The phone's 4% tint is invisible
-  from a sofa.
+- **Focus is a fill, not a frame** (`ui/theme/TvFocus.kt`): the item the remote is on is washed with the
+  accent. It does not grow: rows cut what reaches past their first card's edge. The owner finds outlines crude. It is provided as
+  `LocalIndication`; Material components with their own ripple get a strong focus tint.
+- **Back returns to the card** a page was opened from (`TvReturn`): the place of the pressed card is
+  kept per back-stack entry, and whatever stands there after coming back takes the remote.
+- **Back on Home** turns Podcasts or Audiobooks back to music, goes to the top of the page, and then
+  asks for a second press before it leaves the app.
+- **Text fields open on OK** (`TvTypeOnOk`), not on focus, so the keyboard does not cover the page on
+  the way past. Sliders leave with Up and Down (`tvSlider`). The equalizer: Left and Right choose a band, OK
+  takes hold of it. A playlist's order: OK picks a song up, OK puts it down.
+- **Text is 1.2 times a phone's**, and nothing to read or press is within 48dp of the sides.
+- **Voice**: the microphone in Search (the system's speech prompt), and "Play … on Listen"
+  (`MEDIA_PLAY_FROM_SEARCH` and the media session's search query).
+- **Switching the TV off pauses the music** (`SimpleMediaService`, screen-off on leanback devices).
+- To see the TV layout on a phone emulator: `adb shell settings put global listen_tv 1` (dev builds).
 - **One bar of controls** across the top, in place of the side rail
-  (`AppNavigationRail(topBar = true)`): the name, the tabs (Home, Podcasts, Search, Library, then
-  Mix and Analytics) and Settings. Home's own row of avatar, chips and Create is not drawn on a
+  (`AppNavigationRail(topBar = true)`): the name, the tabs (Home, Podcasts, Audiobooks, Search,
+  Library, then Mix and Analytics), the playing song's cover (opens the player) and Settings. Home's own row of avatar, chips and Create is not drawn on a
   TV: two rows of controls above the page made it unclear where the remote would go. Podcasts,
   a chip on a phone, is a tab there (`TvHomeMode`); the Mood chip has no TV counterpart.
 - **A shelf is a title and a row of cards.** The recommender shelves' Play and refresh buttons
@@ -57,7 +69,9 @@ What is different on a TV (`isTelevision()`, the `leanback` system feature):
   after 90 seconds without a key while music plays. Twenty seconds idle there leaves the cover
   and the lyrics only; any key brings the buttons back with Play selected. Back closes it through
   `PlatformBackHandler`: on Android 14 Back does not arrive in a dialog as a key event. Lyric
-  lines are not focusable on a TV. Thumbs-down offers "Don't recommend" for the song or the
+  lines are not focusable on a TV. A song counts as chosen only within seconds of OK, so the queue
+  moving on by itself opens nothing. Its second row has like, add to playlist, queue, video and
+  the song menu (artist, album, sleep timer, speed). Thumbs-down offers "Don't recommend" for the song or the
   artist; choosing the artist also steps past every song of theirs still in the queue.
 - **No blur and no Home glow.** A system trace on the Google TV Streamer showed the app's own work
   under 3 ms a frame while the graphics chip took ~45 ms to paint Home: the glow is five see-through
@@ -105,8 +119,8 @@ episode rows sent as multi-row list items, and any video (not a song) of 20 minu
 is how video podcasts and interview clips arrive. The second also hides long DJ sets and concerts
 from Home.
 
-The Podcasts chip lists shows from [fyyd](https://fyyd.de) (open directory, keyless API: search and
-the "hot" list) and reads episodes straight from the show's RSS feed, skipping video enclosures.
+The Podcasts chip searches Apple's podcast catalogue (iTunes Search, keyless) and
+[fyyd](https://fyyd.de) together, takes its charts from Apple, and reads episodes straight from the show's RSS feed, skipping video enclosures.
 Followed shows are stored on the device (DataStore key `open_podcast_subscriptions`).
 
 Episodes play through the music player itself (`podcast/OpenPodcastPlayer.kt`): the track id is
@@ -115,7 +129,8 @@ resolves straight to that URL and for which it skips everything YouTube-only (ra
 formats, watch-time pings, scrobbling, listening analytics; the app also skips lyrics and canvas).
 So an episode gets the normal mini player, Now Playing, notification and lock-screen controls, on
 Android and Desktop. The app remembers where each episode was left (DataStore key
-`open_podcast_positions`) and starts it there.
+`open_podcast_positions`, keyed by the feed's guid, since hosts change the file's address) and starts
+it there. Followed shows are checked for new episodes in the background, which notifies.
 
 ### Podcasts for you
 
@@ -331,44 +346,42 @@ only the playlists of the daily snapshot below.
   Farsichart (`/music`, `/music/trending`, `/music/new`) was asked for too but is not read: it sits
   behind a Cloudflare bot check that answers every scripted request with 403.
 
-## Forced updates
+## Updates
 
-Every time the app comes to the foreground it asks GitHub for the `latest` release
-(`api.github.com/repos/behradmoeini/simpmusic-dark/releases/tags/latest`). CI bakes the commit it
-built from into the APK (`BuildConfig.FORK_UPDATE_COMMIT`, from the `FORK_UPDATE_COMMIT` env var,
-set only for builds of `main`). When the release targets another commit, the whole app is replaced
-by an "Update required" screen: Update downloads the arm64-v8a APK (universal on other devices),
-asks once for "install unknown apps", and hands it to the system installer. The same signing key
-makes it install over the old app.
+Every return to the foreground reads `listen-update.json` from the `latest` release (a plain file
+download, no GitHub API and so no hourly limit). It names the build (CI's run number, also baked into
+the APK as `FORK_BUILD_NUMBER`), the files per processor with size and SHA-256, and `minimumBuild`.
 
-- **The repo must be public.** A phone has no GitHub login; a private repo answers 404 and the
-  check silently does nothing.
-- Local builds (`build-apk.ps1`) and branch builds carry no commit and are never forced.
-- Offline (GitHub unreachable), the app opens normally. A newer build seen earlier is remembered,
-  and the update is asked for again on the next launch that reaches GitHub.
-- While CI is publishing, the release is briefly deleted; a check in that window does nothing.
-- Code: `composeApp/src/androidMain/.../update/ForkUpdater.kt` (check, download, install) and
-  `expect/ForkUpdate.android.kt` (the screen), hooked into `App.kt` right after the unofficial-build
-  check. Upstream's own update check is no longer started from `MainActivity`.
+- A newer build shows a card on Home and a row in Settings; the app stays usable. The download can be
+  resumed and is checked against the SHA-256 before Android's installer gets it.
+- **Forcing**: put a build number in `.github/minimum-build`. Phones on an older build then get the
+  full-screen "Update required" page. It is `0` normally; use it when old builds stop working.
+- Builds from before this (to 2026-12-24) compare the release's `target_commitish` with their own commit
+  and take the first `.apk` with their processor's name, so `publish-latest.sh` keeps both true.
+- The repo must be public: a phone has no GitHub login. Local and branch builds never update.
+- The release is filled as a draft and swapped in, so it is not missing while CI publishes.
+- Code: `composeApp/src/androidMain/.../update/ForkUpdater.kt`, `update/ForkUpdateManifest.kt`,
+  `.github/scripts/publish-latest.sh`.
 
 ## Building
 
 - **CI**: every push to `main` runs `.github/workflows/build-apk.yml` and replaces the `latest`
-  pre-release with fresh APKs (`arm64-v8a` for most phones, `universal` for anything). It can also be
+  pre-release with fresh APKs (`arm64-v8a` for most phones, `armeabi-v7a` for 32-bit TVs, `universal` for
+  anything). It can also be
   started by hand from the Actions tab.
   Permanent download links (always the newest build):
   `https://github.com/behradmoeini/simpmusic-dark/releases/download/latest/simpmusic-dark-arm64-v8a.apk`
   and `.../simpmusic-dark-universal.apk`.
-- **Local (Windows)**: `.\build-apk.ps1`. Needs JDK 21 at `C:\Users\bmoeini\AndroidTools\jdk-21`
-  and the Android SDK; output lands in `androidApp/build/outputs/apk/debug/`.
+- **Local**: `./gradlew :androidApp:assembleDebug` with JDK 21 and `ANDROID_HOME` set; output lands in
+  `androidApp/build/outputs/apk/debug/`. On Windows `build-apk.ps1` does the same.
 
 The build is the FOSS variant (`-PisFullBuild=false`): no Sentry, no Google services.
 
 ## Signing
 
 Local and CI builds sign with the same key, so a new APK installs over the old one and keeps the
-library. The key lives outside the repo at `C:\Users\bmoeini\AndroidTools\keys\` (`simpmusic-dark.jks`
-plus `simpmusic-dark.env`) and in the repo secrets `APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD`,
+library. The key lives outside the repo, on the owner's Windows computer (`simpmusic-dark.jks` plus
+`simpmusic-dark.env`), and in the repo secrets `APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD`,
 `APK_KEY_ALIAS`, `APK_KEY_PASSWORD`. Back up the two local files: losing the key means the next APK
 cannot update the installed app without uninstalling it first.
 

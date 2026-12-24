@@ -724,7 +724,7 @@ fun NowPlayingContentSpotify(
                                                                         Icon(
                                                                             imageVector = SimpIcons.Replay5,
                                                                             tint = Color.White,
-                                                                            contentDescription = null,
+                                                                            contentDescription = SimpIcons.Replay5.spokenName(),
                                                                             modifier =
                                                                                 Modifier
                                                                                     .size(36.dp)
@@ -748,7 +748,7 @@ fun NowPlayingContentSpotify(
                                                                         Icon(
                                                                             imageVector = SimpIcons.Forward5,
                                                                             tint = Color.White,
-                                                                            contentDescription = null,
+                                                                            contentDescription = SimpIcons.Forward5.spokenName(),
                                                                             modifier =
                                                                                 Modifier
                                                                                     .size(36.dp)
@@ -770,7 +770,7 @@ fun NowPlayingContentSpotify(
                                                                                 } else {
                                                                                     SimpIcons.Subtitles
                                                                                 },
-                                                                            contentDescription = null,
+                                                                            contentDescription = SimpIcons.Subtitles.spokenName(),
                                                                             tint = Color.White,
                                                                         )
                                                                     }

@@ -985,7 +985,7 @@ fun MiniPlayer(
                         Icon(
                             imageVector = SimpIcons.QueueMusic,
                             tint = textColor,
-                            contentDescription = null,
+                            contentDescription = SimpIcons.QueueMusic.spokenName(),
                         )
                     }
                     // Desktop mini player button (JVM only)

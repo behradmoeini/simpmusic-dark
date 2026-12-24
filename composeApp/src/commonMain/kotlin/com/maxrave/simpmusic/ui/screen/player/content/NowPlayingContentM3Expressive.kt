@@ -368,7 +368,7 @@ private fun NowPlayingM3ExpressiveLayout(
                     ) {
                         Icon(
                             imageVector = state.dismissIcon,
-                            contentDescription = null,
+                            contentDescription = state.dismissIcon.spokenName(),
                         )
                     }
                     Column(

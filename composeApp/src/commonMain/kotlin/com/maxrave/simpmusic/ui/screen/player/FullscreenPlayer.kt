@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.Crossfade
@@ -405,7 +406,7 @@ fun FullscreenPlayer(
                                     Icon(
                                         imageVector = SimpIcons.SkipPrevious,
                                         tint = if (controllerState.isPreviousAvailable) Color.White else Color.DarkGray,
-                                        contentDescription = null,
+                                        contentDescription = SimpIcons.SkipPrevious.spokenName(),
                                         modifier =
                                             Modifier
                                                 .size(36.dp),
@@ -430,7 +431,7 @@ fun FullscreenPlayer(
                                     Icon(
                                         imageVector = SimpIcons.Replay5,
                                         tint = Color.White,
-                                        contentDescription = null,
+                                        contentDescription = SimpIcons.Replay5.spokenName(),
                                         modifier =
                                             Modifier
                                                 .size(36.dp),
@@ -457,7 +458,7 @@ fun FullscreenPlayer(
                                             Icon(
                                                 imageVector = SimpIcons.Pause,
                                                 tint = Color.White,
-                                                contentDescription = null,
+                                                contentDescription = SimpIcons.Pause.spokenName(),
                                                 modifier =
                                                     Modifier
                                                         .size(48.dp),
@@ -466,7 +467,7 @@ fun FullscreenPlayer(
                                             Icon(
                                                 imageVector = SimpIcons.PlayArrow,
                                                 tint = Color.White,
-                                                contentDescription = null,
+                                                contentDescription = SimpIcons.PlayArrow.spokenName(),
                                                 modifier =
                                                     Modifier
                                                         .size(48.dp),
@@ -493,7 +494,7 @@ fun FullscreenPlayer(
                                     Icon(
                                         imageVector = SimpIcons.Forward5,
                                         tint = Color.White,
-                                        contentDescription = null,
+                                        contentDescription = SimpIcons.Forward5.spokenName(),
                                         modifier =
                                             Modifier
                                                 .size(36.dp),
@@ -519,7 +520,7 @@ fun FullscreenPlayer(
                                     Icon(
                                         imageVector = SimpIcons.SkipNext,
                                         tint = if (controllerState.isNextAvailable) Color.White else Color.DarkGray,
-                                        contentDescription = null,
+                                        contentDescription = SimpIcons.SkipNext.spokenName(),
                                         modifier =
                                             Modifier
                                                 .size(36.dp),
@@ -710,7 +711,7 @@ fun FullscreenPlayer(
                                                     Icon(
                                                         imageVector = SimpIcons.SubtitlesOff,
                                                         tint = Color.White,
-                                                        contentDescription = null,
+                                                        contentDescription = SimpIcons.SubtitlesOff.spokenName(),
                                                         modifier =
                                                             Modifier
                                                                 .size(24.dp),
@@ -719,7 +720,7 @@ fun FullscreenPlayer(
                                                     Icon(
                                                         imageVector = SimpIcons.Subtitles,
                                                         tint = Color.White,
-                                                        contentDescription = null,
+                                                        contentDescription = SimpIcons.Subtitles.spokenName(),
                                                         modifier =
                                                             Modifier
                                                                 .size(24.dp),
@@ -747,7 +748,7 @@ fun FullscreenPlayer(
                                             Icon(
                                                 imageVector = SimpIcons.FullscreenExit,
                                                 tint = Color.White,
-                                                contentDescription = null,
+                                                contentDescription = SimpIcons.FullscreenExit.spokenName(),
                                                 modifier =
                                                     Modifier
                                                         .size(24.dp),

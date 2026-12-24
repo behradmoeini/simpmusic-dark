@@ -90,14 +90,14 @@ fun PlayerControlLayout(
                         Icon(
                             imageVector = SimpIcons.Shuffle,
                             tint = contentColor,
-                            contentDescription = null,
+                            contentDescription = SimpIcons.Shuffle.spokenName(),
                             modifier = Modifier.size(smallIcon.first),
                         )
                     } else {
                         Icon(
                             imageVector = SimpIcons.Shuffle,
                             tint = activeColor,
-                            contentDescription = null,
+                            contentDescription = SimpIcons.Shuffle.spokenName(),
                             modifier = Modifier.size(smallIcon.first),
                         )
                     }
@@ -125,7 +125,7 @@ fun PlayerControlLayout(
                 Icon(
                     imageVector = SimpIcons.SkipPrevious,
                     tint = if (controllerState.isPreviousAvailable) contentColor else contentColor.copy(alpha = 0.4f),
-                    contentDescription = null,
+                    contentDescription = SimpIcons.SkipPrevious.spokenName(),
                     modifier = Modifier.size(mediumIcon.first),
                 )
             }
@@ -150,14 +150,14 @@ fun PlayerControlLayout(
                         Icon(
                             imageVector = if (plainPlayPause) SimpIcons.PlayArrow else SimpIcons.PlayCircle,
                             tint = contentColor,
-                            contentDescription = null,
+                            contentDescription = (if (plainPlayPause) SimpIcons.PlayArrow else SimpIcons.PlayCircle).spokenName(),
                             modifier = Modifier.size(bigIcon.first),
                         )
                     } else {
                         Icon(
                             imageVector = if (plainPlayPause) SimpIcons.Pause else SimpIcons.PauseCircle,
                             tint = contentColor,
-                            contentDescription = null,
+                            contentDescription = (if (plainPlayPause) SimpIcons.Pause else SimpIcons.PauseCircle).spokenName(),
                             modifier = Modifier.size(bigIcon.first),
                         )
                     }
@@ -184,7 +184,7 @@ fun PlayerControlLayout(
                 Icon(
                     imageVector = SimpIcons.SkipNext,
                     tint = if (controllerState.isNextAvailable) contentColor else contentColor.copy(alpha = 0.4f),
-                    contentDescription = null,
+                    contentDescription = SimpIcons.SkipNext.spokenName(),
                     modifier = Modifier.size(mediumIcon.first),
                 )
             }
@@ -212,7 +212,7 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.Repeat,
                                 tint = contentColor,
-                                contentDescription = null,
+                                contentDescription = SimpIcons.Repeat.spokenName(),
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }
@@ -221,7 +221,7 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.Repeat,
                                 tint = activeColor,
-                                contentDescription = null,
+                                contentDescription = SimpIcons.Repeat.spokenName(),
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }
@@ -230,7 +230,7 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.RepeatOne,
                                 tint = activeColor,
-                                contentDescription = null,
+                                contentDescription = SimpIcons.RepeatOne.spokenName(),
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }

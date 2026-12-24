@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic
 
+import androidx.compose.ui.platform.LocalFocusManager
 import simpmusic.composeapp.generated.resources.ok
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.KeyEventType
@@ -553,17 +554,21 @@ fun App(
     // Home tab: after opening an artist the remote sat in the top bar (seen 2026-11-23). A page
     // chosen from the top bar leaves the remote on its tab, and any key press ends the wait.
     val tvEntryId = navBackStackEntry?.id
+    val tvFocusManager = LocalFocusManager.current
     var tvStarted by remember { mutableStateOf(false) }
     LaunchedEffect(tvEntryId) {
         if (!TvDevice.isTv || tvEntryId == null) return@LaunchedEffect
         val startedAt = System.currentTimeMillis()
         // Coming back: the remote returns to the card this page was left from.
         if (TvReturn.knows(tvEntryId)) {
-            repeat(20) {
-                kotlinx.coroutines.delay(100)
-                if (TvIdle.lastKeyAt > startedAt) return@LaunchedEffect
-                if (TvReturn.restore(tvEntryId)) return@LaunchedEffect
-            }
+            val back =
+                TvReturn.restore(
+                    entryId = tvEntryId,
+                    focus = tvFocusManager,
+                    enter = { TvPageFocus.requester.tvTake() || TvPageFocus.content.tvTake() },
+                    interrupted = { TvIdle.lastKeyAt > startedAt },
+                )
+            if (back) return@LaunchedEffect
         }
         // At launch the remote starts on the first card, not on the Home tab above it.
         val launch = !tvStarted
