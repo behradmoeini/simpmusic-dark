@@ -1,44 +1,56 @@
-# A first walk through the app: the start screens, then each tab.
+# A walk through the app: the start screens, each tab, then something playing.
 wait 10
 tapcontains t Allow          # the notification prompt: Don't Allow
-wait 2
 taptext Ebi
 taptext Moein
 taptext Drake
 wait 2
-shot 01-picked
-labels 01-picked
 tap 201 800                  # the button under the artists
-wait 25
+wait 20
 tapcontains t Allow
-shot 02-home
-labels 02-home
+skiptips
+wait 2
+shot 01-home
+labels 01-home
 swipe 200 700 200 250
 wait 3
-shot 03-home-lower
-labels 03-home-lower
+shot 02-home-lower
+labels 02-home-lower
 taptext Podcasts
 wait 10
-shot 04-podcasts
-labels 04-podcasts
-taptext The Daily
-wait 10
-shot 05-show
-labels 05-show
+skiptips
+shot 03-podcasts
+labels 03-podcasts
 taptext Audiobooks
 wait 10
-shot 06-audiobooks
-labels 06-audiobooks
-taptext Atomic Habits
-wait 10
-shot 07-book
-labels 07-book
+skiptips
+shot 04-audiobooks
+labels 04-audiobooks
+taptext All
+wait 2
 taptext Search
 wait 5
-shot 08-search
-labels 08-search
-taptext Library
+skiptips
+shot 05-search
+labels 05-search
+taptext Your library
 wait 5
-shot 09-library
-labels 09-library
+skiptips
+shot 06-library
+labels 06-library
+taptext Analytics
+wait 5
+skiptips
+shot 07-analytics
+labels 07-analytics
+taptext Home
+wait 3
+taptext Play mix
+wait 25
+skiptips
+shot 08-playing
+labels 08-playing
+wait 15
+shot 09-playing-later
+labels 09-playing-later
 alive

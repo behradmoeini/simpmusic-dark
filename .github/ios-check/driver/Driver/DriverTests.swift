@@ -101,6 +101,18 @@ final class DriverTests: XCTestCase {
             app.activate()
         case "stop":
             app.terminate()
+        case "skiptips":
+            // The first-run tips cover the whole screen, one after another; a tap anywhere moves on.
+            for _ in 0..<15 {
+                let window = app.windows.firstMatch.frame
+                let cover = app.buttons.allElementsBoundByIndex.first {
+                    $0.frame.width >= window.width - 1 && $0.frame.height >= window.height - 1
+                }
+                guard let tip = cover else { break }
+                note("  tip: \(tip.label.prefix(70))")
+                point(Double(window.midX), Double(window.height) * 0.75).tap()
+                Thread.sleep(forTimeInterval: 1)
+            }
         case "alive":
             note("  state \(app.state.rawValue) (4 = on screen, 3 = in the background, 1 = not running)")
         default:

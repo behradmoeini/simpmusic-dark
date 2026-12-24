@@ -14,6 +14,7 @@
 #   swipe <x1> <y1> <x2> <y2>
 #   text <words> | enter        types into the focused field
 #   home | activate | launch | stop
+#   skiptips                    taps through the first-run tips that cover the screen
 #   alive                       notes whether the app is still running
 # The steps are carried out by Apple's own UI test runner (driver/), which needs no outside tool.
 # A step that fails is noted in driver.log and the run goes on; the run fails only when the app cannot
