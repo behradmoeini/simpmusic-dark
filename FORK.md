@@ -60,7 +60,8 @@ What is different on a TV (`isTelevision()`, the `leanback` system feature):
   a chip on a phone, is a tab there (`TvHomeMode`); the Mood chip has no TV counterpart.
 - **A shelf is a title and a row of cards.** The recommender shelves' Play and refresh buttons
   are not drawn on a TV: Down goes shelf to shelf, Left and Right along the cards, OK plays from
-  that card, holding OK opens "don't recommend this".
+  that card, holding OK opens "don't recommend this". A menu opened by holding OK ignores that press
+  until it is let go (`ignoreHeldOk`, in every bottom sheet through `SheetSurface`); a new popup menu needs it too.
 - **A focused card stops above the mini player** (`TvBringIntoViewSpec`'s `coveredEndPx`), so its
   title can be read.
 - **Where the remote goes.** Down from the top bar leads into the screen under it: its header if
@@ -233,7 +234,7 @@ Latin letters) that are called a book and carry the words asked for.
 A book plays through the music player as a queue of its chapters (`OpenPodcastPlayer.playBook`),
 each a `DirectAudio` track like a podcast episode. The position in a chapter is kept with the
 podcast positions; the chapter reached is kept per book (DataStore `audiobook_progress`), which
-fills "Continue listening" and the Resume button. Holding a book there removes it from the row; the place is
+fills "Continue listening" and the Resume button. Holding a book there opens a menu that removes it from the row; the place is
 kept, and listening on brings it back. Saved books are in `audiobook_saved`.
 
 Looked at and left out: a wider archive.org search (what it adds is Russian audiobooks with

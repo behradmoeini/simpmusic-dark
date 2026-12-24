@@ -1460,7 +1460,7 @@ fun NowPlayingBottomSheet(
             SheetSurface {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.then(if (onTv) Modifier.ignoreHeldOk() else Modifier).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Card(
@@ -1808,11 +1808,13 @@ fun SheetSurface(
     flatShape: Shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) = SheetTheme {
+    // Many of these open while OK is still held down; that press must not choose the first row too.
+    val card = modifier.ignoreHeldOk()
     val color = containerColor.takeOrElse { rememberSurfaceDarkColors().container }
     val backdrop = LocalAppBackdrop.current
     if (!LocalLiquidGlassEnabled.current || backdrop == null) {
         Card(
-            modifier = modifier,
+            modifier = card,
             shape = flatShape,
             colors = CardDefaults.cardColors().copy(containerColor = color),
             content = content,
@@ -1863,7 +1865,7 @@ fun SheetSurface(
         modifier =
             Modifier
                 .padding(start = inset, end = inset, bottom = inset)
-                .then(modifier)
+                .then(card)
                 // Measured inside the inset, so the reading does not move as the inset does.
                 .onSizeChanged { cardHeightPx = it.height }
                 .drawInteractiveGlass(

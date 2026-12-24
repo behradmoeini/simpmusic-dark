@@ -305,7 +305,8 @@ internal fun ProgressCard(
                         modifier = Modifier.size(20.dp),
                     )
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                // Built anew each time it opens, so that the OK press that opened it is the one ignored.
+                if (menu) DropdownMenu(expanded = true, onDismissRequest = { menu = false }, modifier = Modifier.ignoreHeldOk()) {
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.spoken_remove_continue)) },
                         leadingIcon = { Icon(SimpIcons.Close, contentDescription = null) },
