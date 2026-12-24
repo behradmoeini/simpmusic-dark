@@ -864,14 +864,14 @@
     <string name="lt_room_code_incomplete">请输入由 %1$d 位字母和数字组成的房间码</string>
     <string name="lt_show_qr">显示二维码</string>
     <string name="lt_qr_title">扫码加入</string>
-    <string name="lt_qr_desc">在 SimpMusic 中扫码。手机已安装 SimpMusic 时，也可以用系统相机扫码。所有人必须连接同一个服务器。</string>
+    <string name="lt_qr_desc">在 Listen 中扫码。手机已安装 Listen 时，也可以用系统相机扫码。所有人必须连接同一个服务器。</string>
     <string name="lt_scan_qr">扫描二维码</string>
     <string name="lt_scan_qr_image">识别图片中的二维码</string>
     <string name="lt_scan_hint">将相机对准房间二维码</string>
     <string name="lt_scan_not_a_room">这不是一起听房间的二维码</string>
     <string name="lt_scan_unreadable">图片中未找到一起听房间的二维码</string>
-    <string name="lt_scan_camera_needed">SimpMusic 仅使用相机扫描房间二维码。</string>
-    <string name="lt_scan_camera_blocked">SimpMusic 的相机权限已关闭。请在系统设置中开启权限后扫码。</string>
+    <string name="lt_scan_camera_needed">Listen 仅使用相机扫描房间二维码。</string>
+    <string name="lt_scan_camera_blocked">Listen 的相机权限已关闭。请在系统设置中开启权限后扫码。</string>
     <string name="lt_already_in_room">加入其他房间前，请先退出当前房间</string>
     <string name="share_lyrics">分享歌词</string>
     <string name="share_lyrics_select_title">选择行</string>

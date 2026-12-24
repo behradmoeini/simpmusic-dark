@@ -872,14 +872,14 @@
     <string name="lt_room_code_incomplete">Wpisz kod pokoju: %1$d liter i cyfr</string>
     <string name="lt_show_qr">Pokaż kod QR</string>
     <string name="lt_qr_title">Zeskanuj, aby dołączyć</string>
-    <string name="lt_qr_desc">Zeskanuj go w SimpMusic albo aparatem telefonu, na którym jest zainstalowane SimpMusic. Wszyscy muszą być na tym samym serwerze.</string>
+    <string name="lt_qr_desc">Zeskanuj go w Listen albo aparatem telefonu, na którym jest zainstalowane Listen. Wszyscy muszą być na tym samym serwerze.</string>
     <string name="lt_scan_qr">Skanuj kod QR</string>
     <string name="lt_scan_qr_image">Odczytaj kod QR z obrazu</string>
     <string name="lt_scan_hint">Skieruj aparat na kod QR pokoju</string>
     <string name="lt_scan_not_a_room">Ten kod QR nie prowadzi do pokoju Słuchajcie razem</string>
     <string name="lt_scan_unreadable">Na tym obrazie nie znaleziono kodu QR Słuchajcie razem</string>
-    <string name="lt_scan_camera_needed">SimpMusic używa aparatu tylko do zeskanowania kodu QR pokoju.</string>
-    <string name="lt_scan_camera_blocked">Dostęp do aparatu dla SimpMusic jest wyłączony. Włącz go w Ustawieniach, aby zeskanować kod.</string>
+    <string name="lt_scan_camera_needed">Listen używa aparatu tylko do zeskanowania kodu QR pokoju.</string>
+    <string name="lt_scan_camera_blocked">Dostęp do aparatu dla Listen jest wyłączony. Włącz go w Ustawieniach, aby zeskanować kod.</string>
     <string name="lt_already_in_room">Opuść ten pokój, zanim dołączysz do innego</string>
     <string name="share_lyrics">Udostępnij tekst</string>
     <string name="share_lyrics_select_title">Zaznacz wiersze</string>

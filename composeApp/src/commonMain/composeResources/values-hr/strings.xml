@@ -869,14 +869,14 @@
     <string name="lt_room_code_incomplete">Unesi kôd sobe, %1$d slova i brojki</string>
     <string name="lt_show_qr">Prikaži QR kôd</string>
     <string name="lt_qr_title">Skeniraj za pridruživanje</string>
-    <string name="lt_qr_desc">Skeniraj ga u SimpMusicu ili aplikacijom kamere na telefonu na kojem je instaliran SimpMusic. Svi moraju biti na istom poslužitelju.</string>
+    <string name="lt_qr_desc">Skeniraj ga u Listenu ili aplikacijom kamere na telefonu na kojem je instaliran Listen. Svi moraju biti na istom poslužitelju.</string>
     <string name="lt_scan_qr">Skeniraj QR kôd</string>
     <string name="lt_scan_qr_image">Pročitaj QR kôd sa slike</string>
     <string name="lt_scan_hint">Usmjeri kameru prema QR kôdu sobe</string>
     <string name="lt_scan_not_a_room">Taj QR kôd nije soba za Listen Together</string>
     <string name="lt_scan_unreadable">Na toj slici nije pronađen QR kôd za Listen Together</string>
-    <string name="lt_scan_camera_needed">SimpMusic koristi kameru samo za skeniranje QR kôda sobe.</string>
-    <string name="lt_scan_camera_blocked">Pristup kameri za SimpMusic je isključen. Uključi ga u Postavkama da skeniraš kôd.</string>
+    <string name="lt_scan_camera_needed">Listen koristi kameru samo za skeniranje QR kôda sobe.</string>
+    <string name="lt_scan_camera_blocked">Pristup kameri za Listen je isključen. Uključi ga u Postavkama da skeniraš kôd.</string>
     <string name="lt_already_in_room">Napusti ovu sobu prije nego što se pridružiš drugoj</string>
     <string name="share_lyrics">Dijeli lyrics</string>
     <string name="share_lyrics_select_title">Select lines</string>

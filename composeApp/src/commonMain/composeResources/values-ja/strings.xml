@@ -863,13 +863,13 @@
     <string name="lt_room_code_incomplete">ルームコードを入力してください（英字と数字を合わせて%1$d文字）</string>
     <string name="lt_show_qr">QRコードを表示</string>
     <string name="lt_qr_title">スキャンして参加</string>
-    <string name="lt_qr_desc">SimpMusic、またはSimpMusicがインストールされている場合は、携帯電話のカメラアプリでスキャンしてください。誰もが同じサーバーにいる必要があります。</string>
+    <string name="lt_qr_desc">Listen、またはListenがインストールされている場合は、携帯電話のカメラアプリでスキャンしてください。誰もが同じサーバーにいる必要があります。</string>
     <string name="lt_scan_qr">QR コードをスキャン</string>
     <string name="lt_scan_qr_image">画像から QR コードを読み込みます</string>
     <string name="lt_scan_hint">部屋のQRコードにカメラを向けてください</string>
     <string name="lt_scan_not_a_room">そのQRコードは一緒に聞く部屋ではありません</string>
     <string name="lt_scan_unreadable">その画像には一緒に聞くQRコードが見つかりません</string>
-    <string name="lt_scan_camera_needed">SimpMusicはカメラを使用して、コンピュータに表示されているコードをスキャンします。</string>
+    <string name="lt_scan_camera_needed">Listenはカメラを使用して、コンピュータに表示されているコードをスキャンします。</string>
     <string name="lt_scan_camera_blocked">カメラへのアクセスが無効になっています。コードをスキャンするには、設定でオンにしてください。</string>
     <string name="lt_already_in_room">別の部屋に参加する前にこの部屋を出てください</string>
     <string name="share_lyrics">歌詞を共有</string>

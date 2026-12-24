@@ -869,14 +869,14 @@
     <string name="lt_room_code_incomplete">Voer de kamercode in, %1$d letters en cijfers</string>
     <string name="lt_show_qr">QR-code tonen</string>
     <string name="lt_qr_title">Scan om mee te doen</string>
-    <string name="lt_qr_desc">Scan hem in SimpMusic, of met de camera-app van een telefoon waarop SimpMusic is geïnstalleerd. Iedereen moet op dezelfde server zitten.</string>
+    <string name="lt_qr_desc">Scan hem in Listen, of met de camera-app van een telefoon waarop Listen is geïnstalleerd. Iedereen moet op dezelfde server zitten.</string>
     <string name="lt_scan_qr">QR-code scannen</string>
     <string name="lt_scan_qr_image">QR-code uit afbeelding lezen</string>
     <string name="lt_scan_hint">Richt de camera op de QR-code van de kamer</string>
     <string name="lt_scan_not_a_room">Die QR-code is geen Listen Together-kamer</string>
     <string name="lt_scan_unreadable">Geen Listen Together-QR-code gevonden in die afbeelding</string>
-    <string name="lt_scan_camera_needed">SimpMusic gebruikt de camera alleen om de QR-code van de kamer te scannen.</string>
-    <string name="lt_scan_camera_blocked">Cameratoegang staat uit voor SimpMusic. Zet hem aan in Instellingen om de code te scannen.</string>
+    <string name="lt_scan_camera_needed">Listen gebruikt de camera alleen om de QR-code van de kamer te scannen.</string>
+    <string name="lt_scan_camera_blocked">Cameratoegang staat uit voor Listen. Zet hem aan in Instellingen om de code te scannen.</string>
     <string name="lt_already_in_room">Verlaat deze kamer voordat je een andere binnengaat</string>
     <string name="share_lyrics">Songtekst delen</string>
     <string name="share_lyrics_select_title">Regels selecteren</string>

@@ -173,7 +173,7 @@
     <string name="log_in">Đăng nhập</string>
     <string name="log_in_to_YouTube">Đăng nhập vào YouTube</string>
     <string name="youtube_session_expired_title">Phiên đăng nhập YouTube đã hết hạn</string>
-    <string name="youtube_session_expired_message">SimpMusic không còn dùng được tài khoản YouTube của bạn. Thư viện, playlist và gợi ý cần bạn đăng nhập lại.</string>
+    <string name="youtube_session_expired_message">Listen không còn dùng được tài khoản YouTube của bạn. Thư viện, playlist và gợi ý cần bạn đăng nhập lại.</string>
     <string name="youtube_session_expired_sign_in">Đăng nhập lại</string>
     <string name="log_in_to_get_personally_data">Đăng nhập để cá nhân hoá nguồn dữ liệu</string>
     <string name="login_success">Đăng nhập thành công</string>
@@ -686,14 +686,14 @@
     <string name="listenbrainz_server_label">Địa chỉ API</string>
     <string name="listenbrainz_server_message">Nếu bạn dùng máy chủ riêng hỗ trợ API ListenBrainz như Maloja hoặc Koito, hãy dán địa chỉ API trong tài liệu của máy chủ, ví dụ https://music.example.com/apis/listenbrainz/1/. Để trống nếu dùng listenbrainz.org. Bạn sẽ được đăng xuất khi đổi máy chủ.</string>
     <string name="listenbrainz_server_invalid">Dùng địa chỉ https. Địa chỉ http chỉ dùng được với máy chủ trong mạng của bạn.</string>
-    <string name="local_network_denied">SimpMusic cần quyền truy cập thiết bị trong mạng của bạn để kết nối với máy chủ này.</string>
+    <string name="local_network_denied">Listen cần quyền truy cập thiết bị trong mạng của bạn để kết nối với máy chủ này.</string>
     <string name="librefm">Libre.fm</string>
     <string name="log_in_to_librefm">Đăng nhập vào Libre.fm</string>
     <string name="log_out_from_librefm">Đăng xuất khỏi Libre.fm</string>
     <string name="intro_login_to_librefm">Mở Libre.fm trong trình duyệt của bạn</string>
     <string name="librefm_scrobbling_info">Gửi những gì bạn nghe lên hồ sơ Libre.fm của bạn</string>
     <string name="librefm_finish_title">Hoàn tất đăng nhập</string>
-    <string name="librefm_finish_message">Cấp quyền cho SimpMusic trên Libre.fm. Nếu SimpMusic không tự mở lại, hãy dán đường dẫn từ thanh địa chỉ của trình duyệt vào đây.</string>
+    <string name="librefm_finish_message">Cấp quyền cho Listen trên Libre.fm. Nếu Listen không tự mở lại, hãy dán đường dẫn từ thanh địa chỉ của trình duyệt vào đây.</string>
     <string name="librefm_callback_label">Đường dẫn hoặc token</string>
     <string name="librefm_login_failed">Không thể đăng nhập vào Libre.fm</string>
     <string name="teal">teal.fm</string>
@@ -702,10 +702,10 @@
     <string name="intro_login_to_teal">Tên người dùng Bluesky và mật khẩu ứng dụng</string>
     <string name="teal_scrobbling_info">Lưu những gì bạn nghe vào tài khoản teal.fm của bạn</string>
     <string name="teal_status">Hiển thị bài đang phát</string>
-    <string name="teal_status_info">Trạng thái trên teal.fm. Mọi dữ liệu SimpMusic gửi lên teal.fm đều hiển thị công khai trên tài khoản của bạn.</string>
+    <string name="teal_status_info">Trạng thái trên teal.fm. Mọi dữ liệu Listen gửi lên teal.fm đều hiển thị công khai trên tài khoản của bạn.</string>
     <string name="teal_handle_label">Tên người dùng</string>
     <string name="teal_password_label">Mật khẩu ứng dụng</string>
-    <string name="teal_login_message">Tạo mật khẩu ứng dụng trong Cài đặt của Bluesky. SimpMusic sẽ kiểm tra tên người dùng của bạn trước khi gửi mật khẩu.</string>
+    <string name="teal_login_message">Tạo mật khẩu ứng dụng trong Cài đặt của Bluesky. Listen sẽ kiểm tra tên người dùng của bạn trước khi gửi mật khẩu.</string>
     <string name="teal_handle_not_found">Không thể xác minh tên người dùng này</string>
     <string name="teal_login_failed">Sai tên người dùng hoặc mật khẩu ứng dụng</string>
     <string name="lastfm_open_authorize_page">Mở Last.fm</string>
@@ -895,14 +895,14 @@
     <string name="lt_room_code_incomplete">Nhập mã phòng gồm %1$d chữ và số</string>
     <string name="lt_show_qr">Hiện mã QR</string>
     <string name="lt_qr_title">Quét để vào phòng</string>
-    <string name="lt_qr_desc">Quét bằng SimpMusic, hoặc bằng ứng dụng camera của điện thoại có cài SimpMusic. Mọi người phải dùng cùng một máy chủ.</string>
+    <string name="lt_qr_desc">Quét bằng Listen, hoặc bằng ứng dụng camera của điện thoại có cài Listen. Mọi người phải dùng cùng một máy chủ.</string>
     <string name="lt_scan_qr">Quét mã QR</string>
     <string name="lt_scan_qr_image">Đọc mã QR từ ảnh</string>
     <string name="lt_scan_hint">Hướng camera vào mã QR của phòng</string>
     <string name="lt_scan_not_a_room">Mã QR đó không phải phòng Nghe cùng nhau</string>
     <string name="lt_scan_unreadable">Không tìm thấy mã QR Nghe cùng nhau nào trong ảnh đó</string>
-    <string name="lt_scan_camera_needed">SimpMusic chỉ dùng camera để quét mã QR của phòng.</string>
-    <string name="lt_scan_camera_blocked">Quyền dùng camera của SimpMusic đang bị tắt. Hãy bật lại trong Cài đặt để quét mã.</string>
+    <string name="lt_scan_camera_needed">Listen chỉ dùng camera để quét mã QR của phòng.</string>
+    <string name="lt_scan_camera_blocked">Quyền dùng camera của Listen đang bị tắt. Hãy bật lại trong Cài đặt để quét mã.</string>
     <string name="lt_already_in_room">Hãy rời phòng này trước khi vào phòng khác</string>
     <string name="share_lyrics">Chia sẻ lời bài hát</string>
     <string name="share_lyrics_select_title">Chọn dòng</string>
@@ -1297,7 +1297,7 @@
     <string name="android_auto_quick_add">Danh sách phát để thêm nhanh</string>
     <string name="android_auto_quick_add_none">Chọn danh sách phát mà nút Thêm trên xe sẽ lưu bài hát vào</string>
     <string name="android_auto_quick_add_done">Đã thêm vào %1$s</string>
-    <string name="android_auto_quick_add_not_set">Chọn danh sách phát để thêm nhanh trong Cài đặt Android Auto của SimpMusic</string>
+    <string name="android_auto_quick_add_not_set">Chọn danh sách phát để thêm nhanh trong Cài đặt Android Auto của Listen</string>
     <string name="android_auto_pinned">Danh sách phát đã ghim</string>
     <string name="android_auto_add_pin">Ghim danh sách phát</string>
     <string name="android_auto_pinned_count">%1$d trên %2$d · Hiện đầu tiên ở Trang chủ trên xe</string>
@@ -1307,7 +1307,7 @@
     <string name="car_lights_enable_info">Đồng bộ màu giao diện với đèn Magic CarLight qua Bluetooth</string>
     <string name="car_lights_permission_needed">Cho phép truy cập Bluetooth để tìm và điều khiển đèn</string>
     <string name="car_lights_auto_connect">Tự động kết nối</string>
-    <string name="car_lights_auto_connect_info">Kết nối với đèn đã lưu ở gần khi SimpMusic đang chạy. Trên Android 10 và 11, chỉ kết nối khi ứng dụng đang mở.</string>
+    <string name="car_lights_auto_connect_info">Kết nối với đèn đã lưu ở gần khi Listen đang chạy. Trên Android 10 và 11, chỉ kết nối khi ứng dụng đang mở.</string>
     <string name="car_lights_status">Trạng thái</string>
     <string name="car_lights_status_off">Chưa kết nối</string>
     <string name="car_lights_status_waiting">Đang chờ %1$s</string>
@@ -1333,9 +1333,9 @@
     <string name="cast_protocol_sonos">Sonos</string>
     <string name="cast_protocol_fcast">FCast</string>
     <string name="cast_protocol_google">Google Cast · Full</string>
-    <string name="cast_local_network_denied">Cấp quyền Thiết bị ở gần cho SimpMusic để tìm TV và loa trong mạng của bạn</string>
+    <string name="cast_local_network_denied">Cấp quyền Thiết bị ở gần cho Listen để tìm TV và loa trong mạng của bạn</string>
     <string name="cast_no_compatible_stream">Thiết bị đó không phát được bài này nên nhạc vẫn phát ở đây</string>
     <string name="cast_unreachable">Đã mất kết nối với TV hoặc loa</string>
     <string name="cast_incompatible">Thiết bị nhận FCast này cần phiên bản giao thức mới hơn</string>
-    <string name="cast_ended_in_background">Đã dừng truyền phát khi SimpMusic chạy nền</string>
+    <string name="cast_ended_in_background">Đã dừng truyền phát khi Listen chạy nền</string>
 </resources>

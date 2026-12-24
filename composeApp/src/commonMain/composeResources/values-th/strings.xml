@@ -863,14 +863,14 @@
     <string name="lt_room_code_incomplete">ป้อนรหัสห้อง ตัวอักษรและตัวเลข %1$d ตัว</string>
     <string name="lt_show_qr">แสดงคิวอาร์โค้ด</string>
     <string name="lt_qr_title">สแกนเพื่อเข้าร่วม</string>
-    <string name="lt_qr_desc">สแกนใน SimpMusic หรือด้วยแอปกล้องของโทรศัพท์ที่ติดตั้ง SimpMusic ไว้ ทุกคนต้องอยู่บนเซิร์ฟเวอร์เดียวกัน</string>
+    <string name="lt_qr_desc">สแกนใน Listen หรือด้วยแอปกล้องของโทรศัพท์ที่ติดตั้ง Listen ไว้ ทุกคนต้องอยู่บนเซิร์ฟเวอร์เดียวกัน</string>
     <string name="lt_scan_qr">สแกนคิวอาร์โค้ด</string>
     <string name="lt_scan_qr_image">อ่านคิวอาร์โค้ดจากรูปภาพ</string>
     <string name="lt_scan_hint">หันกล้องไปที่คิวอาร์โค้ดของห้อง</string>
     <string name="lt_scan_not_a_room">คิวอาร์โค้ดนี้ไม่ใช่ห้องฟังด้วยกัน</string>
     <string name="lt_scan_unreadable">ไม่พบคิวอาร์โค้ดฟังด้วยกันในรูปภาพนั้น</string>
-    <string name="lt_scan_camera_needed">SimpMusic ใช้กล้องเพื่อสแกนคิวอาร์โค้ดของห้องเท่านั้น</string>
-    <string name="lt_scan_camera_blocked">การเข้าถึงกล้องของ SimpMusic ถูกปิดอยู่ เปิดในการตั้งค่าเพื่อสแกนรหัส</string>
+    <string name="lt_scan_camera_needed">Listen ใช้กล้องเพื่อสแกนคิวอาร์โค้ดของห้องเท่านั้น</string>
+    <string name="lt_scan_camera_blocked">การเข้าถึงกล้องของ Listen ถูกปิดอยู่ เปิดในการตั้งค่าเพื่อสแกนรหัส</string>
     <string name="lt_already_in_room">ออกจากห้องนี้ก่อนเข้าร่วมห้องอื่น</string>
     <string name="share_lyrics">แชร์เนื้อเพลง</string>
     <string name="share_lyrics_select_title">เลือกบรรทัด</string>

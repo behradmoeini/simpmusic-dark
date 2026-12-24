@@ -863,14 +863,14 @@
     <string name="lt_room_code_incomplete">Masukkan kode ruang, %1$d huruf dan angka</string>
     <string name="lt_show_qr">Tampilkan kode QR</string>
     <string name="lt_qr_title">Pindai untuk bergabung</string>
-    <string name="lt_qr_desc">Pindai di SimpMusic, atau dengan aplikasi kamera ponsel yang sudah terpasang SimpMusic. Semua orang harus berada di server yang sama.</string>
+    <string name="lt_qr_desc">Pindai di Listen, atau dengan aplikasi kamera ponsel yang sudah terpasang Listen. Semua orang harus berada di server yang sama.</string>
     <string name="lt_scan_qr">Pindai kode QR</string>
     <string name="lt_scan_qr_image">Baca kode QR dari gambar</string>
     <string name="lt_scan_hint">Arahkan kamera ke kode QR ruang</string>
     <string name="lt_scan_not_a_room">Kode QR itu bukan ruang Dengarkan Bersama</string>
     <string name="lt_scan_unreadable">Tidak ada kode QR Dengarkan Bersama di gambar itu</string>
-    <string name="lt_scan_camera_needed">SimpMusic hanya memakai kamera untuk memindai kode QR ruang.</string>
-    <string name="lt_scan_camera_blocked">Akses kamera untuk SimpMusic dinonaktifkan. Aktifkan di Pengaturan untuk memindai kode.</string>
+    <string name="lt_scan_camera_needed">Listen hanya memakai kamera untuk memindai kode QR ruang.</string>
+    <string name="lt_scan_camera_blocked">Akses kamera untuk Listen dinonaktifkan. Aktifkan di Pengaturan untuk memindai kode.</string>
     <string name="lt_already_in_room">Keluar dari ruang ini sebelum bergabung ke ruang lain</string>
     <string name="share_lyrics">Bagikan lirik</string>
     <string name="share_lyrics_select_title">Pilih baris</string>

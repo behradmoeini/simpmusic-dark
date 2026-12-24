@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">Saisissez le code de la salle, %1$d lettres et chiffres</string>
     <string name="lt_show_qr">Afficher le QR code</string>
     <string name="lt_qr_title">Scannez le code pour vous inscrire</string>
-    <string name="lt_qr_desc">Scannez-le dans SimpMusic, ou avec l'application appareil photo de votre téléphone si SimpMusic y est installé. Tout le monde doit se trouver sur le même serveur.</string>
+    <string name="lt_qr_desc">Scannez-le dans Listen, ou avec l'application appareil photo de votre téléphone si Listen y est installé. Tout le monde doit se trouver sur le même serveur.</string>
     <string name="lt_scan_qr">Scanner le QR code</string>
     <string name="lt_scan_qr_image">Lire un QR code à partir d'une image</string>
     <string name="lt_scan_hint">Pointez l'appareil photo vers le QR code de la salle</string>
     <string name="lt_scan_not_a_room">Ce QR code ne correspond pas à une salle « Écouter Ensemble »</string>
     <string name="lt_scan_unreadable">Aucun QR code « Écouter Ensemble » n'a été détecté dans cette image</string>
-    <string name="lt_scan_camera_needed">SimpMusic utilise l'appareil photo uniquement pour scanner le QR code de la salle.</string>
-    <string name="lt_scan_camera_blocked">L'accès à l'appareil photo est désactivé pour SimpMusic. Activez-le dans les Paramètres pour scanner le code.</string>
+    <string name="lt_scan_camera_needed">Listen utilise l'appareil photo uniquement pour scanner le QR code de la salle.</string>
+    <string name="lt_scan_camera_blocked">L'accès à l'appareil photo est désactivé pour Listen. Activez-le dans les Paramètres pour scanner le code.</string>
     <string name="lt_already_in_room">Quittez cette salle avant d'en rejoindre une autre</string>
     <string name="share_lyrics">Partager les paroles</string>
     <string name="share_lyrics_select_title">Sélectionner des lignes</string>

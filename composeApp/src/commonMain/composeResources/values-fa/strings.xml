@@ -893,14 +893,14 @@
     <string name="lt_room_code_incomplete">کد اتاق را وارد کنید، %1$d حرف و عدد</string>
     <string name="lt_show_qr">نمایش کد QR</string>
     <string name="lt_qr_title">برای پیوستن اسکن کنید</string>
-    <string name="lt_qr_desc">آن را در SimpMusic، یا با برنامهٔ دوربین گوشی‌ای که SimpMusic رویش نصب است اسکن کنید. همه باید روی یک سرور باشند.</string>
+    <string name="lt_qr_desc">آن را در Listen، یا با برنامهٔ دوربین گوشی‌ای که Listen رویش نصب است اسکن کنید. همه باید روی یک سرور باشند.</string>
     <string name="lt_scan_qr">اسکن کد QR</string>
     <string name="lt_scan_qr_image">خواندن کد QR از تصویر</string>
     <string name="lt_scan_hint">دوربین را به سمت کد QR اتاق بگیرید</string>
     <string name="lt_scan_not_a_room">این کد QR اتاق گوش دادن با هم نیست</string>
     <string name="lt_scan_unreadable">در این تصویر کد QR گوش دادن با هم پیدا نشد</string>
-    <string name="lt_scan_camera_needed">SimpMusic فقط برای اسکن کد QR اتاق از دوربین استفاده می‌کند.</string>
-    <string name="lt_scan_camera_blocked">دسترسی به دوربین برای SimpMusic خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
+    <string name="lt_scan_camera_needed">Listen فقط برای اسکن کد QR اتاق از دوربین استفاده می‌کند.</string>
+    <string name="lt_scan_camera_blocked">دسترسی به دوربین برای Listen خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
     <string name="lt_already_in_room">پیش از پیوستن به اتاق دیگر، این اتاق را ترک کنید</string>
     <string name="share_lyrics">اشتراک‌گذاری متن آهنگ</string>
     <string name="share_lyrics_select_title">انتخاب خطوط</string>

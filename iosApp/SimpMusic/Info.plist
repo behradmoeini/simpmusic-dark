@@ -39,6 +39,10 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
+		<!-- Fork: some podcast and audiobook feeds, and their audio, exist only over plain http.
+		     The same choice as Android's network_security_config.xml. -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>

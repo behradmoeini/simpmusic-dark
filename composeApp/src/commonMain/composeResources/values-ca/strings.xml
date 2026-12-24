@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">Introdueixi el codi de la sala, %1$d lletres i números</string>
     <string name="lt_show_qr">Mostra el codi QR</string>
     <string name="lt_qr_title">Escanegi per unir-se</string>
-    <string name="lt_qr_desc">Escanegi'l a SimpMusic o amb l'aplicació de càmera d'un telèfon que tingui SimpMusic instal·lat. Tothom ha d'estar al mateix servidor.</string>
+    <string name="lt_qr_desc">Escanegi'l a Listen o amb l'aplicació de càmera d'un telèfon que tingui Listen instal·lat. Tothom ha d'estar al mateix servidor.</string>
     <string name="lt_scan_qr">Escaneja el codi QR</string>
     <string name="lt_scan_qr_image">Llegeix el codi QR d'una imatge</string>
     <string name="lt_scan_hint">Apunti la càmera al codi QR de la sala</string>
     <string name="lt_scan_not_a_room">Aquest codi QR no és una sala d'Escoltar junts</string>
     <string name="lt_scan_unreadable">No s'ha trobat cap codi QR d'Escoltar junts en aquesta imatge</string>
-    <string name="lt_scan_camera_needed">SimpMusic només utilitza la càmera per escanejar el codi QR de la sala.</string>
-    <string name="lt_scan_camera_blocked">L'accés a la càmera està desactivat per a SimpMusic. Activi'l a la Configuració per escanejar el codi.</string>
+    <string name="lt_scan_camera_needed">Listen només utilitza la càmera per escanejar el codi QR de la sala.</string>
+    <string name="lt_scan_camera_blocked">L'accés a la càmera està desactivat per a Listen. Activi'l a la Configuració per escanejar el codi.</string>
     <string name="lt_already_in_room">Surti d'aquesta sala abans d'unir-se a una altra</string>
     <string name="share_lyrics">Comparteix la lletra</string>
     <string name="share_lyrics_select_title">Selecciona línies</string>

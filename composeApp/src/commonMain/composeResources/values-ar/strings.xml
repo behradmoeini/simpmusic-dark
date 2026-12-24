@@ -878,14 +878,14 @@
     <string name="lt_room_code_incomplete">أدخل رمز الغرفة، %1$d حروف وأرقام</string>
     <string name="lt_show_qr">عرض رمز QR</string>
     <string name="lt_qr_title">امسح للانضمام</string>
-    <string name="lt_qr_desc">امسحه في SimpMusic، أو بتطبيق الكاميرا في هاتف مثبّت عليه SimpMusic. يجب أن يكون الجميع على الخادم نفسه.</string>
+    <string name="lt_qr_desc">امسحه في Listen، أو بتطبيق الكاميرا في هاتف مثبّت عليه Listen. يجب أن يكون الجميع على الخادم نفسه.</string>
     <string name="lt_scan_qr">مسح رمز QR</string>
     <string name="lt_scan_qr_image">قراءة رمز QR من صورة</string>
     <string name="lt_scan_hint">وجّه الكاميرا نحو رمز QR الخاص بالغرفة</string>
     <string name="lt_scan_not_a_room">رمز QR هذا ليس غرفة Listen Together</string>
     <string name="lt_scan_unreadable">لم يُعثر على رمز QR خاص بـ Listen Together في تلك الصورة</string>
-    <string name="lt_scan_camera_needed">يستخدم SimpMusic الكاميرا فقط لمسح رمز QR الخاص بالغرفة.</string>
-    <string name="lt_scan_camera_blocked">الوصول إلى الكاميرا معطّل لـ SimpMusic. فعّله في الإعدادات لمسح الرمز.</string>
+    <string name="lt_scan_camera_needed">يستخدم Listen الكاميرا فقط لمسح رمز QR الخاص بالغرفة.</string>
+    <string name="lt_scan_camera_blocked">الوصول إلى الكاميرا معطّل لـ Listen. فعّله في الإعدادات لمسح الرمز.</string>
     <string name="lt_already_in_room">غادر هذه الغرفة قبل الانضمام إلى أخرى</string>
     <string name="share_lyrics">مشاركة الكلمات</string>
     <string name="share_lyrics_select_title">اختر الأسطر</string>

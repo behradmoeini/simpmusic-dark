@@ -867,14 +867,14 @@ In Listen können nur Playlist-Dateien in unserem eigenen Format importiert werd
     <string name="lt_room_code_incomplete">Gib den Raumcode ein, %1$d Buchstaben und Ziffern</string>
     <string name="lt_show_qr">QR-Code anzeigen</string>
     <string name="lt_qr_title">Zum Beitreten scannen</string>
-    <string name="lt_qr_desc">Scanne ihn in SimpMusic oder mit der Kamera-App eines Handys, auf dem SimpMusic installiert ist. Alle müssen auf demselben Server sein.</string>
+    <string name="lt_qr_desc">Scanne ihn in Listen oder mit der Kamera-App eines Handys, auf dem Listen installiert ist. Alle müssen auf demselben Server sein.</string>
     <string name="lt_scan_qr">QR-Code scannen</string>
     <string name="lt_scan_qr_image">QR-Code aus einem Bild lesen</string>
     <string name="lt_scan_hint">Richte die Kamera auf den QR-Code des Raums</string>
     <string name="lt_scan_not_a_room">Dieser QR-Code gehört zu keinem Raum für Gemeinsam hören</string>
     <string name="lt_scan_unreadable">In diesem Bild wurde kein QR-Code für Gemeinsam hören gefunden</string>
-    <string name="lt_scan_camera_needed">SimpMusic nutzt die Kamera nur, um den QR-Code des Raums zu scannen.</string>
-    <string name="lt_scan_camera_blocked">Der Kamerazugriff ist für SimpMusic deaktiviert. Aktiviere ihn in den Einstellungen, um den Code zu scannen.</string>
+    <string name="lt_scan_camera_needed">Listen nutzt die Kamera nur, um den QR-Code des Raums zu scannen.</string>
+    <string name="lt_scan_camera_blocked">Der Kamerazugriff ist für Listen deaktiviert. Aktiviere ihn in den Einstellungen, um den Code zu scannen.</string>
     <string name="lt_already_in_room">Verlasse diesen Raum, bevor du einem anderen beitrittst</string>
     <string name="share_lyrics">Songtext teilen</string>
     <string name="share_lyrics_select_title">Zeilen auswählen</string>

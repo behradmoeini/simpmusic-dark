@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">Въведи кода на стаята, %1$d букви и цифри</string>
     <string name="lt_show_qr">Покажи QR кода</string>
     <string name="lt_qr_title">Сканирай, за да влезеш</string>
-    <string name="lt_qr_desc">Сканирай го в SimpMusic или с камерата на телефон, на който е инсталиран SimpMusic. Всички трябва да са на един и същ сървър.</string>
+    <string name="lt_qr_desc">Сканирай го в Listen или с камерата на телефон, на който е инсталиран Listen. Всички трябва да са на един и същ сървър.</string>
     <string name="lt_scan_qr">Сканирай QR код</string>
     <string name="lt_scan_qr_image">Прочети QR код от изображение</string>
     <string name="lt_scan_hint">Насочи камерата към QR кода на стаята</string>
     <string name="lt_scan_not_a_room">Този QR код не е стая на Listen Together</string>
     <string name="lt_scan_unreadable">В това изображение няма QR код на Listen Together</string>
-    <string name="lt_scan_camera_needed">SimpMusic използва камерата само за сканиране на QR кода на стаята.</string>
-    <string name="lt_scan_camera_blocked">Достъпът до камерата е изключен за SimpMusic. Включи го в Настройки, за да сканираш кода.</string>
+    <string name="lt_scan_camera_needed">Listen използва камерата само за сканиране на QR кода на стаята.</string>
+    <string name="lt_scan_camera_blocked">Достъпът до камерата е изключен за Listen. Включи го в Настройки, за да сканираш кода.</string>
     <string name="lt_already_in_room">Напусни тази стая, преди да влезеш в друга</string>
     <string name="share_lyrics">Сподели текста</string>
     <string name="share_lyrics_select_title">Избери редове</string>

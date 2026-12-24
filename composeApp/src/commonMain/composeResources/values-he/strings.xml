@@ -870,14 +870,14 @@
     <string name="lt_room_code_incomplete">הזן את קוד החדר, %1$d אותיות ומספרים</string>
     <string name="lt_show_qr">הצג קוד QR</string>
     <string name="lt_qr_title">סרוק כדי להצטרף</string>
-    <string name="lt_qr_desc">סרוק אותו ב-SimpMusic, או באפליקציית המצלמה של טלפון שמותקן בו SimpMusic. כולם צריכים להיות באותו שרת.</string>
+    <string name="lt_qr_desc">סרוק אותו ב-Listen, או באפליקציית המצלמה של טלפון שמותקן בו Listen. כולם צריכים להיות באותו שרת.</string>
     <string name="lt_scan_qr">סרוק קוד QR</string>
     <string name="lt_scan_qr_image">קרא קוד QR מתמונה</string>
     <string name="lt_scan_hint">כוון את המצלמה לקוד ה-QR של החדר</string>
     <string name="lt_scan_not_a_room">קוד ה-QR הזה אינו חדר של האזן ביחד</string>
     <string name="lt_scan_unreadable">לא נמצא בתמונה קוד QR של האזן ביחד</string>
-    <string name="lt_scan_camera_needed">SimpMusic משתמש במצלמה רק כדי לסרוק את קוד ה-QR של החדר.</string>
-    <string name="lt_scan_camera_blocked">הגישה למצלמה כבויה עבור SimpMusic. הפעל אותה בהגדרות כדי לסרוק את הקוד.</string>
+    <string name="lt_scan_camera_needed">Listen משתמש במצלמה רק כדי לסרוק את קוד ה-QR של החדר.</string>
+    <string name="lt_scan_camera_blocked">הגישה למצלמה כבויה עבור Listen. הפעל אותה בהגדרות כדי לסרוק את הקוד.</string>
     <string name="lt_already_in_room">צא מהחדר הזה לפני שתצטרף לחדר אחר</string>
     <string name="share_lyrics">שתף מילים</string>
     <string name="share_lyrics_select_title">בחר שורות</string>

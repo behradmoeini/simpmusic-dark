@@ -6,10 +6,11 @@ Older lists are kept by the publish script, so only this update's changes belong
 One "- " line per change, five at most. Plain words: what they will notice, not how it was done.
 Changes too small to name share one line: "- Small bug fixes". Never leave the list empty.
 
-Last rewritten: 2026-12-24, sixth update (change this too, so that two small updates in a row still differ)
+Last rewritten: 2026-12-24, seventh update (change this too, so that two small updates in a row still differ)
 -->
 
-- On TV, lyrics move with the song: the line being sung is large and bright, the others step back
-- Words fill in at the pace they are sung, up to the start of the next line
-- Audiobooks now opens with two new rows: Best sellers and New releases
-- Some songs that kept you waiting now start sooner
+- Listen now also works on iPhone
+- New sound options: save your own equaliser settings, and more effects to try
+- More places to find lyrics, and a way to pick other lyrics when they are wrong
+- New playback options: block a song or an artist, and a sleep timer that counts songs
+- Small bug fixes

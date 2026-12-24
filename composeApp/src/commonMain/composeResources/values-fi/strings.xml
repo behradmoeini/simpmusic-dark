@@ -867,14 +867,14 @@
     <string name="lt_room_code_incomplete">Anna huoneen koodi, %1$d kirjainta ja numeroa</string>
     <string name="lt_show_qr">Näytä QR-koodi</string>
     <string name="lt_qr_title">Liity skannaamalla</string>
-    <string name="lt_qr_desc">Skannaa se SimpMusicissa tai puhelimen kamerasovelluksella, jos puhelimeen on asennettu SimpMusic. Kaikkien on oltava samalla palvelimella.</string>
+    <string name="lt_qr_desc">Skannaa se Listenissa tai puhelimen kamerasovelluksella, jos puhelimeen on asennettu Listen. Kaikkien on oltava samalla palvelimella.</string>
     <string name="lt_scan_qr">Skannaa QR-koodi</string>
     <string name="lt_scan_qr_image">Lue QR-koodi kuvasta</string>
     <string name="lt_scan_hint">Osoita kameralla huoneen QR-koodia</string>
     <string name="lt_scan_not_a_room">Tämä QR-koodi ei ole Listen Together -huone</string>
     <string name="lt_scan_unreadable">Kuvasta ei löytynyt Listen Together -QR-koodia</string>
-    <string name="lt_scan_camera_needed">SimpMusic käyttää kameraa vain huoneen QR-koodin skannaamiseen.</string>
-    <string name="lt_scan_camera_blocked">Kameran käyttö on estetty SimpMusicilta. Salli se asetuksissa skannataksesi koodin.</string>
+    <string name="lt_scan_camera_needed">Listen käyttää kameraa vain huoneen QR-koodin skannaamiseen.</string>
+    <string name="lt_scan_camera_blocked">Kameran käyttö on estetty Listenilta. Salli se asetuksissa skannataksesi koodin.</string>
     <string name="lt_already_in_room">Poistu tästä huoneesta ennen kuin liityt toiseen</string>
     <string name="share_lyrics">Jaa sanoitukset</string>
     <string name="share_lyrics_select_title">Valitse rivit</string>

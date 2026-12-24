@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">Oda kodunu girin, %1$d harf ve rakam</string>
     <string name="lt_show_qr">QR kodunu göster</string>
     <string name="lt_qr_title">Katılmak için tarayın</string>
-    <string name="lt_qr_desc">SimpMusic'te ya da SimpMusic yüklü bir telefonun kamera uygulamasıyla tarayın. Herkesin aynı sunucuda olması gerekir.</string>
+    <string name="lt_qr_desc">Listen'te ya da Listen yüklü bir telefonun kamera uygulamasıyla tarayın. Herkesin aynı sunucuda olması gerekir.</string>
     <string name="lt_scan_qr">QR kodu tara</string>
     <string name="lt_scan_qr_image">Görüntüden QR kodu oku</string>
     <string name="lt_scan_hint">Kamerayı odanın QR koduna doğrultun</string>
     <string name="lt_scan_not_a_room">Bu QR kodu bir Birlikte Dinleyin odası değil</string>
     <string name="lt_scan_unreadable">Bu görüntüde Birlikte Dinleyin QR kodu bulunamadı</string>
-    <string name="lt_scan_camera_needed">SimpMusic kamerayı yalnızca odanın QR kodunu taramak için kullanır.</string>
-    <string name="lt_scan_camera_blocked">SimpMusic için kamera erişimi kapalı. Kodu taramak için Ayarlar'dan açın.</string>
+    <string name="lt_scan_camera_needed">Listen kamerayı yalnızca odanın QR kodunu taramak için kullanır.</string>
+    <string name="lt_scan_camera_blocked">Listen için kamera erişimi kapalı. Kodu taramak için Ayarlar'dan açın.</string>
     <string name="lt_already_in_room">Başka bir odaya katılmadan önce bu odadan ayrılın</string>
     <string name="share_lyrics">Sözü paylaş</string>
     <string name="share_lyrics_select_title">Sıra seç</string>

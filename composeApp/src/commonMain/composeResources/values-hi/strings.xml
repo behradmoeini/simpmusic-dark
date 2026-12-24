@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">रूम कोड दर्ज करें, %1$d अक्षर और अंक</string>
     <string name="lt_show_qr">QR कोड दिखाएँ</string>
     <string name="lt_qr_title">जुड़ने के लिए स्कैन करें</string>
-    <string name="lt_qr_desc">इसे SimpMusic में स्कैन करें, या उस फ़ोन के कैमरा ऐप से जिसमें SimpMusic इंस्टॉल हो। सभी को एक ही सर्वर पर होना चाहिए।</string>
+    <string name="lt_qr_desc">इसे Listen में स्कैन करें, या उस फ़ोन के कैमरा ऐप से जिसमें Listen इंस्टॉल हो। सभी को एक ही सर्वर पर होना चाहिए।</string>
     <string name="lt_scan_qr">QR कोड स्कैन करें</string>
     <string name="lt_scan_qr_image">इमेज से QR कोड पढ़ें</string>
     <string name="lt_scan_hint">कैमरा रूम के QR कोड की ओर करें</string>
     <string name="lt_scan_not_a_room">वह QR कोड साथ में सुनें का रूम नहीं है</string>
     <string name="lt_scan_unreadable">उस इमेज में साथ में सुनें का कोई QR कोड नहीं मिला</string>
-    <string name="lt_scan_camera_needed">SimpMusic कैमरे का इस्तेमाल सिर्फ़ रूम का QR कोड स्कैन करने के लिए करता है।</string>
-    <string name="lt_scan_camera_blocked">SimpMusic के लिए कैमरा एक्सेस बंद है। कोड स्कैन करने के लिए इसे सेटिंग्स में चालू करें।</string>
+    <string name="lt_scan_camera_needed">Listen कैमरे का इस्तेमाल सिर्फ़ रूम का QR कोड स्कैन करने के लिए करता है।</string>
+    <string name="lt_scan_camera_blocked">Listen के लिए कैमरा एक्सेस बंद है। कोड स्कैन करने के लिए इसे सेटिंग्स में चालू करें।</string>
     <string name="lt_already_in_room">दूसरे रूम में जुड़ने से पहले यह रूम छोड़ें</string>
     <string name="share_lyrics">लिरिक्स साझा करें</string>
     <string name="share_lyrics_select_title">पंक्तियाँ चुनें</string>

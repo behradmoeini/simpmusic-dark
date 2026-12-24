@@ -194,7 +194,7 @@
     <string name="log_in">Log in</string>
     <string name="log_in_to_YouTube">Log in to YouTube</string>
     <string name="youtube_session_expired_title">YouTube sign-in expired</string>
-    <string name="youtube_session_expired_message">SimpMusic can no longer use your YouTube account. Your library, playlists and recommendations need you to sign in again.</string>
+    <string name="youtube_session_expired_message">Listen can no longer use your YouTube account. Your library, playlists and recommendations need you to sign in again.</string>
     <string name="youtube_session_expired_sign_in">Sign in again</string>
     <string name="log_in_to_get_personally_data">Log in to get personally data</string>
     <string name="login_success">Login success</string>
@@ -624,7 +624,7 @@
     <string name="secure_dns_timeout">No answer within 5 seconds.</string>
     <string name="offline_only">Downloaded music only</string>
     <string name="offline_only_description">Plays only what you downloaded and stops using the internet</string>
-    <string name="offline_only_home_message">SimpMusic plays only what you downloaded. Turn it off to browse and stream again.</string>
+    <string name="offline_only_home_message">Listen plays only what you downloaded. Turn it off to browse and stream again.</string>
     <string name="turn_off">Turn off</string>
     <string name="pause_all">Pause all</string>
     <string name="resume_downloads">Resume</string>
@@ -837,14 +837,14 @@
     <string name="listenbrainz_server_label">API address</string>
     <string name="listenbrainz_server_message">For a server of your own that speaks the ListenBrainz API, such as Maloja or Koito, paste the API address from its documentation, for example https://music.example.com/apis/listenbrainz/1/. Leave it empty for listenbrainz.org. Changing the server logs you out.</string>
     <string name="listenbrainz_server_invalid">Use an https address. Plain http only works for a server on your own network.</string>
-    <string name="local_network_denied">SimpMusic needs access to devices on your network to reach this server.</string>
+    <string name="local_network_denied">Listen needs access to devices on your network to reach this server.</string>
     <string name="librefm">Libre.fm</string>
     <string name="log_in_to_librefm">Log in to Libre.fm</string>
     <string name="log_out_from_librefm">Log out from Libre.fm</string>
     <string name="intro_login_to_librefm">Opens Libre.fm in your browser</string>
     <string name="librefm_scrobbling_info">Send what you play to your Libre.fm profile</string>
     <string name="librefm_finish_title">Finish logging in</string>
-    <string name="librefm_finish_message">Approve SimpMusic on Libre.fm. If SimpMusic does not open by itself afterwards, paste the link from your browser's address bar here.</string>
+    <string name="librefm_finish_message">Approve Listen on Libre.fm. If Listen does not open by itself afterwards, paste the link from your browser's address bar here.</string>
     <string name="librefm_callback_label">Link or token</string>
     <string name="librefm_login_failed">Couldn't log in to Libre.fm</string>
     <string name="teal">teal.fm</string>
@@ -853,10 +853,10 @@
     <string name="intro_login_to_teal">Your Bluesky handle and an app password</string>
     <string name="teal_scrobbling_info">Save what you play to your teal.fm account</string>
     <string name="teal_status">Show what you're playing</string>
-    <string name="teal_status_info">Your teal.fm status. Everything SimpMusic sends to teal.fm is public in your account.</string>
+    <string name="teal_status_info">Your teal.fm status. Everything Listen sends to teal.fm is public in your account.</string>
     <string name="teal_handle_label">Handle</string>
     <string name="teal_password_label">App password</string>
-    <string name="teal_login_message">Create an app password in your Bluesky settings. SimpMusic checks your handle before it sends the password.</string>
+    <string name="teal_login_message">Create an app password in your Bluesky settings. Listen checks your handle before it sends the password.</string>
     <string name="teal_handle_not_found">Couldn't verify this handle</string>
     <string name="teal_login_failed">Wrong handle or app password</string>
     <string name="lastfm_open_authorize_page">Open Last.fm</string>
@@ -1049,14 +1049,14 @@
     <string name="lt_room_code_incomplete">Enter the room code, %1$d letters and numbers</string>
     <string name="lt_show_qr">Show QR code</string>
     <string name="lt_qr_title">Scan to join</string>
-    <string name="lt_qr_desc">Scan it in SimpMusic, or with a phone's camera app if SimpMusic is installed there. Everyone has to be on the same server.</string>
+    <string name="lt_qr_desc">Scan it in Listen, or with a phone's camera app if Listen is installed there. Everyone has to be on the same server.</string>
     <string name="lt_scan_qr">Scan QR code</string>
     <string name="lt_scan_qr_image">Read QR code from an image</string>
     <string name="lt_scan_hint">Point the camera at the room's QR code</string>
     <string name="lt_scan_not_a_room">That QR code is not a Listen Together room</string>
     <string name="lt_scan_unreadable">No Listen Together QR code found in that image</string>
-    <string name="lt_scan_camera_needed">SimpMusic uses the camera only to scan the room's QR code.</string>
-    <string name="lt_scan_camera_blocked">Camera access is turned off for SimpMusic. Turn it on in Settings to scan the code.</string>
+    <string name="lt_scan_camera_needed">Listen uses the camera only to scan the room's QR code.</string>
+    <string name="lt_scan_camera_blocked">Camera access is turned off for Listen. Turn it on in Settings to scan the code.</string>
     <string name="lt_already_in_room">Leave this room before joining another one</string>
     <string name="share_lyrics">Share lyrics</string>
     <string name="share_lyrics_select_title">Select lines</string>
@@ -1860,7 +1860,7 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="android_auto_quick_add">Quick-add playlist</string>
     <string name="android_auto_quick_add_none">Choose the playlist the car's add button puts songs in</string>
     <string name="android_auto_quick_add_done">Added to %1$s</string>
-    <string name="android_auto_quick_add_not_set">Choose a quick-add playlist in SimpMusic's Android Auto settings</string>
+    <string name="android_auto_quick_add_not_set">Choose a quick-add playlist in Listen's Android Auto settings</string>
     <string name="android_auto_pinned">Pinned playlists</string>
     <string name="android_auto_add_pin">Pin playlists</string>
     <string name="android_auto_pinned_count">%1$d of %2$d · shown first on the car's Home</string>
@@ -1870,7 +1870,7 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="car_lights_enable_info">Send the app's theme colours to Magic CarLight lights over Bluetooth</string>
     <string name="car_lights_permission_needed">Allow Bluetooth access to find and control your lights</string>
     <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_info">Connect to the saved lights in range while SimpMusic runs. On Android 10 and 11, only while the app is open.</string>
+    <string name="car_lights_auto_connect_info">Connect to the saved lights in range while Listen runs. On Android 10 and 11, only while the app is open.</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connected</string>
     <string name="car_lights_status_waiting">Waiting for %1$s</string>
@@ -1896,9 +1896,9 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="cast_protocol_sonos">Sonos</string>
     <string name="cast_protocol_fcast">FCast</string>
     <string name="cast_protocol_google">Google Cast · Full</string>
-    <string name="cast_local_network_denied">Allow Nearby devices for SimpMusic to find TVs and speakers on your network</string>
+    <string name="cast_local_network_denied">Allow Nearby devices for Listen to find TVs and speakers on your network</string>
     <string name="cast_no_compatible_stream">This track can't play on that device, so it keeps playing here</string>
     <string name="cast_unreachable">Lost the connection to the TV or speaker</string>
     <string name="cast_incompatible">This FCast receiver needs a newer protocol version</string>
-    <string name="cast_ended_in_background">Casting stopped while SimpMusic was in the background</string>
+    <string name="cast_ended_in_background">Casting stopped while Listen was in the background</string>
 </resources>

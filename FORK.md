@@ -504,6 +504,46 @@ the APK as `FORK_BUILD_NUMBER`), the files per processor with size and SHA-256, 
 
 The build is the FOSS variant (`-PisFullBuild=false`): no Sentry, no Google services.
 
+## iPhone app (2026-12-24)
+
+Upstream finished an iPhone app in December 2026, and Listen has it too, on the branch `listen-ios`:
+upstream `dev` merged in, with Listen's own features on top.
+
+- **What had to change**: Listen's own code used things only Android and the Desktop have (files,
+  network connections, XML, dates, zip, locks). It now goes through small helpers every platform has,
+  in `composeApp/src/commonMain/.../compat/`: `ListenFiles`, `ListenHttp`, `Xml`, `SyncMap`, `locked`,
+  and `extension/ListenTime.kt`. New shared code uses these, never `java.*`.
+  - `@Synchronized` does nothing on iPhone, so shared code wraps the body in `locked(this) { }`.
+  - Podcast, audiobook and catalogue requests now go through the app's own network settings (proxy,
+    Secure DNS, "downloaded music only"), on every platform.
+- **Name and icon**: the Xcode project is `iosApp/SimpMusic.xcodeproj` (file names kept, so upstream
+  merges stay easy). The app is called Listen, its id is `io.github.behradmoeini.listen`, and it carries
+  Listen's icon. Upstream's alternate icons are not bundled.
+- **What the iPhone app leaves out**: it cannot update itself (Apple does not allow it), so there is no
+  update row. It shows the list of changes once after a new version is opened (`ForkUpdate.ios.kt`,
+  from `.github/whats-new.md` at build time). There is no voice search button (the keyboard has its
+  own) and it never acts as the TV side of "sign in with your phone".
+- **Plain http is allowed** on iPhone too (`NSAllowsArbitraryLoads` in `iosApp/SimpMusic/Info.plist`),
+  for the same reason as on Android: some podcast and audiobook feeds and their audio have no https.
+- **Removed from upstream**: the Help & feedback links to the original app's community, and the
+  check of the original app's blog.
+- **Building**: `python3 scripts/build-ios-framework.py` builds the shared framework (JDK 21), then
+  Xcode builds `iosApp`. Gradle only knows about iPhone with `-PenableIos=true`, so Android and Desktop
+  builds are untouched. CI does not build the iPhone app: that needs a macOS runner (see below).
+- **Episodes and audiobook parts on iPhone** (`core/data/src/iosMain`): upstream's iPhone player reads only
+  YouTube's AAC through its own engine and cache, and names cache and download files after the id. An
+  episode's id carries its whole address (far too long for a file name) and its file is mostly MP3. So:
+  - `AvPlayerAdapter.openSource` hands an episode straight to AVPlayer (downloaded file first), and
+    `IosAudioCache` answers "not here" for every episode id.
+  - A downloaded episode is `downloads/episode-<key>.<its own ending>` (`audioDownloadPath`), because
+    AVPlayer tells the format of a local file by its ending.
+  - `SharedMediaPlayerHandler` (iOS) got the same hooks as the Android and Desktop handlers: the place
+    is remembered (`SpokenWord`), the episode starts where it was left, skips are 15 s back and 30 s on,
+    and radio, SponsorBlock, play counts and analytics are skipped.
+- **Not run yet**: none of the iPhone app has been opened on a simulator or a phone from this fork. It
+  compiles, links and Xcode builds it. Still upstream's behaviour on iPhone, not Listen's: no
+  SoundCloud stand-in, no skip to the next song after one fails, AAC only (no Opus fallback).
+
 ## Signing
 
 Local and CI builds sign with the same key, so a new APK installs over the old one and keeps the

@@ -866,14 +866,14 @@
     <string name="lt_room_code_incomplete">Ange rumskoden, %1$d bokstäver och siffror</string>
     <string name="lt_show_qr">Visa QR-kod</string>
     <string name="lt_qr_title">Skanna för att gå med</string>
-    <string name="lt_qr_desc">Skanna den i SimpMusic, eller med kameraappen på en telefon där SimpMusic är installerat. Alla måste vara på samma server.</string>
+    <string name="lt_qr_desc">Skanna den i Listen, eller med kameraappen på en telefon där Listen är installerat. Alla måste vara på samma server.</string>
     <string name="lt_scan_qr">Skanna QR-kod</string>
     <string name="lt_scan_qr_image">Läs QR-kod från en bild</string>
     <string name="lt_scan_hint">Rikta kameran mot rummets QR-kod</string>
     <string name="lt_scan_not_a_room">Den QR-koden hör inte till något rum i Lyssna tillsammans</string>
     <string name="lt_scan_unreadable">Ingen QR-kod för Lyssna tillsammans hittades i bilden</string>
-    <string name="lt_scan_camera_needed">SimpMusic använder kameran bara för att skanna rummets QR-kod.</string>
-    <string name="lt_scan_camera_blocked">Kameraåtkomst är avstängd för SimpMusic. Slå på den i Inställningar för att skanna koden.</string>
+    <string name="lt_scan_camera_needed">Listen använder kameran bara för att skanna rummets QR-kod.</string>
+    <string name="lt_scan_camera_blocked">Kameraåtkomst är avstängd för Listen. Slå på den i Inställningar för att skanna koden.</string>
     <string name="lt_already_in_room">Lämna det här rummet innan du går med i ett annat</string>
     <string name="share_lyrics">Dela låttext</string>
     <string name="share_lyrics_select_title">Markera rader</string>
