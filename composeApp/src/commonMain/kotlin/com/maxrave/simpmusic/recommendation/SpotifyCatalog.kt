@@ -78,6 +78,13 @@ data class SpotifyListing(
     val name: String,
     val imageUrl: String?,
     val owner: String?,
+    val about: String? = null,
+)
+
+/** One row of a page behind a Search tile, such as "Weekly Song Charts". */
+data class SpotifyShelf(
+    val title: String,
+    val playlists: List<SpotifyListing>,
 )
 
 /** A person's profile, with the playlists anyone may see. */
@@ -131,6 +138,9 @@ object SpotifyCatalog {
         val artistHash: String = "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497",
         /** `fetchPlaylist`, the web player's playlist page query; checked on 2026-12-24. */
         val playlistHash: String = "5c94045b048151be305a86df3e5c339309cbe07082e2f7975dbf14b055b06e6b",
+        /** `browsePage`, the pages behind Search's tiles, and the id of the Charts one; checked on 2026-12-24. */
+        val browseHash: String = "b59fec47e2f28e739e0932e3213132c4feea2d7b0c931872d7d636e83f9d4796",
+        val chartsPage: String = "0JQ5DAudkNjCgYMM0TZXDw",
         val clientVersion: String = "1.2.61.20.g3b4cd5b2",
         val secretsUrl: String = SECRETS,
         /** The secret itself (version to its numbers), used when [secretsUrl] does not answer. */
@@ -503,6 +513,56 @@ object SpotifyCatalog {
             )
         }.distinctBy { it.id }
     }
+
+    /** Spotify's Charts page, row by row: the world's, and every country's. */
+    suspend fun charts(): List<SpotifyShelf> = browse(web().chartsPage)
+
+    private suspend fun browse(page: String): List<SpotifyShelf> {
+        val variables =
+            buildJsonObject {
+                put("uri", "spotify:page:$page")
+                putJsonObject("pagePagination") { put("offset", 0); put("limit", BROWSE_SHELVES) }
+                putJsonObject("sectionPagination") { put("offset", 0); put("limit", BROWSE_CARDS) }
+                put("browseEndUserIntegration", "INTEGRATION_WEB_PLAYER")
+                put("includeEpisodeContentRatingsV2", false)
+            }.toString()
+        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().browseHash) } }.toString()
+        return parseBrowse(
+            authorized { access, ct ->
+                client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
+                    parameter("operationName", "browsePage")
+                    parameter("variables", variables)
+                    parameter("extensions", extensions)
+                    header("Authorization", "Bearer $access")
+                    header("Client-Token", ct)
+                    header("App-Platform", "WebPlayer")
+                    header("User-Agent", UA)
+                }
+            },
+        )
+    }
+
+    /** The rows of one answer of `browsePage` that have playlists in them. */
+    fun parseBrowse(body: JsonObject): List<SpotifyShelf> =
+        body.path("data", "browse", "sections", "items").array().mapNotNull { row ->
+            val playlists =
+                row.path("sectionItems", "items").array().mapNotNull { item ->
+                    val data = item.path("content", "data") as? JsonObject ?: return@mapNotNull null
+                    SpotifyListing(
+                        id = data.str("uri")?.let(::playlistId) ?: return@mapNotNull null,
+                        name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null,
+                        imageUrl =
+                            data.path("images", "items").array().firstOrNull().path("sources").array()
+                                .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
+                        owner = data.path("ownerV2", "data", "name").string(),
+                        about = data.str("description")?.takeIf { it.isNotBlank() },
+                    )
+                }
+            SpotifyShelf(row.path("data", "title", "transformedLabel").string().orEmpty(), playlists.distinctBy { it.id }).takeIf { playlists.isNotEmpty() }
+        }
+
+    private const val BROWSE_SHELVES = 10
+    private const val BROWSE_CARDS = 100
 
     /** [authorized], with "there is no such thing" as null. */
     private suspend fun authorizedOrMissing(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject? {

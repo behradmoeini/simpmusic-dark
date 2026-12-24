@@ -127,10 +127,9 @@ fun AudiobookScreen(
     val marks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val bookMarks = marks.filter { it.bookId == book.id }
     val downloadStates by viewModel.downloadStates.collectAsStateWithLifecycle()
-    // YouTube's are downloaded from the player's menu, as the videos they are.
     // Remembered: a book may have thousands of parts, and the page is drawn again as the place moves.
-    val files = remember(list) { list.filter { it.videoId == null } }
-    val fileKeys = remember(files) { files.map { DirectAudio.progressKeyOf(it.audioId) } }
+    val files = remember(list) { list.distinctBy { it.downloadId } }
+    val fileKeys = remember(files) { files.map { DirectAudio.progressKeyOf(it.downloadId) } }
     val held = remember(fileKeys, downloadStates) { fileKeys.mapNotNull { downloadStates[it] }.filter { it != SpokenDownloadState.NONE } }
     val inDownload = held.size
     val done = held.count { it == SpokenDownloadState.DONE }
@@ -405,7 +404,7 @@ private fun ChapterRow(
                 listOfNotNull(
                     formatEpisodeMeta(null, chapter.durationSeconds).takeIf { it.isNotEmpty() },
                     stringResource(Res.string.spoken_played).takeIf { heard },
-                    downloadText(rememberSpokenDownload(chapter.audioId)),
+                    downloadText(rememberSpokenDownload(chapter.downloadId)),
                 ).joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Text(text = meta, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

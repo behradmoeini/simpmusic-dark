@@ -191,11 +191,24 @@ Home has an Audiobooks chip (a tab in the TV's top bar). Its books come from ope
 last-month download counts); the `audiobooks` workflow runs it every Monday. The app reads that
 file (`audiobook/Audiobooks.kt`) and asks archive.org's metadata API, or the feed, for a book's
 chapters when it is opened, so the catalogue holds no file links. Search looks in the catalogue,
-then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>" that name a book.
+then in archive.org itself, and lists YouTube playlists for "کتاب صوتی <query>" ("<query> audiobook" in
+Latin letters) that are called a book and carry the words asked for.
 
-- **YouTube.** `scripts/audiobooks/youtube_books.py` searches for Persian audiobooks uploaded as a playlist, every
-  Monday and in other places each week. A playlist counts when its title names one book in Persian, its videos
-  carry that name and its parts run forwards. The list only grows: a book leaves when its playlist is gone.
+- **YouTube, in Persian and English.** Three kinds of search, once a week, with everything found kept:
+  - `youtube_books.py`: Persian books uploaded as a playlist. The title must name one book, the videos must carry
+    that name, and the parts must run forwards. A book stays until its playlist is gone.
+  - `finds.py`: whole books in one video of an hour or more, from the most viewed, the newest and the best
+    matching results for "کتاب صوتی", "persian audiobook", "full audiobook" and the like.
+  - `finds.py`: titles that are popular or new on Audible (Amazon's audiobook shop), Apple Books and Spotify
+    (`spotify_names.py`). Their sound is locked there, so only the names are used: each is looked for on YouTube
+    until it is found. Audible's and Spotify's addresses are the ones their own apps use, not a public API; a shop
+    that does not answer is left out of that run.
+- **What the search remembers** is `data/audiobook_finds.json`: the channels that publish audiobooks (read in
+  full on the first visit, then only for what is new) and the shops' titles, found or not. Nothing is removed.
+- **Long videos in parts.** For a book in one video the job writes the chapters the uploader marked (YouTube's
+  chapters, or times in the description) to `data/audiobook_chapters/yt/<video>.json`; a video of more than an
+  hour without marks is cut into pieces of about half an hour by the app (`audiobook/LongVideos.kt`). The player
+  has one track for the video; a part is a place in it, with its own progress, and one download serves all parts.
 
 A book plays through the music player as a queue of its chapters (`OpenPodcastPlayer.playBook`),
 each a `DirectAudio` track like a podcast episode. The position in a chapter is kept with the
@@ -375,13 +388,21 @@ workflow and its cards are gone. Playlists come from three places, all read when
   later, unless the song was liked or downloaded in the meantime.
 - **SoundCloud as a backup** (`soundcloud/`, core's `BackupAudio`, ids `soundcloud-<id>`): only streams SoundCloud
   serves openly; nothing that is locked. Used too when a YouTube song cannot be played or downloaded.
-- **Charts** (`chart/`, Search's page and its "See all"): FarsiChart's 52 playlists, read live from its own data
-  address, and YouTube Music's world and country charts.
+- **Charts** (`chart/`): a tile on Search that opens a page laid out as Spotify's: its own Charts page read live
+  (featured, weekly and daily, every country), with Iran, which Spotify has no chart of, beside the world's in
+  each row and in a row of its own, from FarsiChart's playlists. YouTube Music's charts stand in while Spotify's
+  cannot be read. FarsiChart's playlists only take songs Spotify has, so opening one reads the chart it is filled
+  from (`FarsiChartLists`) and puts the songs Spotify lacks where the chart has them.
+  Iran's covers are drawn in the app the way Spotify draws a country's (`ChartCoverArt`). The page's id and query
+  are in `data/spotify_web.json`.
 - **Playlists for you** (Home, `recommendation/picks/`): real playlists of Spotify and YouTube, not made here. The
   own recommender's artists and the artists around them give the listener's taste and scenes; playlists found
   through them are opened and scored by the share of their songs from those artists, by scene and by language.
   A list of one artist, or mostly of strangers, is left out. Rebuilt daily.
-- **Search**: Back goes from the results to the page with the charts, and only then to Home.
+- **Your favourite artists** (Home, `recommendation/HomeHistory.kt`): counted by id and, for songs that came from
+  a playlist read by name and so have no artist id, by name. Their pictures come from Deezer; the artist's page is
+  looked up on YouTube Music when it is opened, not before.
+- **Search**: Back goes from the results to the page with the tiles, and only then to Home.
 
 ## Updates
 
@@ -389,6 +410,8 @@ Every return to the foreground reads `listen-update.json` from the `latest` rele
 download, no GitHub API and so no hourly limit). It names the build (CI's run number, also baked into
 the APK as `FORK_BUILD_NUMBER`), the files per processor with size and SHA-256, and `minimumBuild`.
 
+- Asked at most every ten minutes (four hours until 2026-12-24, which hid a new build for that long). "Not now"
+  hides that one build only; "Check for update" in Settings asks at once.
 - A newer build shows a card on Home and a row in Settings; the app stays usable. The download can be
   resumed and is checked against the SHA-256 before Android's installer gets it.
 - **Forcing**: put a build number in `.github/minimum-build`. Phones on an older build then get the

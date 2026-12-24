@@ -16,11 +16,13 @@ import com.maxrave.simpmusic.audiobook.AudiobookChapter
 import com.maxrave.simpmusic.audiobook.AudiobookLibrary
 import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.audiobook.AudiobookStore
-import com.maxrave.simpmusic.audiobook.namesABook
+import com.maxrave.simpmusic.audiobook.cutLongVideos
+import com.maxrave.simpmusic.audiobook.isTheBook
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayer
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayerState
 import com.maxrave.simpmusic.podcast.SpokenDownload
 import com.maxrave.simpmusic.podcast.SpokenDownloadState
+import com.maxrave.simpmusic.podcast.SpokenLanguage
 import com.maxrave.simpmusic.podcast.openPodcastPlayer
 import com.maxrave.simpmusic.podcast.spokenDownloads
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
@@ -45,7 +47,7 @@ import simpmusic.composeapp.generated.resources.audiobooks_bookmark_added
 data class AudiobookSearch(
     /** From the catalogue and, after them, archive.org's own search. */
     val books: List<Audiobook> = emptyList(),
-    /** YouTube playlists for "کتاب صوتی <query>": where most Persian audiobooks are. */
+    /** YouTube playlists for "کتاب صوتی <query>" or "<query> audiobook". */
     val youtube: List<PlaylistsResult> = emptyList(),
 )
 
@@ -118,7 +120,7 @@ class AudiobookViewModel(
                 delay(500)
                 coroutineScope {
                     val archive = async { runCatching { AudiobookLibrary.searchArchive(query) }.getOrDefault(emptyList()) }
-                    val youtube = async { youtubePlaylists("$YOUTUBE_PREFIX $query").filter { namesABook(it.title, query) } }
+                    val youtube = async { youtubePlaylists(if (isEnglish(query)) "$query audiobook" else "$YOUTUBE_PREFIX $query").filter { isTheBook(it.title, query) } }
                     val books = (local + archive.await()).distinctBy { it.id }
                     _search.value = OpenPodcastLoad.Ready(AudiobookSearch(books = books))
                     _search.value = OpenPodcastLoad.Ready(AudiobookSearch(books = books, youtube = youtube.await()))
@@ -146,17 +148,31 @@ class AudiobookViewModel(
                     throw e
                 } catch (e: Exception) {
                     Logger.w(TAG, "Chapters failed for ${book.id}: ${e.message}")
-                    OpenPodcastLoad.Failed
+                    // Without a connection: the parts that are on the device.
+                    downloadedChapters(book).takeIf { it.isNotEmpty() }?.let { OpenPodcastLoad.Ready(it) } ?: OpenPodcastLoad.Failed
                 }
         }
     }
 
+    private fun downloadedChapters(book: Audiobook): List<AudiobookChapter> =
+        if (book.source != Audiobook.SOURCE_YOUTUBE) {
+            emptyList()
+        } else {
+            spokenDownloads().items.value.filter { it.book?.id == book.id }.map { AudiobookChapter(title = it.chapterTitle, audioUrl = "", durationSeconds = null, videoId = it.audioId) }
+        }
+
     /** A playlist's videos as the parts of a book, so it keeps the listener's place like any other. */
     private suspend fun youtubeChapters(book: Audiobook): List<AudiobookChapter> {
+        AudiobookLibrary.listedParts(book).takeIf { it.isNotEmpty() }?.let { return cutLongVideos(it, persian = book.lang == "fa") }
+        book.singleVideo?.let { video ->
+            val whole = AudiobookChapter(title = book.title, audioUrl = "", durationSeconds = book.seconds.takeIf { it > 0 }, videoId = video)
+            return cutLongVideos(listOf(whole), persian = book.lang == "fa")
+        }
         val playlist = (playlists.getFullPlaylistData(book.ref, "").lastOrNull() as? Resource.Success)?.data ?: error("No playlist ${book.ref}")
         return playlist.tracks
             .map { AudiobookChapter(title = it.title, audioUrl = "", durationSeconds = it.durationSeconds?.toLong()?.takeIf { s -> s > 0 }, videoId = it.videoId) }
             .distinctBy { it.videoId }
+            .let { cutLongVideos(it, persian = book.lang == "fa") }
     }
 
     /** The catalogue's copy of a book, which has the description a navigation route does not carry. */
@@ -189,7 +205,7 @@ class AudiobookViewModel(
         chapters: List<AudiobookChapter>,
     ) {
         val chapter = chapters.firstOrNull { playerState.value.isChapter(it) } ?: return
-        val position = mediaPlayerHandler.player.currentPosition.coerceAtLeast(0L)
+        val position = (mediaPlayerHandler.player.currentPosition - chapter.startMs).coerceAtLeast(0L)
         viewModelScope.launch {
             store.addBookmark(AudiobookBookmark(book.id, chapter.audioId, chapter.title, position, System.currentTimeMillis()))
             makeToast(getString(Res.string.audiobooks_bookmark_added))
@@ -215,7 +231,7 @@ class AudiobookViewModel(
         chapters: List<AudiobookChapter>,
     ) = spokenDownloads().download(book, chapters)
 
-    fun removeDownload(chapters: List<AudiobookChapter>) = spokenDownloads().remove(chapters.map { it.audioId })
+    fun removeDownload(chapters: List<AudiobookChapter>) = spokenDownloads().remove(chapters.map { it.downloadId })
 
     /** Back to never opened: the book leaves "Continue listening" and every part starts at its beginning. */
     fun startOver(
@@ -235,9 +251,11 @@ class AudiobookViewModel(
                 ref = playlist.browseId,
                 title = playlist.title,
                 author = playlist.author,
-                lang = "fa",
+                lang = if (isEnglish(playlist.title)) "en" else "fa",
                 cover = playlist.thumbnails.maxByOrNull { it.width }?.url.orEmpty(),
             )
+
+        private fun isEnglish(text: String) = SpokenLanguage.of(text) == SpokenLanguage.LATIN
 
         private const val TAG = "Audiobook"
         private const val YOUTUBE_PREFIX = "کتاب صوتی"

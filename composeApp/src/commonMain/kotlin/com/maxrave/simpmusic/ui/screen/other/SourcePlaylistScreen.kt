@@ -8,7 +8,9 @@ import com.maxrave.simpmusic.ui.icon.CheckCircle
 import com.maxrave.simpmusic.library.link.playlistUrl
 import com.maxrave.simpmusic.library.link.SourceSong
 import com.maxrave.simpmusic.library.link.SourceReader
+import com.maxrave.simpmusic.chart.ChartShelves
 import com.maxrave.simpmusic.library.link.SourcePlaylist
+import com.maxrave.simpmusic.ui.component.ChartCoverArt
 import com.maxrave.simpmusic.library.link.LinkService
 import com.maxrave.simpmusic.library.link.FollowedPlaylists
 import com.maxrave.logger.Logger
@@ -28,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -86,6 +89,7 @@ fun SourcePlaylistScreen(
     matcher: YouTubeMatcher = koinInject(),
     reader: SourceReader = koinInject(),
     followed: FollowedPlaylists = koinInject(),
+    chartShelves: ChartShelves = koinInject(),
 ) {
     val scope = rememberCoroutineScope()
     var playlist by remember { mutableStateOf<SourcePlaylist?>(null) }
@@ -164,7 +168,11 @@ fun SourcePlaylistScreen(
     val hazeState = rememberHazeState()
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val color = rememberCoverColor(cover)
+    // Iran's charts have the same cover here as on the card that opened them.
+    val charts by chartShelves.state.collectAsStateWithLifecycle()
+    val drawn = remember(charts.persian) { charts.persian.firstOrNull { it.service == service && it.id == id }?.cover }
+    val picked = rememberCoverColor(cover)
+    val color = drawn?.let { Color(it.color) } ?: picked
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).hazeSource(hazeState),
@@ -174,10 +182,14 @@ fun SourcePlaylistScreen(
                 title = name,
                 color = color,
                 cover = { modifier ->
-                    PlaylistCover(playlist?.image ?: tracks.first().image, rememberHolderPainter(), modifier) { cover = it }
+                    if (drawn != null) {
+                        ChartCoverArt(drawn, modifier)
+                    } else {
+                        PlaylistCover(playlist?.image ?: tracks.first().image, rememberHolderPainter(), modifier) { cover = it }
+                    }
                 },
                 onBack = { navController.navigateUp() },
-                details = service.label + " • " + songListLength(tracks.size, tracks.sumOf { (it.seconds ?: 0).toLong() }),
+                details = (playlist?.from ?: service.label) + " • " + songListLength(tracks.size, tracks.sumOf { (it.seconds ?: 0).toLong() }),
                 isPlaying = listIsPlaying,
                 onPlay = {
                     if (listIsPlaying) {

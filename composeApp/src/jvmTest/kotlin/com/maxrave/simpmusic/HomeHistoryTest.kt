@@ -24,4 +24,16 @@ class HomeHistoryTest {
         fun a(id: Long) = DeezerArtist(id, "n$id")
         assertEquals(listOf(1L, 2L, 3L), ArtistPickerViewModel.mixed(listOf(a(1), a(3)), listOf(a(2), a(1))).map { it.id })
     }
+
+    @Test
+    fun `a play whose artist has no id counts for the name`() {
+        val plays =
+            listOf(
+                HomeHistoryLoader.namesWithoutId(listOf("Sasy"), listOf("")),
+                HomeHistoryLoader.namesWithoutId(listOf("SASY", "Tohi"), listOf("", "UC2")),
+                HomeHistoryLoader.namesWithoutId(listOf("Moein"), null),
+                HomeHistoryLoader.namesWithoutId(listOf("Ebi", ""), listOf("UC1", "")),
+            )
+        assertEquals(mapOf("sasy" to ("Sasy" to 2), "moein" to ("Moein" to 1)), HomeHistoryLoader.countNames(plays))
+    }
 }

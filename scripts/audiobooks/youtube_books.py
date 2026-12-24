@@ -48,10 +48,12 @@ NOT_A_BOOK = re.compile(
 # بودم نوشته ..."); everywhere else "اثر" is followed by the writer.
 WORK = r"(?<!چهار )اثر(?!\s+مرکب)(?!.*(?:نوشته|نویسنده))"
 GENRE = r"ایرانی|خارجی|عاشقانه(?: ?ی)?|جنایی|پلیسی|تاریخی|انگیزشی|موفقیت|روانشناسی|فلسفی|کلاسیک|جدید|قدیمی|معروف|پرفروش"
+# Kinds of book beside the name: "چادر خالی | کتاب صوتی معمایی، هیجان انگیز".
+KIND = re.compile(rf"(?:{GENRE}|معمایی|هیجان ?انگیز|تعلیق|ترسناک|علمی ?تخیلی|شنیدنی|جذاب|زیبا|برای خواب|و|\s)+")
 NOISE = re.compile(
-    r"کتاب ?صوتی|کتاب ?گویا|رمان ?صوتی|داستان ?صوتی|نسخه ?صوتی|متن کامل|بدون سانسور|به طور کامل|\b(?:کامل|رایگان|صوتی|گویا|فارسی|رمان|کتاب|ممنوعه)\b"
+    r"نسخه ?ی? ?کامل|کتاب ?صوتی|کتاب ?گویا|رمان ?صوتی|داستان ?صوتی|نسخه ?صوتی|متن کامل|بدون سانسور|به طور کامل|\b(?:کامل|رایگان|صوتی|گویا|فارسی|رمان|کتاب|ممنوعه)\b(?!\u200c)"
 )
-BY = re.compile(r"\s(?:نوشته ?ی?|نویسنده|" + WORK + r"|در امید|در یوتیوب|به قلم|با صدای|با خوانش|گوینده|راوی|خوانش|ترجمه|مترجم|از)(?=[\s:]|$)")
+BY = re.compile(r"\s(?:نوشته ?ی?|نویسنده|" + WORK + r"|در امید|در یوتیوب|به قلم|با صدای|با خوانش|گوینده|راوی|خوانش|ترجمه|مترجم)(?=[\s:]|$)")
 WRITER = re.compile(r"(?:نوشته ?ی?|نویسنده|" + WORK + r"|به قلم)[\s:]+([^|(\[،,\-–:._]{3,40}?)(?=\s(?:با|ترجمه|گوینده|راوی|مترجم|خوانش|کامل|به)\s|[|(\[،,\-–:._]|$)")
 ARABIC_ONLY = re.compile(r"[ةأإ]|(?:^|\s)(?:في|من كتاب|على|كتاب|القرآن|الشيخ|بصوت|سلسلة)(?=\s|$)")
 PERSIAN_SIGN = re.compile(r"[پچژگکی]")
@@ -63,6 +65,9 @@ def fold(text):
     text = text.translate(str.maketrans("يكىۀئؤ", "یکیهیو")).replace("\u200c", " ").replace("\u200f", "").replace("\u200e", "")
     text = re.sub(r"[\u064b-\u0652\u0640]", "", text)
     return text.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+
+
+SAYS_AUDIOBOOK = re.compile(r"(?:کتاب|رمان|داستان) ?(?:صوتی|گویا)")
 
 
 def key(text):
@@ -84,6 +89,9 @@ def split_title(title):
     writer = WRITER.search(text)
     author = re.sub(r"[^\u0600-\u06ff\u200c ]+", " ", writer.group(1)) if writer else ""
     author = re.sub(r"^\s*(?:(?:از|خانم|آقای|دکتر|استاد|فاخر)\s+)*", "", re.sub(r"\s+", " ", author)).strip()
+    # «کتاب صوتی «بوف کور»»: the quotes hold the name of what was just called an audiobook.
+    text = re.sub(r"((?:صوتی|گویا)(?: کامل)?)\s*[«\"“]", r"\1 ", text)
+    names = []
     for piece in re.split(r"[|｜/\\()\[\]«»\"“”؛;:,،–—_]|\s-\s|\s-|-\s", text):
         by = BY.search(piece)
         name = piece[: by.start()] if by else piece
@@ -94,14 +102,15 @@ def split_title(title):
             name = re.sub(rf"^\s*(?:(?:{GENRE}|و)(?=\s|$)\s*)+", " ", name)
         # "داستان" is a label only alone at the front; "داستان یک شهر" is a title.
         name = re.sub(r"^\s*داستان\s+(?!یک\s|دو\s)", " ", name)
-        name = re.sub(r"\s(?:جلد|فصل|قسمت)\s+(?:اول|یکم|1|۱)\s*$", " ", name)
+        name = re.sub(r"\s(?:جلد|فصل|قسمت)\s+(?:اول|یکم|1|۱)\s*$|\s(?:فصل|قسمت)\s*$", " ", name)
         # Only the book's own letters: no emoji, no Latin transcription beside it.
         name = re.sub(r"[^\u0600-\u06ff\u200c0-9 ]+", " ", name)
         name = re.sub(r"\s+", " ", name).strip(" \u200c.")
         words = [w for w in name.split() if len(w) > 1]
-        if len(key(name)) >= 3 and 1 <= len(words) <= 7 and (LETTER.search(name) or re.fullmatch(r"\d{4}", fold(name))) and not re.match(r"^(?:جلد|قسمت|فصل|بخش)\b", name):
-            return name, author
-    return None
+        if len(key(name)) >= 3 and 1 <= len(words) <= 9 and not KIND.fullmatch(fold(name)) and "!" not in piece and (LETTER.search(name) or re.fullmatch(r"\d{4}", fold(name))) and not re.match(r"^(?:جلد|قسمت|فصل|بخش)\b", name):
+            names.append((not SAYS_AUDIOBOOK.search(piece.replace("\u200c", " ")), len(names), name))
+    # The piece that says "کتاب صوتی" holds the name; the others are mottoes and writers.
+    return (min(names)[2], author) if names else None
 
 
 def without_writer(name, writers):
@@ -110,7 +119,7 @@ def without_writer(name, writers):
         if key(name) == key(writer):
             return ""
         if fold(name).endswith(" " + fold(writer)):
-            return name[: -len(writer)].strip()
+            return re.sub(r"\s+از$", "", name[: -len(writer)].strip())
     return name
 
 
@@ -252,6 +261,7 @@ def book_of(candidate, writers=()):
         "seconds": total,
         "downloads": 0,
         "month": 0,
+        "added": datetime.date.today().isoformat(),
         "shelf": "youtube",
     }
 
@@ -274,17 +284,23 @@ def refreshed(book):
         raise
     time.sleep(1)
     # An empty answer is also what a refused runner gets, so it takes nothing away.
-    return dict(book, chapters=len(rows), seconds=sum(s for _, s in rows)) if rows else book
+    return dict(whole_name(book), chapters=len(rows), seconds=sum(s for _, s in rows)) if rows else book
 
 
-def youtube_books(old, writers_known=(), queries=None, pages=3, week=None):
-    """[old], the published books, and every new one found; one playlist each."""
+def whole_name(book):
+    """The book with the rest of its name, where an earlier run cut it short ("جزء" of "جزء از کل")."""
+    named = split_title(book["description"])
+    return dict(book, title=named[0]) if named and fold(named[0]).startswith(fold(book["title"]) + " از ") else book
+
+
+def youtube_books(old, writers_known=(), queries=None, pages=3, week=None, more=()):
+    """[old], the published books, and every new one found; one playlist each. [more]: playlists of known channels."""
     week = datetime.date.today().toordinal() // 7 if week is None else week
     authors = sorted({b["author"] for b in old if len(b["author"].split()) > 1} | {w for w in writers_known if len(w.split()) > 1 and is_persian_name(w)})
     asked = list(queries or QUERIES) + [f"کتاب صوتی {w}" for w in turn(authors, WRITERS_ASKED, week)]
     known = {b["ref"][2:] for b in old}
-    candidates = {}
-    seen = 0
+    candidates = {p["id"]: p for p in more if p["id"] not in known}
+    seen = len(candidates)
     for query in asked:
         try:
             for p in search(query, pages):

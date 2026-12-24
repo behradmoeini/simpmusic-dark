@@ -57,7 +57,8 @@ data class Audiobook(
     /**
      * "ia": an archive.org item, [ref] its identifier. "rss": a podcast feed, [ref] its URL.
      * "list": a chapter list file (`{"chapters":[{"t": title, "u": audio URL}]}`), [ref] its URL.
-     * "yt": a YouTube playlist, [ref] its id; its videos are the chapters.
+     * "yt": a YouTube playlist or a single video, [ref] its id ("VL…" for a playlist); its videos, or the
+     * parts of a long one, are the chapters. [parts] names the file that lists them, when there is one.
      */
     val source: String = SOURCE_ARCHIVE,
     val ref: String = "",
@@ -72,7 +73,12 @@ data class Audiobook(
     /** archive.org's download count: all time, and the last 30 days. */
     val downloads: Long = 0,
     val month: Long = 0,
+    /** A chapter list like that of "list", written by the weekly job for YouTube books with long videos. */
+    val parts: String = "",
 ) {
+    /** The video a YouTube book is, when it is one video and no playlist. */
+    val singleVideo: String? get() = ref.takeIf { source == SOURCE_YOUTUBE && !it.startsWith("VL") && !it.startsWith("PL") && it.length == 11 }
+
     companion object {
         const val SOURCE_ARCHIVE = "ia"
         const val SOURCE_FEED = "rss"
@@ -89,9 +95,16 @@ data class AudiobookChapter(
     val key: String? = null,
     /** Set for a chapter that is a YouTube video, which has no [audioUrl]. */
     val videoId: String? = null,
+    /** Where the chapter begins in its video, when that video holds several. */
+    val startSeconds: Long? = null,
 ) {
-    /** The id the player knows the chapter by. */
-    val audioId: String get() = videoId ?: DirectAudio.idFor(audioUrl, key)
+    /** The chapter's own id. The player knows a part of a video by the video's id alone. */
+    val audioId: String get() = videoId?.let { if (startSeconds == null) it else "$it#$startSeconds" } ?: DirectAudio.idFor(audioUrl, key)
+
+    /** What a download of it is kept under: the parts of one video are one file. */
+    val downloadId: String get() = videoId ?: audioId
+
+    val startMs: Long get() = (startSeconds ?: 0L) * 1000
 }
 
 object AudiobookLibrary {
@@ -124,13 +137,32 @@ object AudiobookLibrary {
             else -> archiveChapters(book.ref, persian = book.lang == "fa")
         }
 
+    /** The parts of a YouTube book the weekly job wrote down; empty when it has none or they cannot be read. */
+    suspend fun listedParts(book: Audiobook): List<AudiobookChapter> =
+        try {
+            // A book opened from a card, a shelf of saved ones or "Continue listening" comes without them: the catalogue knows.
+            val parts = book.parts.ifEmpty { catalog().books.firstOrNull { it.id == book.id }?.parts.orEmpty() }
+            if (parts.isEmpty()) emptyList() else parseChapterList(String(OpenPodcastDirectory.getStored(parts, CHAPTERS_FRESH_MS), Charsets.UTF_8))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Parts of ${book.id} could not be read: ${e.message}")
+            emptyList()
+        }
+
     /** The chapters of a "list" book, in the file's order. Entries without a title or a link are skipped. */
     internal fun parseChapterList(text: String): List<AudiobookChapter> {
         val chapters = (json.parseToJsonElement(text).jsonObject["chapters"] as? JsonArray).orEmpty()
         return chapters.mapNotNull { element ->
             val o = element as? JsonObject ?: return@mapNotNull null
+            val title = o.str("t") ?: return@mapNotNull null
+            val seconds = o.str("s")?.toLongOrNull()?.takeIf { it > 0 }
+            // A YouTube video, or the part of it that begins at "at".
+            o.str("v")?.let { video ->
+                return@mapNotNull AudiobookChapter(title, "", seconds, videoId = video, startSeconds = o.str("at")?.toLongOrNull())
+            }
             val url = o.str("u")?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
-            AudiobookChapter(o.str("t") ?: return@mapNotNull null, url, o.str("s")?.toLongOrNull()?.takeIf { it > 0 })
+            AudiobookChapter(title, url, seconds)
         }
     }
 
@@ -337,6 +369,22 @@ fun namesABook(
         .split(Regex("[^\\p{L}]+"))
         .any { it.length > 1 && it !in SAYS_NOTHING }
 }
+
+/**
+ * Whether a playlist YouTube answered a search with is the audiobook that was asked for: called a book, and with
+ * at least half of the words of [query] in its [title]. YouTube fills its answer up with whatever it has, music included.
+ */
+fun isTheBook(
+    title: String,
+    query: String,
+): Boolean {
+    if (!namesABook(title, query) || !CALLED_A_BOOK.containsMatchIn(title)) return false
+    val asked = AudiobookLibrary.normalize(query).split(' ').filter { it.length > 1 && it !in SAYS_NOTHING }.distinct()
+    val said = AudiobookLibrary.normalize(title).replace(" ", "")
+    return asked.isEmpty() || asked.count { it in said } * 2 >= asked.size
+}
+
+private val CALLED_A_BOOK = Regex("کتاب|رمان|داستان|صوتی|صوتي|گویا|audio ?-?book|ketab", RegexOption.IGNORE_CASE)
 
 /** Words of a title that do not tell one book from another. */
 private val SAYS_NOTHING =

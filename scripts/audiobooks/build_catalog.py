@@ -25,7 +25,8 @@ import sys
 import urllib.parse
 import urllib.request
 
-from youtube_books import youtube_books
+import finds
+from youtube_books import is_persian, key as youtube_key, youtube_books
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "data", "audiobooks.json")
@@ -536,6 +537,8 @@ def natural(text):
 
 
 SHELVES = [
+    ("fa_popular", "کتاب‌های پرطرفدار"),
+    ("fa_new", "تازه‌های یوتیوب"),
     ("fa_top", "پرشنونده‌ترین کتاب‌های فارسی"),
     ("fa_month", "این ماه بیشتر شنیده شده"),
     ("novel", "رمان و داستان"),
@@ -547,6 +550,9 @@ SHELVES = [
     ("feeds_classic", "شاهنامه، مثنوی، حافظ و سعدی در پادکست"),
     ("feeds_kids", "قصه برای کودکان"),
     ("youtube", "کتاب صوتی در یوتیوب"),
+    ("en_popular", "English: popular and new books"),
+    ("en_new", "English: new on YouTube"),
+    ("en_youtube", "English audiobooks on YouTube"),
     ("en_top", "English: most downloaded"),
     ("en_month", "English: trending this month"),
     ("en_classic", "English classics"),
@@ -578,14 +584,14 @@ def main():
         print(f"feeds: only {len(feeds)} found, keeping the {len(old_feeds)} known", file=sys.stderr)
         known = {b["ref"] for b in feeds}
         feeds += [b for b in old_feeds if b["ref"] not in known]
-    youtube = youtube_books(previous_books("yt"), [b["author"] for b in persian])
+    youtube, videos, memory = youtube_shelf(persian, english)
     try:
         poetry, chapter_files = ganjoor_books()
     except Exception as e:  # noqa: BLE001
         # Ganjoor down: the books already published keep their chapter files.
         print("ganjoor failed:", e, file=sys.stderr)
         poetry, chapter_files = [dict(b, shelf="poetry") for b in previous_books("list")], None
-    books = persian + english + feeds + poetry + youtube
+    books = persian + english + feeds + poetry + youtube + videos
 
     def ids_of(pool, key, limit=None, minimum=0):
         ranked = sorted(pool, key=lambda b: -b[key])
@@ -601,7 +607,7 @@ def main():
         shelves[key] = ids_of([b for b in feeds if b["shelf"] == key], "chapters")
     order = {name: index for index, name in enumerate(GANJOOR_FIRST)}
     shelves["poetry"] = [b["id"] for b in sorted(poetry, key=lambda b: (order.get(b.get("poet"), 99), -b["chapters"]))]
-    shelves["youtube"] = [b["id"] for b in youtube]
+    shelves.update(youtube_shelves(youtube, videos))
     # Whole shelves: a book on none can only be found by searching for it.
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
         shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
@@ -627,7 +633,46 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(content, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}, youtube {len(youtube)}")
+    finds.remember(memory)
+    print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}, youtube {len(youtube)} playlists and {len(videos)} videos")
+
+
+def youtube_shelf(persian, english):
+    """(books in playlists, books in one video, what the search remembers for its next run)."""
+    old = previous_books("yt")
+    lists = [b for b in old if b["ref"].startswith("VL")]
+    writers = [b["author"] for b in persian + english if len(b["author"].split()) > 1]
+    memory = finds.remembered()
+    found = {b["id"]: b for b in old}
+    taken = {(b["lang"], youtube_key(finds.core(b["title"])).lower()) for b in persian + english}
+    finds.shop_titles(memory)
+    more = finds.find_videos(memory, found, taken, finds.YouTube(minutes=22), writers)
+    lists = youtube_books(lists, [w for w in writers if is_persian(w)], more=more.values())
+    in_lists = {youtube_key(b["title"]) for b in lists}
+    videos = {i: b for i, b in found.items() if not b["ref"].startswith("VL") and (b["lang"] != "fa" or youtube_key(b["title"]) not in in_lists)}
+    finds.add_parts(videos, os.path.join(CHAPTERS_DIR, "yt"), CHAPTERS_URL, finds.YouTube(minutes=6))
+    return lists, list(videos.values()), memory
+
+
+SHELF_SIZE = 40
+NEW_DAYS = 120
+
+
+def youtube_shelves(lists, videos):
+    """What the shops list and what is watched most, then the newest uploads, then all of them, in each language."""
+    def ids(books, order):
+        return [b["id"] for b in sorted(books, key=order, reverse=True)]
+
+    persian = lists + [b for b in videos if b["lang"] == "fa"]
+    english = [b for b in videos if b["lang"] == "en"]
+    since = (datetime.date.today() - datetime.timedelta(days=NEW_DAYS)).isoformat()
+    out = {}
+    for prefix, books in (("fa", persian), ("en", english)):
+        out[prefix + "_popular"] = ids([b for b in books if b.get("popular") or b.get("views")], lambda b: (bool(b.get("popular")), b.get("views", 0)))[:SHELF_SIZE]
+        out[prefix + "_new"] = ids([b for b in books if b.get("released", "") >= since], lambda b: (b["released"], b.get("views", 0)))[:SHELF_SIZE]
+    out["youtube"] = [b["id"] for b in lists] + ids([b for b in videos if b["lang"] == "fa"], lambda b: b.get("views", 0))
+    out["en_youtube"] = ids(english, lambda b: b.get("views", 0))
+    return out
 
 
 def previous_books(source):

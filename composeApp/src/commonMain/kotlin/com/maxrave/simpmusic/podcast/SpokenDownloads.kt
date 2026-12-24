@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.podcast
 
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.repository.SongRepository
@@ -9,11 +10,15 @@ import com.maxrave.simpmusic.audiobook.AudiobookChapter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -54,10 +59,20 @@ class SpokenDownloads internal constructor(
     /** Everything asked for, latest first, whatever its state. */
     val items: StateFlow<List<SpokenDownload>> = _items
 
+    /** YouTube videos of books that are on the device. The task list only knows what this process downloaded. */
+    private val videosHere: Flow<Set<String>> =
+        combine(_items, handler.downloadTask) { items, _ -> items.map { it.audioId }.filterNot { DirectAudio.isDirect(it) } }
+            .conflate()
+            .map { ids ->
+                ids.chunked(500).flatMapTo(HashSet()) { some ->
+                    songs.getSongsByListVideoId(some).first().filter { it.downloadState == DownloadState.STATE_DOWNLOADED }.map { it.videoId }
+                }
+            }
+
     /** By [DirectAudio.progressKeyOf], so an episode is still "downloaded" when its publisher moves the file. */
     val states: StateFlow<Map<String, SpokenDownloadState>> =
-        combine(_items, handler.downloadTask, songs.getDownloadedSpokenWord()) { items, tasks, stored ->
-            val done = stored.mapTo(HashSet()) { it.videoId }
+        combine(_items, handler.downloadTask, songs.getDownloadedSpokenWord(), videosHere) { items, tasks, stored, videos ->
+            val done = stored.mapTo(HashSet(videos)) { it.videoId }
             items.associate { item ->
                 val state =
                     when {
@@ -84,14 +99,14 @@ class SpokenDownloads internal constructor(
         episode: OpenPodcastEpisode,
     ) = download(listOf(SpokenDownload(episode.audioId, show = show.copy(description = null), episode = episode.copy(description = null), at = now())))
 
-    /** YouTube chapters are left out: those are downloaded as the songs they are to the player. */
+    /** The parts of one long video are one download. */
     fun download(
         book: Audiobook,
         chapters: List<AudiobookChapter>,
     ) = download(
         chapters
-            .filter { it.videoId == null }
-            .map { SpokenDownload(it.audioId, book = book.copy(description = ""), chapterTitle = it.title, at = now()) },
+            .distinctBy { it.downloadId }
+            .map { SpokenDownload(it.downloadId, book = book.copy(description = ""), chapterTitle = if (it.startSeconds == null) it.title else book.title, at = now()) },
     )
 
     private fun download(wanted: List<SpokenDownload>) {

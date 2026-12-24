@@ -52,7 +52,7 @@ data class ForkUpdateState(
     val phase: ForkUpdatePhase = ForkUpdatePhase.IDLE,
     val progress: Float = 0f,
     val size: Long = 0,
-    /** The row was put away, for this build or a moment ago for the one before it. */
+    /** The row was put away for this build. */
     val dismissed: Boolean = false,
 )
 
@@ -77,8 +77,10 @@ object ForkUpdater {
     private const val KEY_DISMISSED_BUILD = "dismissed_build"
     private const val KEY_DISMISSED_AT = "dismissed_at"
     private const val BUILD_META_DATA = "com.maxrave.simpmusic.FORK_BUILD_NUMBER"
-    private const val CHECK_INTERVAL_MS = 4 * 3_600_000L
-    private const val QUIET_MS = 24 * 3_600_000L
+    /** The file is under 1 kB; four hours, as it was, kept a published update out of sight for that long. */
+    private const val CHECK_INTERVAL_MS = 10 * 60_000L
+    /** "Not now" is for the build it was said to: the next one shows at once. */
+    private const val QUIET_MS = 0L
 
     /** Room the installer needs beside the APK itself. */
     private const val SPARE_BYTES = 100L * 1024 * 1024
@@ -170,7 +172,7 @@ object ForkUpdater {
             directory(context).listFiles()?.forEach { if (wanted == null || !it.name.startsWith(wanted)) it.delete() }
         }
 
-    /** The check made when the app comes to the front: at most one request every few hours. */
+    /** The check made when the app comes to the front: at most one request every ten minutes. */
     fun checkIfDue(context: Context) {
         if (currentCommit.isBlank()) return
         if (!forkUpdateCheckDue(System.currentTimeMillis(), prefs(context).getLong(KEY_CHECKED_AT, 0), CHECK_INTERVAL_MS)) return

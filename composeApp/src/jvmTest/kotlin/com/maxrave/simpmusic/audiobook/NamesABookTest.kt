@@ -24,4 +24,16 @@ class NamesABookTest {
         assertFalse(namesABook("كتاب صوتي قصة الحضارة الإسلامية", "کتاب تاریخ"))
         assertTrue(namesABook("كتاب صوتي قصة الحضارة الإسلامية", "قصة الحضارة"))
     }
+
+    @Test
+    fun `YouTube's answer has to be the book that was asked for`() {
+        assertTrue(isTheBook("کتاب صوتی بوف کور اثر صادق هدایت", "بوف کور"))
+        assertTrue(isTheBook("كتاب صوتی کتاب‌خوان", "کتابخوان"))
+        assertTrue(isTheBook("Atomic Habits - full audiobook", "atomic habits james clear"))
+        assertTrue(isTheBook("کتاب صوتی کلیدر", "رمان فارسی"))
+        assertFalse(isTheBook("Naghma All Songs", "Mind Over Magic"))
+        assertFalse(isTheBook("گلچین بهترین اهنگ های بیکلام", "Mind Over Magic"))
+        assertFalse(isTheBook("Mind Over Magic (songs)", "Mind Over Magic"))
+        assertFalse(isTheBook("کتاب صوتی کیمیاگر", "بوف کور"))
+    }
 }

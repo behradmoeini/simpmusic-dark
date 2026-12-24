@@ -16,6 +16,7 @@ import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.audiobook.Audiobook
 import com.maxrave.simpmusic.audiobook.AudiobookChapter
 import com.maxrave.simpmusic.audiobook.AudiobookStore
+import com.maxrave.simpmusic.audiobook.partAt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -127,7 +128,7 @@ data class SpokenItem(
         get() =
             episode?.link
                 ?: book?.takeIf { it.source == Audiobook.SOURCE_ARCHIVE }?.let { "https://archive.org/details/${it.ref}" }
-                ?: book?.takeIf { it.source == Audiobook.SOURCE_YOUTUBE }?.let { "https://www.youtube.com/playlist?list=${it.ref.removePrefix("VL")}" }
+                ?: book?.takeIf { it.source == Audiobook.SOURCE_YOUTUBE }?.let { b -> b.singleVideo?.let { "https://www.youtube.com/watch?v=$it" } ?: "https://www.youtube.com/playlist?list=${b.ref.removePrefix("VL")}" }
                 ?: DirectAudio.urlOf(audioId)
 }
 
@@ -152,6 +153,7 @@ internal data class QueuedChapter(
     val durationSeconds: Long?,
     val key: String?,
     val videoId: String?,
+    val startSeconds: Long? = null,
 )
 
 /** Where to start instead of the stored place: a bookmark or a chapter was chosen. */
@@ -204,16 +206,24 @@ private class MusicQueuePodcastPlayer(
     private val queueFile = JsonFile("spoken_queue.json", SpokenQueue.serializer())
     private var playJob: Job? = null
 
+    /** The part of a video that was asked for and is not reached yet. */
+    @Volatile
+    private var jumpingTo: String? = null
+
     /** What is in the queue. Only what this class put there: songs are not listed. */
     private val queue = MutableStateFlow(SpokenQueue())
 
     override val progress: StateFlow<Map<String, SpokenWord.Progress>> = SpokenWord.progress
 
+    /** The part of a long video that plays now; the player itself only knows the video. */
+    private val part = MutableStateFlow<String?>(null)
+
     override val state: StateFlow<OpenPodcastPlayerState> =
-        combine(handler.nowPlaying, handler.controlState, queue) { item, control, queued ->
+        combine(handler.nowPlaying, handler.controlState, queue, part) { item, control, queued, part ->
             // A YouTube chapter is a song to the player; only the book in the queue tells it apart.
             val id = item?.mediaId?.takeIf { DirectAudio.isDirect(it) || queued.chapters.any { chapter -> chapter.videoId == it } }
-            OpenPodcastPlayerState(audioId = id, isPlaying = id != null && control.isPlaying)
+            val inParts = id != null && queued.chapters.any { it.videoId == id && it.startSeconds != null }
+            OpenPodcastPlayerState(audioId = if (inParts) part?.takeIf { it.substringBefore('#') == id } else id, isPlaying = id != null && control.isPlaying)
         }.stateIn(scope, SharingStarted.Eagerly, OpenPodcastPlayerState())
 
     override val current: StateFlow<SpokenItem?> =
@@ -226,6 +236,20 @@ private class MusicQueuePodcastPlayer(
             // Restored after a restart along with the player's own queue, unless something was played meanwhile.
             val stored = queueFile.read() ?: return@launch
             queue.compareAndSet(SpokenQueue(), stored)
+        }
+        scope.launch {
+            combine(handler.nowPlaying, queue) { item, queued -> item?.mediaId to queued }.collectLatest { (id, queued) ->
+                if (id == null || queued.chapters.none { it.videoId == id && it.startSeconds != null }) {
+                    part.value = null
+                    return@collectLatest
+                }
+                val chapters = queued.chapters.map { it.toChapter() }
+                while (true) {
+                    // A jump that has not happened yet: the place asked for counts, not the video's beginning.
+                    part.value = jumpingTo ?: partAt(chapters, id, handler.player.currentPosition)?.audioId
+                    delay(500)
+                }
+            }
         }
         // Whatever starts playing goes into the history, however it was reached: chosen, next in the
         // queue, or resumed from the notification. A queue only restored has not been listened to.
@@ -263,13 +287,16 @@ private class MusicQueuePodcastPlayer(
                 while (true) {
                     delay(SpokenWord.SAVE_INTERVAL_MS)
                     val queued = queue.value
-                    val index = queued.chapters.indexOfFirst { it.videoId == id }
+                    val chapters = queued.chapters.map { it.toChapter() }
+                    val index = chapters.indexOfFirst { it.audioId == id }
                     val book = queued.book
                     if (index < 0 || book == null) return@collectLatest
-                    val position = handler.player.currentPosition
+                    if (jumpingTo != null) continue
+                    val inVideo = handler.player.currentPosition
+                    val position = (inVideo - chapters[index].startMs).coerceAtLeast(0L)
                     val length = handler.player.duration
-                    val ended = index == queued.chapters.lastIndex && length > 0 && length - position < 30_000
-                    bookStore.record(book, queued.chapters.map { it.toChapter() }, index, System.currentTimeMillis(), position, ended)
+                    val ended = index == queued.chapters.lastIndex && length > 0 && length - inVideo < 30_000
+                    bookStore.record(book, chapters, index, System.currentTimeMillis(), position, ended)
                 }
             }
         }
@@ -327,15 +354,36 @@ private class MusicQueuePodcastPlayer(
     ) {
         val chosen = chapters.getOrNull(index) ?: return
         val known = book.copy(description = "")
-        val shown = windowAround(chapters, index, CHAPTERS_BEFORE, CHAPTERS_AFTER).distinctBy { it.audioId }
-        val tracks = shown.map { spokenTrack(playable(it.audioId), it.title, book.title, book.cover, it.durationSeconds) }
+        val inPart = chosen.videoId?.takeIf { chosen.startSeconds != null }
+        if (inPart != null && queue.value.book?.id == book.id && handler.nowPlaying.value?.mediaId == inPart && handler.player.duration > 0) {
+            // Another part of the video that is on already.
+            playJob?.cancel()
+            jumpingTo = null
+            part.value = chosen.audioId
+            handler.player.seekTo(chosen.startMs + (positionMs ?: 0L))
+            if (!handler.controlState.value.isPlaying) togglePlayPause()
+            return
+        }
+        // The parts of one video are one track.
+        val shown = windowAround(chapters, index, CHAPTERS_BEFORE, CHAPTERS_AFTER).distinctBy { it.videoId ?: it.audioId }
+        val tracks =
+            shown.map { chapter ->
+                val whole = chapters.takeIf { chapter.startSeconds != null }?.filter { it.videoId == chapter.videoId }
+                if (whole == null || whole.size < 2) {
+                    spokenTrack(chapter.videoId ?: playable(chapter.audioId), chapter.title, book.title, book.cover, chapter.durationSeconds)
+                } else {
+                    spokenTrack(chapter.videoId!!, book.title, book.author, book.cover, whole.sumOf { it.durationSeconds ?: 0L }.takeIf { it > 0 })
+                }
+            }
         // All the chapters are remembered, though not all are queued: their number and lengths are the book's.
-        val all = chapters.map { QueuedChapter(it.title, it.audioUrl, it.durationSeconds, it.key, it.videoId) }
+        val all = chapters.map { QueuedChapter(it.title, it.audioUrl, it.durationSeconds, it.key, it.videoId, it.startSeconds) }
         val place = positionMs?.let { DirectAudioPlace(chosen.audioId, it, (chosen.durationSeconds ?: 0L) * 1000) }
-        start(SpokenQueue(book = known, chapters = all), tracks, shown.indexOfFirst { it.audioId == chosen.audioId }, book.title, place) {
+        jumpingTo = chosen.audioId.takeIf { inPart != null }
+        start(SpokenQueue(book = known, chapters = all), tracks, shown.indexOfFirst { (it.videoId ?: it.audioId) == (chosen.videoId ?: chosen.audioId) }, book.title, place) {
             if (chosen.videoId == null) return@start
             val stored = bookStore.progressOf(book.id)?.takeIf { it.chapterId == chosen.audioId && !it.finished }
-            seekWhenReady(chosen.videoId, positionMs ?: stored?.positionMs ?: 0L)
+            seekWhenReady(chosen.videoId, chosen.startMs + (positionMs ?: stored?.positionMs ?: 0L))
+            jumpingTo = null
         }
         Logger.i(TAG, "Playing ${book.id} chapter ${index + 1}/${chapters.size}")
     }
@@ -443,7 +491,7 @@ private class MusicQueuePodcastPlayer(
         return SpokenItem(audioId, book = queued.book.takeIf { chapter != null }, chapterTitle = chapter?.title)
     }
 
-    private fun QueuedChapter.toChapter() = AudiobookChapter(title, audioUrl, durationSeconds, key, videoId)
+    private fun QueuedChapter.toChapter() = AudiobookChapter(title, audioUrl, durationSeconds, key, videoId, startSeconds)
 
     private companion object {
         const val TAG = "OpenPodcast"

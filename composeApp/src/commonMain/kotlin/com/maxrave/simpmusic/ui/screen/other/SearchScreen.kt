@@ -121,7 +121,6 @@ import com.maxrave.simpmusic.chart.ChartShelves
 import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
 import com.maxrave.simpmusic.library.link.PastedLink
 import com.maxrave.simpmusic.ui.navigation.destination.home.ChartsDestination
-import com.maxrave.simpmusic.ui.screen.home.ChartRow
 import com.maxrave.simpmusic.expect.ui.SongRecognitionSheet
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
@@ -182,8 +181,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.albums
 import simpmusic.composeapp.generated.resources.artists
-import simpmusic.composeapp.generated.resources.charts_persian
-import simpmusic.composeapp.generated.resources.charts_world
+import simpmusic.composeapp.generated.resources.charts
 import simpmusic.composeapp.generated.resources.clear_search_history
 import simpmusic.composeapp.generated.resources.in_search
 import simpmusic.composeapp.generated.resources.playlists
@@ -738,18 +736,7 @@ fun SearchScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            val openCharts = { navController.navigate(ChartsDestination) }
-                            if (charts.persian.isNotEmpty()) {
-                                item(key = "charts_persian", span = { GridItemSpan(maxLineSpan) }) {
-                                    ChartRow(stringResource(Res.string.charts_persian), charts.persian + charts.persianKinds, navController, openCharts)
-                                }
-                            }
-                            if (charts.world.isNotEmpty()) {
-                                item(key = "charts_world", span = { GridItemSpan(maxLineSpan) }) {
-                                    ChartRow(stringResource(Res.string.charts_world), charts.world, navController, openCharts)
-                                }
-                            }
-                            mood.sections.forEach { section ->
+                            mood.sections.forEachIndexed { index, section ->
                                 item(span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
                                         // Section titles come from YouTube already localised,
@@ -760,6 +747,15 @@ fun SearchScreen(
                                         color = MaterialTheme.colorScheme.onBackground,
                                         modifier = Modifier.padding(top = 8.dp),
                                     )
+                                }
+                                // The charts are a tile among the others, as on Spotify, and have a page of their own.
+                                if (index == 0) {
+                                    item(key = "charts") {
+                                        MoodCategoryCard(
+                                            title = stringResource(Res.string.charts),
+                                            artworkUrl = charts.picture,
+                                        ) { navController.navigate(ChartsDestination) }
+                                    }
                                 }
                                 // Key must include the section: every section lives in this ONE
                                 // grid, and "For you" repeats categories that also appear under

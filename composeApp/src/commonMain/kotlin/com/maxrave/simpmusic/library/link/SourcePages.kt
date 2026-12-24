@@ -75,6 +75,8 @@ data class SourcePlaylist(
     val complete: Boolean = true,
     /** The songs as YouTube Music lists them, by video id, for a playlist read there. */
     val tracks: Map<String, Track> = emptyMap(),
+    /** Who it was read from, when that is not [service] itself. */
+    val from: String? = null,
 )
 
 /** One of the playlists a profile shows. */

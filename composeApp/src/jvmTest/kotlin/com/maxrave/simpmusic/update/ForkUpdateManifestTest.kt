@@ -74,5 +74,8 @@ class ForkUpdateManifestTest {
         assertFalse(forkUpdateRowDue(build = 200, dismissedBuild = 200, dismissedAt = 100, now = 9_000, quiet = 500))
         assertFalse(forkUpdateRowDue(build = 201, dismissedBuild = 200, dismissedAt = 900, now = 1_000, quiet = 500))
         assertTrue(forkUpdateRowDue(build = 201, dismissedBuild = 200, dismissedAt = 100, now = 1_000, quiet = 500))
+        // No quiet time, as the app runs it: "Not now" hides its own build, the next one shows at once.
+        assertTrue(forkUpdateRowDue(build = 201, dismissedBuild = 200, dismissedAt = 1_000, now = 1_000, quiet = 0))
+        assertFalse(forkUpdateRowDue(build = 200, dismissedBuild = 200, dismissedAt = 100, now = 9_000, quiet = 0))
     }
 }

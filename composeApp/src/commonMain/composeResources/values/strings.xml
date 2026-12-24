@@ -1415,9 +1415,9 @@
     <string name="library_more_for">Options for %1$s</string>
     <string name="library_empty">Your library is empty. Like songs, make a playlist or follow an artist, or bring your Spotify library here.</string>
     <string name="library_empty_here">Nothing here yet</string>
-    <!-- Charts on the Search page -->
+    <!-- The Charts page behind Search's tile -->
     <string name="charts">Charts</string>
-    <string name="charts_persian">Persian charts</string>
+    <string name="charts_persian">Iran Charts</string>
     <string name="charts_persian_kinds">Persian playlists by mood and decade</string>
     <string name="charts_persian_singers">Best of Persian singers</string>
     <string name="charts_world">World charts</string>

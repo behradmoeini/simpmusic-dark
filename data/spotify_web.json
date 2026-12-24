@@ -1,7 +1,10 @@
 {
   "searchHash": "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428",
+  "findHash": "d9f785900f0710b31c07818d617f4f7600c1e21217e80f5b043d1e78d74e6026",
   "artistHash": "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497",
   "playlistHash": "5c94045b048151be305a86df3e5c339309cbe07082e2f7975dbf14b055b06e6b",
+  "browseHash": "b59fec47e2f28e739e0932e3213132c4feea2d7b0c931872d7d636e83f9d4796",
+  "chartsPage": "0JQ5DAudkNjCgYMM0TZXDw",
   "clientVersion": "1.2.61.20.g3b4cd5b2",
   "secretsUrl": "https://raw.githubusercontent.com/xyloflake/spot-secrets-go/refs/heads/main/secrets/secretDict.json",
   "secrets": {}

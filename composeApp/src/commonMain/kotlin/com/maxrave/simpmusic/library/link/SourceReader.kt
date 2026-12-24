@@ -4,6 +4,8 @@ import com.maxrave.domain.data.model.browse.playlist.PlaylistBrowse
 import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.simpmusic.chart.FarsiChart
+import com.maxrave.simpmusic.chart.FarsiChartFull
+import com.maxrave.simpmusic.chart.cover
 import com.maxrave.simpmusic.recommendation.CatalogueUnavailable
 import com.maxrave.simpmusic.recommendation.DeezerCatalog
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
@@ -17,6 +19,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
@@ -102,16 +105,54 @@ class SourceReader(
         }
 
     private suspend fun spotify(id: String): SourcePlaylist? {
+        FarsiChart.full(id)?.let { return farsiChart(id, it) }
         val playlist = SpotifyCatalog.playlist(id) ?: return null
-        // FarsiChart says which video each song of its own playlists is: those need no looking up.
-        val videos = FarsiChart.videosOf(id)
         return SourcePlaylist(
             service = LinkService.SPOTIFY,
             id = id,
             name = playlist.name,
             image = playlist.imageUrl,
-            songs = playlist.songs.map { SourceSong(it.title, it.artists, (it.durationMs / 1000).toInt().takeIf { s -> s > 0 }, it.image, videoId = videos[it.id], addedAt = it.addedAt) },
+            songs = playlist.songs.map { SourceSong(it.title, it.artists, (it.durationMs / 1000).toInt().takeIf { s -> s > 0 }, it.image, addedAt = it.addedAt) },
             complete = playlist.complete,
+        )
+    }
+
+    /**
+     * FarsiChart's own playlists come from the site, with the songs its Spotify copies cannot have and the video of
+     * most songs. Spotify is only asked for the covers and lengths, and is done without when it does not answer.
+     */
+    private suspend fun farsiChart(
+        id: String,
+        chart: FarsiChartFull,
+    ): SourcePlaylist {
+        val copy =
+            try {
+                SpotifyCatalog.playlist(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        val known = copy?.songs.orEmpty().associateBy { it.id }
+        return SourcePlaylist(
+            service = LinkService.SPOTIFY,
+            id = id,
+            name = copy?.name ?: chart.playlist.name,
+            image = copy?.imageUrl ?: chart.playlist.cover,
+            songs =
+                chart.songs.map { song ->
+                    val there = song.spotify?.let(known::get)
+                    SourceSong(
+                        title = there?.title ?: song.title,
+                        artists = there?.artists ?: song.artist.split(", ").filter { it.isNotBlank() },
+                        seconds = there?.let { (it.durationMs / 1000).toInt() }?.takeIf { it > 0 },
+                        image = there?.image ?: song.image,
+                        videoId = song.youtube,
+                        addedAt = there?.addedAt,
+                    )
+                },
+            complete = chart.complete,
+            from = "FarsiChart",
         )
     }
 

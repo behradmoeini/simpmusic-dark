@@ -26,6 +26,16 @@ data class FarsiChartSong(
     /** Its id on Spotify and its video on YouTube, where FarsiChart knows them. */
     val spotify: String? = null,
     val youtube: String? = null,
+    /** Its page on the site, which is how the site's lists tell songs apart. */
+    val page: String = "",
+    val image: String? = null,
+)
+
+/** One of FarsiChart's playlists with the songs Spotify does not have put in. [complete] is false when those could not be read. */
+data class FarsiChartFull(
+    val playlist: FarsiChartPlaylist,
+    val songs: List<FarsiChartSong>,
+    val complete: Boolean,
 )
 
 /** One of FarsiChart's playlists: refilled every day from its charts, and kept on YouTube too. */
@@ -38,6 +48,8 @@ data class FarsiChartPlaylist(
     val youtube: String,
     val songs: List<FarsiChartSong> = emptyList(),
     val image: String? = null,
+    /** What it is, in the site's words. */
+    val about: String = "",
 )
 
 /**
@@ -53,6 +65,7 @@ object FarsiChart {
     )
 
     private const val DATA = "https://farsichart.com/api/playlists.json"
+    private const val AGENT = "ListenApp/1.0 (music player)"
     private const val PROFILE = "31xtmpfhpw4qo2fvz36tjq3oktzm"
     private const val FILE = "farsichart.json"
     private const val FRESH_MS = 3 * 3_600_000L
@@ -74,10 +87,10 @@ object FarsiChart {
             withContext(Dispatchers.IO) {
                 val now = System.currentTimeMillis()
                 val old = kept()
-                if (old.playlists.isNotEmpty() && now - old.readAt < FRESH_MS || now - triedAt < RETRY_MS) return@withContext old.playlists
+                if (old.playlists.any { it.songs.any { song -> song.page.isNotEmpty() } } && now - old.readAt < FRESH_MS || now - triedAt < RETRY_MS) return@withContext old.playlists
                 triedAt = now
                 try {
-                    val response = recommenderHttp.get(DATA) { header("User-Agent", "ListenApp/1.0 (music player)") }
+                    val response = recommenderHttp.get(DATA) { header("User-Agent", AGENT) }
                     val fresh = if (response.status.value == 200) parse(SourcePages.parse(response.bodyAsText())) else emptyList()
                     if (fresh.isEmpty()) {
                         Logger.w(TAG, "The charts answered ${response.status.value} with nothing to show")
@@ -94,12 +107,42 @@ object FarsiChart {
             }
         }
 
-    /** For a Spotify playlist of FarsiChart's own: which video each of its songs is. Empty for any other. */
-    suspend fun videosOf(spotifyPlaylist: String): Map<String, String> {
-        if (last().none { it.spotify == spotifyPlaylist }) return emptyMap()
-        return get().firstOrNull { it.spotify == spotifyPlaylist }?.songs.orEmpty()
-            .mapNotNull { song -> song.spotify?.let { id -> song.youtube?.let { id to it } } }
-            .toMap()
+    /**
+     * The playlist of FarsiChart's own that is [spotifyPlaylist] on Spotify, whole; null for any other. The site's
+     * playlists only take songs Spotify has. Its charts, which they are filled from, have the others too
+     * (RadioJavan's and YouTube's), so those are read from the chart and put where the chart has them.
+     */
+    suspend fun full(spotifyPlaylist: String): FarsiChartFull? {
+        if (last().none { it.spotify == spotifyPlaylist }) return null
+        val all = get()
+        val playlist = all.firstOrNull { it.spotify == spotifyPlaylist } ?: return null
+        val chart = FarsiChartLists.of(playlist.id) ?: return FarsiChartFull(playlist, playlist.songs, true)
+        val rows = rowsOf(chart) ?: return FarsiChartFull(playlist, playlist.songs, false)
+        return FarsiChartFull(playlist, FarsiChartLists.whole(playlist, rows, all, chart.ranked), true)
+    }
+
+    private val rows = HashMap<String, Pair<Long, List<FarsiChartSong>>>()
+
+    /** The songs of one of the site's charts, the ones read last while it cannot be reached; null when it never was. */
+    private suspend fun rowsOf(chart: FarsiChartLists.Chart): List<FarsiChartSong>? {
+        val now = System.currentTimeMillis()
+        val kept = synchronized(rows) { rows[chart.address] }
+        if (kept != null && now - kept.first < FRESH_MS) return kept.second
+        return try {
+            val response = withContext(Dispatchers.IO) { recommenderHttp.get(chart.address) { header("User-Agent", AGENT) } }
+            val fresh = if (response.status.value == 200) FarsiChartLists.parse(chart, response.bodyAsText(), now) else emptyList()
+            if (fresh.isEmpty()) {
+                Logger.w(TAG, "The chart ${chart.address} answered ${response.status.value} with nothing to show")
+                kept?.second
+            } else {
+                fresh.also { synchronized(rows) { rows[chart.address] = now to it } }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "The chart ${chart.address} could not be read: ${e.message}")
+            kept?.second
+        }
     }
 
     private fun kept(): Saved = saved ?: (files.read(FILE, Saved.serializer()) ?: Saved()).also { saved = it }
@@ -125,6 +168,7 @@ object FarsiChart {
                 persianName = names.firstOrNull { it != latin }?.substringBefore(" | ")?.trim().orEmpty(),
                 spotify = row.at("spotify").text()?.let(SpotifyCatalog::playlistId),
                 youtube = row.at("youtube").text()?.substringAfter("list=", "")?.substringBefore('&')?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null,
+                about = row.at("description").text()?.substringBefore(". ")?.trim().orEmpty(),
                 songs =
                     row.at("songs").list().mapNotNull songs@{ song ->
                         FarsiChartSong(
@@ -132,6 +176,8 @@ object FarsiChart {
                             artist = song.at("artist").text().orEmpty(),
                             spotify = song.at("spotify").text()?.substringAfterLast('/')?.substringBefore('?'),
                             youtube = song.at("youtube").text()?.substringAfter("v=", "")?.substringBefore('&')?.takeIf { it.length == VIDEO_ID },
+                            page = song.at("page").text().orEmpty(),
+                            image = song.at("artist_page").text()?.substringAfterLast('/')?.takeIf { it.isNotBlank() }?.let { "https://farsichart.com/media/artists/$it.webp" },
                         )
                     },
             )

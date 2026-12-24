@@ -86,7 +86,8 @@ internal fun JumpBackInGrid(
                                 navController.navigate(LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Favorite.toStringParams()))
                             is JumpTile.Playlist -> navController.navigate(LocalPlaylistDestination(tile.id))
                             is JumpTile.Album -> navController.navigate(AlbumDestination(tile.browseId))
-                            is JumpTile.Artist -> navController.navigate(ArtistDestination(tile.channelId))
+                            is JumpTile.Artist ->
+                                viewModel.openArtist(tile.channelId, tile.title) { navController.navigate(ArtistDestination(it)) }
                         }
                     }
                 }
@@ -165,14 +166,14 @@ internal fun FavouriteArtistsShelf(
     Column(Modifier.fillMaxWidth()) {
         ShelfTitle(stringResource(Res.string.home_favourite_artists))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(history.artists, key = { it.channelId }) { artist ->
+            items(history.artists, key = { it.channelId ?: it.name }) { artist ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier =
                         Modifier
                             .width(CIRCLE)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { navController.navigate(ArtistDestination(artist.channelId)) },
+                            .clickable { viewModel.openArtist(artist.channelId, artist.name) { navController.navigate(ArtistDestination(it)) } },
                 ) {
                     OpenPodcastCover(artist.picture, CIRCLE, corner = CIRCLE / 2)
                     Text(

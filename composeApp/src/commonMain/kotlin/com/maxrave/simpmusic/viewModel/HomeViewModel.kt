@@ -168,7 +168,12 @@ class HomeViewModel(
             viewModelScope.launch {
                 _ownLoading.value = true
                 try {
-                    quietly("history") { _history.value = withContext(Dispatchers.IO) { historyLoader.load() } }
+                    quietly("history") {
+                        _history.value = withContext(Dispatchers.IO) { historyLoader.load() }
+                        if (withContext(Dispatchers.IO) { historyLoader.completeArtists() }) {
+                            _history.value = withContext(Dispatchers.IO) { historyLoader.load() }
+                        }
+                    }
                     launch { quietly("playlists") { picks.showLast() } }
                     quietly("shelves") { _homeShelves.value = homeShelvesLoader.load() }
                     quietly("daily lists") { engine.refreshDaily(newVariant) }
@@ -297,6 +302,19 @@ class HomeViewModel(
     ) = shelfAction("release:${album.artist}:${album.title}") {
         val browseId = matcher.album(album.artist, album.title)
         if (browseId != null) onFound(browseId) else makeToast(getString(Res.string.home_shelf_not_found))
+    }
+
+    /** An artist's page; one known by name alone is found on YouTube Music first. */
+    fun openArtist(
+        id: String?,
+        name: String,
+        onFound: (String) -> Unit,
+    ) {
+        if (id != null) return onFound(id)
+        shelfAction("artist:$name") {
+            val found = withContext(Dispatchers.IO) { historyLoader.artistPage(name) }
+            if (!found.isNullOrEmpty()) onFound(found) else makeToast(getString(if (found == null) Res.string.search_refused else Res.string.home_shelf_not_found))
+        }
     }
 
     private var focusPrewarmJob: Job? = null

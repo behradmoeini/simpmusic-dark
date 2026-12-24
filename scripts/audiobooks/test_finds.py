@@ -1,0 +1,142 @@
+"""python scripts/audiobooks/test_finds.py (no network)."""
+import datetime
+import json
+import os
+import tempfile
+import unittest
+
+import build_catalog
+import finds
+import spotify_names
+
+
+def video(title, seconds=5 * 3600, id="aaaaaaaaaaa", channel="UC1"):
+    return {"id": id, "title": title, "channel": channel, "owner": "Reader", "seconds": seconds, "views": 10}
+
+
+class Titles(unittest.TestCase):
+    def test_english_books_name_their_writer(self):
+        for title, wanted in {
+            "Dracula by Bram Stoker | Full Audiobook": ("Dracula", "Bram Stoker"),
+            "FULL AUDIOBOOK - The Art of War by Sun Tzu": ("The Art of War", "Sun Tzu"),
+            "1984 by George Orwell (Full Audiobook)": ("1984", "George Orwell"),
+            "The Great Crash 1929 by John Kenneth Galbraith FULL AUDIOBOOK": ("The Great Crash 1929", "John Kenneth Galbraith"),
+            "The Women by Kristin Hannah (The #1 Bestseller) Audiobook": ("The Women", "Kristin Hannah"),
+        }.items():
+            self.assertEqual(wanted, finds.split_english(title))
+
+    def test_what_is_no_whole_english_book(self):
+        for title in ("Atomic Habits Audiobook Summary by James Clear", "Pride and Prejudice by Jane Austen Audiobook Part 1", "Best audiobooks of 2026", "Regime Change#2 by Maggie Haberman | Politics Audiobook", "A day by the sea"):
+            self.assertIsNone(finds.split_english(title), title)
+
+    def test_persian_video(self):
+        book = finds.book_of_video(video("کتاب صوتی کیمیاگر | نوشته پائولو کوئیلو"), "fa")
+        self.assertEqual(("کیمیاگر", "پائولو کوئیلو", 18000), (book["title"], book["author"], book["seconds"]))
+        for part in ("قسمت دوم", "قسمت پایانی", "قسمت اخر", "قسمت آخر", "قسمت یازدهم", "جلد 2"):
+            self.assertIsNone(finds.book_of_video(video("کتاب صوتی کیمیاگر " + part), "fa"), part)
+        self.assertEqual("آخرین انار دنیا", finds.book_of_video(video("کتاب صوتی آخرین انار دنیا"), "fa")["title"])
+        self.assertIsNone(finds.book_of_video(video("کتاب صوتی کیمیاگر", seconds=1200), "fa"))
+
+    def test_newest_and_most_watched(self):
+        day = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()  # noqa: E731
+        self.assertEqual([day(21), day(0), ""], [finds.released(t) for t in ("3 weeks ago", "Streamed 5 hours ago", "1.2K views")])
+        books = [
+            dict(finds.book_of_video(dict(video("کتاب صوتی " + name, id=name), views=views, released=on), "fa"), **more)
+            for name, views, on, more in (("کیمیاگر", 900, day(900), {}), ("بادبادک", 50, day(3), {}), ("سینوهه", 100, day(40), {"popular": "spotify"}))
+        ]
+        shelves = build_catalog.youtube_shelves([], books)
+        self.assertEqual(["yt:سینوهه", "yt:کیمیاگر", "yt:بادبادک"], shelves["fa_popular"])
+        self.assertEqual(["yt:بادبادک", "yt:سینوهه"], shelves["fa_new"])
+
+    def test_a_shop_title_is_found_only_as_itself(self):
+        wanted = {"title": "The Silent Patient: A Novel", "author": "Alex Michaelides", "lang": "en", "seconds": 30000}
+        self.assertTrue(finds.is_it(wanted, video("The Silent Patient Full Audiobook by Alex Michaelides", 31000)))
+        self.assertFalse(finds.is_it(wanted, video("The Silent Patient Full Audiobook", 31000)))
+        self.assertFalse(finds.is_it(wanted, video("The Silent Patient by Alex Michaelides audiobook summary", 31000)))
+        self.assertFalse(finds.is_it(wanted, video("The Silent Patient by Alex Michaelides audiobook", 4000)))
+
+
+    def test_names_from_real_uploads(self):
+        writers = ["فئودور داستایفسکی", "جول اوستین"]
+        for title, wanted in {
+            "کتاب صوتی جزء از کل اثر استیو تولتز": "جزء از کل",
+            "کتاب تکه‌هایی از یک کل منسجم | پونه مقیمی | صمیمیت": "تکه‌هایی از یک کل منسجم",
+            "راز تاریک یک ناپدید شدن |  کتاب صوتی «آخرین چیزی که او به من گفت»": "آخرین چیزی که او به من گفت",
+            "باور نمی‌کنید این داستان واقعی باشد! | کتاب صوتی آدم‌خواران اثر ژان تولی": "آدم‌خواران",
+            "چادر خالی - ناتاشا استون | کتاب صوتی معمایی، هیجان‌انگیز و تعلیق کامل": "چادر خالی",
+            "کتاب‌گردان اثر کارستن سباستین هن": "کتاب‌گردان",
+            "کتاب صوتی تفکر بهتر زندگی بهتر از جول اوستین": "تفکر بهتر زندگی بهتر",
+            "کیمیاگر | روایتی طلایی از رویا (کتاب صوتی کامل)": "کیمیاگر",
+        }.items():
+            book = finds.book_of_video(video(title), "fa", writers)
+            self.assertEqual(wanted, book and book["title"], title)
+        for title in ("این کتاب از یه روانشناس هم قوی‌تره! از دستش نده! | کتاب صوتی", "داستایفسکی/ نازنین/ کتاب صوتی"):
+            self.assertIsNone(finds.book_of_video(video(title), "fa", writers), title)
+
+    def test_english_names_from_real_uploads(self):
+        for title, wanted in {
+            "MIND OVER MAGIC [Free Fantasy Audiobook - a Complete and Unabridged Novel] by Lindsay Buroker": ("Mind Over Magic", "Lindsay Buroker"),
+            "Audiobook: The Bad Date Before Christmas - A.J. Pine Audiobook": ("The Bad Date Before Christmas", "A.J. Pine"),
+            "Six Years - Harlan Coben (Read by Sheldon Romero) | Complete Audiobook": ("Six Years", "Harlan Coben"),
+            "✨ Full 'Pride and Prejudice' Audiobook by Jane Austen - Get Sleepy": ("Pride and Prejudice", "Jane Austen"),
+            "Sci Fi Audiobook - The Time Traders by Andre Norton - Full Audiobook": ("The Time Traders", "Andre Norton"),
+        }.items():
+            self.assertEqual(wanted, finds.split_english(title, ["A.J. Pine", "Harlan Coben"]), title)
+
+
+class Chapters(unittest.TestCase):
+    def test_times_in_the_description(self):
+        page = {"attributedDescription": {"content": "Hello\n0:00 Opening\n12:30 - Chapter 1\n1:02:03 Chapter 2\nsee you"}}
+        self.assertEqual([("Opening", 0), ("Chapter 1", 750), ("Chapter 2", 3723)], finds.chapters_of(page, 7200))
+        self.assertEqual([], finds.chapters_of({"attributedDescription": {"content": "0:00 Only one"}}, 7200))
+
+    def test_parts_cover_the_whole_video(self):
+        class Answers:
+            open = True
+
+            def ask(self, path, **body):
+                return {"attributedDescription": {"content": "0:10 A\n10:00 B\n20:00 C"}}
+
+        book = finds.book_of_video(video("Dracula by Bram Stoker | Full Audiobook"), "en")
+        with tempfile.TemporaryDirectory() as folder:
+            finds.add_parts({book["id"]: book}, folder, "https://x/", Answers())
+            with open(os.path.join(folder, "aaaaaaaaaaa.json"), encoding="utf-8") as f:
+                rows = json.load(f)["chapters"]
+        self.assertEqual("https://x/yt/aaaaaaaaaaa.json", book["parts"])
+        self.assertEqual(0, rows[0]["at"])
+        self.assertEqual(18000, sum(r["s"] for r in rows))
+
+
+class Memory(unittest.TestCase):
+    def test_nothing_is_forgotten(self):
+        memory = {"channels": [], "titles": []}
+        row = {"title": "Dune", "author": "Frank Herbert", "lang": "en", "from": "audible"}
+        finds.add_titles(memory, [row])
+        memory["titles"][0]["video"] = "bbbbbbbbbbb"
+        finds.add_titles(memory, [dict(row, title="Dune: Book One")])
+        self.assertEqual(["bbbbbbbbbbb"], [t["video"] for t in memory["titles"]])
+        finds.add_channel(memory, "UC1", "Reader", "en", 3)
+        finds.add_channel(memory, "UC1", "Reader", "en")
+        self.assertEqual([3], [c["books"] for c in memory["channels"]])
+
+    def test_a_refusing_youtube_loses_nothing(self):
+        class Refuses(finds.YouTube):
+            def ask(self, path, **body):
+                self.refused = 3
+                return {}
+
+        memory = {"channels": [{"id": "UC1", "title": "R", "lang": "en", "books": 2, "first": "", "read": ""}], "titles": []}
+        books = {"yt:a": {"id": "yt:a", "lang": "en", "title": "Dune"}}
+        self.assertEqual({}, finds.find_videos(memory, books, set(), Refuses(1)))
+        self.assertEqual((1, 1, ""), (len(books), len(memory["channels"]), memory["channels"][0]["read"]))
+
+
+class Spotify(unittest.TestCase):
+    def test_answer(self):
+        body = {"data": {"searchV2": {"audiobooks": {"items": [{"data": {"name": "Dune", "authorsV2": {"items": [{"data": {"name": "Frank Herbert"}}]}}}]},
+                                      "podcasts": {"items": [{"data": {"name": "کتاب صوتی", "publisher": {"name": "M"}}}]}}}}
+        self.assertEqual({"books": [("Dune", "Frank Herbert")], "shows": [("کتاب صوتی", "M")]}, spotify_names.parse(body))
+
+
+if __name__ == "__main__":
+    unittest.main()
