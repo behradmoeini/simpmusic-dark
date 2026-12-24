@@ -63,6 +63,8 @@ import com.maxrave.simpmusic.viewModel.OpenPodcastViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.back
+import simpmusic.composeapp.generated.resources.clear
 import simpmusic.composeapp.generated.resources.follow
 import simpmusic.composeapp.generated.resources.open_podcasts_episodes
 import simpmusic.composeapp.generated.resources.open_podcasts_following
@@ -72,6 +74,7 @@ import simpmusic.composeapp.generated.resources.open_podcasts_no_episodes
 import simpmusic.composeapp.generated.resources.open_podcasts_no_match
 import simpmusic.composeapp.generated.resources.open_podcasts_oldest_first
 import simpmusic.composeapp.generated.resources.open_podcasts_search_show
+import simpmusic.composeapp.generated.resources.reload
 
 /** A show read straight from its RSS feed: header, follow, a search of its episodes, and the episodes. */
 @Composable
@@ -120,10 +123,10 @@ fun OpenPodcastScreen(
         item {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = { navController.navigateUp() }) {
-                    Icon(SimpIcons.ArrowBackIosNew, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(SimpIcons.ArrowBackIosNew, contentDescription = stringResource(Res.string.back), tint = MaterialTheme.colorScheme.onBackground)
                 }
                 IconButton(onClick = { viewModel.loadFeed(initial, force = true) }) {
-                    Icon(SimpIcons.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(SimpIcons.Refresh, contentDescription = stringResource(Res.string.reload), tint = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
@@ -198,7 +201,7 @@ fun OpenPodcastScreen(
                     placeholder = { Text(stringResource(Res.string.open_podcasts_search_show)) },
                     leadingIcon = { Icon(SimpIcons.Search, contentDescription = null) },
                     trailingIcon = {
-                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(SimpIcons.Close, contentDescription = null) }
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(SimpIcons.Close, contentDescription = stringResource(Res.string.clear)) }
                     },
                     shape = RoundedCornerShape(8.dp),
                     colors =

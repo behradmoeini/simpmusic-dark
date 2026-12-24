@@ -90,9 +90,9 @@ final class DriverTests: XCTestCase {
         case "tapcontains":
             tapLabel(rest, exact: false)
         case "text":
-            app.typeText(rest)
+            type(rest)
         case "enter":
-            app.typeText("\n")
+            type("\n")
         case "home":
             XCUIDevice.shared.press(.home)
         case "launch":
@@ -138,6 +138,14 @@ final class DriverTests: XCTestCase {
             }
         }
         note("  NOT FOUND: \(label)")
+    }
+
+    /// Typing with no keyboard up ends the whole test, so it is only tried when one is showing.
+    private func type(_ text: String) {
+        guard app.keyboards.firstMatch.waitForExistence(timeout: 3) else {
+            return note("  NO KEYBOARD: nothing has focus")
+        }
+        app.typeText(text)
     }
 
     private func point(_ x: Double, _ y: Double) -> XCUICoordinate {

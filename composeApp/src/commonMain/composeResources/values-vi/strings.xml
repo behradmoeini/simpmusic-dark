@@ -1232,7 +1232,7 @@
     <string name="tip_home_create_title">Tạo</string>
     <string name="tip_home_create_body">Tạo danh sách phát, tạo đài phát từ các nghệ sĩ bạn chọn hoặc mở phòng Nghe cùng nhau.</string>
     <string name="tip_home_avatar_title">Tài khoản của bạn</string>
-    <string name="tip_home_avatar_body">Xem thông báo, mục Trợ giúp &amp; phản hồi và các tài khoản của bạn tại đây.</string>
+    <string name="tip_home_avatar_body">Xem thông báo và các tài khoản của bạn tại đây.</string>
     <string name="tip_home_moods_title">Tâm trạng</string>
     <string name="tip_home_moods_body">Chọn tâm trạng để xem nhạc phù hợp trên Trang chủ.</string>
     <string name="tip_search_recognize_title">Bài gì đang phát?</string>

@@ -72,7 +72,6 @@ import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.icon_pause
 import simpmusic.composeapp.generated.resources.audiobooks_bookmark_add
 import simpmusic.composeapp.generated.resources.audiobooks_bookmarks
 import simpmusic.composeapp.generated.resources.audiobooks_chapters
@@ -88,8 +87,10 @@ import simpmusic.composeapp.generated.resources.audiobooks_play
 import simpmusic.composeapp.generated.resources.audiobooks_play_again
 import simpmusic.composeapp.generated.resources.audiobooks_remove_progress
 import simpmusic.composeapp.generated.resources.audiobooks_resume
+import simpmusic.composeapp.generated.resources.back
 import simpmusic.composeapp.generated.resources.delete
 import simpmusic.composeapp.generated.resources.download
+import simpmusic.composeapp.generated.resources.icon_pause
 import simpmusic.composeapp.generated.resources.remove_download
 import simpmusic.composeapp.generated.resources.save
 import simpmusic.composeapp.generated.resources.saved
@@ -143,7 +144,7 @@ fun AudiobookScreen(
         item {
             Box(Modifier.statusBarsPadding().padding(4.dp)) {
                 IconButton(onClick = { navController.navigateUp() }) {
-                    Icon(SimpIcons.ArrowBackIosNew, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(SimpIcons.ArrowBackIosNew, contentDescription = stringResource(Res.string.back), tint = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }

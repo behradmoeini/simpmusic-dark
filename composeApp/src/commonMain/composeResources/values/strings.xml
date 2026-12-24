@@ -1795,7 +1795,7 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="tip_home_create_title">Create</string>
     <string name="tip_home_create_body">Make a playlist, build a radio from artists you pick, or start a Listen Together room.</string>
     <string name="tip_home_avatar_title">Your account</string>
-    <string name="tip_home_avatar_body">Notifications, Help &amp; feedback and your accounts live here.</string>
+    <string name="tip_home_avatar_body">Notifications and your accounts live here.</string>
     <string name="tip_home_moods_title">Moods</string>
     <string name="tip_home_moods_body">Pick a mood to fill Home with music for it.</string>
     <string name="tip_search_recognize_title">What's playing?</string>
