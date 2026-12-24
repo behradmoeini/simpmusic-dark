@@ -40,8 +40,11 @@ android {
             libs.versions.version.name
                 .get()
         // Commit this APK was built from. Only CI builds of main set it; local and branch builds
-        // leave it empty and never get the forced update (ForkUpdater in composeApp androidMain).
+        // leave it empty and never update themselves (ForkUpdater in composeApp androidMain).
         buildConfigField("String", "FORK_UPDATE_COMMIT", "\"${System.getenv("FORK_UPDATE_COMMIT").orEmpty()}\"")
+        // Which of two builds is newer, for the same updater: the CI run's number, 0 anywhere else.
+        // It goes into the manifest, not versionCode, so a local build still installs over CI's.
+        manifestPlaceholders["forkBuildNumber"] = System.getenv("FORK_BUILD_NUMBER")?.toIntOrNull()?.toString() ?: "0"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
 

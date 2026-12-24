@@ -112,7 +112,7 @@ fun LyricsOffsetFloatingControl(
                 LiquidGlassContainer(
                     backdrop = backdrop,
                     modifier = Modifier.padding(end = 8.dp).height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(16.dp),
                     interactive = false,
                 ) {
                     LyricsOffsetBar(

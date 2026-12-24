@@ -1,5 +1,15 @@
 package com.maxrave.simpmusic.ui.screen.library
 
+import simpmusic.composeapp.generated.resources.playlist_change_order
+import simpmusic.composeapp.generated.resources.icon_done
+import com.maxrave.simpmusic.extension.getStringBlocking
+import androidx.compose.material3.MaterialTheme
+import com.maxrave.simpmusic.ui.component.songListLength
+import com.maxrave.simpmusic.ui.component.MoreListButton
+import com.maxrave.simpmusic.ui.component.DownloadListButton
+import com.maxrave.simpmusic.ui.component.PlaylistTopBar
+import com.maxrave.simpmusic.ui.component.PlaylistCover
+import com.maxrave.simpmusic.ui.component.PlaylistHeader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -229,30 +239,6 @@ fun LocalPlaylistScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val aiPainter = rememberVectorPainter(SimpIcons.TipsAndUpdates)
-    val limit = 1.5f
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val progressAnimated by transition.animateFloat(
-        initialValue = -limit,
-        targetValue = limit,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(5000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-        label = "shimmer",
-    )
-    val infiniteTransition = rememberInfiniteTransition(label = "rotation")
-    val angle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(5000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-        label = "rotation",
-    )
 
     val lazyState = rememberLazyListState()
     val firstItemVisible by remember {
@@ -445,7 +431,7 @@ fun LocalPlaylistScreen(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(mutedPaletteBg)
+                .background(MaterialTheme.colorScheme.background)
                 .hazeSource(hazeState)
                 .pointerInput(changingOrder) {
                     if (!changingOrder) return@pointerInput
@@ -506,831 +492,179 @@ fun LocalPlaylistScreen(
         state = lazyState,
     ) {
         item(contentType = "header") {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .background(Color.Transparent),
-            ) {
-                Column(
-                    Modifier
-                        .background(Color.Transparent),
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.Start,
-                    ) {
-                        if (isPortrait) {
-                            // Apple Music-style: edge-to-edge artwork + liquid glass buttons.
-                            // Glass buttons MUST be siblings of the backdrop source (not children)
-                            // to avoid render feedback loop / RuntimeShader crash.
-                            val artworkBackdrop = rememberBackdrop(Color.Black)
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height((screenInfo.hDP / 2).dp),
-                            ) {
-                                // Inner Box — backdrop SOURCE (artwork + overlays only, NO glass)
-                                Box(modifier = Modifier.fillMaxSize().layerBackdrop(artworkBackdrop)) {
-                                    AsyncImage(
-                                        model =
-                                            ImageRequest
-                                                .Builder(LocalPlatformContext.current)
-                                                .data(uiState.thumbnail)
-                                                .diskCachePolicy(CachePolicy.ENABLED)
-                                                .memoryCachePolicy(CachePolicy.ENABLED)
-                                                .diskCacheKey(uiState.thumbnail)
-                                                .memoryCacheKey(uiState.thumbnail)
-                                                .crossfade(550)
-                                                .build(),
-                                        placeholder = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                        error = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                        fallback = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        onSuccess = {
-                                            bitmap = it.result.image.toImageBitmap()
-                                        },
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                    // Scrim spans 70% of the artwork (not a fixed 200dp): the shorter the
-                                    // ramp, the steeper the alpha, and a steep ramp is what makes the fade
-                                    // read as an edge. See artworkScrimBrush for the curve itself.
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .height((screenInfo.hDP * 0.35f).dp)
-                                                .align(Alignment.BottomCenter)
-                                                .background(artworkScrimBrush(mutedPaletteBg)),
-                                    )
-                                    Column(
-                                        modifier =
-                                            Modifier
-                                                .align(Alignment.BottomCenter)
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 20.dp)
-                                                .padding(bottom = 16.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text(
-                                            text = uiState.title,
-                                            style = typo().titleLarge,
-                                            color = Color.White,
-                                            maxLines = 2,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = stringResource(Res.string.your_playlist),
-                                            style = typo().titleSmall,
-                                            color = Color.White,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text =
-                                                stringResource(
-                                                    Res.string.created_at,
-                                                    uiState.inLibrary?.format(
-                                                        LocalDateTime.Format {
-                                                            hour()
-                                                            char(':')
-                                                            minute()
-                                                            chars(" - ")
-                                                            day()
-                                                            char(' ')
-                                                            monthName(
-                                                                MonthNames.ENGLISH_FULL,
-                                                            )
-                                                            char(' ')
-                                                            year()
-                                                        },
-                                                    ) ?: "",
-                                                ),
-                                            style = typo().bodyMedium,
-                                            color = Color(0xC4FFFFFF),
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                }
-                                // Back button + right pill (More only) overlays — liquid glass, siblings of source
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.TopCenter)
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                                            .windowInsetsPadding(WindowInsets.statusBars),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    LiquidGlassIconButton(
-                                        backdrop = artworkBackdrop,
-                                        imageVector = SimpIcons.ArrowBackIosNew,
-                                        modifier =
-                                            Modifier
-                                                .size(48.dp),
-                                    ) {
-                                        navController.navigateUp()
-                                    }
-                                    Spacer(Modifier.weight(1f))
-                                    Row(
-                                        modifier =
-                                            Modifier
-                                                .height(48.dp)
-                                                .liquidGlass(artworkBackdrop, RoundedCornerShape(24.dp)),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        // AI Suggest — only when synced with YouTube
-                                        if (shouldShowSuggestButton) {
-                                            IconButton(
-                                                onClick = {
-                                                    shouldShowSuggestions = !shouldShowSuggestions
-                                                },
-                                            ) {
-                                                Box(
-                                                    modifier =
-                                                        Modifier
-                                                            .size(24.dp)
-                                                            .graphicsLayer {
-                                                                compositingStrategy = CompositingStrategy.Offscreen
-                                                            }.drawWithContent {
-                                                                val width = size.width
-                                                                val height = size.height
-                                                                val offsetDraw = width * progressAnimated
-                                                                val brush =
-                                                                    Brush.linearGradient(
-                                                                        colors =
-                                                                            listOf(
-                                                                                Color(0xFF4C82EF),
-                                                                                Color(0xFFD96570),
-                                                                            ),
-                                                                        start = Offset(offsetDraw, 0f),
-                                                                        end =
-                                                                            Offset(
-                                                                                offsetDraw + width,
-                                                                                height,
-                                                                            ),
-                                                                    )
-                                                                with(aiPainter) {
-                                                                    draw(size = Size(width, height))
-                                                                }
-                                                                drawRect(
-                                                                    brush = brush,
-                                                                    blendMode = BlendMode.SrcIn,
-                                                                )
-                                                            },
-                                                )
-                                            }
-                                        }
-                                        IconButton(
-                                            onClick = { showSearchBar = true },
-                                        ) {
-                                            Icon(
-                                                imageVector = SimpIcons.Search,
-                                                contentDescription = "Search in playlist",
-                                                tint = Color.White,
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = onPlaylistMoreClick,
-                                        ) {
-                                            Icon(
-                                                imageVector = SimpIcons.MoreVert,
-                                                contentDescription = "More",
-                                                tint = Color.White,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+            Column(Modifier.fillMaxWidth()) {
+                val isThisPlaying = isPlaying && playingPlaylistId == LOCAL_PLAYLIST_ID + uiState.id
+                PlaylistHeader(
+                    title = uiState.title,
+                    color = mutedPaletteBg,
+                    cover = { modifier ->
+                        PlaylistCover(
+                            uiState.thumbnail,
+                            painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
+                            modifier,
+                        ) { bitmap = it }
+                    },
+                    onBack = { navController.navigateUp() },
+                    owner = stringResource(Res.string.your_playlist),
+                    details = songListLength(uiState.trackCount),
+                    isPlaying = isThisPlaying,
+                    onPlay = {
+                        if (isThisPlaying) {
+                            sharedViewModel.onUIEvent(UIEvent.PlayPause)
                         } else {
-                            // Apple Music desktop header: back and the overlay actions on their own
-                            // top row, then a square artwork with the text column and the action
-                            // cluster laid out beside it rather than under it.
-                            // Built exactly like the portrait branch, which renders correctly on both
-                            // platforms: the backdrop SOURCE is the content column — artwork included,
-                            // so the recorded layer holds something to refract — and the glass buttons
-                            // are SIBLINGS placed with align(), never children of the source (that
-                            // nesting is the render-feedback loop that kills the RuntimeShader).
-                            val headerBackdrop = rememberBackdrop(mutedPaletteBg)
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .layerBackdrop(headerBackdrop)
-                                            .windowInsetsPadding(WindowInsets.statusBars)
-                                            .padding(horizontal = 32.dp, vertical = 16.dp),
-                                ) {
-                                    // Reserves the strip the sibling glass buttons are drawn over.
-                                    Spacer(modifier = Modifier.height(48.dp))
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                                        verticalAlignment = Alignment.Top,
-                                    ) {
-                                        AsyncImage(
-                                            model =
-                                                ImageRequest
-                                                    .Builder(LocalPlatformContext.current)
-                                                    .data(uiState.thumbnail)
-                                                    .diskCachePolicy(CachePolicy.ENABLED)
-                                                    .memoryCachePolicy(CachePolicy.ENABLED)
-                                                    .diskCacheKey(uiState.thumbnail)
-                                                    .memoryCacheKey(uiState.thumbnail)
-                                                    .crossfade(550)
-                                                    .build(),
-                                            placeholder = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                            error = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                            fallback = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            onSuccess = {
-                                                bitmap = it.result.image.toImageBitmap()
-                                            },
-                                            modifier =
-                                                Modifier
-                                                    .size(280.dp)
-                                                    .clip(ArtworkShape),
-                                        )
-                                        Column(
-                                            modifier = Modifier.weight(1f),
-                                        ) {
-                                            Text(
-                                                text = uiState.title,
-                                                style = typo().headlineSmall,
-                                                color = Color.White,
-                                                maxLines = 2,
-                                            )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(
-                                                text = stringResource(Res.string.your_playlist),
-                                                style = typo().titleMedium,
-                                                // The app accent, standing in for the brand red Apple uses here.
-                                                color = seed,
-                                            )
-                                            Spacer(modifier = Modifier.height(6.dp))
-                                            Text(
-                                                text =
-                                                    stringResource(
-                                                        Res.string.created_at,
-                                                        uiState.inLibrary?.format(
-                                                            LocalDateTime.Format {
-                                                                hour()
-                                                                char(':')
-                                                                minute()
-                                                                chars(" - ")
-                                                                day()
-                                                                char(' ')
-                                                                monthName(
-                                                                    MonthNames.ENGLISH_FULL,
-                                                                )
-                                                                char(' ')
-                                                                year()
-                                                            },
-                                                        ) ?: "",
-                                                    ),
-                                                style = typo().bodyMedium,
-                                                color = Color(0xC4FFFFFF),
-                                                textAlign = TextAlign.Center,
-                                            )
-                                            Spacer(modifier = Modifier.height(20.dp))
-                                            // Apple Music-style action row: [Shuffle][Play pill][Download][Suggest]
-                                            // centered cluster. Suggest (AI) only shows when synced with YouTube.
-                                            val isThisPlaying =
-                                                isPlaying && playingPlaylistId == LOCAL_PLAYLIST_ID + uiState.id
-                                            Row(
-                                                modifier =
-                                                    Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(vertical = 8.dp),
-                                                horizontalArrangement =
-                                                    Arrangement.spacedBy(
-                                                        12.dp,
-                                                        Alignment.Start,
-                                                    ),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Box(
-                                                    modifier =
-                                                        Modifier
-                                                            .size(48.dp)
-                                                            .clip(CircleShape)
-                                                            .background(Color.White.copy(alpha = 0.12f))
-                                                            .clickable {
-                                                                viewModel.onUIEvent(LocalPlaylistUIEvent.ShuffleClick)
-                                                            },
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = SimpIcons.Shuffle,
-                                                        contentDescription = "Shuffle",
-                                                        tint = Color.White,
-                                                        modifier = Modifier.size(22.dp),
-                                                    )
-                                                }
-                                                Box(
-                                                    modifier =
-                                                        Modifier
-                                                            .height(48.dp)
-                                                            .widthIn(min = 110.dp)
-                                                            .clip(CircleShape)
-                                                            .background(Color.White)
-                                                            .clickable {
-                                                                if (isThisPlaying) {
-                                                                    sharedViewModel.onUIEvent(UIEvent.PlayPause)
-                                                                } else {
-                                                                    viewModel.onUIEvent(LocalPlaylistUIEvent.PlayClick)
-                                                                }
-                                                            }.padding(horizontal = 20.dp),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        Icon(
-                                                            imageVector =
-                                                                if (isThisPlaying) {
-                                                                    SimpIcons.Pause
-                                                                } else {
-                                                                    SimpIcons.PlayArrow
-                                                                },
-                                                            contentDescription = null,
-                                                            tint = Color.Black,
-                                                            modifier = Modifier.size(22.dp),
-                                                        )
-                                                        Spacer(modifier = Modifier.width(4.dp))
-                                                        Text(
-                                                            text = if (isThisPlaying) "Pause" else "Play",
-                                                            color = Color.Black,
-                                                            style = typo().labelLarge,
-                                                        )
-                                                    }
-                                                }
-                                                Box(
-                                                    modifier =
-                                                        Modifier
-                                                            .size(48.dp)
-                                                            .clip(CircleShape)
-                                                            .background(Color.White.copy(alpha = 0.12f)),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Crossfade(targetState = downloadState) { state ->
-                                                        when (state) {
-                                                            DownloadState.STATE_DOWNLOADED -> {
-                                                                Box(
-                                                                    modifier =
-                                                                        Modifier
-                                                                            .fillMaxSize()
-                                                                            .clickable {
-                                                                                viewModel.makeToast(
-                                                                                    runBlocking { getString(Res.string.downloaded) },
-                                                                                )
-                                                                            },
-                                                                    contentAlignment = Alignment.Center,
-                                                                ) {
-                                                                    Icon(
-                                                                        painter = painterResource(Res.drawable.baseline_downloaded),
-                                                                        tint = Color(0xFF00A0CB),
-                                                                        contentDescription = "",
-                                                                        modifier = Modifier.size(22.dp),
-                                                                    )
-                                                                }
-                                                            }
-
-                                                            DownloadState.STATE_DOWNLOADING -> {
-                                                                Box(
-                                                                    modifier =
-                                                                        Modifier
-                                                                            .fillMaxSize()
-                                                                            .clickable {
-                                                                                viewModel.makeToast(
-                                                                                    runBlocking { getString(Res.string.downloading) },
-                                                                                )
-                                                                            },
-                                                                    contentAlignment = Alignment.Center,
-                                                                ) {
-                                                                    DownloadingIndicator(
-                                                                        modifier = Modifier.size(28.dp),
-                                                                    )
-                                                                }
-                                                            }
-
-                                                            else -> {
-                                                                Box(
-                                                                    modifier =
-                                                                        Modifier
-                                                                            .fillMaxSize()
-                                                                            .clickable {
-                                                                                Logger.w("PlaylistScreen", "downloadState: $downloadState")
-                                                                                viewModel.downloadFullPlaylist()
-                                                                            },
-                                                                    contentAlignment = Alignment.Center,
-                                                                ) {
-                                                                    Icon(
-                                                                        imageVector = SimpIcons.DownloadForOffline,
-                                                                        tint = Color.White,
-                                                                        contentDescription = "Download",
-                                                                        modifier = Modifier.size(22.dp),
-                                                                    )
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                // Glass overlays — siblings of the source, over the strip the column reserved.
-                                Box(Modifier.padding(start = 12.dp)) {
-                                    LiquidGlassIconButton(
-                                        backdrop = headerBackdrop,
-                                        imageVector = SimpIcons.ArrowBackIosNew,
-                                        shape = RoundedCornerShape(24.dp),
-                                        // Same directional style as the like/⋯ pill, a touch thicker. The default
-                                        // width of 0.5.dp becomes a ~2px stroke (HighlightModifier: ceil(width.toPx()) * 2),
-                                        // which reads along the pill's long edge but vanishes around a 48dp circle. 1.dp
-                                        // is the smallest step up that stays visible without looking like a border.
-                                        highlight = Highlight(width = 1.dp),
-                                        modifier =
-                                            Modifier
-                                                .align(Alignment.TopStart)
-                                                .padding(12.dp)
-                                                .windowInsetsPadding(WindowInsets.statusBars)
-                                                .size(48.dp),
-                                    ) {
-                                        navController.navigateUp()
-                                    }
-                                }
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.TopEnd)
-                                            .windowInsetsPadding(WindowInsets.statusBars)
-                                            .padding(end = 32.dp, top = 16.dp)
-                                            .height(48.dp)
-                                            .liquidGlass(headerBackdrop, RoundedCornerShape(24.dp)),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    // AI Suggest — only when synced with YouTube
-                                    if (shouldShowSuggestButton) {
-                                        IconButton(
-                                            onClick = {
-                                                shouldShowSuggestions = !shouldShowSuggestions
-                                            },
-                                        ) {
-                                            Box(
-                                                modifier =
-                                                    Modifier
-                                                        .size(24.dp)
-                                                        .graphicsLayer {
-                                                            compositingStrategy = CompositingStrategy.Offscreen
-                                                        }.drawWithContent {
-                                                            val width = size.width
-                                                            val height = size.height
-                                                            val offsetDraw = width * progressAnimated
-                                                            val brush =
-                                                                Brush.linearGradient(
-                                                                    colors =
-                                                                        listOf(
-                                                                            Color(0xFF4C82EF),
-                                                                            Color(0xFFD96570),
-                                                                        ),
-                                                                    start = Offset(offsetDraw, 0f),
-                                                                    end =
-                                                                        Offset(
-                                                                            offsetDraw + width,
-                                                                            height,
-                                                                        ),
-                                                                )
-                                                            with(aiPainter) {
-                                                                draw(size = Size(width, height))
-                                                            }
-                                                            drawRect(
-                                                                brush = brush,
-                                                                blendMode = BlendMode.SrcIn,
-                                                            )
-                                                        },
-                                            )
-                                        }
-                                    }
-                                    IconButton(
-                                        onClick = { showSearchBar = true },
-                                    ) {
-                                        Icon(
-                                            imageVector = SimpIcons.Search,
-                                            contentDescription = "Search in playlist",
-                                            tint = Color.White,
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = onPlaylistMoreClick,
-                                    ) {
-                                        Icon(
-                                            imageVector = SimpIcons.MoreVert,
-                                            contentDescription = "More",
-                                            tint = Color.White,
-                                        )
-                                    }
-                                }
-                            }
+                            viewModel.onUIEvent(LocalPlaylistUIEvent.PlayClick)
                         }
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
+                    },
+                    onShuffle = { viewModel.onUIEvent(LocalPlaylistUIEvent.ShuffleClick) },
+                    corner = {
+                        RippleIconButton(SimpIcons.Search, onClick = { showSearchBar = true })
+                    },
+                ) {
+                    DownloadListButton(
+                        state = downloadState,
+                        onDownload = { viewModel.downloadFullPlaylist() },
+                        onBusy = { viewModel.makeToast(getStringBlocking(Res.string.downloading)) },
+                        onRemove = { viewModel.removeDownloads() },
+                    )
+                    // Only a playlist kept in step with YouTube gets suggestions.
+                    if (shouldShowSuggestButton) {
+                        RippleIconButton(
+                            SimpIcons.TipsAndUpdates,
+                            tint = if (shouldShowSuggestions) seed else Color.White.copy(alpha = 0.8f),
+                            contentDescription = stringResource(Res.string.suggest),
+                            onClick = { shouldShowSuggestions = !shouldShowSuggestions },
+                        )
+                    }
+                    MoreListButton(onPlaylistMoreClick)
+                }
+                Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
+                    AnimatedVisibility(visible = shouldShowSuggestions) {
+                        Column(
+                            modifier = Modifier.animateContentSize(),
                         ) {
-                            Column(Modifier.padding(horizontal = 32.dp)) {
-                                if (isPortrait) {
-                                    // Apple Music-style action row: [Shuffle][Play pill][Download][Suggest]
-                                    // centered cluster. Suggest (AI) only shows when synced with YouTube.
-                                    val isThisPlaying =
-                                        isPlaying && playingPlaylistId == LOCAL_PLAYLIST_ID + uiState.id
-                                    Row(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 8.dp),
-                                        horizontalArrangement =
-                                            Arrangement.spacedBy(
-                                                12.dp,
-                                                Alignment.CenterHorizontally,
-                                            ),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .size(48.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color.White.copy(alpha = 0.12f))
-                                                    .clickable {
-                                                        viewModel.onUIEvent(LocalPlaylistUIEvent.ShuffleClick)
-                                                    },
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(
-                                                imageVector = SimpIcons.Shuffle,
-                                                contentDescription = "Shuffle",
-                                                tint = Color.White,
-                                                modifier = Modifier.size(22.dp),
-                                            )
-                                        }
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .height(48.dp)
-                                                    .widthIn(min = 110.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color.White)
-                                                    .clickable {
-                                                        if (isThisPlaying) {
-                                                            sharedViewModel.onUIEvent(UIEvent.PlayPause)
-                                                        } else {
-                                                            viewModel.onUIEvent(LocalPlaylistUIEvent.PlayClick)
-                                                        }
-                                                    }.padding(horizontal = 20.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(
-                                                    imageVector =
-                                                        if (isThisPlaying) {
-                                                            SimpIcons.Pause
-                                                        } else {
-                                                            SimpIcons.PlayArrow
-                                                        },
-                                                    contentDescription = null,
-                                                    tint = Color.Black,
-                                                    modifier = Modifier.size(22.dp),
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = if (isThisPlaying) "Pause" else "Play",
-                                                    color = Color.Black,
-                                                    style = typo().labelLarge,
-                                                )
-                                            }
-                                        }
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .size(48.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color.White.copy(alpha = 0.12f)),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Crossfade(targetState = downloadState) { state ->
-                                                when (state) {
-                                                    DownloadState.STATE_DOWNLOADED -> {
-                                                        Box(
-                                                            modifier =
-                                                                Modifier
-                                                                    .fillMaxSize()
-                                                                    .clickable {
-                                                                        viewModel.makeToast(
-                                                                            runBlocking { getString(Res.string.downloaded) },
-                                                                        )
-                                                                    },
-                                                            contentAlignment = Alignment.Center,
-                                                        ) {
-                                                            Icon(
-                                                                painter = painterResource(Res.drawable.baseline_downloaded),
-                                                                tint = Color(0xFF00A0CB),
-                                                                contentDescription = "",
-                                                                modifier = Modifier.size(22.dp),
-                                                            )
-                                                        }
-                                                    }
-
-                                                    DownloadState.STATE_DOWNLOADING -> {
-                                                        Box(
-                                                            modifier =
-                                                                Modifier
-                                                                    .fillMaxSize()
-                                                                    .clickable {
-                                                                        viewModel.makeToast(
-                                                                            runBlocking { getString(Res.string.downloading) },
-                                                                        )
-                                                                    },
-                                                            contentAlignment = Alignment.Center,
-                                                        ) {
-                                                            DownloadingIndicator(
-                                                                modifier = Modifier.size(28.dp),
-                                                            )
-                                                        }
-                                                    }
-
-                                                    else -> {
-                                                        Box(
-                                                            modifier =
-                                                                Modifier
-                                                                    .fillMaxSize()
-                                                                    .clickable {
-                                                                        Logger.w("PlaylistScreen", "downloadState: $downloadState")
-                                                                        viewModel.downloadFullPlaylist()
-                                                                    },
-                                                            contentAlignment = Alignment.Center,
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = SimpIcons.DownloadForOffline,
-                                                                tint = Color.White,
-                                                                contentDescription = "Download",
-                                                                modifier = Modifier.size(22.dp),
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            Spacer(modifier = Modifier.size(8.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 Text(
                                     text =
                                         stringResource(
-                                            Res.string.album_length,
-                                            (uiState.trackCount).toString(),
-                                            "",
+                                            Res.string.suggest,
                                         ),
                                     color = Color.White,
-                                    style = typo().bodyMedium,
-                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    modifier =
+                                        Modifier
+                                            .padding(vertical = 8.dp)
+                                            .weight(1f),
                                 )
-                                AnimatedVisibility(visible = shouldShowSuggestions) {
-                                    Column(
-                                        modifier = Modifier.animateContentSize(),
-                                    ) {
-                                        Spacer(modifier = Modifier.size(8.dp))
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                text =
-                                                    stringResource(
-                                                        Res.string.suggest,
-                                                    ),
-                                                color = Color.White,
-                                                modifier =
-                                                    Modifier
-                                                        .padding(vertical = 8.dp)
-                                                        .weight(1f),
-                                            )
-                                            TextButton(
-                                                onClick = { viewModel.reloadSuggestion() },
-                                                modifier =
-                                                    Modifier
-                                                        .padding(horizontal = 8.dp),
-                                            ) {
-                                                Text(
-                                                    text = stringResource(Res.string.reload),
-                                                    color = Color.White,
-                                                    modifier =
-                                                        Modifier.align(
-                                                            Alignment.CenterVertically,
-                                                        ),
-                                                )
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.size(8.dp))
-                                        Crossfade(targetState = suggestionsLoading) {
-                                            if (it) {
-                                                CenterLoadingBox(
-                                                    modifier =
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .height(200.dp)
-                                                            .align(Alignment.CenterHorizontally),
-                                                )
-                                            } else {
-                                                Column {
-                                                    suggestedTracks.forEachIndexed { index, track ->
-                                                        SuggestItems(
-                                                            forceDark = true,
-                                                            track = track,
-                                                            isPlaying = playingTrack?.videoId == track.videoId,
-                                                            onAddClickListener = {
-                                                                viewModel.addSuggestTrackToListTrack(
-                                                                    track,
-                                                                )
-                                                            },
-                                                            onClickListener = {
-                                                                viewModel.onUIEvent(LocalPlaylistUIEvent.SuggestionsItemClick(track.videoId))
-                                                            },
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.size(12.dp))
-                                        HorizontalDivider(
-                                            color = Color.Gray,
-                                            thickness = 0.5.dp,
-                                        )
-                                        Spacer(modifier = Modifier.size(8.dp))
-                                    }
+                                TextButton(
+                                    onClick = { viewModel.reloadSuggestion() },
+                                    modifier =
+                                        Modifier
+                                            .padding(horizontal = 8.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.reload),
+                                        color = Color.White,
+                                        modifier =
+                                            Modifier.align(
+                                                Alignment.CenterVertically,
+                                            ),
+                                    )
                                 }
-                                Column {
-                                    Row(horizontalArrangement = Arrangement.SpaceBetween) {
-                                        // Match the Apple Music action buttons: flat white@12% pill, white content.
-                                        Row(
-                                            modifier =
-                                                Modifier
-                                                    .clip(CircleShape)
-                                                    .background(Color.White.copy(alpha = 0.12f))
-                                                    .clickable {
-                                                        sortBottomSheetShow = true
-                                                    }.padding(vertical = 8.dp, horizontal = 14.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Icon(
-                                                imageVector = SimpIcons.Sort,
-                                                contentDescription = "Sort playlist",
-                                                tint = Color.White,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                            Spacer(modifier = Modifier.size(6.dp))
-                                            Text(
-                                                text =
-                                                    stringResource(Res.string.sort_by) + ": " +
-                                                        stringResource(
-                                                            uiState.filterState.displayNameRes(),
-                                                        ),
-                                                style = typo().bodySmall,
-                                                color = Color.White,
-                                            )
-                                        }
-                                        Spacer(Modifier.weight(1f))
-                                        AnimatedVisibility(
-                                            visible =
-                                                uiState.filterState == FilterState.CustomOrder,
-                                            enter = fadeIn(),
-                                            exit = fadeOut(),
-                                        ) {
-                                            TextButton(
-                                                onClick = {
-                                                    changingOrder = !changingOrder
+                            }
+                            Spacer(modifier = Modifier.size(8.dp))
+                            Crossfade(targetState = suggestionsLoading) {
+                                if (it) {
+                                    CenterLoadingBox(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(200.dp)
+                                                .align(Alignment.CenterHorizontally),
+                                    )
+                                } else {
+                                    Column {
+                                        suggestedTracks.forEachIndexed { index, track ->
+                                            SuggestItems(
+                                                forceDark = true,
+                                                track = track,
+                                                isPlaying = playingTrack?.videoId == track.videoId,
+                                                onAddClickListener = {
+                                                    viewModel.addSuggestTrackToListTrack(
+                                                        track,
+                                                    )
                                                 },
-                                            ) {
-                                                Text(
-                                                    text =
-                                                        if (changingOrder) {
-                                                            "Done"
-                                                        } else {
-                                                            "Change order"
-                                                        },
-                                                    style = typo().bodySmall,
-                                                    color = Color.White,
-                                                )
-                                            }
+                                                onClickListener = {
+                                                    viewModel.onUIEvent(LocalPlaylistUIEvent.SuggestionsItemClick(track.videoId))
+                                                },
+                                            )
                                         }
                                     }
                                 }
                             }
+                            Spacer(modifier = Modifier.size(12.dp))
+                            HorizontalDivider(
+                                color = Color.Gray,
+                                thickness = 0.5.dp,
+                            )
+                            Spacer(modifier = Modifier.size(8.dp))
                         }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Match the Apple Music action buttons: flat white@12% pill, white content.
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.12f))
+                                        .clickable {
+                                            sortBottomSheetShow = true
+                                        }.padding(vertical = 8.dp, horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = SimpIcons.Sort,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text(
+                                    text =
+                                        stringResource(Res.string.sort_by) + ": " +
+                                            stringResource(
+                                                uiState.filterState.displayNameRes(),
+                                            ),
+                                    style = typo().bodySmall,
+                                    color = Color.White,
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            AnimatedVisibility(
+                                visible =
+                                    uiState.filterState == FilterState.CustomOrder,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        changingOrder = !changingOrder
+                                    },
+                                ) {
+                                    Text(
+                                        text =
+                                            if (changingOrder) {
+                                                stringResource(Res.string.icon_done)
+                                            } else {
+                                                stringResource(Res.string.playlist_change_order)
+                                            },
+                                        style = typo().bodySmall,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
+                        }
                 }
             }
         }
@@ -1513,6 +847,7 @@ fun LocalPlaylistScreen(
         val (track, pair) = currentItem ?: return
         NowPlayingBottomSheet(
             onDelete = { viewModel.deleteItem(uiState.id, track, pair) },
+            onSelect = { selectionState.start(rowSelectionKey(pair)) },
             onDismiss = {
                 itemBottomSheetShow = false
                 currentItem = null
@@ -1720,41 +1055,14 @@ fun LocalPlaylistScreen(
             },
         )
     }
-    AnimatedVisibility(
-        visible = shouldHideTopBar && !selectionState.isActive,
-        enter = fadeIn() + slideInVertically(),
-        exit = fadeOut() + slideOutVertically(),
+    PlaylistTopBar(
+        visible = shouldHideTopBar && !selectionState.isActive && !showSearchBar,
+        title = uiState.title,
+        color = mutedPaletteBg,
+        hazeState = hazeState,
+        onBack = { navController.navigateUp() },
     ) {
-        TopAppBar(
-            windowInsets =
-                TopAppBarDefaults.windowInsets.exclude(
-                    TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Start),
-                ),
-            title = {
-                Text(
-                    text = uiState.title,
-                    style = typo().titleMedium,
-                )
-            },
-            navigationIcon = {
-                Box(Modifier.padding(horizontal = 5.dp)) {
-                    RippleIconButton(
-                        SimpIcons.ArrowBackIosNew,
-                        Modifier
-                            .size(32.dp),
-                        true,
-                    ) {
-                        navController.navigateUp()
-                    }
-                }
-            },
-            colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                ),
-            modifier =
-                Modifier.hazeBlur(HazeInput.Sources(hazeState), barBlurStyle(mutedPaletteBg, 0.55f)),
-        )
+        RippleIconButton(SimpIcons.Search, onClick = { showSearchBar = true })
     }
 }
 

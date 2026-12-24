@@ -49,7 +49,10 @@ fun SettingItem(
     onClick: (() -> Unit)? = null,
     switch: Pair<Boolean, ((Boolean) -> Unit)>? = null,
     otherView: @Composable (() -> Unit)? = null,
+    /** Shown only with "Advanced settings" on, or while Settings is searched. */
+    advanced: Boolean = false,
 ) {
+    if (advanced && !LocalAdvancedSettings.current) return
     // While Settings is searched, a row that answers nothing typed is not drawn at all; a group left
     // with no rows then folds itself away (SettingGroup).
     if (!settingShown(title, subtitle)) return
@@ -158,8 +161,11 @@ fun SettingGroup(
     title: String,
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null,
+    /** The whole group belongs to "Advanced settings". */
+    advanced: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (advanced && !LocalAdvancedSettings.current) return
     val query = LocalSettingSearch.current
     // A group whose own name is searched shows whole, as if nothing were typed.
     val titleMatches = query.isNotEmpty() && searchKey(title).contains(query)
@@ -207,7 +213,7 @@ fun SettingGroup(
             // Decided while measuring, not from state: rows that do not match draw nothing, so a card
             // with none left is 0 tall, and the header and the 24dp above it go with it in the same
             // frame. A 0-tall item also lets the lazy list go on composing the groups below.
-            if (filtering && card.all { it.height == 0 }) return@Layout layout(constraints.maxWidth, 0) {}
+            if (card.all { it.height == 0 }) return@Layout layout(constraints.maxWidth, 0) {}
             val header = headers.map { it.measure(loose) }
             val note = footers.map { it.measure(loose) }
             val top = SettingGroupTopPadding.roundToPx()
@@ -224,6 +230,9 @@ fun SettingGroup(
 
 /** What the Settings search field holds, already put through [searchKey]; empty while nothing is typed. */
 val LocalSettingSearch = compositionLocalOf { "" }
+
+/** Whether the rows marked advanced are drawn. */
+val LocalAdvancedSettings = compositionLocalOf { false }
 
 /** Lower case, accents dropped and đ read as d, so typing "loi bai hat" finds "Lời bài hát". */
 fun searchKey(text: String): String =
@@ -256,7 +265,7 @@ private fun settingGroupColor(): Color =
 @Composable
 internal fun settingGroupBackground(): Color = settingGroupColor().copy(alpha = 0.5f)
 
-internal val SettingGroupShape = RoundedCornerShape(20.dp)
+internal val SettingGroupShape = RoundedCornerShape(16.dp)
 private val SettingRowPaddingHorizontal = 16.dp
 private val SettingDividerThickness = 0.5.dp
 private val SettingGroupTopPadding = 24.dp

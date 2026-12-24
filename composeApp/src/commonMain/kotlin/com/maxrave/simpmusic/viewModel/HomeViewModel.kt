@@ -16,9 +16,12 @@ import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.chart.IRAN_CHART_KEY
 import com.maxrave.simpmusic.chart.IranChart
 import com.maxrave.simpmusic.chart.SnapshotStore
+import com.maxrave.simpmusic.chart.SpotifySnapshotPlaylist
 import com.maxrave.simpmusic.chart.toIranChart
 import com.maxrave.simpmusic.recommendation.DeezerAlbum
 import com.maxrave.simpmusic.recommendation.DeezerArtist
+import com.maxrave.simpmusic.recommendation.HomeHistory
+import com.maxrave.simpmusic.recommendation.HomeHistoryLoader
 import com.maxrave.simpmusic.recommendation.HomeShelves
 import com.maxrave.simpmusic.recommendation.HomeShelvesLoader
 import com.maxrave.simpmusic.recommendation.NamedSong
@@ -46,10 +49,12 @@ import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.get
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.hidden_done
 import simpmusic.composeapp.generated.resources.home_mix_name
+import simpmusic.composeapp.generated.resources.home_new_releases
 import simpmusic.composeapp.generated.resources.home_shelf_not_found
 import simpmusic.composeapp.generated.resources.home_weekly_name
 import simpmusic.composeapp.generated.resources.music_video
@@ -67,6 +72,7 @@ import simpmusic.composeapp.generated.resources.you_are_offline
 class HomeViewModel(
     private val dataStoreManager: DataStoreManager,
     private val homeRepository: HomeRepository,
+    private val historyLoader: HomeHistoryLoader,
 ) : BaseViewModel() {
     private val _params: MutableStateFlow<String?> = MutableStateFlow(null)
     val params: StateFlow<String?> = _params
@@ -119,6 +125,16 @@ class HomeViewModel(
     /** The shelves made from the play history: more like an artist, new releases, albums. */
     val homeShelves: StateFlow<HomeShelves> = _homeShelves
 
+    private val _history = MutableStateFlow(HomeHistory())
+
+    /** Jump back in, recently played, on repeat, favourite artists. */
+    val history: StateFlow<HomeHistory> = _history
+
+    private val _playlists = MutableStateFlow<List<SpotifySnapshotPlaylist>>(emptyList())
+
+    /** The daily playlists, as cards. */
+    val playlists: StateFlow<List<SpotifySnapshotPlaylist>> = _playlists
+
     init {
         viewModelScope.launch {
             engine.daily
@@ -139,6 +155,8 @@ class HomeViewModel(
             viewModelScope.launch {
                 _ownLoading.value = true
                 try {
+                    quietly("history") { _history.value = withContext(Dispatchers.IO) { historyLoader.load() } }
+                    launch { quietly("playlists") { SnapshotStore.get()?.let { s -> _playlists.value = s.playlists.filter { it.tracks.isNotEmpty() } } } }
                     quietly("shelves") { _homeShelves.value = homeShelvesLoader.load() }
                     quietly("daily lists") { engine.refreshDaily(newVariant) }
                     _ownLoading.value = false
@@ -244,6 +262,12 @@ class HomeViewModel(
         shelfAction("weekly") {
             start(weekly.value?.songs.orEmpty(), getString(Res.string.home_weekly_name), mix = true)
         }
+
+    /** Singles and EPs carry their song's name; an album's does not say which song to play. */
+    fun releaseSongs(): List<NamedSong> =
+        _homeShelves.value.newReleases.filter { it.recordType != "album" }.map { NamedSong(it.title, listOf(it.artist)) }
+
+    fun playReleases() = shelfAction("releases") { start(releaseSongs(), getString(Res.string.home_new_releases), mix = true) }
 
     fun playMoreLike(index: Int) {
         val shelf = _homeShelves.value.moreLike ?: return

@@ -68,14 +68,14 @@ internal fun NowPlayingContentState.secondaryTextColor(): Color =
 // area below the gradient so all three match exactly and leave no seam.
 internal val PlayerBackdropColor = Color(0xFF121212)
 
-private val RICH_SYNC_TIMESTAMP_REGEX = Regex("""<\d{2}:\d{2}\.\d{2,3}>\s*""")
+private val RICH_SYNC_TIMESTAMP_REGEX = Regex("""<\d{2}:\d{2}\.\d{2,3}>""")
 private val WHITESPACE_REGEX = Regex("""\s+""")
 
-// Word-by-word lyrics carry a timestamp per word; replace each with a space
-// (not ""), then collapse — otherwise the words run together.
+// Word-by-word lyrics carry a timestamp per word or per syllable. The spaces are in the text itself,
+// so the timestamps go without leaving one: "<..>Dracu<..>la" is "Dracula".
 // Shared by every Now Playing content style (Spotify + M3 Expressive).
 internal fun String.stripRichSyncTimestamps(): String =
-    replace(RICH_SYNC_TIMESTAMP_REGEX, " ")
+    replace(RICH_SYNC_TIMESTAMP_REGEX, "")
         .replace(WHITESPACE_REGEX, " ")
         .trim()
 

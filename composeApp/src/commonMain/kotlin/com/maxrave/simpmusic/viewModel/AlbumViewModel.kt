@@ -12,6 +12,7 @@ import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.repository.AlbumRepository
+import com.maxrave.domain.repository.ArtistRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.toAlbumEntity
@@ -19,24 +20,29 @@ import com.maxrave.domain.utils.toArrayListTrack
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.LogLevel
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.downloaded
 import simpmusic.composeapp.generated.resources.error
 import simpmusic.composeapp.generated.resources.playlist_is_empty
+import simpmusic.composeapp.generated.resources.removed_download
 
 class AlbumViewModel(
     private val songRepository: SongRepository,
     private val albumRepository: AlbumRepository,
+    private val artistRepository: ArtistRepository,
 ) : BaseViewModel() {
     private val downloadUtils: DownloadHandler by inject<DownloadHandler>()
     private val _uiState: MutableStateFlow<AlbumUIState> = MutableStateFlow(AlbumUIState.initial())
@@ -64,7 +70,7 @@ class AlbumViewModel(
                                             id = null,
                                             name = "",
                                         ),
-                                    year = data.year ?: now().year.toString(),
+                                    year = data.year.orEmpty(),
                                     trackCount = data.trackCount,
                                     description = data.description,
                                     length = data.duration ?: "",
@@ -124,7 +130,7 @@ class AlbumViewModel(
                                                 id = albumEntity.artistId?.firstOrNull(),
                                                 name = albumEntity.artistName?.firstOrNull() ?: "",
                                             ),
-                                        year = albumEntity.year ?: now().year.toString(),
+                                        year = albumEntity.year.orEmpty(),
                                         trackCount = albumEntity.trackCount,
                                         description = albumEntity.description,
                                         length = albumEntity.duration ?: "",
@@ -245,6 +251,41 @@ class AlbumViewModel(
         loadMediaItem(shuffleList[randomIndex], Config.ALBUM_CLICK, randomIndex)
     }
 
+    private var moreByArtistFor: String? = null
+
+    /** The artist's other albums, then their singles, shown under the last song. */
+    fun loadMoreByArtist() {
+        val state = uiState.value
+        val artistId = state.artist.id ?: return
+        if (moreByArtistFor == state.browseId) return
+        moreByArtistFor = state.browseId
+        viewModelScope.launch {
+            val artist = artistRepository.getArtistData(artistId).firstOrNull { it is Resource.Success }?.data ?: return@launch
+            val releases =
+                artist.albums?.results.orEmpty() +
+                    artist.singles?.results.orEmpty().map { ResultAlbum(it.browseId, false, it.thumbnails, it.title, it.year) }
+            _uiState.update {
+                if (it.browseId != state.browseId) return@update it
+                it.copy(moreByArtist = releases.filter { album -> album.browseId != state.browseId }.distinctBy { album -> album.browseId })
+            }
+        }
+    }
+
+    /** Takes every song of this album off the device. */
+    fun removeDownloads() {
+        viewModelScope.launch {
+            val state = uiState.value
+            albumRepository.updateAlbumDownloadState(state.browseId, DownloadState.STATE_NOT_DOWNLOADED)
+            withContext(Dispatchers.IO) {
+                state.listTrack.forEach { track ->
+                    downloadUtils.removeDownload(track.videoId)
+                    songRepository.updateDownloadState(track.videoId, DownloadState.STATE_NOT_DOWNLOADED)
+                }
+            }
+            makeToast(getString(Res.string.removed_download))
+        }
+    }
+
     fun downloadFullAlbum() {
         viewModelScope.launch {
             // Insert all song to database
@@ -292,7 +333,7 @@ data class AlbumUIState(
             id = null,
             name = "",
         ),
-    val year: String = now().year.toString(),
+    val year: String = "",
     val downloadState: Int = DownloadState.STATE_NOT_DOWNLOADED,
     val liked: Boolean = false,
     val trackCount: Int = 0,
@@ -300,6 +341,7 @@ data class AlbumUIState(
     val length: String = "",
     val listTrack: List<Track> = emptyList(),
     val otherVersion: List<ResultAlbum> = emptyList(),
+    val moreByArtist: List<ResultAlbum> = emptyList(),
     val loadState: LocalPlaylistState.PlaylistLoadState = LocalPlaylistState.PlaylistLoadState.Loading,
 ) {
     companion object {

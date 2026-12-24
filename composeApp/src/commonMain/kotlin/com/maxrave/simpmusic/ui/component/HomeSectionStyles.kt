@@ -116,7 +116,7 @@ fun HomeDiscoverSection(
                     Modifier
                         .fillMaxSize()
                         .then(hoverModifier)
-                        .maskClip(RoundedCornerShape(28.dp))
+                        .maskClip(RoundedCornerShape(16.dp))
                         .combinedClickable(
                             onClick = play,
                             onLongClick = { sheetTrack = song.toTrack() },

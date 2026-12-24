@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -387,7 +388,7 @@ fun FullscreenLyricsContent(
                                 text = screenDataState.nowPlayingTitle,
                                 style = typo().labelSmall,
                                 color = Color.White,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier =
                                     Modifier
                                         .titleMarquee(
@@ -433,7 +434,7 @@ fun FullscreenLyricsContent(
                                     text = screenDataState.artistName,
                                     style = typo().bodySmall,
                                     color = Color.White.copy(alpha = 0.7f),
-                                    maxLines = 1,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier =
                                         Modifier
                                             .titleMarquee(
@@ -793,7 +794,6 @@ fun FullscreenLyricsContent(
             },
             song = null,
             setSleepTimerEnable = true,
-            changeMainLyricsProviderEnable = true,
             onDeleteLyrics = screenDataState.lyricsData?.let { shown -> { sharedViewModel.deleteLyrics(shown) } },
         )
     }
@@ -1038,7 +1038,7 @@ private fun FullscreenLyricsDesktopChrome(
             modifier =
                 Modifier
                     .height(48.dp)
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp)),
+                    .liquidGlass(backdrop, RoundedCornerShape(16.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onDismiss) {
@@ -1059,7 +1059,7 @@ private fun FullscreenLyricsDesktopChrome(
                     .height(48.dp)
                     // Static glass: the press swell scales the whole pill, which would slide the
                     // slider out from under a pointer that is dragging it.
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp), interactive = false)
+                    .liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)
                     .padding(end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1171,19 +1171,6 @@ private fun FullscreenLyricsList(
                     )
                 }
             }
-        }
-        // Bottom-start, clear of the offset button at bottom-end; glass like the rest of this page's
-        // floating chrome. Shows only what the remote config places under the lyrics, and only over
-        // lyrics, as on the Apple Music player's Lyrics tab.
-        if (lyricsData != null) {
-            LyricsPromoLine(
-                backdrop = backdrop,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 12.dp, end = 72.dp, bottom = 12.dp),
-                sharedViewModel = sharedViewModel,
-            )
         }
         // Here rather than in either layout, so portrait, landscape and Desktop all get it. Bottom-end,
         // over the dimmest lines. Glass, like the rest of this page's floating chrome.

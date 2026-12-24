@@ -5,6 +5,7 @@ package com.maxrave.simpmusic.viewModel
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.Config
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.entities.DownloadState.STATE_DOWNLOADED
 import com.maxrave.domain.data.entities.DownloadState.STATE_DOWNLOADING
 import com.maxrave.domain.data.entities.PlaylistEntity
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.auto_created_by_youtube_music
@@ -54,6 +56,8 @@ import simpmusic.composeapp.generated.resources.playlist
 import simpmusic.composeapp.generated.resources.playlist_is_empty
 import simpmusic.composeapp.generated.resources.radio
 import simpmusic.composeapp.generated.resources.radio_not_available
+import simpmusic.composeapp.generated.resources.recommended_songs
+import simpmusic.composeapp.generated.resources.removed_download
 import simpmusic.composeapp.generated.resources.shuffle
 import simpmusic.composeapp.generated.resources.shuffle_not_available
 import simpmusic.composeapp.generated.resources.synced
@@ -476,7 +480,7 @@ class PlaylistViewModel(
         when (event) {
             is PlaylistUIEvent.ItemClick -> {
                 val videoId = event.videoId
-                val loadedList = tracks.value
+                val loadedList = event.sorted ?: tracks.value
                 val clickedSong = loadedList.first { it.videoId == videoId }
                 val index = loadedList.indexOf(clickedSong)
                 setQueueData(
@@ -486,7 +490,7 @@ class PlaylistViewModel(
                         playlistId = data.id,
                         playlistName = queueName(data),
                         playlistType = PlaylistType.PLAYLIST,
-                        continuation = continuation.value,
+                        continuation = if (event.sorted == null) continuation.value else null,
                     ),
                 )
                 loadMediaItem(
@@ -663,6 +667,65 @@ class PlaylistViewModel(
         }
     }
 
+    /** Takes every song of this playlist off the device; the playlist itself stays. */
+    fun removeDownloads() {
+        viewModelScope.launch {
+            val playlist = playlistEntity.value ?: return@launch
+            // First, or the watcher of a downloaded playlist would fetch the songs again as they go.
+            updatePlaylistDownloadState(playlist.id, DownloadState.STATE_NOT_DOWNLOADED)
+            withContext(Dispatchers.IO) {
+                (tracks.value.toListVideoId() + playlist.tracks.orEmpty()).distinct().forEach { videoId ->
+                    downloadUtils.removeDownload(videoId)
+                    songRepository.updateDownloadState(videoId, DownloadState.STATE_NOT_DOWNLOADED)
+                }
+            }
+            makeToast(getString(Res.string.removed_download))
+        }
+    }
+
+    private val _recommended = MutableStateFlow<List<Track>>(emptyList())
+
+    /** Songs in the spirit of the playlist that are not in it, shown under its last song. */
+    val recommended: StateFlow<List<Track>> = _recommended
+    private var recommendedFor: String? = null
+
+    fun loadRecommended() {
+        val id = uiState.value.data?.id ?: return
+        val own = tracks.value
+        if (own.isEmpty() || recommendedFor == id) return
+        recommendedFor = id
+        _recommended.value = emptyList()
+        viewModelScope.launch {
+            val ids = own.mapTo(HashSet()) { it.videoId }
+            val related = songRepository.getRelatedData(own.random().videoId).firstOrNull { it is Resource.Success }
+            if (uiState.value.data?.id == id) {
+                _recommended.value =
+                    related
+                        ?.data
+                        ?.first
+                        .orEmpty()
+                        .filter { it.videoId !in ids }
+                        .distinctBy { it.videoId }
+                        .take(10)
+            }
+        }
+    }
+
+    fun playRecommended(track: Track) {
+        val list = recommended.value
+        setQueueData(
+            QueueData.Data(
+                listTracks = list.toCollection(arrayListOf<Track>()),
+                firstPlayedTrack = track,
+                playlistId = null,
+                playlistName = getString(Res.string.recommended_songs),
+                playlistType = PlaylistType.PLAYLIST,
+                continuation = null,
+            ),
+        )
+        loadMediaItem(track, Config.PLAYLIST_CLICK, list.indexOf(track).coerceAtLeast(0))
+    }
+
     fun downloadFullPlaylist() {
         viewModelScope.launch {
             val id = playlistEntity.value?.id ?: return@launch
@@ -737,6 +800,8 @@ sealed class PlaylistUIEvent {
 
     data class ItemClick(
         val videoId: String,
+        /** The whole list as it is sorted on screen; null in the playlist's own order. */
+        val sorted: List<Track>? = null,
     ) : PlaylistUIEvent()
 
     data object Favorite : PlaylistUIEvent()

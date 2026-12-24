@@ -189,7 +189,7 @@ internal fun QrCode(
     val matrix = remember(text) { encodeQr(text) }
     Canvas(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(Color.White)
             .padding(8.dp),
     ) {

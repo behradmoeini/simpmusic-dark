@@ -887,7 +887,7 @@ fun LyricsLineItem(
                     alignmentText = originalWords,
                     modifier = Modifier.fillMaxWidth(),
                     style = typo().bodyMedium,
-                    color = if (bold && isCurrent) Color.Yellow else DimTranslatedColor,
+                    color = if (bold && isCurrent) Color.White else DimTranslatedColor,
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -1051,7 +1051,7 @@ fun RichSyncLyricsLineItem(
                 alignmentText = originalWords,
                 modifier = Modifier.fillMaxWidth(),
                 style = translatedStyleOverride ?: typo().bodyMedium,
-                color = translatedColorOverride ?: if (isCurrent) Color.Yellow else DimTranslatedColor,
+                color = translatedColorOverride ?: if (isCurrent) Color.White else DimTranslatedColor,
             )
         }
 

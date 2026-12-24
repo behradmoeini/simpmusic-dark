@@ -86,7 +86,7 @@ import simpmusic.composeapp.generated.resources.search_see_all
 import simpmusic.composeapp.generated.resources.search_showing_for
 import simpmusic.composeapp.generated.resources.search_top_result
 import simpmusic.composeapp.generated.resources.song
-import simpmusic.composeapp.generated.resources.videos
+import simpmusic.composeapp.generated.resources.video
 import simpmusic.composeapp.generated.resources.you_are_offline
 
 /** Everything a tap in the results can do. */
@@ -288,7 +288,7 @@ private fun ResultRow(
 ) {
     when (result) {
         is SongsResult -> TrackRow(result.toTrack(), playingId, selection, actions)
-        is VideosResult -> TrackRow(result.toTrack(), playingId, selection, actions)
+        is VideosResult -> TrackRow(result.toTrack(), playingId, selection, actions, kind = stringResource(Res.string.video))
         is AlbumsResult -> PlaylistFullWidthItems(data = result, onClickListener = { actions.open(result) })
         is ArtistsResult -> ArtistFullWidthItems(data = result, onClickListener = { actions.open(result) })
         is PlaylistsResult -> PlaylistFullWidthItems(data = result, onClickListener = { actions.open(result) })
@@ -301,8 +301,10 @@ private fun TrackRow(
     playingId: String,
     selection: SongSelectionState,
     actions: SearchActions,
+    kind: String? = null,
 ) = SongFullWidthItems(
     track = track,
+    kind = kind,
     isPlaying = track.videoId == playingId,
     modifier = Modifier,
     onMoreClickListener = { actions.more(track.toSongEntity()) },
@@ -353,7 +355,7 @@ private fun TopResult(
         }
 
         is VideosResult -> {
-            kind = Res.string.videos
+            kind = Res.string.video
             title = result.title
             by = result.artists.orEmpty().joinToString { it.name }
             picture = result.thumbnails?.lastOrNull()?.url

@@ -91,7 +91,9 @@ echo "Project cleaned successfully."
 
 # Step 2: Build the APK
 echo "[Step 2] Building APK..."
-./gradlew "$MODULE":assemble"$BUILD_TYPE"
+# gradle.properties defaults to the FOSS build, so the variant is always said.
+if [ "$BUILD_VARIANT" = "full" ]; then FULL_BUILD=true; else FULL_BUILD=false; fi
+./gradlew "$MODULE":assemble"$BUILD_TYPE" -PisFullBuild="$FULL_BUILD"
 echo "APK built successfully."
 
 # Step 3: Locate the built APKs

@@ -125,6 +125,9 @@ fun SpotifySnapshotTrack.named(): NamedSong {
     return NamedSong(title, artists, seconds, track = videoId?.takeIf { it.isNotBlank() }?.let { asYouTubeTrack(it, seconds) })
 }
 
+/** The song as a row shows it: this list's own words and picture, under the video's id once that is known. */
+fun SpotifySnapshotTrack.asRow(videoId: String): Track = asYouTubeTrack(videoId, durationMs?.let { (it / 1000).toInt() })
+
 private fun SpotifySnapshotTrack.asYouTubeTrack(
     videoId: String,
     seconds: Int?,

@@ -1,8 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.other
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,16 +16,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,16 +44,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.maxrave.simpmusic.podcast.OpenPodcastEpisode
+import com.maxrave.domain.data.player.SpokenWord
 import com.maxrave.simpmusic.podcast.OpenPodcastShow
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
-import com.maxrave.simpmusic.ui.component.formatEpisodeMeta
+import com.maxrave.simpmusic.ui.component.SpokenEpisodeRow
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Check
-import com.maxrave.simpmusic.ui.icon.Pause
-import com.maxrave.simpmusic.ui.icon.PlayArrow
+import com.maxrave.simpmusic.ui.icon.Close
+import com.maxrave.simpmusic.ui.icon.Refresh
+import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
+import com.maxrave.simpmusic.ui.icon.Sort
 import com.maxrave.simpmusic.ui.screen.home.ErrorRow
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
@@ -58,13 +64,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.follow
-import simpmusic.composeapp.generated.resources.open_podcasts_android_only
 import simpmusic.composeapp.generated.resources.open_podcasts_episodes
 import simpmusic.composeapp.generated.resources.open_podcasts_following
+import simpmusic.composeapp.generated.resources.open_podcasts_hide_played
+import simpmusic.composeapp.generated.resources.open_podcasts_newest_first
 import simpmusic.composeapp.generated.resources.open_podcasts_no_episodes
+import simpmusic.composeapp.generated.resources.open_podcasts_no_match
+import simpmusic.composeapp.generated.resources.open_podcasts_oldest_first
+import simpmusic.composeapp.generated.resources.open_podcasts_search_show
 
-/** A show read straight from its RSS feed: header, follow, episodes. */
-@OptIn(ExperimentalFoundationApi::class)
+/** A show read straight from its RSS feed: header, follow, a search of its episodes, and the episodes. */
 @Composable
 fun OpenPodcastScreen(
     feedUrl: String,
@@ -77,22 +86,44 @@ fun OpenPodcastScreen(
     val initial = remember(feedUrl) { OpenPodcastShow(feedUrl = feedUrl, title = title, author = author, imageUrl = imageUrl) }
     val feed by viewModel.feed.collectAsStateWithLifecycle()
     val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
-    val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(feedUrl) { mutableStateOf("") }
+    var hidePlayed by rememberSaveable(feedUrl) { mutableStateOf(false) }
+    // Null until the listener chooses: a serial starts with its first episode, any other show with its last.
+    var oldestFirstChoice by rememberSaveable(feedUrl) { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(feedUrl) { viewModel.loadFeed(initial) }
 
-    val show = (feed as? OpenPodcastLoad.Ready)?.value?.show ?: initial
-    val following = subscriptions.any { it.feedUrl == feedUrl }
+    val loaded = (feed as? OpenPodcastLoad.Ready)?.value
+    val show = loaded?.show ?: initial
+    val following = subscriptions.orEmpty().any { it.isSameAs(show) }
+    val oldestFirst = oldestFirstChoice ?: (loaded?.isSerial == true)
+    val episodes =
+        remember(loaded, query, oldestFirst, hidePlayed) {
+            val words = query.trim().split(' ').filter { it.isNotEmpty() }
+            // Read once, not followed: an episode that ends while its list is open stays in it.
+            val heard = if (hidePlayed) SpokenWord.progress.value else emptyMap()
+            loaded
+                ?.episodes
+                .orEmpty()
+                .let { if (oldestFirst) it.asReversed() else it }
+                .filter { episode ->
+                    words.all { episode.title.contains(it, ignoreCase = true) || episode.description?.contains(it, ignoreCase = true) == true } &&
+                        SpokenWord.find(heard, episode.audioId)?.finished != true
+                }
+        }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item {
-            Box(Modifier.statusBarsPadding().padding(4.dp)) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = { navController.navigateUp() }) {
                     Icon(SimpIcons.ArrowBackIosNew, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+                }
+                IconButton(onClick = { viewModel.loadFeed(initial, force = true) }) {
+                    Icon(SimpIcons.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
@@ -139,34 +170,67 @@ fun OpenPodcastScreen(
             }
         }
         item {
-            Text(
-                text = stringResource(Res.string.open_podcasts_episodes),
-                style = typo().titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.open_podcasts_episodes),
+                    style = typo().titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
+                )
+                if (loaded != null && loaded.episodes.size > 1) {
+                    TextButton(onClick = { oldestFirstChoice = !oldestFirst }) {
+                        Icon(SimpIcons.Sort, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(if (oldestFirst) Res.string.open_podcasts_oldest_first else Res.string.open_podcasts_newest_first))
+                    }
+                }
+            }
+        }
+        if (loaded != null && loaded.episodes.size > 10) {
+            item {
+                TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(Res.string.open_podcasts_search_show)) },
+                    leadingIcon = { Icon(SimpIcons.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(SimpIcons.Close, contentDescription = null) }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors =
+                        TextFieldDefaults.colors(
+                            focusedIndicatorColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
+                            unfocusedIndicatorColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
+                        ),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                FilterChip(
+                    selected = hidePlayed,
+                    onClick = { hidePlayed = !hidePlayed },
+                    label = { Text(stringResource(Res.string.open_podcasts_hide_played)) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
         }
         when (val f = feed) {
             is OpenPodcastLoad.Ready -> {
-                if (f.value.episodes.isEmpty()) {
+                if (episodes.isEmpty()) {
                     item {
                         Text(
-                            stringResource(Res.string.open_podcasts_no_episodes),
+                            stringResource(if (f.value.episodes.isEmpty()) Res.string.open_podcasts_no_episodes else Res.string.open_podcasts_no_match),
                             style = typo().bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp),
                         )
                     }
                 }
-                items(f.value.episodes, key = { it.id }) { episode ->
-                    EpisodeRow(
-                        episode = episode,
-                        isCurrent = playerState.isEpisode(episode),
-                        isPlaying = playerState.isEpisode(episode) && playerState.isPlaying,
-                        savedMs = remember(episode.id, playerState.audioId) { viewModel.player.savedPosition(episode) },
-                        enabled = true,
-                        onPlay = { viewModel.play(f.value.show, episode) },
-                    )
+                // The index too: a feed may repeat an id, and a repeated key stops the app.
+                itemsIndexed(episodes, key = { index, episode -> "${episode.id}\u0000$index" }) { _, episode ->
+                    SpokenEpisodeRow(show = f.value.show, episode = episode, episodes = episodes)
                 }
             }
 
@@ -179,56 +243,5 @@ fun OpenPodcastScreen(
                 }
         }
         item { EndOfPage() }
-    }
-}
-
-@Composable
-private fun EpisodeRow(
-    episode: OpenPodcastEpisode,
-    isCurrent: Boolean,
-    isPlaying: Boolean,
-    savedMs: Long,
-    enabled: Boolean,
-    onPlay: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(enabled = enabled, onClick = onPlay)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = episode.title,
-                style = typo().titleSmall,
-                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val meta = formatEpisodeMeta(episode.pubDateMillis, episode.durationSeconds)
-            if (meta.isNotEmpty()) {
-                Text(text = meta, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            val total = (episode.durationSeconds ?: 0L) * 1000
-            if (savedMs > 0 && total > 0) {
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { (savedMs.toFloat() / total).coerceIn(0f, 1f) },
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(0.5f).height(3.dp),
-                )
-            }
-        }
-        if (enabled) {
-            IconButton(onClick = onPlay) {
-                Icon(
-                    if (isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-        }
     }
 }

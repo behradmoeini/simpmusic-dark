@@ -3,7 +3,9 @@ name: Build APK
 # Runs on pushes to main and when started by hand (Actions tab > Build APK > Run workflow).
 # Linux only (1x minutes), one run at a time per branch, capped at 90 minutes.
 # The tests and the APK build run side by side; the "publish" job waits for both, so nothing is
-# released from a commit whose tests fail. Commits that only touch data or scripts build nothing.
+# released from a commit whose tests fail. Commits that only touch data or scripts build nothing,
+# and one on main that leaves the app itself alone (the MCP server, the desktop shell, a workflow) is
+# tested but builds no APK, so phones are not offered an update that changes nothing for them.
 on:
   workflow_dispatch:
   push:
@@ -20,36 +22,38 @@ on:
       - 'scripts/**'
   pull_request:
 
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: write
-  # For the "build progress" status on the commit (.github/scripts/progress.sh): how far the build
-  # is and about how long it has left, read from how long the last successful runs took.
-  statuses: write
-  actions: read
-
-env:
-  GH_TOKEN: ${{ github.token }}
+# Each job asks for what it needs; only "publish" may write to the repo. Actions are pinned to a
+# commit, since a tag can be moved. A newer push cancels the tests and the build of the one before it
+# (each job's own concurrency group), but never a release that is being published.
+#
+# statuses: write and actions: read are for the "build progress" status on the commit
+# (.github/scripts/progress.sh): how far the build is and about how long it has left, read from how
+# long the last successful runs took. Only the steps that report get the token.
+permissions: {}
 
 jobs:
   # Unit tests run on every branch and pull request, beside the build; "publish" needs both.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    concurrency:
+      group: build-apk-test-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      statuses: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
 
       # The build job reports the progress; this one only says so when it fails.
       # --build-cache: modules nothing touched are taken from the last run's outputs, which
@@ -65,58 +69,104 @@ jobs:
 
       - name: Report a failed build
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: .github/scripts/progress.sh failed
 
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    concurrency:
+      group: build-apk-build-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      statuses: write
+      actions: read
+    outputs:
+      apk: ${{ steps.what.outputs.apk }}
+      mcp: ${{ steps.what.outputs.mcp }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      # What this commit changes, against the commit the "latest" release was built from. Only a push
+      # to main is compared; everything else, a run started by hand included, builds it all.
+      - name: Look at what changed
+        id: what
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          base=$(gh release view latest --json targetCommitish -q .targetCommitish 2>/dev/null || true)
+          # Anything but a full commit (a branch name, after an edit by hand) says nothing: build it all.
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || base=""
+          apk=true mcp=true reuse=false
+          if [ -n "$base" ] && git fetch -q --no-recurse-submodules --depth=1 origin "$base" 2>/dev/null; then
+            # Paths no Android build reads. A path not listed here counts as the app's.
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+              git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed"
+              grep -vE '^(mcpServer|desktopApp|vivoAndroidApp|data|scripts|fastlane|asset|changelogs|\.claude)/|^\.github/(workflows|scripts|ISSUE_TEMPLATE)/|^[^/]*\.(sh|ps1|conf)$|\.md$' \
+                "$RUNNER_TEMP/changed" > "$RUNNER_TEMP/app" || apk=false
+            fi
+            # The MCP server is rebuilt only when its own code, the scraper it uses (core) or the
+            # build files changed; otherwise the release's zip is carried over.
+            if git diff --quiet "$base" HEAD -- mcpServer core gradle build.gradle.kts settings.gradle.kts gradle.properties; then
+              mcp=false
+              if [ "$apk" = true ] && gh release download latest -p simpmusic-mcp.zip -D out 2>/dev/null && [ -s out/simpmusic-mcp.zip ]; then
+                reuse=true
+              fi
+            fi
+          fi
+          [ "$apk" = true ] && [ "$reuse" = false ] && mcp=true
+          echo "APK: $apk, MCP server: $mcp (latest release built from ${base:-nothing})"
+          { echo "apk=$apk"; echo "mcp=$mcp"; echo "any=$([ "$apk$mcp" = falsefalse ] && echo false || echo true)"; } >> "$GITHUB_OUTPUT"
+
+      - if: steps.what.outputs.any == 'true'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - if: steps.what.outputs.any == 'true'
+        uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
 
+      # A pull request from a fork gets no secrets. Its APK is signed with the runner's own debug key:
+      # enough to see that it builds, and it can never be released.
       - name: Restore signing key
+        if: steps.what.outputs.apk == 'true'
         env:
           APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
         run: |
-          echo "$APK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.jks"
-          echo "APK_KEYSTORE_FILE=$RUNNER_TEMP/signing.jks" >> "$GITHUB_ENV"
+          if [ -n "$APK_KEYSTORE_BASE64" ]; then
+            echo "$APK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.jks"
+            echo "APK_KEYSTORE_FILE=$RUNNER_TEMP/signing.jks" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "::error::No signing key: installed apps could not update to this build"
+            exit 1
+          else
+            echo "::notice::No signing key here; the APK gets a throw-away one"
+          fi
 
       - name: Report progress
+        if: steps.what.outputs.any == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: .github/scripts/progress.sh at 3 "Starting the APK build and the unit tests"
 
-      # The MCP server is rebuilt only when its own code, the scraper it uses (core) or the build
-      # files changed since the commit the "latest" release was built from; otherwise that
-      # release's zip is carried over. Read before "publish" replaces the release.
-      - name: Reuse the MCP server zip when nothing in it changed
-        id: mcp
-        run: |
-          mkdir -p out
-          reuse=false
-          base=$(gh release view latest --json targetCommitish -q .targetCommitish 2>/dev/null || true)
-          if [ -n "$base" ] && git fetch -q --depth=1 origin "$base" 2>/dev/null \
-            && git diff --quiet "$base" HEAD -- mcpServer core gradle build.gradle.kts settings.gradle.kts gradle.properties \
-            && gh release download latest -p simpmusic-mcp.zip -D out 2>/dev/null && [ -s out/simpmusic-mcp.zip ]; then
-            reuse=true
-          fi
-          echo "MCP server zip reused: $reuse (latest release built from ${base:-nothing})"
-          echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
-
       - name: Build debug APK
+        if: steps.what.outputs.apk == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
           APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
           APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
-          # Baked into the APK: the app forces an update when the "latest" release targets another
-          # commit. Only main builds carry it, so branch builds are never forced back to main.
+          # Baked into the APK: the app compares them with listen-update.json in the "latest" release
+          # (publish-latest.sh). Only main builds carry them, so a branch build never updates to main.
           FORK_UPDATE_COMMIT: ${{ github.ref == 'refs/heads/main' && github.sha || '' }}
+          FORK_BUILD_NUMBER: ${{ github.ref == 'refs/heads/main' && github.run_number || '' }}
         # The hosted runner has 7 GB of RAM: one Gradle heap, Kotlin compiled inside it.
         run: >
           .github/scripts/progress.sh run 5 88 "Building the APK" --
@@ -129,7 +179,9 @@ jobs:
 
       # The MCP server (mcpServer/): a zip with launch scripts, published beside the APKs.
       - name: Build MCP server
-        if: steps.mcp.outputs.reuse != 'true'
+        if: steps.what.outputs.mcp == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: >
           .github/scripts/progress.sh run 88 94 "Building the MCP server" --
           ./gradlew :mcpServer:distZip
@@ -139,21 +191,31 @@ jobs:
           --build-cache
           --console=plain
 
-      - name: Collect APKs
+      - name: Collect the files
+        if: steps.what.outputs.any == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK: ${{ steps.what.outputs.apk }}
+          MCP: ${{ steps.what.outputs.mcp }}
         run: |
-          .github/scripts/progress.sh at 92 "Packing the APKs"
-          SHA=$(git rev-parse --short HEAD)
+          .github/scripts/progress.sh at 92 "Packing the files"
+          SHA="${GITHUB_SHA:0:7}"
           echo "SHORT_SHA=$SHA" >> "$GITHUB_ENV"
           mkdir -p out
-          cp androidApp/build/outputs/apk/debug/androidApp-arm64-v8a-debug.apk "out/simpmusic-dark-arm64-v8a-$SHA.apk"
-          cp androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk "out/simpmusic-dark-universal-$SHA.apk"
-          [ -s out/simpmusic-mcp.zip ] || cp mcpServer/build/distributions/simpmusic-mcp*.zip out/simpmusic-mcp.zip
+          if [ "$APK" = true ]; then
+            cp androidApp/build/outputs/apk/debug/androidApp-arm64-v8a-debug.apk "out/simpmusic-dark-arm64-v8a-$SHA.apk"
+            cp androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk "out/simpmusic-dark-universal-$SHA.apk"
+          fi
+          if [ "$MCP" = true ]; then
+            cp mcpServer/build/distributions/simpmusic-mcp*.zip out/simpmusic-mcp.zip
+          fi
           ls -la out
 
       # Handed to "publish" on main; on another branch this is the build itself, kept three days.
       # APKs and zips are compressed already, so the upload does not compress them again.
       - name: Upload the build
-        uses: actions/upload-artifact@v4
+        if: steps.what.outputs.any == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: simpmusic-dark-${{ env.SHORT_SHA }}
           path: out/
@@ -162,6 +224,8 @@ jobs:
 
       - name: Report a failed build
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: .github/scripts/progress.sh failed
 
   # Runs once the tests and the build have both ended: releases main's build when both passed,
@@ -169,11 +233,23 @@ jobs:
   publish:
     needs: [test, build]
     # Also after a failure, to say so; not after a cancel (a newer push took over).
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.test.result != 'cancelled' && needs.build.result != 'cancelled' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # One at a time and never cut short: a second one waits for the first.
+    concurrency:
+      group: build-apk-publish-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      statuses: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Stop when the tests or the build failed
         if: needs.test.result != 'success' || needs.build.result != 'success'
@@ -183,8 +259,8 @@ jobs:
           exit 1
 
       - name: Download the build
-        if: github.ref == 'refs/heads/main'
-        uses: actions/download-artifact@v4
+        if: github.ref == 'refs/heads/main' && (needs.build.outputs.apk == 'true' || needs.build.outputs.mcp == 'true')
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: simpmusic-dark-*
           path: out
@@ -192,21 +268,15 @@ jobs:
 
       # Builds of main replace the single "latest" pre-release, so only one set of APKs is kept.
       - name: Publish to the "latest" release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && needs.build.outputs.apk == 'true'
         run: |
           .github/scripts/progress.sh at 96 "Publishing the APKs"
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          # Fixed-name copies: one link that always serves the newest build,
-          # https://github.com/<owner>/<repo>/releases/download/latest/simpmusic-dark-arm64-v8a.apk
-          cp "out/simpmusic-dark-arm64-v8a-$SHORT_SHA.apk" out/simpmusic-dark-arm64-v8a.apk
-          cp "out/simpmusic-dark-universal-$SHORT_SHA.apk" out/simpmusic-dark-universal.apk
-          ls -la out
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/*.apk out/simpmusic-mcp.zip \
-            --prerelease \
-            --target "$GITHUB_SHA" \
-            --title "Latest build ($SHORT_SHA)" \
-            --notes "Debug APK built from $GITHUB_SHA. Most phones want the arm64-v8a file; the universal one runs on any device. simpmusic-mcp.zip is the MCP server that plays music from a chat client (see mcpServer/README.md)."
+          .github/scripts/publish-latest.sh out
+
+      # Only the MCP server changed: its zip is replaced, and the APKs and what phones compare stay.
+      - name: Publish the MCP server alone
+        if: github.ref == 'refs/heads/main' && needs.build.outputs.apk != 'true' && needs.build.outputs.mcp == 'true'
+        run: gh release upload latest out/simpmusic-mcp.zip --clobber --repo "$GITHUB_REPOSITORY"
 
       - name: Report the finished build
         run: .github/scripts/progress.sh done

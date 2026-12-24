@@ -21,10 +21,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,13 +42,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.simpmusic.audiobook.Audiobook
+import com.maxrave.simpmusic.audiobook.AudiobookBookmark
 import com.maxrave.simpmusic.audiobook.AudiobookChapter
-import com.maxrave.simpmusic.podcast.OpenPodcastEpisode
+import com.maxrave.simpmusic.podcast.SpokenDownloadState
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
+import com.maxrave.simpmusic.ui.component.SpokenProgressLine
+import com.maxrave.simpmusic.ui.component.clockTime
+import com.maxrave.simpmusic.ui.component.downloadText
 import com.maxrave.simpmusic.ui.component.formatEpisodeMeta
+import com.maxrave.simpmusic.ui.component.rememberSpokenDownload
+import com.maxrave.simpmusic.ui.component.rememberSpokenProgress
+import com.maxrave.simpmusic.ui.component.spokenLength
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Check
+import com.maxrave.simpmusic.ui.icon.Close
+import com.maxrave.simpmusic.ui.icon.Delete
+import com.maxrave.simpmusic.ui.icon.Download
 import com.maxrave.simpmusic.ui.icon.Pause
 import com.maxrave.simpmusic.ui.icon.PlayArrow
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -61,17 +71,28 @@ import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.audiobooks_bookmark_add
+import simpmusic.composeapp.generated.resources.audiobooks_bookmarks
 import simpmusic.composeapp.generated.resources.audiobooks_chapters
+import simpmusic.composeapp.generated.resources.audiobooks_downloading
 import simpmusic.composeapp.generated.resources.audiobooks_downloads
 import simpmusic.composeapp.generated.resources.audiobooks_downloads_month
+import simpmusic.composeapp.generated.resources.audiobooks_finished
 import simpmusic.composeapp.generated.resources.audiobooks_heard
 import simpmusic.composeapp.generated.resources.audiobooks_narrated_by
 import simpmusic.composeapp.generated.resources.audiobooks_no_chapters
 import simpmusic.composeapp.generated.resources.audiobooks_parts
 import simpmusic.composeapp.generated.resources.audiobooks_play
+import simpmusic.composeapp.generated.resources.audiobooks_play_again
+import simpmusic.composeapp.generated.resources.audiobooks_remove_progress
 import simpmusic.composeapp.generated.resources.audiobooks_resume
+import simpmusic.composeapp.generated.resources.delete
+import simpmusic.composeapp.generated.resources.download
+import simpmusic.composeapp.generated.resources.remove_download
 import simpmusic.composeapp.generated.resources.save
 import simpmusic.composeapp.generated.resources.saved
+import simpmusic.composeapp.generated.resources.spoken_played
+import simpmusic.composeapp.generated.resources.spoken_time_left
 
 /** A book: cover, who wrote and reads it, how much it is listened to, and its chapters. */
 @Composable
@@ -99,8 +120,20 @@ fun AudiobookScreen(
     val list = (chapters as? OpenPodcastLoad.Ready)?.value.orEmpty()
     val totalSeconds = list.sumOf { it.durationSeconds ?: 0L }.takeIf { it > 0 } ?: book.seconds
     val partCount = list.size.takeIf { it > 0 } ?: book.chapters
-    val resumeIndex = mine?.chapterIndex?.takeIf { it in list.indices }
-    val playingIndex = list.indexOfFirst { playerState.isChapter(it) }
+    val finished = mine?.finished == true
+    val resumeIndex = mine?.takeIf { !finished }?.indexIn(list)
+    val place = rememberSpokenProgress(mine?.chapterId.orEmpty())?.takeIf { !it.finished }?.positionMs ?: mine?.positionMs ?: 0L
+    val marks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val bookMarks = marks.filter { it.bookId == book.id }
+    val downloadStates by viewModel.downloadStates.collectAsStateWithLifecycle()
+    // YouTube's are downloaded from the player's menu, as the videos they are.
+    // Remembered: a book may have thousands of parts, and the page is drawn again as the place moves.
+    val files = remember(list) { list.filter { it.videoId == null } }
+    val fileKeys = remember(files) { files.map { DirectAudio.progressKeyOf(it.audioId) } }
+    val held = remember(fileKeys, downloadStates) { fileKeys.mapNotNull { downloadStates[it] }.filter { it != SpokenDownloadState.NONE } }
+    val inDownload = held.size
+    val done = held.count { it == SpokenDownloadState.DONE }
+    val playingIndex = remember(list, playerState.audioId) { list.indexOfFirst { playerState.isChapter(it) } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -159,6 +192,20 @@ fun AudiobookScreen(
                 if (stats.isNotBlank()) {
                     Text(text = stats, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (mine != null && list.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    SpokenProgressLine(mine.fraction(place), Modifier.fillMaxWidth(0.6f))
+                    val left = mine.secondsLeft(place)
+                    val status =
+                        when {
+                            finished -> stringResource(Res.string.audiobooks_finished)
+                            left != null -> stringResource(Res.string.spoken_time_left, spokenLength(left))
+                            else -> null
+                        }
+                    if (status != null) {
+                        Text(status, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
@@ -175,7 +222,13 @@ fun AudiobookScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            stringResource(if (resumeIndex != null || playingIndex >= 0) Res.string.audiobooks_resume else Res.string.audiobooks_play),
+                            stringResource(
+                                when {
+                                    resumeIndex != null || playingIndex >= 0 -> Res.string.audiobooks_resume
+                                    finished -> Res.string.audiobooks_play_again
+                                    else -> Res.string.audiobooks_play
+                                },
+                            ),
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
@@ -185,6 +238,31 @@ fun AudiobookScreen(
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(stringResource(if (isSaved) Res.string.saved else Res.string.save), color = MaterialTheme.colorScheme.onBackground)
+                    }
+                    if (files.isNotEmpty()) {
+                        IconButton(onClick = { if (inDownload == 0) viewModel.download(book, files) else viewModel.removeDownload(files) }) {
+                            Icon(
+                                if (inDownload == 0) SimpIcons.Download else SimpIcons.Delete,
+                                contentDescription = stringResource(if (inDownload == 0) Res.string.download else Res.string.remove_download),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
+                }
+                if (inDownload > done) {
+                    Text(
+                        stringResource(Res.string.audiobooks_downloading, done.toString(), inDownload.toString()),
+                        style = typo().bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (playingIndex >= 0) {
+                        TextButton(onClick = { viewModel.addBookmark(book, list) }) { Text(stringResource(Res.string.audiobooks_bookmark_add)) }
+                    }
+                    if (mine != null && playingIndex < 0) {
+                        TextButton(onClick = { viewModel.startOver(book, list) }) { Text(stringResource(Res.string.audiobooks_remove_progress)) }
                     }
                 }
                 if (book.description.isNotBlank()) {
@@ -198,6 +276,19 @@ fun AudiobookScreen(
                         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
                     )
                 }
+            }
+        }
+        if (bookMarks.isNotEmpty()) {
+            item {
+                Text(
+                    text = stringResource(Res.string.audiobooks_bookmarks),
+                    style = typo().titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
+                )
+            }
+            itemsIndexed(bookMarks, key = { index, mark -> "m$index:${mark.at}" }) { _, mark ->
+                BookmarkRow(mark, onPlay = { viewModel.playBookmark(book, list, mark) }, onRemove = { viewModel.removeBookmark(mark) })
             }
         }
         item {
@@ -220,13 +311,12 @@ fun AudiobookScreen(
                         )
                     }
                 }
-                itemsIndexed(list, key = { index, chapter -> "$index:${chapter.audioUrl}" }) { index, chapter ->
+                itemsIndexed(list, key = { index, chapter -> "$index:${chapter.audioId}" }) { index, chapter ->
                     ChapterRow(
                         number = index + 1,
                         chapter = chapter,
                         isCurrent = index == playingIndex || (playingIndex < 0 && index == resumeIndex),
                         isPlaying = index == playingIndex && playerState.isPlaying,
-                        savedMs = remember(chapter.audioUrl, playerState.audioId) { viewModel.player.savedPosition(chapter.asEpisode()) },
                         onPlay = { viewModel.play(book, list, index) },
                     )
                 }
@@ -239,17 +329,35 @@ fun AudiobookScreen(
     }
 }
 
-// The player keeps positions by track id, which it derives from an episode's audio URL.
-private fun AudiobookChapter.asEpisode() =
-    OpenPodcastEpisode(
-        id = DirectAudio.idFor(audioUrl),
-        title = title,
-        audioUrl = audioUrl,
-        pubDateMillis = null,
-        durationSeconds = durationSeconds,
-        description = null,
-        imageUrl = null,
-    )
+@Composable
+private fun BookmarkRow(
+    bookmark: AudiobookBookmark,
+    onPlay: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = clockTime(bookmark.positionMs),
+            style = typo().bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.width(72.dp),
+        )
+        Text(
+            text = bookmark.chapterTitle,
+            style = typo().titleSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onRemove) {
+            Icon(SimpIcons.Close, contentDescription = stringResource(Res.string.delete), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 @Composable
 private fun ChapterRow(
@@ -257,9 +365,10 @@ private fun ChapterRow(
     chapter: AudiobookChapter,
     isCurrent: Boolean,
     isPlaying: Boolean,
-    savedMs: Long,
     onPlay: () -> Unit,
 ) {
+    val progress = rememberSpokenProgress(chapter.audioId)
+    val heard = progress?.finished == true
     Row(
         modifier =
             Modifier
@@ -278,22 +387,27 @@ private fun ChapterRow(
             Text(
                 text = chapter.title,
                 style = typo().titleSmall,
-                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                color =
+                    when {
+                        isCurrent -> MaterialTheme.colorScheme.primary
+                        heard -> MaterialTheme.colorScheme.onSurfaceVariant
+                        else -> MaterialTheme.colorScheme.onBackground
+                    },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val meta = formatEpisodeMeta(null, chapter.durationSeconds)
+            val meta =
+                listOfNotNull(
+                    formatEpisodeMeta(null, chapter.durationSeconds).takeIf { it.isNotEmpty() },
+                    stringResource(Res.string.spoken_played).takeIf { heard },
+                    downloadText(rememberSpokenDownload(chapter.audioId)),
+                ).joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Text(text = meta, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val total = (chapter.durationSeconds ?: 0L) * 1000
-            if (savedMs > 0 && total > 0) {
+            if (progress != null && !heard && progress.positionMs > 0 && progress.durationMs > 0) {
                 Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { (savedMs.toFloat() / total).coerceIn(0f, 1f) },
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(0.5f).height(3.dp),
-                )
+                SpokenProgressLine(progress.fraction, Modifier.fillMaxWidth(0.5f))
             }
         }
         Icon(

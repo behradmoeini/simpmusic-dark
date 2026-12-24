@@ -55,17 +55,22 @@ class YouTubeMatcher(
     /** The song found as [videoId] before, if any. */
     fun known(videoId: String): Track? = store.trackOf(videoId)
 
+    /** The song [song] was found as before, without looking; null when it never was. */
+    fun foundBefore(song: NamedSong): Track? = song.track ?: store.get(SimilarMix.matchKey(song.artists.firstOrNull().orEmpty(), song.title))?.track
+
     suspend fun find(
         song: NamedSong,
         priority: SearchPriority = SearchPriority.BACKGROUND,
+        /** Looks again for a song that was not there last time, instead of repeating that answer. */
+        again: Boolean = false,
     ): SongMatch {
         song.track?.let { return SongMatch.Found(it) }
         val key = SimilarMix.matchKey(song.artists.firstOrNull().orEmpty(), song.title)
-        remembered(key)?.let { return it }
+        remembered(key)?.takeUnless { again && it is SongMatch.NotThere }?.let { return it }
         val turn = synchronized(turns) { turns.getOrPut(key) { Mutex() } }
         try {
             return turn.withLock {
-                remembered(key) ?: look(song, priority).also { answer ->
+                remembered(key)?.takeUnless { again && it is SongMatch.NotThere } ?: look(song, priority).also { answer ->
                     when (answer) {
                         is SongMatch.Found -> store.put(key, answer.track)
                         is SongMatch.NotThere -> store.put(key, null)

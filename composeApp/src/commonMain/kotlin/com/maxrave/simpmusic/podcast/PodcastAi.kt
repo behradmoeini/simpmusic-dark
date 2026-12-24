@@ -42,13 +42,7 @@ class PodcastAi(
         val provider = dataStoreManager.aiProvider.first().lowercase()
         val base = baseUrl(provider, dataStoreManager.customOpenAIBaseUrl.first()) ?: return emptyList()
         val model =
-            dataStoreManager.customModelId.first().trim().ifEmpty {
-                when (provider) {
-                    "gemini" -> "gemini-2.0-flash"
-                    "openai", "custom_openai" -> "gpt-4o-mini"
-                    else -> return emptyList()
-                }
-            }
+            dataStoreManager.customModelId.first().trim().ifEmpty { defaultModel(provider) }
         val prompt = prompt(shows, recentEpisodes, count)
         return try {
             val reply = chat(base, key, model, prompt)
@@ -124,6 +118,22 @@ class PodcastAi(
                 "anthropic" -> "https://api.anthropic.com/v1/"
                 "custom_openai" -> custom.trim().takeIf { it.startsWith("http") }
                 else -> null
+            }
+
+        /** A small, cheap model of each provider, for when Settings names none. */
+        internal fun defaultModel(provider: String): String =
+            when (provider) {
+                "gemini" -> "gemini-2.0-flash"
+                "openrouter" -> "openai/gpt-4o-mini"
+                "groq" -> "llama-3.3-70b-versatile"
+                "deepseek" -> "deepseek-chat"
+                "mistral" -> "mistral-small-latest"
+                "xai" -> "grok-3-mini"
+                "together" -> "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+                "fireworks" -> "accounts/fireworks/models/llama-v3p3-70b-instruct"
+                "cerebras" -> "llama-3.3-70b"
+                "anthropic" -> "claude-haiku-5-5"
+                else -> "gpt-4o-mini"
             }
 
         internal fun prompt(

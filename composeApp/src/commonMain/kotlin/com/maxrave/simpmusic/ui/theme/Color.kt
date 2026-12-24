@@ -28,10 +28,10 @@ val streamOutline = Color(0xFF727272)
 // ===== Semantic colors (not derivable from the color scheme) =====
 
 /** Liked/favorite state (heart buttons, favorite tiles). */
-val favoriteColor = Color(0xFFFF4081)
+val favoriteColor = seed
 
 /** Currently playing lyric line. */
-val lyricActiveColor = Color(0xFFFFFF00)
+val lyricActiveColor = Color.White
 
 val shimmerBackground = Color(0x7E383737)
 val shimmerLine = Color(0xFF4D4848)

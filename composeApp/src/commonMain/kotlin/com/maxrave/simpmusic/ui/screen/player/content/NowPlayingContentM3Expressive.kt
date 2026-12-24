@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -390,7 +391,7 @@ private fun NowPlayingM3ExpressiveLayout(
                             style = typo().labelMedium,
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            maxLines = 1,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
@@ -403,7 +404,7 @@ private fun NowPlayingM3ExpressiveLayout(
                     }
                     IconButton(
                         onClick = { actions.onShowMoreSheet() },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors =
                             IconButtonDefaults.iconButtonColors(
                                 containerColor = colorScheme.surfaceContainerHigh,
@@ -732,7 +733,7 @@ internal fun ExpressiveTrackInfoRow(
                 text = state.screenData.nowPlayingTitle,
                 style = typo().titleMedium,
                 color = Color.White,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -759,7 +760,7 @@ internal fun ExpressiveTrackInfoRow(
                     text = state.screenData.artistName,
                     style = typo().bodyMedium,
                     color = state.secondaryTextColor(),
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier =
                         Modifier
                             .weight(1f)
@@ -772,26 +773,6 @@ internal fun ExpressiveTrackInfoRow(
                                 actions.onNavigateToArtist()
                             },
                 )
-            }
-        }
-        if (state.isUserLoggedIn) {
-            Spacer(modifier = Modifier.size(12.dp))
-            IconButton(
-                onClick = { actions.onAddToYouTubeLiked() },
-                shape = CircleShape,
-                colors =
-                    IconButtonDefaults.iconButtonColors(
-                        containerColor = colorScheme.surfaceContainerHigh,
-                        contentColor = colorScheme.onSurface,
-                    ),
-                modifier = Modifier.size(48.dp),
-            ) {
-                Crossfade(targetState = state.likeStatus) { liked ->
-                    Icon(
-                        imageVector = if (liked) SimpIcons.CheckCircle else SimpIcons.AddCircleOutline,
-                        contentDescription = "",
-                    )
-                }
             }
         }
         Spacer(modifier = Modifier.size(8.dp))
@@ -965,7 +946,7 @@ private fun ExpressiveConnectedGroup(
     val colorScheme = MaterialTheme.colorScheme
     val startCap = RoundedCornerShape(topStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp, bottomStart = 24.dp)
     val endCap = RoundedCornerShape(topStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp, bottomStart = 6.dp)
-    val middle = RoundedCornerShape(6.dp)
+    val middle = RoundedCornerShape(8.dp)
     Row(
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,

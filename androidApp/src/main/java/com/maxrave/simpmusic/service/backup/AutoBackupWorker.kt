@@ -13,6 +13,7 @@ import com.maxrave.common.SETTINGS_FILENAME
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -103,6 +104,9 @@ class AutoBackupWorker(
                     inputStream.copyTo(zipOutputStream)
                     zipOutputStream.closeEntry()
                 }
+
+                // What was learned about the listener's taste, and which songs were matched
+                RecommenderFiles.addTo(zipOutputStream)
 
                 // Backup downloaded data if enabled
                 if (backupDownloaded) {

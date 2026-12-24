@@ -234,13 +234,13 @@ private fun PlaylistMosaicCard(
     Column(
         Modifier
             .width(size)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
     ) {
         Box(
             Modifier
                 .size(size)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             if (playlist.artwork != null) {

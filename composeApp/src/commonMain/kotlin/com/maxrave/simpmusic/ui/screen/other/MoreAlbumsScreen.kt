@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.MarqueeAnimationMode
@@ -144,7 +145,7 @@ fun MoreAlbumsScreen(
                         Text(
                             text = state.title,
                             style = typo().titleMedium,
-                            maxLines = 1,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier =
                                 Modifier
                                     .fillMaxWidth()

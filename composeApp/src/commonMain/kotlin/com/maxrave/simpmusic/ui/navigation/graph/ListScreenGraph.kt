@@ -73,7 +73,9 @@ fun NavGraphBuilder.listScreenGraph(
     }
     composable<SpotifyChartDestination> { entry ->
         val data = entry.toRoute<SpotifyChartDestination>()
-        SpotifyChartScreen(innerPadding = innerPadding, playlistId = data.playlistId)
+        ForceDarkContent {
+            SpotifyChartScreen(playlistId = data.playlistId, navController = navController)
+        }
     }
     composable<BrowseDestination> { entry ->
         val data = entry.toRoute<BrowseDestination>()

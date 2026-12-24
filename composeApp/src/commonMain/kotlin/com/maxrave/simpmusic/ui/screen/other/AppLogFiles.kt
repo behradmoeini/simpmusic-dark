@@ -11,7 +11,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.number
 import java.io.File
 import java.io.RandomAccessFile
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 // Reading back the files Logger.enableFileLogging writes: parsing, tailing and exporting.
@@ -87,8 +86,8 @@ internal class LogTail(
 
     private fun reload(files: List<File>) {
         nextId = 0
-        // Only the end of the log is read: the screen keeps [keep] lines, and the files together can
-        // hold tens of megabytes, which as one string is more than the app may allocate.
+        // Only the end of the log is read: the screen keeps [keep] lines, and the files together hold
+        // several megabytes, which is a lot to allocate as one string.
         val (liveText, end) = tailOf(files.last(), LOG_TAIL_BYTES)
         liveOffset = end
         var text = liveText
@@ -198,8 +197,7 @@ private fun parseLog(
     }
 
     for (line in text.lineSequence()) {
-        // Android's regex engine overflows its stack on a very long line, so a line is cut first.
-        val raw = if (line.length > MAX_LINE_CHARS) line.take(MAX_LINE_CHARS) else line
+        val raw = if (line.length > MAX_LOG_LINE_CHARS) line.take(MAX_LOG_LINE_CHARS) else line
         val match = HEAD_LINE.matchEntire(raw)
         val millis = match?.let { runCatching { Instant.parse(it.groupValues[1]).toEpochMilliseconds() }.getOrNull() }
         if (match != null && millis != null) {
@@ -225,35 +223,12 @@ internal fun clockTime(epochMillis: Long): String {
 
 private fun Int.pad(): String = toString().padStart(2, '0')
 
-internal fun nowEpochMillis(): Long = Clock.System.now().toEpochMilliseconds()
-
-/**
- * Cookies, tokens and auth headers never leave the device in an export, even though the files on
- * it are the app's own. Patterns, not a parser: a log line has no grammar to parse.
- */
-private val SECRETS =
-    listOf(
-        Regex("""(?i)\b(authorization|cookie|set-cookie)(\s*[:=]\s*)[^\r\n]+""") to "$1$2[redacted]",
-        Regex("""\b(SAPISID|APISID|HSID|SSID|SID|SIDCC|LOGIN_INFO|sp_dc|sp_key|__Secure-[\w-]+)=[^;\s&"']+""") to "$1=[redacted]",
-        Regex("""(?i)([?&](?:key|token|access_token|refresh_token|api_key|sig|signature)=)[^&\s"']+""") to "$1[redacted]",
-        Regex("""(?i)\b(bearer\s+)[\w.~+/=-]+""") to "$1[redacted]",
-        // AI provider keys: OpenAI, OpenRouter, Anthropic and most compatible routers start with sk-.
-        Regex("""\bsk-[\w-]{16,}""") to "sk-[redacted]",
-        // Netscape cookie-file rows (domain, flag, path, secure, expiry, name, value), tab separated.
-        Regex("""((?:TRUE|FALSE)\t\d+\t[^\t\r\n]+\t)[^\t\r\n]+""") to "$1[redacted]",
-        // A googlevideo URL carries the listener's IP, as ip=… or as an /ip/… path segment.
-        Regex("""(?i)([?&/]ip[=/])[0-9a-f:.]+""") to "$1[redacted]",
-    )
-
-private fun redactSecrets(text: String): String = SECRETS.fold(text) { acc, (pattern, replacement) -> pattern.replace(acc, replacement) }
-
 // The short report: what is needed to see why a song did not play, and nothing else.
 private val SHORT_REPORT_LINE = Regex("""^\S+ ([WEA]/|I/(SpotifyMatch|Stream|Audiobook|OpenPodcast|YouTubeMatch\w*|ForkUpdate)\b)""")
 private const val SHORT_REPORT_LINES = 250
 
 /** The most log an export reads: the files can hold far more than fits in memory as one string. */
 private const val EXPORT_TAIL_BYTES = 4_000_000
-private const val MAX_LINE_CHARS = 4_000
 private const val SHORT_REPORT_CRASH_CHARS = 24_000
 
 /**
@@ -272,7 +247,7 @@ internal suspend fun exportLog(
                     val lines =
                         tailOfAll(Logger.logFiles(Logger.APP_LOG).map(::File), EXPORT_TAIL_BYTES)
                             .lineSequence()
-                            .map { it.take(MAX_LINE_CHARS) }
+                            .map { it.take(MAX_LOG_LINE_CHARS) }
                             .filter { SHORT_REPORT_LINE.containsMatchIn(it) }
                             .toList()
                             .takeLast(SHORT_REPORT_LINES)
@@ -289,12 +264,12 @@ internal suspend fun exportLog(
                         appendLine("Listen ${VersionManager.getVersionName()} · ${getPlatform().osName()} · short report")
                         if (!crashes.isNullOrBlank()) {
                             appendLine("===== crashes =====")
-                            appendLine(crashes)
+                            appendLine(redactLog(crashes))
                             appendLine("===== log =====")
                         }
-                        lines.forEach { appendLine(it.take(400)) }
-                    }.let { report -> runCatching { redactSecrets(report) }.getOrDefault(report.lines().joinToString("\n") { it.take(400) }) }
-                        .encodeToByteArray()
+                        // Shortened after the check, so that no secret is cut into something unrecognisable.
+                        lines.forEach { appendLine(redactLog(it).take(400)) }
+                    }.encodeToByteArray()
                 }.getOrNull()
             } ?: return false
         return shareImage(bytes, "listen-short-report.txt", chooserTitle, mimeType = "text/plain")
@@ -307,9 +282,9 @@ internal suspend fun exportLog(
                     for (name in listOf(Logger.APP_LOG, Logger.ERROR_LOG)) {
                         appendLine()
                         appendLine("===== $name.log =====")
-                        append(tailOfAll(Logger.logFiles(name).map(::File), EXPORT_TAIL_BYTES))
+                        append(redactLog(tailOfAll(Logger.logFiles(name).map(::File), EXPORT_TAIL_BYTES)))
                     }
-                }.let(::redactSecrets).encodeToByteArray()
+                }.encodeToByteArray()
             }.getOrNull()
         } ?: return false
     val stamp = now()

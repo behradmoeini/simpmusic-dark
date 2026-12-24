@@ -1,89 +1,151 @@
 package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
-import com.maxrave.common.Config
 import com.maxrave.common.LibraryChipType
-import com.maxrave.domain.data.entities.AlbumEntity
-import com.maxrave.domain.data.entities.LocalPlaylistEntity
-import com.maxrave.domain.data.entities.PlaylistEntity
-import com.maxrave.domain.data.entities.SongEntity
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.model.library.LibraryCollectionPreview
 import com.maxrave.domain.data.model.library.LibraryOverview
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
-import com.maxrave.domain.data.type.ChartItem
 import com.maxrave.domain.data.type.MonthlyRecapItem
-import com.maxrave.domain.data.type.PlaylistType
-import com.maxrave.domain.data.type.RecentlyType
 import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager
-import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.AnalyticsRepository
-import com.maxrave.domain.repository.CacheRepository
 import com.maxrave.domain.repository.CommonRepository
-import com.maxrave.domain.repository.LocalPlaylistRepository
+import com.maxrave.domain.repository.LibraryRepository
 import com.maxrave.domain.repository.PlaylistRepository
-import com.maxrave.domain.repository.PodcastRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.utils.Resource
-import com.maxrave.domain.utils.isRadioPlaylistId
-import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.audiobook.AudiobookStore
+import com.maxrave.simpmusic.chart.PersianTrendingChart
+import com.maxrave.simpmusic.chart.SPOTIFY_CHART_PREFIX
+import com.maxrave.simpmusic.chart.SnapshotCovers
+import com.maxrave.simpmusic.library.LibraryEntry
+import com.maxrave.simpmusic.library.LibraryFilter
+import com.maxrave.simpmusic.library.LibraryKind
+import com.maxrave.simpmusic.library.LibraryPrefs
+import com.maxrave.simpmusic.library.LibrarySort
+import com.maxrave.simpmusic.library.LibrarySpecial
+import com.maxrave.simpmusic.library.arrangeLibrary
+import com.maxrave.simpmusic.library.datesAdded
+import com.maxrave.simpmusic.podcast.OpenPodcastSubscriptions
+import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.OpenPodcastDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.SpotifyChartDestination
 import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullNameResource
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
-import com.maxrave.simpmusic.chart.PersianTrendingChart
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.koin.core.component.inject
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import org.koin.core.component.inject
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.added_local_playlist
+import simpmusic.composeapp.generated.resources.downloaded
+import simpmusic.composeapp.generated.resources.followed
+import simpmusic.composeapp.generated.resources.liked_songs
+import simpmusic.composeapp.generated.resources.most_played
+import simpmusic.composeapp.generated.resources.replay_mix
 import simpmusic.composeapp.generated.resources.wrapped_recap_month
 import simpmusic.composeapp.generated.resources.wrapped_recap_month_year
 import simpmusic.composeapp.generated.resources.youtube_liked_music
+
+/** The chips of Your library. With none picked the page is the whole list. */
+enum class LibraryTab(
+    /** The kind of thing the chip leaves in the list; null for a chip with a page of its own. */
+    val filter: LibraryFilter?,
+) {
+    PLAYLISTS(LibraryFilter.PLAYLISTS),
+    ALBUMS(LibraryFilter.ALBUMS),
+    ARTISTS(LibraryFilter.ARTISTS),
+    PODCASTS(LibraryFilter.PODCASTS),
+    AUDIOBOOKS(LibraryFilter.AUDIOBOOKS),
+    DOWNLOADED(LibraryFilter.DOWNLOADED),
+
+    /** The ready-made playlists of the daily snapshot. */
+    FOR_YOU(null),
+
+    /** The signed-in account's playlists. */
+    YOUTUBE(null),
+    WRAPPED(null),
+    ;
+
+    companion object {
+        /** The chip that shows what an older link or shortcut asked for; null for the whole list. */
+        fun of(type: LibraryChipType): LibraryTab? =
+            when (type) {
+                LibraryChipType.YOUR_LIBRARY, LibraryChipType.YOUTUBE_MIX_FOR_YOU -> null
+                LibraryChipType.LOCAL_PLAYLIST, LibraryChipType.FAVORITE_PLAYLIST -> PLAYLISTS
+                LibraryChipType.DOWNLOADED_PLAYLIST -> DOWNLOADED
+                LibraryChipType.FAVORITE_PODCAST -> PODCASTS
+                LibraryChipType.CHART -> FOR_YOU
+                LibraryChipType.YOUTUBE_MUSIC_PLAYLIST -> YOUTUBE
+                LibraryChipType.WRAPPED -> WRAPPED
+            }
+    }
+}
+
+/** The one list of Your library, as it is on screen. */
+data class LibraryListState(
+    val loading: Boolean = true,
+    val entries: List<LibraryEntry> = emptyList(),
+    val pins: List<String> = emptyList(),
+    /** Nothing was made, saved or followed yet: only the app's own collections are there. */
+    val nothingKept: Boolean = false,
+)
+
+/** The ready-made playlists, as the "Playlists for you" chip shows them. */
+data class ReadyMadeState(
+    val loading: Boolean = true,
+    val entries: List<LibraryEntry> = emptyList(),
+    val hiddenCount: Int = 0,
+)
 
 class LibraryViewModel(
     private val dataStoreManager: DataStoreManager,
     private val analyticsRepository: AnalyticsRepository,
     private val songRepository: SongRepository,
-    private val commonRepository: CommonRepository,
+    commonRepository: CommonRepository,
     private val playlistRepository: PlaylistRepository,
-    private val localPlaylistRepository: LocalPlaylistRepository,
-    private val albumRepository: AlbumRepository,
-    private val podcastRepository: PodcastRepository,
-    private val cacheRepository: CacheRepository,
+    libraryRepository: LibraryRepository,
 ) : BaseViewModel() {
-    private val _currentScreen: MutableStateFlow<LibraryChipType> = MutableStateFlow(LibraryChipType.YOUR_LIBRARY)
-    val currentScreen: StateFlow<LibraryChipType> get() = _currentScreen.asStateFlow()
+    private val prefs = LibraryPrefs(dataStoreManager)
+    private val persianChart: PersianTrendingChart by inject()
 
-    // A chip was picked (a tap, or a deep link) before the one saved last time finished loading.
-    private var screenChosen = false
-    private val _recentlyAdded: MutableStateFlow<LocalResource<List<RecentlyType>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val recentlyAdded: StateFlow<LocalResource<List<RecentlyType>>> get() = _recentlyAdded.asStateFlow()
+    private val _tab = MutableStateFlow<LibraryTab?>(null)
+    val tab: StateFlow<LibraryTab?> = _tab.asStateFlow()
 
-    private val _yourLocalPlaylist: MutableStateFlow<LocalResource<List<LocalPlaylistEntity>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val yourLocalPlaylist: StateFlow<LocalResource<List<LocalPlaylistEntity>>> get() = _yourLocalPlaylist.asStateFlow()
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    val sort: StateFlow<LibrarySort> = prefs.sort.stateIn(viewModelScope, SharingStarted.Eagerly, LibrarySort.RECENTS)
+    val grid: StateFlow<Boolean> = prefs.grid.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val _youTubePlaylist: MutableStateFlow<LocalResource<List<PlaylistsResult>>> =
         MutableStateFlow(LocalResource.Loading())
@@ -92,26 +154,6 @@ class LibraryViewModel(
     private val _youTubeMixForYou: MutableStateFlow<LocalResource<List<PlaylistsResult>>> =
         MutableStateFlow(LocalResource.Loading())
     val youTubeMixForYou: StateFlow<LocalResource<List<PlaylistsResult>>> get() = _youTubeMixForYou.asStateFlow()
-
-    private val _favoritePlaylist: MutableStateFlow<LocalResource<List<PlaylistType>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val favoritePlaylist: StateFlow<LocalResource<List<PlaylistType>>> get() = _favoritePlaylist.asStateFlow()
-
-    private val _favoritePodcasts: MutableStateFlow<LocalResource<List<PlaylistType>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val favoritePodcasts: StateFlow<LocalResource<List<PlaylistType>>> get() = _favoritePodcasts.asStateFlow()
-
-    private val _downloadedPlaylist: MutableStateFlow<LocalResource<List<PlaylistType>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val downloadedPlaylist: StateFlow<LocalResource<List<PlaylistType>>> get() = _downloadedPlaylist.asStateFlow()
-
-    private val _chartPlaylists: MutableStateFlow<LocalResource<List<ChartItem>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val chartPlaylists: StateFlow<LocalResource<List<ChartItem>>> get() = _chartPlaylists.asStateFlow()
-
-    private val _listCanvasSong: MutableStateFlow<LocalResource<List<SongEntity>>> =
-        MutableStateFlow(LocalResource.Loading())
-    val listCanvasSong: StateFlow<LocalResource<List<SongEntity>>> get() = _listCanvasSong.asStateFlow()
 
     /**
      * The months the Wrapped tab offers a recap for, newest first.
@@ -129,20 +171,11 @@ class LibraryViewModel(
     private val _accountThumbnail: MutableStateFlow<String?> = MutableStateFlow(null)
     val accountThumbnail: StateFlow<String?> get() = _accountThumbnail.asStateFlow()
 
-    /** Counts and newest artwork for the four Your library cards; null until the first read lands. */
-    private val _libraryOverview: MutableStateFlow<LibraryOverview?> = MutableStateFlow(null)
-    val libraryOverview: StateFlow<LibraryOverview?> get() = _libraryOverview.asStateFlow()
+    /** The Replay Mix's count and top artwork, read each time the screen is shown: it changes daily. */
+    private val replayMix = MutableStateFlow<LibraryCollectionPreview?>(null)
 
-    /**
-     * The Cached card's count and newest artwork. Kept apart from [libraryOverview] because the
-     * player cache is no table to observe: the screen asks again each time it is shown.
-     */
-    private val _cachedPreview: MutableStateFlow<LibraryCollectionPreview?> = MutableStateFlow(null)
-    val cachedPreview: StateFlow<LibraryCollectionPreview?> get() = _cachedPreview.asStateFlow()
-
-    /** The Replay Mix card's count and top artwork, read each time the screen is shown: it changes daily. */
-    private val _replayMixPreview: MutableStateFlow<LibraryCollectionPreview?> = MutableStateFlow(null)
-    val replayMixPreview: StateFlow<LibraryCollectionPreview?> get() = _replayMixPreview.asStateFlow()
+    /** Null until the daily snapshot has been read, empty when it could not be. */
+    private val readyMadeCards = MutableStateFlow<List<LibraryEntry>?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val youtubeLoggedIn = dataStoreManager.loggedIn.mapLatest { it == DataStoreManager.TRUE }
@@ -156,81 +189,280 @@ class LibraryViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val localTrackingEnabled = dataStoreManager.localTrackingEnabled.mapLatest { it == DataStoreManager.TRUE }
 
-    init {
-        viewModelScope.launch {
-            val currentScreenJob =
-                launch {
-                    dataStoreManager.getString("library_current_screen").first()?.let { chipType ->
-                        LibraryChipType.fromStringValue(chipType)?.let {
-                            // The chip picked meanwhile wins over the one saved last time.
-                            if (!screenChosen) _currentScreen.value = it
-                        }
-                    }
+    /** Playlists, albums, artists and podcasts, from the database. */
+    private val kept: Flow<List<LibraryEntry>> =
+        combine(
+            libraryRepository.localPlaylists(),
+            libraryRepository.savedPlaylists(),
+            libraryRepository.savedAlbums(),
+            libraryRepository.followedArtists(),
+            libraryRepository.savedPodcasts(),
+        ) { local, playlists, albums, artists, podcasts ->
+            local.map {
+                LibraryEntry(
+                    key = "local_${it.id}",
+                    kind = LibraryKind.PLAYLIST,
+                    title = it.title,
+                    image = it.thumbnail,
+                    count = it.tracks?.size ?: 0,
+                    addedAt = it.inLibrary.millis(),
+                    downloaded = it.downloadState == DownloadState.STATE_DOWNLOADED,
+                    destination = LocalPlaylistDestination(it.id),
+                )
+            } +
+                // The account's own "Liked Music" has its row from the sign-in, below.
+                playlists.filter { it.id != YOUTUBE_LIKED_ID }.map {
+                    LibraryEntry(
+                        key = "playlist_${it.id}",
+                        kind = LibraryKind.PLAYLIST,
+                        title = it.title,
+                        creator = it.author.orEmpty(),
+                        image = it.thumbnails,
+                        addedAt = ((if (it.liked) it.favoriteAt else it.downloadedAt) ?: it.inLibrary).millis(),
+                        openedAt = it.inLibrary.millis(),
+                        downloaded = it.downloadState == DownloadState.STATE_DOWNLOADED,
+                        destination = PlaylistDestination(it.id),
+                    )
+                } +
+                albums.map {
+                    LibraryEntry(
+                        key = "album_${it.browseId}",
+                        kind = LibraryKind.ALBUM,
+                        title = it.title,
+                        creator = it.artistName.orEmpty().joinToString(", "),
+                        image = it.thumbnails,
+                        addedAt = ((if (it.liked) it.favoriteAt else it.downloadedAt) ?: it.inLibrary).millis(),
+                        openedAt = it.inLibrary.millis(),
+                        downloaded = it.downloadState == DownloadState.STATE_DOWNLOADED,
+                        destination = AlbumDestination(it.browseId),
+                    )
+                } +
+                artists.map {
+                    LibraryEntry(
+                        key = "artist_${it.channelId}",
+                        kind = LibraryKind.ARTIST,
+                        title = it.name,
+                        // Under Creator an artist stands with their albums.
+                        creator = it.name,
+                        image = it.thumbnails,
+                        addedAt = (it.followedAt ?: it.inLibrary).millis(),
+                        openedAt = it.inLibrary.millis(),
+                        destination = ArtistDestination(it.channelId),
+                    )
+                } +
+                podcasts.map {
+                    LibraryEntry(
+                        key = "podcast_${it.podcastId}",
+                        kind = LibraryKind.PODCAST,
+                        title = it.title,
+                        creator = it.authorName,
+                        image = it.thumbnail,
+                        addedAt = (it.favoriteTime ?: it.inLibrary).millis(),
+                        openedAt = it.inLibrary.millis(),
+                        destination = PodcastDestination(it.podcastId),
+                    )
                 }
-            val cookieJob =
-                launch {
-                    dataStoreManager.cookie.distinctUntilChanged().collect {
-                        _accountThumbnail.value = dataStoreManager.getString("AccountThumbUrl").first().takeIf { !it.isNullOrEmpty() }
-                    }
-                }
-            currentScreenJob.join()
-            cookieJob.join()
         }
-        viewModelScope.launch {
-            commonRepository.getLibraryOverview().collect { _libraryOverview.value = it }
+
+    /** Followed shows of the open directory and saved books, which live outside the database. */
+    private val spoken: Flow<List<LibraryEntry>> = run {
+        val books = AudiobookStore(dataStoreManager)
+        combine(
+            OpenPodcastSubscriptions(dataStoreManager).shows.distinctUntilChanged(),
+            books.saved.distinctUntilChanged(),
+            books.progress.distinctUntilChanged(),
+            prefs.added,
+        ) { shows, saved, progress, added ->
+            val heardAt = progress.associate { it.book.id to it.updatedAt }
+            shows.map {
+                val key = "show_${it.feedUrl}"
+                LibraryEntry(
+                    key = key,
+                    kind = LibraryKind.PODCAST,
+                    title = it.title,
+                    creator = it.author,
+                    image = it.imageUrl,
+                    addedAt = added?.get(key) ?: 0,
+                    destination = OpenPodcastDestination(feedUrl = it.feedUrl, title = it.title, author = it.author, imageUrl = it.imageUrl),
+                )
+            } +
+                saved.map {
+                    val key = "book_${it.id}"
+                    LibraryEntry(
+                        key = key,
+                        kind = LibraryKind.AUDIOBOOK,
+                        title = it.title,
+                        creator = it.author,
+                        image = it.cover.ifBlank { null },
+                        addedAt = added?.get(key) ?: 0,
+                        openedAt = heardAt[it.id] ?: 0,
+                        destination =
+                            AudiobookDestination(
+                                id = it.id,
+                                source = it.source,
+                                ref = it.ref,
+                                title = it.title,
+                                author = it.author,
+                                narrator = it.narrator,
+                                lang = it.lang,
+                                cover = it.cover,
+                                chapters = it.chapters,
+                                seconds = it.seconds,
+                                downloads = it.downloads,
+                                month = it.month,
+                            ),
+                    )
+                }
         }
     }
 
-    fun refreshCachedPreview() {
-        viewModelScope.launch {
-            val songs = loadCachedSongs(cacheRepository, songRepository)
-            // The same three the other cards fan out.
-            _cachedPreview.value = LibraryCollectionPreview(songs.size, songs.mapNotNull { it.thumbnails }.take(3))
+    /** What the app fills by itself. Liked songs is always there; the others once they hold something. */
+    private val special: Flow<List<LibraryEntry>> =
+        combine(commonRepository.getLibraryOverview(), replayMix, youtubeLoggedIn) { overview: LibraryOverview, mix, loggedIn ->
+            buildList {
+                add(LibraryPrefs.LIKED_KEY.special(LibrarySpecial.LIKED, name(Res.string.liked_songs), overview.favorite, LibraryDynamicPlaylistType.Favorite))
+                if (overview.downloaded.count > 0) {
+                    add("downloaded".special(LibrarySpecial.DOWNLOADED, name(Res.string.downloaded), overview.downloaded, LibraryDynamicPlaylistType.Downloaded))
+                }
+                if (overview.mostPlayed.count > 0) {
+                    add("most_played".special(LibrarySpecial.MOST_PLAYED, name(Res.string.most_played), overview.mostPlayed, LibraryDynamicPlaylistType.MostPlayed))
+                }
+                if (mix != null && mix.count > 0) {
+                    add("replay_mix".special(LibrarySpecial.REPLAY_MIX, name(Res.string.replay_mix), mix, LibraryDynamicPlaylistType.ReplayMix))
+                }
+                if (overview.followed.count > 0) {
+                    add(
+                        "followed"
+                            .special(LibrarySpecial.FOLLOWED, name(Res.string.followed), overview.followed, LibraryDynamicPlaylistType.Followed)
+                            .copy(kind = LibraryKind.ARTIST, onlyUnder = LibraryFilter.ARTISTS),
+                    )
+                }
+                if (loggedIn) {
+                    add(
+                        LibraryEntry(
+                            key = "playlist_$YOUTUBE_LIKED_ID",
+                            kind = LibraryKind.PLAYLIST,
+                            title = name(Res.string.youtube_liked_music),
+                            creator = "YouTube Music",
+                            image = YOUTUBE_LIKED_IMAGE,
+                            destination = PlaylistDestination(YOUTUBE_LIKED_ID),
+                        ),
+                    )
+                }
+            }
         }
+
+    private fun String.special(
+        special: LibrarySpecial,
+        title: String,
+        preview: LibraryCollectionPreview,
+        type: LibraryDynamicPlaylistType,
+    ) = LibraryEntry(
+        key = this,
+        kind = LibraryKind.PLAYLIST,
+        title = title,
+        image = preview.thumbnails.firstOrNull(),
+        count = preview.count,
+        special = special,
+        destination = LibraryDynamicPlaylistDestination(type = type.toStringParams()),
+    )
+
+    val list: StateFlow<LibraryListState> =
+        combine(
+            combine(special, kept, spoken, readyMadeCards) { special, kept, spoken, cards -> Triple(special, kept + spoken, cards.orEmpty()) },
+            combine(_tab, _query, ::Pair),
+            prefs.sort,
+            prefs.pins,
+            prefs.opened,
+        ) { (special, kept, cards), (tab, query), sort, pins, opened ->
+            // A ready-made playlist is in the library once it is pinned there.
+            val all =
+                (special + kept + cards.filter { it.key in pins }).map { entry ->
+                    opened[entry.key]?.let { entry.copy(openedAt = maxOf(it, entry.openedAt)) } ?: entry
+                }
+            LibraryListState(
+                loading = false,
+                entries = arrangeLibrary(all, tab?.filter, sort, query, pins),
+                pins = pins,
+                nothingKept = kept.isEmpty(),
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryListState())
+
+    val readyMade: StateFlow<ReadyMadeState> =
+        combine(readyMadeCards, prefs.hidden, _query) { cards, hidden, query ->
+            ReadyMadeState(
+                loading = cards == null,
+                // In the snapshot's own order: it is an edited list, not a pile.
+                entries = arrangeLibrary(cards.orEmpty().filterNot { it.key in hidden }, null, LibrarySort.RECENTLY_ADDED, query, emptyList()),
+                hiddenCount = cards.orEmpty().count { it.key in hidden },
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReadyMadeState())
+
+    init {
+        viewModelScope.launch {
+            dataStoreManager.cookie.distinctUntilChanged().collect {
+                _accountThumbnail.value = dataStoreManager.getString("AccountThumbUrl").first().takeIf { !it.isNullOrEmpty() }
+            }
+        }
+        // Shows and books carry no date of their own; the day they turn up here is written down.
+        viewModelScope.launch {
+            combine(
+                OpenPodcastSubscriptions(dataStoreManager).shows.map { shows -> shows.map { "show_${it.feedUrl}" } }.distinctUntilChanged(),
+                AudiobookStore(dataStoreManager).saved.map { books -> books.map { "book_${it.id}" } }.distinctUntilChanged(),
+            ) { shows, books -> shows + books }.collect { keys ->
+                val known = prefs.added.first()
+                val dates = datesAdded(known, keys, System.currentTimeMillis())
+                if (dates != known) prefs.setAdded(dates)
+            }
+        }
+        // Pinned ready-made playlists are part of the list from the start.
+        viewModelScope.launch {
+            if (prefs.pins.first().any { it.startsWith(READY_MADE_KEY) }) loadReadyMade()
+        }
+    }
+
+    /** Shows [tab], or the whole list when it is null or already picked. */
+    fun pick(tab: LibraryTab?) {
+        _tab.value = tab.takeIf { it != _tab.value }
+    }
+
+    /** Shows what a link asked for (simpmusic://library?tab=…). */
+    fun show(type: LibraryChipType) {
+        _tab.value = LibraryTab.of(type)
+    }
+
+    fun search(query: String) {
+        _query.value = query
+    }
+
+    fun sortBy(sort: LibrarySort) {
+        viewModelScope.launch { prefs.setSort(sort) }
+    }
+
+    fun showGrid(grid: Boolean) {
+        viewModelScope.launch { prefs.setGrid(grid) }
+    }
+
+    fun togglePin(entry: LibraryEntry) {
+        viewModelScope.launch { prefs.togglePin(entry.key) }
+    }
+
+    fun hide(entry: LibraryEntry) {
+        viewModelScope.launch { prefs.setHidden(entry.key, hide = true) }
+    }
+
+    fun showAllHidden() {
+        viewModelScope.launch { prefs.showAllHidden() }
+    }
+
+    fun opened(entry: LibraryEntry) {
+        viewModelScope.launch { prefs.markOpened(entry.key, System.currentTimeMillis()) }
     }
 
     fun refreshReplayMixPreview() {
         viewModelScope.launch {
             val songs = loadReplayMixSongs(analyticsRepository, songRepository)
-            _replayMixPreview.value = LibraryCollectionPreview(songs.size, songs.mapNotNull { it.thumbnails }.take(3))
-        }
-    }
-
-    fun setCurrentScreen(chipType: LibraryChipType) {
-        screenChosen = true
-        _currentScreen.value = chipType
-        viewModelScope.launch {
-            dataStoreManager.putString("library_current_screen", chipType.toStringValue())
-        }
-    }
-
-    fun getRecentlyAdded() {
-        viewModelScope.launch {
-            commonRepository.getAllRecentData().collectLatest { data ->
-                val temp: MutableList<RecentlyType> = mutableListOf()
-                temp.addAll(data)
-                temp
-                    .find {
-                        it is PlaylistEntity && it.id.isRadioPlaylistId()
-                    }.let {
-                        temp.remove(it)
-                    }
-                temp.removeIf { it is SongEntity && it.inLibrary == Config.REMOVED_SONG_DATE_TIME }
-                if (dataStoreManager.loggedIn.first() == DataStoreManager.TRUE) {
-                    temp.removeIf { it is PlaylistEntity && it.id == "LM" }
-                    temp.add(
-                        PlaylistEntity(
-                            title = getString(Res.string.youtube_liked_music),
-                            author = "YouTube Music",
-                            id = "LM",
-                            description = "PIN",
-                            thumbnails = "https://www.gstatic.com/youtube/media/ytm/images/pbg/liked-songs-delhi-1200.png",
-                        ),
-                    )
-                }
-                temp.reverse()
-                _recentlyAdded.value = LocalResource.Success(temp.toImmutableList())
-            }
+            replayMix.value = LibraryCollectionPreview(songs.size, songs.mapNotNull { it.thumbnails }.take(1))
         }
     }
 
@@ -249,84 +481,6 @@ class LibraryViewModel(
             playlistRepository.getMixedForYou().collect { res ->
                 if (res is Resource.Error) toastFailure(res.message)
                 _youTubeMixForYou.value = LocalResource.Success(res.data ?: emptyList())
-            }
-        }
-    }
-
-    fun getYouTubeLoggedIn(): Boolean = runBlocking { dataStoreManager.loggedIn.first() } == DataStoreManager.TRUE
-
-    fun getPlaylistFavorite() {
-        viewModelScope.launch {
-            albumRepository.getLikedAlbums().collect { album ->
-                val temp: MutableList<PlaylistType> = mutableListOf()
-                temp.addAll(album)
-                playlistRepository.getLikedPlaylists().collect { playlist ->
-                    temp.addAll(playlist)
-                    val sortedList =
-                        temp.sortedWith<PlaylistType>(
-                            Comparator { p0, p1 ->
-                                val timeP0: LocalDateTime? =
-                                    when (p0) {
-                                        is AlbumEntity -> p0.favoriteAt ?: p0.inLibrary
-                                        is PlaylistEntity -> p0.favoriteAt ?: p0.inLibrary
-                                        else -> null
-                                    }
-                                val timeP1: LocalDateTime? =
-                                    when (p1) {
-                                        is AlbumEntity -> p1.favoriteAt ?: p1.inLibrary
-                                        is PlaylistEntity -> p1.favoriteAt ?: p1.inLibrary
-                                        else -> null
-                                    }
-                                if (timeP0 == null || timeP1 == null) {
-                                    return@Comparator if (timeP0 == null && timeP1 == null) {
-                                        0
-                                    } else if (timeP0 == null) {
-                                        -1
-                                    } else {
-                                        1
-                                    }
-                                }
-                                timeP0.compareTo(timeP1) // Sort in descending order by inLibrary time
-                            },
-                        )
-                    _favoritePlaylist.value = LocalResource.Success(sortedList)
-                }
-            }
-        }
-    }
-
-    fun getFavoritePodcasts() {
-        viewModelScope.launch {
-            podcastRepository.getFavoritePodcasts().collectLatest { podcasts ->
-                val sortedList = podcasts.sortedByDescending { it.favoriteTime }
-                _favoritePodcasts.value = LocalResource.Success(sortedList)
-            }
-        }
-    }
-
-    fun getCanvasSong() {
-        _listCanvasSong.value = LocalResource.Loading()
-        viewModelScope.launch {
-            songRepository.getCanvasSong(max = 5).collect { data ->
-                _listCanvasSong.value = LocalResource.Success(data)
-            }
-        }
-    }
-
-    fun getLocalPlaylist() {
-        _yourLocalPlaylist.value = LocalResource.Loading()
-        viewModelScope.launch {
-            localPlaylistRepository.getAllLocalPlaylists().collect { values ->
-//                    _listLocalPlaylist.postValue(values)
-                _yourLocalPlaylist.value = LocalResource.Success(values.reversed())
-            }
-        }
-    }
-
-    fun getDownloadedPlaylist() {
-        viewModelScope.launch {
-            playlistRepository.getAllDownloadedPlaylist().collect { values ->
-                _downloadedPlaylist.value = LocalResource.Success(values)
             }
         }
     }
@@ -400,46 +554,42 @@ class LibraryViewModel(
         }
     }
 
-    private val persianChart: PersianTrendingChart by inject()
-
-    /**
-     * The playlist cards in Your library: only the daily snapshot (scripts/spotify_playlists.py).
-     * SimpMusic's "Trending Weekly" country charts are not shown.
-     */
-    fun getChartPlaylists() {
-        _chartPlaylists.value = LocalResource.Loading()
+    /** Reads the ready-made playlists: only the daily snapshot (scripts/spotify_playlists.py). */
+    fun loadReadyMade() {
+        if (!readyMadeCards.value.isNullOrEmpty()) return
+        readyMadeCards.value = null
         viewModelScope.launch {
-            _chartPlaylists.value = LocalResource.Success(persianChart.loadItems())
-        }
-    }
-
-    fun createPlaylist(title: String) {
-        viewModelScope.launch {
-            val localPlaylistEntity = LocalPlaylistEntity(title = title)
-            localPlaylistRepository
-                .insertLocalPlaylist(
-                    localPlaylistEntity,
-                    getString(Res.string.added_local_playlist),
-                ).lastOrNull()
-                ?.let {
-                    log("Created playlist with id: $it")
+            val cards = persianChart.loadItems()
+            readyMadeCards.value =
+                cards.mapIndexed { index, card ->
+                    val id = card.ytPlaylistId.removePrefix(SPOTIFY_CHART_PREFIX)
+                    LibraryEntry(
+                        key = READY_MADE_KEY + id,
+                        kind = LibraryKind.PLAYLIST,
+                        title = card.name,
+                        image = SnapshotCovers.of(card.ytPlaylistId),
+                        // Not a date but the snapshot's order, which "recently added" then keeps.
+                        addedAt = (cards.size - index).toLong(),
+                        // The same choice openSnapshotPlaylist makes.
+                        destination = if (id.startsWith("PL")) PlaylistDestination(playlistId = id) else SpotifyChartDestination(playlistId = id),
+                    )
                 }
-            getLocalPlaylist()
         }
     }
 
-    fun deleteSong(videoId: String) {
-        _recentlyAdded.value = LocalResource.Loading()
-        viewModelScope.launch {
-            songRepository.setInLibrary(videoId, Config.REMOVED_SONG_DATE_TIME)
-            songRepository.resetTotalPlayTime(videoId)
-            delay(500) // Wait for the database to update
-            getRecentlyAdded()
-        }
-    }
+    private suspend fun name(res: org.jetbrains.compose.resources.StringResource): String =
+        org.jetbrains.compose.resources
+            .getString(res)
+
+    private fun LocalDateTime.millis(): Long = toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
     companion object {
         /** How far back the Wrapped tab offers recaps, counting the current month as the first. */
         private const val MONTHS_OF_RECAP = 12
+
+        /** What the keys of the ready-made playlists start with. */
+        const val READY_MADE_KEY = "chart_"
+        private const val YOUTUBE_LIKED_ID = "LM"
+        private const val YOUTUBE_LIKED_IMAGE = "https://www.gstatic.com/youtube/media/ytm/images/pbg/liked-songs-delhi-1200.png"
     }
 }

@@ -11,6 +11,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -56,6 +57,27 @@ data class SpotifySong(
     val artist: String get() = artists.firstOrNull().orEmpty()
 }
 
+/** A public playlist, read whole. */
+data class SpotifyPlaylist(
+    val id: String,
+    val name: String,
+    val imageUrl: String?,
+    val songs: List<SpotifySong>,
+    /** False when only the first songs could be read, off the embed page. */
+    val complete: Boolean,
+)
+
+/** Up to a hundred rows of a playlist. */
+data class SpotifyPlaylistPage(
+    val name: String,
+    val imageUrl: String?,
+    /** How many rows the whole playlist has, episodes and local files counted. */
+    val total: Int,
+    /** How many rows this page had, those that are not songs counted. */
+    val rows: Int,
+    val songs: List<SpotifySong>,
+)
+
 /**
  * Spotify's song radio, read the way its web player reads it, with the anonymous token it hands
  * any visitor: no account, no key. This is what "Go to song radio" plays, learned from what
@@ -87,6 +109,8 @@ object SpotifyCatalog {
         val searchHash: String = "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428",
         /** `queryArtistOverview`, the web player's artist page query. */
         val artistHash: String = "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497",
+        /** `fetchPlaylist`, the web player's playlist page query; checked on 2026-12-24. */
+        val playlistHash: String = "5c94045b048151be305a86df3e5c339309cbe07082e2f7975dbf14b055b06e6b",
         val clientVersion: String = "1.2.61.20.g3b4cd5b2",
         val secretsUrl: String = SECRETS,
         /** The secret itself (version to its numbers), used when [secretsUrl] does not answer. */
@@ -260,6 +284,143 @@ object SpotifyCatalog {
     }
 
     /**
+     * The public playlist [id] with every song in it, or null when there is none (deleted, or private).
+     * [onProgress] hears how many of its rows have been read. When the web player's query does not
+     * answer, the embed page serves the first hundred songs.
+     */
+    suspend fun playlist(
+        id: String,
+        onProgress: (read: Int, total: Int) -> Unit = { _, _ -> },
+    ): SpotifyPlaylist? {
+        val first =
+            try {
+                playlistPage(id, 0)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "Spotify playlist: ${e.message}; reading the embed page")
+                return embedPlaylist(id)
+            } ?: return null
+        val songs = first.songs.toMutableList()
+        var read = first.rows
+        onProgress(read, first.total)
+        while (read < first.total) {
+            val page = playlistPage(id, read) ?: break
+            if (page.rows == 0) break
+            songs += page.songs
+            read += page.rows
+            onProgress(read, first.total)
+        }
+        return SpotifyPlaylist(id, first.name, first.imageUrl, songs, complete = read >= first.total)
+    }
+
+    /** Null when Spotify has no such playlist for a visitor. Asked up to three times: a long list is many calls. */
+    private suspend fun playlistPage(
+        id: String,
+        offset: Int,
+    ): SpotifyPlaylistPage? {
+        val variables =
+            buildJsonObject {
+                put("uri", "spotify:playlist:$id")
+                put("offset", offset)
+                put("limit", PLAYLIST_PAGE)
+                put("enableWatchFeedEntrypoint", false)
+                put("includeEpisodeContentRatingsV2", false)
+            }.toString()
+        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().playlistHash) } }.toString()
+        var attempt = 0
+        while (true) {
+            try {
+                return parsePlaylistPage(
+                    authorized { access, ct ->
+                        client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
+                            parameter("operationName", "fetchPlaylist")
+                            parameter("variables", variables)
+                            parameter("extensions", extensions)
+                            header("Authorization", "Bearer $access")
+                            header("Client-Token", ct)
+                            header("App-Platform", "WebPlayer")
+                            header("User-Agent", UA)
+                        }
+                    },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (++attempt >= 3) throw e
+                delay(2_000L * attempt)
+            }
+        }
+    }
+
+    /** One answer of `fetchPlaylist`; null for a playlist a visitor cannot see. */
+    fun parsePlaylistPage(body: JsonElement): SpotifyPlaylistPage? {
+        val playlist = body.path("data", "playlistV2") as? JsonObject ?: throw SpotifyUnavailable("no playlist in the answer")
+        if (playlist.str("__typename") == "NotFound") return null
+        val rows = playlist.path("content", "items") as? JsonArray ?: throw SpotifyUnavailable("no songs in the answer")
+        val songs =
+            rows.mapNotNull { row ->
+                val data = row.path("itemV2", "data") as? JsonObject ?: return@mapNotNull null
+                val id = data.str("uri")?.takeIf { it.startsWith("spotify:track:") }?.substringAfterLast(':') ?: return@mapNotNull null
+                val name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val credits = data.path("artists", "items").array().mapNotNull { it as? JsonObject }
+                val artists = credits.mapNotNull { it.path("profile", "name").string() }
+                val artistIds = credits.mapNotNull { it.str("uri")?.substringAfterLast(':') }.takeIf { it.size == artists.size }.orEmpty()
+                SpotifySong(id, name, artists, data.path("trackDuration", "totalMilliseconds").string()?.toLongOrNull() ?: 0, artistIds)
+            }
+        return SpotifyPlaylistPage(
+            name = playlist.str("name").orEmpty(),
+            imageUrl =
+                playlist
+                    .path("images", "items")
+                    .array()
+                    .firstOrNull()
+                    .path("sources")
+                    .array()
+                    .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
+            total = playlist.path("content", "totalCount").string()?.toIntOrNull() ?: rows.size,
+            rows = rows.size,
+            songs = songs,
+        )
+    }
+
+    private suspend fun embedPlaylist(id: String): SpotifyPlaylist? {
+        val response = client.get("https://open.spotify.com/embed/playlist/$id") { header("User-Agent", UA) }
+        if (response.status.value == 404) return null
+        if (response.status.value != 200) throw SpotifyUnavailable("embed page answered ${response.status.value}")
+        val page = response.bodyAsText()
+        val songs = parseEmbed(page) ?: return null
+        val entity = embedData(page).path("props", "pageProps", "state", "data", "entity") as? JsonObject
+        return SpotifyPlaylist(
+            id = id,
+            name = entity?.let { it.str("name") ?: it.str("title") }.orEmpty(),
+            imageUrl = null,
+            songs = songs,
+            // The page stops at a hundred without saying so.
+            complete = songs.size < EMBED_SONGS,
+        )
+    }
+
+    /**
+     * The playlist a shared link names: the id in `open.spotify.com/playlist/…` or `spotify:playlist:…`,
+     * and for the short `spotify.link/…` of the phone app's Share button, the one it leads to.
+     */
+    suspend fun playlistIdOf(link: String): String? {
+        playlistId(link)?.let { return it }
+        val short = SHORT_LINK.find(link)?.value ?: return null
+        val response = client.get("https://$short") { header("User-Agent", UA) }
+        return playlistId(response.call.request.url.toString()) ?: playlistId(response.bodyAsText())
+    }
+
+    /** The playlist id written in [text], if any. */
+    fun playlistId(text: String): String? = PLAYLIST_ID.find(text)?.groupValues?.get(1)
+
+    private val PLAYLIST_ID = Regex("playlist[/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])")
+    private val SHORT_LINK = Regex("(?:spotify\\.link|spotify\\.app\\.link)/[A-Za-z0-9]+")
+    private const val PLAYLIST_PAGE = 100
+    private const val EMBED_SONGS = 100
+
+    /**
      * The artists of an embed row. Spotify joins them with a comma and a no-break space, while a comma
      * inside a name ("Tyler, The Creator", "Earth, Wind & Fire") is followed by a plain one.
      */
@@ -267,10 +428,7 @@ object SpotifyCatalog {
 
     /** The songs of an embed page's `__NEXT_DATA__`. */
     fun parseEmbed(page: String): List<SpotifySong>? {
-        val start = page.indexOf("<script id=\"__NEXT_DATA__\"").takeIf { it >= 0 } ?: return null
-        val open = page.indexOf('>', start) + 1
-        val close = page.indexOf("</script>", open).takeIf { it > open } ?: return null
-        val data = runCatching { json.parseToJsonElement(page.substring(open, close)) }.getOrNull() as? JsonObject ?: return null
+        val data = embedData(page) ?: return null
         return data
             .path("props", "pageProps", "state", "data", "entity", "trackList")
             .array()
@@ -281,6 +439,13 @@ object SpotifyCatalog {
                 val artists = splitArtists(o.str("subtitle").orEmpty())
                 SpotifySong(id, title, artists, (o["duration"] as? JsonPrimitive)?.content?.toLongOrNull() ?: 0)
             }.takeIf { it.isNotEmpty() }
+    }
+
+    private fun embedData(page: String): JsonObject? {
+        val start = page.indexOf("<script id=\"__NEXT_DATA__\"").takeIf { it >= 0 } ?: return null
+        val open = page.indexOf('>', start) + 1
+        val close = page.indexOf("</script>", open).takeIf { it > open } ?: return null
+        return runCatching { json.parseToJsonElement(page.substring(open, close)) }.getOrNull() as? JsonObject
     }
 
     /**

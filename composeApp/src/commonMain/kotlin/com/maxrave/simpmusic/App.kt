@@ -35,6 +35,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,9 +86,6 @@ import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.TvTopBarHeight
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
 import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar
-import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
-import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
-import com.maxrave.simpmusic.ui.component.LocalUserStarted
 import com.maxrave.simpmusic.ui.icon.ArrowForwardIos
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.AnalyticsDestination
@@ -104,7 +102,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestinat
 import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
 import com.maxrave.simpmusic.ui.navigation.graph.AppNavigationGraph
 import com.maxrave.simpmusic.ui.screen.MiniPlayer
-import com.maxrave.simpmusic.ui.screen.other.UnofficialBuildScreen
+import com.maxrave.simpmusic.ui.screen.home.ArtistPickerIfNeeded
 import com.maxrave.simpmusic.ui.screen.player.NowPlayingScreen
 import com.maxrave.simpmusic.ui.screen.player.NowPlayingScreenContent
 import com.maxrave.simpmusic.ui.screen.player.TvNowPlaying
@@ -132,6 +130,8 @@ import com.mikepenz.markdown.m3.markdownTypography
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -173,9 +173,11 @@ fun App(
 ) {
     val windowSize = currentWindowAdaptiveInfo().windowSizeClass
     val navController = rememberNavController()
+    val lastNavigation = remember { mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null) }
     DisposableEffect(navController) {
         val listener =
             androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+                lastNavigation.value = TimeSource.Monotonic.markNow()
                 com.maxrave.logger.Logger.i("Nav", "to ${destination.route}")
             }
         navController.addOnDestinationChangedListener(listener)
@@ -185,12 +187,10 @@ fun App(
 
     val sleepTimerState by viewModel.sleepTimerState.collectAsStateWithLifecycle()
     val nowPlayingData by viewModel.nowPlayingState.collectAsStateWithLifecycle()
-    val updateData by viewModel.updateResponse.collectAsStateWithLifecycle()
     val intent by viewModel.intent.collectAsStateWithLifecycle()
-    val showNotificationPermissionDialog by viewModel.showNotificationPermissionDialog.collectAsStateWithLifecycle()
 
     val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)
-    val titleMarquee by viewModel.getTitleMarquee().collectAsStateWithLifecycle(true)
+    val titleMarquee by viewModel.getTitleMarquee().collectAsStateWithLifecycle(false)
     // Analytics only makes sense with local tracking on, so its tab follows that setting.
     val isLocalTrackingEnabled by viewModel.getLocalTrackingEnabled().collectAsStateWithLifecycle(DataStoreManager.FALSE)
     val showAnalyticsTab = isLocalTrackingEnabled == TRUE
@@ -202,7 +202,6 @@ fun App(
     val themeMode by viewModel.getThemeMode().collectAsStateWithLifecycle(DataStoreManager.THEME_MODE_DARK)
     val themeColorSource by viewModel.getThemeColorSource().collectAsStateWithLifecycle(DataStoreManager.THEME_COLOR_DEFAULT)
     val customThemeColorHex by viewModel.getCustomThemeColor().collectAsStateWithLifecycle(DataStoreManager.DEFAULT_THEME_COLOR_HEX)
-    val isOfficialBuild by viewModel.isOfficialBuild.collectAsStateWithLifecycle()
     // MiniPlayer visibility: derived, never stored.
     //
     // This used to be a rememberSaveable Boolean written by a LaunchedEffect. Two things went
@@ -234,24 +233,6 @@ fun App(
         mutableStateOf(true)
     }
 
-    var shouldShowUpdateDialog by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    // Every dialog this file raises on its own. Home's launch banner waits until none is up; see
-    // LocalAppDialogOpen. (The banner waits for a running update check by itself.)
-    val appDialogOpen =
-        shouldShowUpdateDialog || showNotificationPermissionDialog ||
-            showDesktopNotificationPermissionDialog || sleepTimerState.isDone
-
-    // Set by the first press or wheel scroll anywhere in the app this launch, or by opening Now
-    // Playing. A launch banner that has not had its turn yet then waits for a later launch.
-    var userStarted by remember {
-        mutableStateOf(false)
-    }
-    LaunchedEffect(isShowNowPlaylistScreen) {
-        if (isShowNowPlaylistScreen) userStarted = true
-    }
 
     val hazeState =
         rememberHazeState()
@@ -481,15 +462,6 @@ fun App(
         }
     }
 
-    LaunchedEffect(updateData) {
-        val response = updateData ?: return@LaunchedEffect
-        // Only a NEWER release is offered. This used to compare the tags for inequality, which told a
-        // build ahead of the latest release (dev, beta) to "update" back down to it, and told every
-        // F-Droid-channel user to update on each launch: that channel's tag carries no leading "v".
-        if (viewModel.showedUpdateDialog && VersionManager.isBehind(response.tagName)) {
-            shouldShowUpdateDialog = true
-        }
-    }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(navBackStackEntry) {
@@ -571,12 +543,10 @@ fun App(
         liquidGlassEnabled = isLiquidGlassEnabled == TRUE,
         titleMarquee = titleMarquee,
     ) {
-        if (!isOfficialBuild) {
-            UnofficialBuildScreen()
-            return@AppTheme
-        }
         // Fork: a build behind the "latest" release is replaced by the update screen until it updates.
         if (ForkUpdateScreenIfRequired()) return@AppTheme
+        // A new install asks which artists the listener likes before the first Home.
+        if (ArtistPickerIfNeeded()) return@AppTheme
         // Read inside AppTheme so MaterialTheme reflects the resolved scheme.
         val isLightScheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
@@ -592,24 +562,13 @@ fun App(
         // colorScheme.background carries the seed's hue, which the glass's saturation boost brings out.
         val backdrop = rememberBackdrop(if (isDesktopShell) desktopPanel else MaterialTheme.colorScheme.background)
         Scaffold(
-            // Watches for userStarted without consuming anything. Dialogs and sheets are windows or
-            // layers of their own, so a press inside one (closing the update dialog, say) does not count.
             modifier =
                 Modifier
                     // Every remote key resets the TV's idle clock (see TvIdle); nothing is consumed.
                     .onPreviewKeyEvent {
                         TvIdle.lastKeyAt = System.currentTimeMillis()
                         false
-                    }.pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (!userStarted) {
-                            val type = awaitPointerEvent(PointerEventPass.Initial).type
-                            if (type == PointerEventType.Press || type == PointerEventType.Scroll) {
-                                userStarted = true
-                            }
-                        }
-                    }
-                },
+                    },
             containerColor =
                 if (isDesktopShell) desktopWindow else MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -798,7 +757,7 @@ fun App(
                                             if (isDesktopShell) {
                                                 Modifier
                                                     .padding(start = 8.dp, top = desktopPanelTop, end = 8.dp, bottom = 8.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .clip(RoundedCornerShape(8.dp))
                                                     .background(desktopPanel)
                                             } else {
                                                 Modifier
@@ -810,6 +769,7 @@ fun App(
                                     Box(
                                         Modifier
                                             .fillMaxSize()
+                                            .ignorePressesJustAfter(lastNavigation)
                                             .then(if (tvTopBar) Modifier.padding(top = TvTopBarHeight) else Modifier)
                                             .then(if (onTv) Modifier.tvContent() else Modifier)
                                             .then(
@@ -823,9 +783,6 @@ fun App(
                                             ).hazeSource(hazeState),
                                     ) {
                                         CompositionLocalProvider(
-                                            LocalAppDialogOpen provides appDialogOpen,
-                                            LocalNowPlayingOpen provides isShowNowPlaylistScreen,
-                                            LocalUserStarted provides userStarted,
                                             // Glass action sheets opened from these screens refract it.
                                             LocalAppBackdrop provides backdrop,
                                             LocalAppWindowHeight provides LocalWindowInfo.current.containerSize.height,
@@ -914,7 +871,7 @@ fun App(
                                                     Modifier
                                                 },
                                             ).clip(
-                                                RoundedCornerShape(12.dp),
+                                                RoundedCornerShape(8.dp),
                                             ).then(
                                                 if (isDesktopShell) {
                                                     Modifier.background(desktopPanel)
@@ -1001,11 +958,6 @@ fun App(
                 if (sleepTimerState.isDone) {
                     Logger.w("MainActivity", "Sleep Timer Done: $sleepTimerState")
                     AlertDialog(
-                        properties =
-                            DialogProperties(
-                                dismissOnBackPress = false,
-                                dismissOnClickOutside = false,
-                            ),
                         onDismissRequest = {
                             viewModel.stopSleepTimer()
                         },
@@ -1034,139 +986,10 @@ fun App(
                     )
                 }
 
-                if (shouldShowUpdateDialog) {
-                    val response = updateData ?: return@Scaffold
-                    AlertDialog(
-                        properties =
-                            DialogProperties(
-                                dismissOnBackPress = false,
-                                dismissOnClickOutside = false,
-                            ),
-                        onDismissRequest = {
-                            shouldShowUpdateDialog = false
-                            viewModel.showedUpdateDialog = false
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    shouldShowUpdateDialog = false
-                                    viewModel.showedUpdateDialog = false
-                                    openUrl("https://simpmusic.org/download")
-                                },
-                            ) {
-                                Text(
-                                    stringResource(Res.string.download),
-                                    style = typo().bodySmall,
-                                )
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = {
-                                    shouldShowUpdateDialog = false
-                                    viewModel.showedUpdateDialog = false
-                                },
-                            ) {
-                                Text(
-                                    stringResource(Res.string.cancel),
-                                    style = typo().bodySmall,
-                                )
-                            }
-                        },
-                        title = {
-                            Text(
-                                stringResource(Res.string.update_available),
-                                style = typo().labelSmall,
-                            )
-                        },
-                        text = {
-                            val formatted =
-                                response.releaseTime?.let { input ->
-                                    try {
-                                        val instant = kotlin.time.Instant.parse(input)
-                                        val dateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-                                        dateTime.format(
-                                            LocalDateTime.Format {
-                                                day()
-                                                char(' ')
-                                                monthName(MonthNames.ENGLISH_ABBREVIATED)
-                                                char(' ')
-                                                year()
-                                                char(' ')
-                                                hour()
-                                                char(':')
-                                                minute()
-                                                char(':')
-                                                second()
-                                            },
-                                        )
-                                    } catch (e: Exception) {
-                                        stringResource(Res.string.unknown)
-                                    }
-                                } ?: stringResource(Res.string.unknown)
 
-                            val updateMessage =
-                                runBlocking {
-                                    getString(
-                                        Res.string.update_message,
-                                        response.tagName,
-                                        formatted,
-                                        // values-iw/values-in still carry an old %3$s; Compose Resources indexes
-                                        // args without a bounds check, so omitting it crashes the dialog
-                                        "",
-                                    )
-                                }
-                            Column(
-                                Modifier
-                                    .heightIn(
-                                        max = 400.dp,
-                                    ).verticalScroll(
-                                        rememberScrollState(),
-                                    ),
-                            ) {
-                                Text(
-                                    text = updateMessage,
-                                    style = typo().labelMedium,
-                                    modifier =
-                                        Modifier.padding(
-                                            vertical = 8.dp,
-                                        ),
-                                )
-                                Markdown(
-                                    response.body,
-                                    typography =
-                                        markdownTypography(
-                                            h1 = typo().labelLarge,
-                                            h2 = typo().labelMedium,
-                                            h3 = typo().labelSmall,
-                                            text = typo().bodySmall,
-                                            bullet = typo().bodySmall,
-                                            paragraph = typo().bodySmall,
-                                            textLink =
-                                                TextLinkStyles(
-                                                    SpanStyle(
-                                                        fontSize = 11.sp,
-                                                        fontWeight = FontWeight.Normal,
-                                                        fontFamily = fontFamily(),
-                                                        textDecoration = TextDecoration.Underline,
-                                                    ),
-                                                ),
-                                        ),
-                                )
-                            }
-                        },
-                    )
-                }
-
-                if (showNotificationPermissionDialog || showDesktopNotificationPermissionDialog) {
+                if (showDesktopNotificationPermissionDialog) {
                     var doNotShowAgain by remember { mutableStateOf(false) }
-                    val dismissPermissionDialog = {
-                        if (showDesktopNotificationPermissionDialog) {
-                            onDismissDesktopNotificationPermissionDialog(doNotShowAgain)
-                        } else {
-                            viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                        }
-                    }
+                    val dismissPermissionDialog = { onDismissDesktopNotificationPermissionDialog(doNotShowAgain) }
                     AlertDialog(
                         onDismissRequest = {
                             dismissPermissionDialog()
@@ -1174,37 +997,23 @@ fun App(
                         confirmButton = {
                             TextButton(
                                 onClick = {
-                                    if (showDesktopNotificationPermissionDialog) {
-                                        onOpenDesktopNotificationSettings(doNotShowAgain)
-                                    } else {
-                                        viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                                    }
+                                    onOpenDesktopNotificationSettings(doNotShowAgain)
                                 },
                             ) {
                                 Text(
-                                    stringResource(
-                                        if (showDesktopNotificationPermissionDialog) {
-                                            Res.string.settings
-                                        } else {
-                                            Res.string.yes
-                                        },
-                                    ),
+                                    stringResource(Res.string.settings),
                                     style = typo().bodySmall,
                                 )
                             }
                         },
                         dismissButton =
-                            if (showDesktopNotificationPermissionDialog) {
-                                {
-                                    TextButton(onClick = dismissPermissionDialog) {
-                                        Text(
-                                            stringResource(Res.string.cancel),
-                                            style = typo().bodySmall,
-                                        )
-                                    }
+                            {
+                                TextButton(onClick = dismissPermissionDialog) {
+                                    Text(
+                                        stringResource(Res.string.cancel),
+                                        style = typo().bodySmall,
+                                    )
                                 }
-                            } else {
-                                null
                             },
                         title = {
                             Text(
@@ -1250,3 +1059,19 @@ private const val TV_PLAYER_AFTER_IDLE_MS = 90_000L
 
 /** How recent a key press must be for a song change to count as the person's own choice. */
 private const val TV_PLAYER_AFTER_CHOICE_MS = 4_000L
+
+/**
+ * The second tap of a quick double tap lands on the page the first one just left, and opened it
+ * twice. A press this soon after a page change is not for the page that is leaving.
+ */
+private fun Modifier.ignorePressesJustAfter(lastNavigation: State<TimeSource.Monotonic.ValueTimeMark?>): Modifier =
+    pointerInput(lastNavigation) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press && lastNavigation.value?.let { it.elapsedNow() < 300.milliseconds } == true) {
+                    event.changes.forEach { it.consume() }
+                }
+            }
+        }
+    }

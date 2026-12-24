@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.icon.ThumbDown
 import com.maxrave.simpmusic.ui.icon.ThumbUp
+import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.VoteData
 import com.maxrave.simpmusic.viewModel.VoteState
@@ -130,7 +131,7 @@ private fun VoteRow(
                     Icon(
                         imageVector = if (voteState.state.upvote) SimpIcons.ThumbUp else SimpIcons.ThumbDown,
                         contentDescription = null,
-                        tint = Color.Cyan,
+                        tint = seed,
                         modifier = Modifier.size(24.dp),
                     )
                 }

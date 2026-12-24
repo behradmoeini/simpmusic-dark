@@ -223,7 +223,7 @@ fun TvNowPlaying(
                             error = rememberHolderPainter(),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(if (ambient) 260.dp else 132.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(if (ambient) 260.dp else 132.dp).clip(RoundedCornerShape(8.dp)),
                         )
                         if (!ambient) {
                             Spacer(Modifier.width(20.dp))

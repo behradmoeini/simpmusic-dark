@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -98,6 +99,7 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.add_to_queue
 import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.artists
+import simpmusic.composeapp.generated.resources.icon_more
 import simpmusic.composeapp.generated.resources.playlist
 import simpmusic.composeapp.generated.resources.podcasts
 import simpmusic.composeapp.generated.resources.radio
@@ -127,6 +129,8 @@ fun SongFullWidthItems(
     onLongClick: ((videoId: String) -> Unit)? = null,
     onSelectToggle: ((videoId: String) -> Unit)? = null,
     modifier: Modifier,
+    /** Said before the artist where songs and videos are mixed: "Video". */
+    kind: String? = null,
     rightView: @Composable (() -> Unit)? = null,
     forceDark: Boolean = LocalForceDarkText.current,
 ) {
@@ -186,17 +190,21 @@ fun SongFullWidthItems(
                                 onClickListener?.invoke(itemVideoId)
                             }
                         },
+                        // The song's menu, as in every other music app; "Select songs" in it starts a
+                        // selection. A row without a menu goes straight to selecting.
                         onLongClick =
-                            if (onLongClick != null) {
-                                { onLongClick(itemVideoId) }
-                            } else {
-                                null
+                            when {
+                                selectionMode || itemVideoId.isBlank() -> null
+                                onMoreClickListener != null -> { { onMoreClickListener(itemVideoId) } }
+                                onLongClick != null -> { { onLongClick(itemVideoId) } }
+                                else -> null
                             },
+                        onLongClickLabel = stringResource(Res.string.icon_more),
                     ).animateContentSize()
                     // Keyed on selectionMode so the swipe detector is torn down when selection
                     // starts — keyed on Unit it would keep running with the stale flag captured.
-                    .pointerInput(selectionMode) {
-                        if (!isPlaying && onAddToQueue != null && !selectionMode) {
+                    .pointerInput(selectionMode, onAddToQueue != null) {
+                        if (onAddToQueue != null && !selectionMode) {
                             detectHorizontalDragGestures(
                                 onHorizontalDrag = { change, dragAmount ->
                                     if (offsetX.value + dragAmount > 0) {
@@ -228,11 +236,10 @@ fun SongFullWidthItems(
         ) {
             Row(
                 Modifier
-                    .padding(vertical = 6.dp, horizontal = 15.dp)
+                    .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spacer(modifier = Modifier.width(8.dp))
                 AnimatedVisibility(
                     visible = selectionMode,
                     enter = fadeIn() + expandHorizontally(),
@@ -314,8 +321,8 @@ fun SongFullWidthItems(
                     Text(
                         text = track?.title ?: songEntity?.title ?: "",
                         style = typo().titleSmall,
-                        maxLines = 1,
-                        color = contentColor,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (isPlaying) seed else contentColor,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -360,12 +367,12 @@ fun SongFullWidthItems(
                         if (isLive) LiveBadge(modifier = Modifier.padding(end = 6.dp))
                         Text(
                             text =
-                                (
-                                    track?.artists?.toListName()?.connectArtists()
-                                        ?: songEntity?.artistName?.connectArtists()
-                                ) ?: "",
+                                listOfNotNull(
+                                    kind,
+                                    track?.artists?.toListName()?.connectArtists() ?: songEntity?.artistName?.connectArtists(),
+                                ).filter { it.isNotBlank() }.joinToString(" • "),
                             style = typo().bodySmall,
-                            maxLines = 1,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                             color = subtitleColor,
                             modifier =
                                 Modifier
@@ -470,7 +477,7 @@ fun SuggestItems(
                 Text(
                     text = track.title,
                     style = typo().titleSmall,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = contentColor,
                     modifier =
                         Modifier
@@ -489,7 +496,7 @@ fun SuggestItems(
                                 track.artists?.toListName()?.connectArtists()
                             ) ?: "",
                         style = typo().bodySmall,
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = subtitleColor,
                         modifier =
                             Modifier
@@ -620,11 +627,10 @@ fun PlaylistFullWidthItems(
         }
         Row(
             Modifier
-                .padding(vertical = 10.dp, horizontal = 15.dp)
+                .padding(vertical = 8.dp, horizontal = 16.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(modifier = Modifier.width(8.dp))
             Box(modifier = Modifier.size(48.dp)) {
                 AsyncImage(
                     model =
@@ -654,7 +660,7 @@ fun PlaylistFullWidthItems(
                 Text(
                     text = title,
                     style = typo().titleSmall,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = contentColor,
                     modifier =
                         Modifier
@@ -671,7 +677,7 @@ fun PlaylistFullWidthItems(
                         Image(
                             imageVector = SimpIcons.PushPin,
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(if (forceDark) Color.Cyan else MaterialTheme.colorScheme.primary),
+                            colorFilter = ColorFilter.tint(if (forceDark) seed else MaterialTheme.colorScheme.primary),
                             modifier =
                                 Modifier
                                     .rotate(30f)
@@ -681,7 +687,7 @@ fun PlaylistFullWidthItems(
                     Text(
                         text = "$firstSubtitle ${if (secondSubtitle.isNotEmpty()) " • $secondSubtitle" else ""}",
                         style = typo().bodySmall,
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = subtitleColor,
                         modifier =
                             Modifier
@@ -698,7 +704,7 @@ fun PlaylistFullWidthItems(
                     Text(
                         text = thirdRowSubtitle,
                         style = typo().bodySmall,
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = subtitleColor,
                         modifier =
                             Modifier
@@ -747,11 +753,10 @@ fun ArtistFullWidthItems(
     ) {
         Row(
             Modifier
-                .padding(vertical = 10.dp, horizontal = 15.dp)
+                .padding(vertical = 8.dp, horizontal = 16.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(modifier = Modifier.width(8.dp))
             Box(modifier = Modifier.size(48.dp)) {
                 AsyncImage(
                     model =
@@ -781,7 +786,7 @@ fun ArtistFullWidthItems(
                 Text(
                     text = name,
                     style = typo().titleSmall,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = contentColor,
                     modifier =
                         Modifier
@@ -796,7 +801,7 @@ fun ArtistFullWidthItems(
                 Text(
                     text = stringResource(Res.string.artists),
                     style = typo().bodySmall,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = subtitleColor,
                     modifier =
                         Modifier

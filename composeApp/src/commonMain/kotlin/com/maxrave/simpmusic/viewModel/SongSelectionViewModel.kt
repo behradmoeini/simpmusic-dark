@@ -24,6 +24,7 @@ import simpmusic.composeapp.generated.resources.downloading
 import simpmusic.composeapp.generated.resources.error
 import simpmusic.composeapp.generated.resources.error_occurred
 import simpmusic.composeapp.generated.resources.play_next
+import simpmusic.composeapp.generated.resources.playlist_all_already_there
 import simpmusic.composeapp.generated.resources.removed_from_YouTube_playlist
 
 /**
@@ -117,7 +118,10 @@ class SongSelectionViewModel(
             val playlist = localPlaylistRepository.getAllLocalPlaylists().firstOrNull()?.find { it.id == playlistId }
             val already = playlist?.tracks.orEmpty()
             val toAdd = songsOf(videoIds).filterNot { already.contains(it.videoId) }
-            if (toAdd.isEmpty()) return@launch
+            if (toAdd.isEmpty()) {
+                makeToast(getString(Res.string.playlist_all_already_there))
+                return@launch
+            }
             var added = 0
             toAdd.forEach { song ->
                 localPlaylistRepository

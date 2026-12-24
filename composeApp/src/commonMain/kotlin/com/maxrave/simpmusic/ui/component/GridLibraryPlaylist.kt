@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -188,7 +189,7 @@ internal inline fun <reified T> GridLibraryPlaylist(
                                         Modifier
                                             .fillMaxWidth()
                                             .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(RoundedCornerShape(8.dp))
                                             .angledGradientBackground(
                                                 colors =
                                                     listOf(
@@ -213,7 +214,7 @@ internal inline fun <reified T> GridLibraryPlaylist(
                                         // to follow the theme — hard-coded white vanished in light
                                         // theme while every other tile label stayed readable.
                                         color = MaterialTheme.colorScheme.onBackground,
-                                        maxLines = 1,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()

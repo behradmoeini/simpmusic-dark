@@ -1,11 +1,16 @@
 package com.maxrave.simpmusic.podcast
 
+import com.maxrave.data.io.deviceCountry
+import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -18,7 +23,6 @@ import kotlinx.serialization.json.jsonObject
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import java.io.ByteArrayInputStream
-import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
@@ -43,7 +47,26 @@ data class OpenPodcastShow(
     val author: String = "",
     val imageUrl: String? = null,
     val description: String? = null,
-)
+) {
+    /**
+     * The same show, though its feed may be listed under another address: Apple and fyyd often name
+     * different ones (http or https, an old host that redirects).
+     */
+    fun isSameAs(other: OpenPodcastShow): Boolean {
+        if (feedUrl == other.feedUrl || feedKey(feedUrl) == feedKey(other.feedUrl)) return true
+        val name = nameKey(title)
+        return name.isNotEmpty() && author.isNotBlank() && name == nameKey(other.title) && nameKey(author) == nameKey(other.author)
+    }
+
+    private fun feedKey(url: String) =
+        url
+            .substringAfter("://")
+            .removePrefix("www.")
+            .trimEnd('/')
+            .lowercase()
+
+    private fun nameKey(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+}
 
 @Serializable
 data class OpenPodcastEpisode(
@@ -55,38 +78,105 @@ data class OpenPodcastEpisode(
     val durationSeconds: Long?,
     val description: String?,
     val imageUrl: String?,
-)
+    /** Made from the guid: what the listener's place is kept under when the audio file moves. */
+    val key: String? = null,
+    /** The episode's page on the web, for sharing. */
+    val link: String? = null,
+    /** A chapter list in the podcast namespace's JSON format. */
+    val chaptersUrl: String? = null,
+) {
+    /** The id the player knows the episode by. */
+    val audioId: String get() = DirectAudio.idFor(audioUrl, key)
+}
 
 data class OpenPodcastFeed(
     val show: OpenPodcastShow,
+    /** Newest first. */
     val episodes: List<OpenPodcastEpisode>,
+    /** The publisher says it is one story told in order, so it is read from its first episode. */
+    val isSerial: Boolean = false,
+)
+
+/** A named moment in an episode. */
+data class EpisodeChapter(
+    val startMs: Long,
+    val title: String,
 )
 
 object OpenPodcastDirectory {
     private const val TAG = "OpenPodcast"
     private const val FYYD = "https://api.fyyd.de/0.2"
     private const val USER_AGENT = "SimpMusicDark/1.0 (podcasts)"
-    private const val MAX_EPISODES = 300
+    private const val MAX_EPISODES = 1_000
+
+    /** An audiobook's feed is read whole: its first chapters are its oldest episodes. */
+    const val MAX_BOOK_EPISODES = 5_000
+
+    /** How long a show's page trusts its stored feed before asking the server whether it changed. */
+    const val FEED_FRESH_MS = 10 * 60_000L
     private val json = Json { ignoreUnknownKeys = true }
 
     private const val APPLE_SEARCH = "https://itunes.apple.com/search"
     private const val APPLE_LOOKUP = "https://itunes.apple.com/lookup"
-    private const val APPLE_CHART = "https://rss.marketingtools.apple.com/api/v2/us/podcasts/top/50/podcasts.json"
+    private const val DEFAULT_COUNTRY = "us"
+
+    /** The listener's country, for charts. Apple has none for some countries: then the US one is used. */
+    private val country: String get() = deviceCountry()?.lowercase() ?: DEFAULT_COUNTRY
+
+    /** [call] for the listener's country, and for the US when that gives nothing. */
+    private suspend fun <T> inCountry(call: suspend (String) -> List<T>): List<T> {
+        val own = country
+        val local =
+            try {
+                call(own)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (own == DEFAULT_COUNTRY) throw e
+                Logger.i(TAG, "No chart for $own: ${e.message}")
+                emptyList()
+            }
+        return if (local.isEmpty() && own != DEFAULT_COUNTRY) call(DEFAULT_COUNTRY) else local
+    }
 
     /**
      * Shows whose title matches [query]. Apple's podcast catalogue comes first (it has most shows,
      * Persian ones included); fyyd's directory fills in what Apple does not list.
      */
     suspend fun search(query: String): List<OpenPodcastShow> {
+        linkedShow(query.trim())?.let { return listOf(it) }
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         val apple = runCatching { appleSearch(q) }.getOrElse { emptyList() }
         val fyyd = runCatching { fyydShows("$FYYD/search/podcast?title=$q&count=30") }.getOrElse { emptyList() }
-        return (apple + fyyd).distinctBy { it.feedUrl }
+        val found = ArrayList<OpenPodcastShow>()
+        // Both list the same shows, often under different feed addresses.
+        for (show in apple + fyyd) if (found.none { it.isSameAs(show) }) found += show
+        return found
+    }
+
+    /** The show behind a pasted address: its feed, or its page on Apple Podcasts. Null for plain words. */
+    private suspend fun linkedShow(text: String): OpenPodcastShow? {
+        if (text.any { it.isWhitespace() } || '.' !in text || ('/' !in text)) return null
+        val url = if ("://" in text) text.replace(Regex("^(feed|podcast|itpc|pcast)://"), "https://") else "https://$text"
+        if (!url.startsWith("http")) return null
+        return try {
+            if ("podcasts.apple.com" in url) {
+                val id = Regex("/id(\\d+)").find(url)?.groupValues?.get(1) ?: return null
+                appleShows(String(get("$APPLE_LOOKUP?id=$id"), Charsets.UTF_8)).firstOrNull()
+            } else {
+                feed(url).show
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.i(TAG, "Not a feed: ${e.message}")
+            null
+        }
     }
 
     /** Apple's top podcasts, with their feeds looked up. Falls back to fyyd's hot list if Apple fails. */
     suspend fun trending(language: String? = null): List<OpenPodcastShow> {
-        val apple = runCatching { appleTrending() }.getOrElse { emptyList() }
+        val apple = runCatching { inCountry { appleTrending(it) } }.getOrElse { emptyList() }
         if (apple.isNotEmpty()) return apple
         val lang = language?.takeIf { it.isNotBlank() }?.let { "&language=$it" }.orEmpty()
         return fyydShows("$FYYD/feature/podcast/hot?count=40$lang")
@@ -97,15 +187,16 @@ object OpenPodcastDirectory {
         return appleShows(body)
     }
 
-    private suspend fun appleTrending(): List<OpenPodcastShow> {
-        val chart = String(get(APPLE_CHART), Charsets.UTF_8)
+    private suspend fun appleTrending(country: String): List<OpenPodcastShow> {
+        val chart =
+            String(get("https://rss.marketingtools.apple.com/api/v2/$country/podcasts/top/50/podcasts.json"), Charsets.UTF_8)
         val ids =
             (json.parseToJsonElement(chart).jsonObject["feed"] as? JsonObject)
                 ?.get("results")?.let { it as? JsonArray }
                 ?.mapNotNull { (it as? JsonObject)?.str("id") }
                 .orEmpty()
         if (ids.isEmpty()) return emptyList()
-        val body = String(get("$APPLE_LOOKUP?id=${ids.take(50).joinToString(",")}"), Charsets.UTF_8)
+        val body = String(get("$APPLE_LOOKUP?id=${ids.take(50).joinToString(",")}&country=$country"), Charsets.UTF_8)
         // Lookup answers in no particular order, so the chart's order is restored by collection id.
         val byId = appleShowsById(body)
         return ids.mapNotNull { byId[it] }
@@ -163,11 +254,13 @@ object OpenPodcastDirectory {
             ) to
                 OpenPodcastEpisode(
                     id = o.str("episodeGuid") ?: audio,
+                    key = o.str("episodeGuid")?.let { keyOf(feed, it) },
+                    link = o.str("trackViewUrl"),
                     title = title,
                     audioUrl = audio,
                     pubDateMillis = released,
                     durationSeconds = (o["trackTimeMillis"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()?.let { it / 1000 },
-                    description = null,
+                    description = o.str("description")?.stripHtml(),
                     imageUrl = art,
                 )
         }
@@ -177,8 +270,14 @@ object OpenPodcastDirectory {
     suspend fun appleGenreChart(
         genreId: String,
         limit: Int = 50,
+    ): List<PodcastInfo> = inCountry { appleGenreChart(it, genreId, limit) }
+
+    private suspend fun appleGenreChart(
+        country: String,
+        genreId: String,
+        limit: Int,
     ): List<PodcastInfo> {
-        val chart = String(get("https://itunes.apple.com/us/rss/toppodcasts/limit=$limit/genre=$genreId/json"), Charsets.UTF_8)
+        val chart = String(get("https://itunes.apple.com/$country/rss/toppodcasts/limit=$limit/genre=$genreId/json"), Charsets.UTF_8)
         // "entry" is a list, or the one entry itself when the chart holds a single show.
         val entries =
             when (val entry = (json.parseToJsonElement(chart).jsonObject["feed"] as? JsonObject)?.get("entry")) {
@@ -191,7 +290,7 @@ object OpenPodcastDirectory {
                 (((e as? JsonObject)?.get("id") as? JsonObject)?.get("attributes") as? JsonObject)?.str("im:id")
             }
         if (ids.isEmpty()) return emptyList()
-        val byId = appleInfos(String(get("$APPLE_LOOKUP?id=${ids.joinToString(",")}"), Charsets.UTF_8)).associateBy { it.appleId }
+        val byId = appleInfos(String(get("$APPLE_LOOKUP?id=${ids.joinToString(",")}&country=$country"), Charsets.UTF_8)).associateBy { it.appleId }
         return ids.mapNotNull { byId[it] }
     }
 
@@ -270,54 +369,93 @@ object OpenPodcastDirectory {
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
-    /** Downloads and parses a show's RSS feed. [known] fills gaps the feed leaves. */
+    /**
+     * A show's feed, from the copy on disk while it is younger than [maxAgeMs] or the network is
+     * away. [known] fills gaps the feed leaves.
+     */
     suspend fun feed(
         feedUrl: String,
         known: OpenPodcastShow? = null,
-    ): OpenPodcastFeed = parseFeed(feedUrl, get(feedUrl), known)
+        maxAgeMs: Long = 0L,
+        maxEpisodes: Int = MAX_EPISODES,
+    ): OpenPodcastFeed {
+        val bytes = WebCache.get(feedUrl, maxAgeMs, USER_AGENT)
+        // Thousands of episodes take a moment to read, and this is called from the screen's thread.
+        return withContext(Dispatchers.Default) { parseFeed(feedUrl, bytes, known, maxEpisodes) }
+    }
 
     internal suspend fun get(url: String): ByteArray =
-        withContext(Dispatchers.IO) {
-            var current = url
-            // HttpURLConnection does not follow http <-> https redirects, which feeds do often.
-            repeat(5) {
-                val conn = URI(current).toURL().openConnection() as HttpURLConnection
-                conn.instanceFollowRedirects = false
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 30_000
-                conn.setRequestProperty("User-Agent", USER_AGENT)
+        withContext(Dispatchers.IO) { WebCache.fetch(url, USER_AGENT).bytes ?: error("Empty answer from $url") }
+
+    /** The same, kept on disk: for catalogues that change rarely. */
+    internal suspend fun getStored(
+        url: String,
+        maxAgeMs: Long,
+    ): ByteArray = WebCache.get(url, maxAgeMs, USER_AGENT)
+
+    /** An episode's chapters: the list its publisher links to, else the times written in its notes. */
+    suspend fun chapters(episode: OpenPodcastEpisode): List<EpisodeChapter> {
+        val listed =
+            episode.chaptersUrl?.let { url ->
                 try {
-                    val code = conn.responseCode
-                    if (code in 300..399) {
-                        val location = conn.getHeaderField("Location") ?: error("Redirect without Location")
-                        current = URI(current).resolve(location.replace(" ", "%20")).toString()
-                        return@repeat
-                    }
-                    if (code != HttpURLConnection.HTTP_OK) error("HTTP $code for $current")
-                    return@withContext conn.inputStream.use { it.readBytes() }
-                } finally {
-                    conn.disconnect()
+                    parseChapters(String(getStored(url, 24 * 60 * 60_000L), Charsets.UTF_8))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.i(TAG, "Chapters failed: ${e.message}")
+                    null
                 }
             }
-            error("Too many redirects for $url")
-        }
+        return listed?.takeIf { it.isNotEmpty() } ?: chaptersInNotes(episode.description.orEmpty())
+    }
+
+    internal fun parseChapters(body: String): List<EpisodeChapter> =
+        (json.parseToJsonElement(body).jsonObject["chapters"] as? JsonArray)
+            .orEmpty()
+            .mapNotNull { element ->
+                val o = element as? JsonObject ?: return@mapNotNull null
+                val start = o.str("startTime")?.toDoubleOrNull() ?: return@mapNotNull null
+                if (o.str("toc") == "false") return@mapNotNull null
+                EpisodeChapter((start * 1000).toLong(), o.str("title") ?: return@mapNotNull null)
+            }.sortedBy { it.startMs }
+
+    private val NOTE_TIME = Regex("""^[\s\-•*(\[]*((?:\d{1,2}:)?\d{1,3}:\d{2})[)\]]?[\s\-–—:|]+(\S.*)$""")
+
+    /** Lines of the notes that open with a time ("12:30 The second guest"). One alone is not a chapter list. */
+    internal fun chaptersInNotes(notes: String): List<EpisodeChapter> {
+        val found =
+            notes.lineSequence().mapNotNull { line ->
+                val (time, title) = NOTE_TIME.find(line)?.destructured ?: return@mapNotNull null
+                val start = time.split(':').fold(0L) { total, part -> total * 60 + part.toLong() }
+                EpisodeChapter(start * 1000, title.trim())
+            }.toList()
+        val rising = found.zipWithNext().all { (a, b) -> a.startMs < b.startMs }
+        return if (found.size >= 2 && rising) found else emptyList()
+    }
+
+    /** Many feeds number their episodes 1, 2, 3: a short guid only names an episode within its feed. */
+    internal fun keyOf(
+        feedUrl: String,
+        guid: String,
+    ): String = DirectAudio.stableKey(if (guid.length >= 16) guid else "$feedUrl\n$guid")
 
     internal fun parseFeed(
         feedUrl: String,
         bytes: ByteArray,
         known: OpenPodcastShow?,
+        maxEpisodes: Int = MAX_EPISODES,
     ): OpenPodcastFeed {
-        val factory =
-            DocumentBuilderFactory.newInstance().apply {
-                isNamespaceAware = true
-                isExpandEntityReferences = false
+        val cleaned = clean(bytes)
+        val root =
+            try {
+                parseXml(cleaned)
+            } catch (e: Exception) {
+                // Written by hand or by an old CMS: bare "&", HTML's &nbsp;, stray control characters.
+                Logger.i(TAG, "Repairing $feedUrl: ${e.message}")
+                parseXml(repair(cleaned))
             }
-        // No DTDs or external entities in a document fetched from the internet.
-        runCatching { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        val doc = factory.newDocumentBuilder().parse(ByteArrayInputStream(bytes))
-        val channel =
-            doc.getElementsByTagName("channel").item(0) as? Element
-                ?: error("Not an RSS feed")
+        if ((root.localName ?: root.nodeName) == "feed") return parseAtom(feedUrl, root, known, maxEpisodes)
+        val channel = root.child(null, "channel") ?: error("Not an RSS feed")
 
         val showImage =
             channel.child(ITUNES, "image")?.getAttribute("href")?.takeIf { it.isNotBlank() }
@@ -327,37 +465,159 @@ object OpenPodcastDirectory {
                 feedUrl = feedUrl,
                 title = channel.child(null, "title")?.text() ?: known?.title ?: feedUrl,
                 author = channel.child(ITUNES, "author")?.text() ?: known?.author.orEmpty(),
-                imageUrl = showImage ?: known?.imageUrl,
+                imageUrl = showImage?.let { absolute(feedUrl, it) } ?: known?.imageUrl,
                 description =
                     (channel.child(null, "description")?.text() ?: channel.child(ITUNES, "summary")?.text())
                         ?.stripHtml() ?: known?.description,
             )
 
         val episodes =
-            channel
-                .children(null, "item")
-                .mapNotNull { item ->
-                    val enclosure = item.child(null, "enclosure") ?: return@mapNotNull null
-                    val audio = enclosure.getAttribute("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                    val type = enclosure.getAttribute("type")
-                    // Video enclosures are exactly what this is meant to keep out.
-                    if (type.startsWith("video/")) return@mapNotNull null
-                    OpenPodcastEpisode(
-                        id = item.child(null, "guid")?.text() ?: audio,
-                        title = item.child(null, "title")?.text() ?: item.child(ITUNES, "title")?.text() ?: "",
-                        audioUrl = audio,
-                        pubDateMillis = item.child(null, "pubDate")?.text()?.let(::parseRfc822),
-                        durationSeconds = item.child(ITUNES, "duration")?.text()?.let(::parseDuration),
-                        description =
-                            (item.child(ITUNES, "summary")?.text() ?: item.child(null, "description")?.text())
-                                ?.stripHtml(),
-                        imageUrl = item.child(ITUNES, "image")?.getAttribute("href")?.takeIf { it.isNotBlank() } ?: show.imageUrl,
-                    )
-                }.sortedByDescending { it.pubDateMillis ?: 0L }
-                .take(MAX_EPISODES)
+            // RSS 1.0 puts its items beside the channel, not in it.
+            channel.children(null, "item").ifEmpty { root.children(null, "item") }.mapNotNull { item ->
+                val audio =
+                    item.children(null, "enclosure").firstNotNullOfOrNull { audioUrl(feedUrl, it.getAttribute("url"), it.getAttribute("type")) }
+                        ?: item.prefixed("media:content").firstNotNullOfOrNull {
+                            it.getAttribute("type").takeIf { type -> type.startsWith("audio/") }?.let { type -> audioUrl(feedUrl, it.getAttribute("url"), type) }
+                        } ?: return@mapNotNull null
+                val guid = item.child(null, "guid")?.text()
+                val notes =
+                    listOfNotNull(
+                        item.child(ITUNES, "summary")?.text(),
+                        item.child(null, "description")?.text(),
+                        item.prefixed("content:encoded").firstOrNull()?.text(),
+                    ).maxByOrNull { it.length }
+                OpenPodcastEpisode(
+                    id = guid ?: audio,
+                    title = item.child(null, "title")?.text() ?: item.child(ITUNES, "title")?.text() ?: "",
+                    audioUrl = audio,
+                    pubDateMillis = (item.child(null, "pubDate") ?: item.prefixed("dc:date").firstOrNull())?.text()?.let(::parseRfc822),
+                    durationSeconds = item.child(ITUNES, "duration")?.text()?.let(::parseDuration),
+                    description = notes?.stripHtml()?.take(MAX_NOTES),
+                    imageUrl =
+                        item.child(ITUNES, "image")?.getAttribute("href")?.takeIf { it.isNotBlank() }?.let { absolute(feedUrl, it) }
+                            ?: show.imageUrl,
+                    key = guid?.let { keyOf(feedUrl, it) },
+                    link = item.child(null, "link")?.text()?.takeIf { it.startsWith("http") },
+                    chaptersUrl = item.prefixed("podcast:chapters").firstOrNull()?.getAttribute("url")?.takeIf { it.startsWith("http") },
+                )
+            }
+        val serial = channel.child(ITUNES, "type")?.text().equals("serial", ignoreCase = true)
         Logger.i(TAG, "Feed ${show.title}: ${episodes.size} episodes")
-        return OpenPodcastFeed(show, episodes)
+        return OpenPodcastFeed(show, inOrder(episodes, maxEpisodes), serial)
     }
+
+    private fun parseAtom(
+        feedUrl: String,
+        root: Element,
+        known: OpenPodcastShow?,
+        maxEpisodes: Int,
+    ): OpenPodcastFeed {
+        val show =
+            OpenPodcastShow(
+                feedUrl = feedUrl,
+                title = root.child(null, "title")?.text() ?: known?.title ?: feedUrl,
+                author = root.child(null, "author")?.child(null, "name")?.text() ?: known?.author.orEmpty(),
+                imageUrl = (root.child(null, "logo") ?: root.child(null, "icon"))?.text()?.let { absolute(feedUrl, it) } ?: known?.imageUrl,
+                description = root.child(null, "subtitle")?.text()?.stripHtml() ?: known?.description,
+            )
+        val episodes =
+            root.children(null, "entry").mapNotNull { entry ->
+                val links = entry.children(null, "link")
+                val audio =
+                    links
+                        .filter { it.getAttribute("rel") == "enclosure" }
+                        .firstNotNullOfOrNull { audioUrl(feedUrl, it.getAttribute("href"), it.getAttribute("type")) }
+                        ?: return@mapNotNull null
+                val guid = entry.child(null, "id")?.text()
+                OpenPodcastEpisode(
+                    id = guid ?: audio,
+                    title = entry.child(null, "title")?.text().orEmpty(),
+                    audioUrl = audio,
+                    pubDateMillis = (entry.child(null, "published") ?: entry.child(null, "updated"))?.text()?.let(::parseRfc822),
+                    durationSeconds = entry.child(ITUNES, "duration")?.text()?.let(::parseDuration),
+                    description = (entry.child(null, "content") ?: entry.child(null, "summary"))?.text()?.stripHtml()?.take(MAX_NOTES),
+                    imageUrl = show.imageUrl,
+                    key = guid?.let { keyOf(feedUrl, it) },
+                    link = links.firstOrNull { it.getAttribute("rel").let { rel -> rel.isEmpty() || rel == "alternate" } }?.getAttribute("href")?.takeIf { it.startsWith("http") },
+                )
+            }
+        return OpenPodcastFeed(show, inOrder(episodes, maxEpisodes))
+    }
+
+    /** Newest first, each once. */
+    private fun inOrder(
+        episodes: List<OpenPodcastEpisode>,
+        limit: Int,
+    ): List<OpenPodcastEpisode> {
+        // Some feeds give every item the same guid; it then names nothing, and the audio file does.
+        val repeated = episodes.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys
+        return episodes
+            .map { if (it.id in repeated) it.copy(id = it.audioUrl, key = null) else it }
+            .distinctBy { it.id }
+            .distinctBy { it.audioUrl }
+            .sortedByDescending { it.pubDateMillis ?: 0L }
+            .take(limit)
+    }
+
+    /** An enclosure's audio address, or null for a video, a picture or a document. */
+    private fun audioUrl(
+        feedUrl: String,
+        value: String,
+        type: String,
+    ): String? {
+        if (type.startsWith("video/") || type.startsWith("image/") || type.startsWith("text/") || type == "application/pdf") return null
+        return value.trim().takeIf { it.isNotEmpty() }?.let { absolute(feedUrl, it) }
+    }
+
+    /** [value] as a full address: feeds may write one relative to their own. */
+    private fun absolute(
+        base: String,
+        value: String,
+    ): String? {
+        val text = value.trim().replace(" ", "%20")
+        if (text.startsWith("http://") || text.startsWith("https://")) return text
+        return runCatching { URI(base).resolve(text).toString() }.getOrNull()?.takeIf { it.startsWith("http") }
+    }
+
+    private fun parseXml(bytes: ByteArray): Element {
+        val factory =
+            DocumentBuilderFactory.newInstance().apply {
+                isNamespaceAware = true
+                isExpandEntityReferences = false
+            }
+        // No DTDs or external entities in a document fetched from the internet; clean() took a plain one out.
+        runCatching { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+        return factory.newDocumentBuilder().parse(ByteArrayInputStream(bytes)).documentElement ?: error("Empty document")
+    }
+
+    private val DOCTYPE = Regex("""<!DOCTYPE[^>\[]*(\[[\s\S]*?\])?\s*>""", RegexOption.IGNORE_CASE)
+
+    /** Bytes as text one to one, so the document's own encoding is left for the parser to read. */
+    private fun ByteArray.raw() = String(this, Charsets.ISO_8859_1)
+
+    /** Without a DOCTYPE or anything before the first tag, and closed again when it was cut at the size limit. */
+    private fun clean(bytes: ByteArray): ByteArray {
+        // UTF-16 has zero bytes all through; it is left as it is.
+        if (bytes.size < 2 || bytes[0] == 0.toByte() || bytes[1] == 0.toByte() || bytes[0] == 0xFE.toByte() || bytes[0] == 0xFF.toByte()) return bytes
+        val head = bytes.copyOf(minOf(bytes.size, 8 * 1024)).raw()
+        val start = head.indexOf('<').coerceAtLeast(0)
+        val trimmed = DOCTYPE.replaceFirst(head.substring(start), "").toByteArray(Charsets.ISO_8859_1)
+        val whole = if (trimmed.size == head.length) bytes else trimmed + bytes.copyOfRange(head.length, bytes.size)
+        if (bytes.size < WebCache.MAX_BYTES) return whole
+        val text = whole.raw()
+        val end = text.lastIndexOf("</item>")
+        return if (end < 0) whole else (text.substring(0, end) + "</item></channel></rss>").toByteArray(Charsets.ISO_8859_1)
+    }
+
+    private fun repair(bytes: ByteArray): ByteArray =
+        bytes
+            .raw()
+            .replace(Regex("&(?!(amp|lt|gt|quot|apos|#\\d+|#x[0-9a-fA-F]+);)"), "&amp;")
+            .replace(Regex("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]"), "")
+            .toByteArray(Charsets.ISO_8859_1)
+
+    /** Longer notes than this are transcripts pasted in. */
+    private const val MAX_NOTES = 12_000
 
     private const val ITUNES = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 
@@ -373,7 +633,8 @@ object OpenPodcastDirectory {
             if (n.nodeType != Node.ELEMENT_NODE) continue
             val name = n.localName ?: n.nodeName.substringAfter(':')
             if (name != local) continue
-            val matches = if (ns == null) n.namespaceURI.isNullOrEmpty() else n.namespaceURI == ns || n.nodeName.startsWith("itunes:")
+            // No prefix is the format's own element, whatever default namespace the feed declares.
+            val matches = if (ns == null) ':' !in n.nodeName else n.namespaceURI == ns || n.nodeName.startsWith("itunes:")
             if (matches) out += n as Element
         }
         return out
@@ -383,6 +644,14 @@ object OpenPodcastDirectory {
         ns: String?,
         local: String,
     ): Element? = children(ns, local).firstOrNull()
+
+    /** Direct children by their name as written, prefix included. */
+    private fun Element.prefixed(name: String): List<Element> {
+        val out = ArrayList<Element>()
+        val nodes = childNodes
+        for (i in 0 until nodes.length) (nodes.item(i) as? Element)?.takeIf { it.nodeName == name }?.let { out += it }
+        return out
+    }
 
     private fun Element.text(): String? = textContent?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -394,6 +663,13 @@ object OpenPodcastDirectory {
             "EEE, dd MMM yyyy HH:mm Z",
             "EEE, d MMM yyyy HH:mm:ss Z",
             "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "EEE, dd MMM yyyy HH:mm:ss",
+            "dd MMM yyyy HH:mm:ss",
+            "yyyy-MM-dd'T'HH:mm:ss",
+            "yyyy-MM-dd HH:mm:ss",
+            "EEE, dd MMM yyyy",
+            "yyyy-MM-dd",
         )
 
     internal fun parseRfc822(value: String): Long? {
@@ -416,17 +692,26 @@ object OpenPodcastDirectory {
     }
 }
 
+private val HTML_BREAK = Regex("<br\\s*/?>|</li>|</div>|</h\\d>", RegexOption.IGNORE_CASE)
+private val HTML_PARAGRAPH = Regex("</p>", RegexOption.IGNORE_CASE)
+private val HTML_TAG = Regex("<[^>]+>")
+private val HTML_CODE = Regex("&#(x?)([0-9a-fA-F]{1,6});")
+private val BLANK_LINES = Regex("\n\\s*\n\\s*\n+")
+
 internal fun String.stripHtml(): String =
-    replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("</p>", RegexOption.IGNORE_CASE), "\n\n")
-        .replace(Regex("<[^>]+>"), "")
+    replace(HTML_BREAK, "\n")
+        .replace(HTML_PARAGRAPH, "\n\n")
+        .replace(HTML_TAG, "")
         .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace(Regex("\n{3,}"), "\n\n")
+        .replace("&apos;", "'")
+        .replace(HTML_CODE) { match ->
+            val code = match.groupValues[2].toIntOrNull(if (match.groupValues[1].isEmpty()) 10 else 16)
+            if (code != null && Character.isValidCodePoint(code)) String(Character.toChars(code)) else ""
+        }.replace("&amp;", "&")
+        .replace(BLANK_LINES, "\n\n")
         .trim()
 
 /** The shows the listener follows, kept on this device only. */
@@ -438,15 +723,33 @@ class OpenPodcastSubscriptions(
     val shows: Flow<List<OpenPodcastShow>> =
         dataStoreManager.getString(KEY).map { decode(it) }
 
-    suspend fun isSubscribed(feedUrl: String): Boolean = current().any { it.feedUrl == feedUrl }
+    suspend fun toggle(show: OpenPodcastShow): Boolean =
+        LOCK.withLock {
+            val list = current()
+            val subscribed = list.any { it.isSameAs(show) }
+            save(if (subscribed) list.filterNot { it.isSameAs(show) } else listOf(show) + list)
+            !subscribed
+        }
 
-    suspend fun toggle(show: OpenPodcastShow): Boolean {
-        val list = current()
-        val subscribed = list.any { it.feedUrl == show.feedUrl }
-        val next = if (subscribed) list.filterNot { it.feedUrl == show.feedUrl } else listOf(show) + list
-        dataStoreManager.putString(KEY, json.encodeToString(LIST, next))
-        return !subscribed
-    }
+    /** Follows every one of [shows] not followed yet. Returns how many that was. */
+    suspend fun addAll(shows: List<OpenPodcastShow>): Int =
+        LOCK.withLock {
+            val list = current().toMutableList()
+            val before = list.size
+            for (show in shows) if (list.none { it.isSameAs(show) }) list += show
+            if (list.size > before) save(list)
+            list.size - before
+        }
+
+    /** Replaces the stored copy of a followed show, for one that came without cover or author. */
+    suspend fun update(show: OpenPodcastShow) =
+        LOCK.withLock {
+            val list = current()
+            val next = list.map { if (it.feedUrl == show.feedUrl) show.copy(description = null) else it }
+            if (next != list) save(next)
+        }
+
+    private suspend fun save(shows: List<OpenPodcastShow>) = dataStoreManager.putString(KEY, json.encodeToString(LIST, shows))
 
     private suspend fun current(): List<OpenPodcastShow> = decode(dataStoreManager.getString(KEY).first())
 
@@ -456,6 +759,9 @@ class OpenPodcastSubscriptions(
 
     private companion object {
         const val KEY = "open_podcast_subscriptions"
+
+        /** Each change reads the list and writes it back; two at once would lose one. */
+        val LOCK = Mutex()
         val LIST = ListSerializer(OpenPodcastShow.serializer())
     }
 }

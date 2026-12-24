@@ -2,6 +2,7 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.expect.shareUrl
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
@@ -140,9 +141,14 @@ import com.maxrave.simpmusic.ui.component.hasTiming
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsSheet
 import com.maxrave.simpmusic.ui.component.lyrics.toShareLyricsLines
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
+import com.maxrave.simpmusic.ui.component.songLink
 import com.maxrave.simpmusic.ui.icon.AddCircleOutline
 import com.maxrave.simpmusic.ui.icon.ThumbDownOutline
 import com.maxrave.simpmusic.ui.component.DislikeDialog
+import com.maxrave.simpmusic.ui.theme.seed
+import simpmusic.composeapp.generated.resources.add_to_a_playlist
+import simpmusic.composeapp.generated.resources.icon_collapse
+import simpmusic.composeapp.generated.resources.icon_more
 import simpmusic.composeapp.generated.resources.monthly_listeners
 import simpmusic.composeapp.generated.resources.hide_song
 import com.maxrave.simpmusic.ui.icon.AvTimer
@@ -191,9 +197,11 @@ import simpmusic.composeapp.generated.resources.now_playing_upper
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.playing_on_device
 import simpmusic.composeapp.generated.resources.published_at
+import simpmusic.composeapp.generated.resources.queue
 import simpmusic.composeapp.generated.resources.radio_mix_upper
 import simpmusic.composeapp.generated.resources.rate_lyrics
 import simpmusic.composeapp.generated.resources.rich_synced
+import simpmusic.composeapp.generated.resources.share
 import simpmusic.composeapp.generated.resources.share_lyrics
 import simpmusic.composeapp.generated.resources.show
 import simpmusic.composeapp.generated.resources.spotify_lyrics_provider
@@ -886,7 +894,7 @@ fun NowPlayingContentSpotify(
                                 style = typo().labelMedium,
                                 color = Color.White,
                                 textAlign = TextAlign.Center,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -904,7 +912,7 @@ fun NowPlayingContentSpotify(
                         }) {
                             Icon(
                                 imageVector = state.dismissIcon,
-                                contentDescription = "",
+                                contentDescription = stringResource(Res.string.icon_collapse),
                                 tint = Color.White,
                             )
                         }
@@ -915,7 +923,7 @@ fun NowPlayingContentSpotify(
                         }) {
                             Icon(
                                 imageVector = SimpIcons.MoreVert,
-                                contentDescription = "",
+                                contentDescription = stringResource(Res.string.icon_more),
                                 tint = Color.White,
                             )
                         }
@@ -1054,53 +1062,40 @@ fun NowPlayingContentSpotify(
                                         Row(
                                             modifier =
                                                 Modifier
-                                                    .height(32.dp)
+                                                    .height(40.dp)
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 20.dp),
+                                                    .padding(horizontal = 12.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            // Info + Cast Buttons (Left)
+                                            // Output and Share (left)
                                             // weight(fill = false) keeps a long device name from shoving the
                                             // playlist/queue buttons off the end of this SpaceBetween row.
                                             Row(
                                                 modifier = Modifier.weight(1f, fill = false),
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                IconButton(
-                                                    modifier =
-                                                        Modifier
-                                                            .size(24.dp)
-                                                            .aspectRatio(1f)
-                                                            .clip(CircleShape),
-                                                    onClick = {
-                                                        actions.onShowInfo()
-                                                    },
-                                                ) {
-                                                    Icon(imageVector = SimpIcons.Info, tint = Color.White, contentDescription = "")
-                                                }
                                                 // Where the sound goes: the phone's own outputs and the Cast
                                                 // receivers in one sheet, the same one the Apple Music style opens.
                                                 // Cyan rather than colorScheme.primary: this screen is force-dark whatever
                                                 // the app theme is, so a light-theme primary would sink into the black
-                                                // backdrop. Mirrors the `if (forceDark) Color.Cyan` rule in FullWidthItems.
+                                                // backdrop. Mirrors the `if (forceDark) seed` rule in FullWidthItems.
                                                 IconButton(
                                                     modifier =
                                                         Modifier
-                                                            .size(24.dp)
-                                                            .aspectRatio(1f)
+                                                            .size(40.dp)
                                                             .clip(CircleShape),
                                                     onClick = { showOutputSheet = true },
                                                 ) {
                                                     Icon(
                                                         imageVector = SimpIcons.Headphones,
-                                                        tint = if (state.castState.isRemote) Color.Cyan else Color.White,
+                                                        tint = if (state.castState.isRemote) seed else Color.White,
                                                         contentDescription = stringResource(Res.string.audio_output),
                                                     )
                                                 }
                                                 // The receiver's name sits beside the output button it belongs to. Weighted so a long
-                                                // name ellipsizes in what is left instead of pushing Comments out of the row.
+                                                // name ellipsizes in what is left instead of pushing Share out of the row.
                                                 AnimatedVisibility(
                                                     visible = state.castState.isRemote,
                                                     modifier = Modifier.weight(1f, fill = false),
@@ -1112,44 +1107,34 @@ fun NowPlayingContentSpotify(
                                                                 state.castState.deviceName ?: "Cast",
                                                             ),
                                                         style = typo().bodySmall,
-                                                        color = Color.Cyan,
+                                                        color = seed,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis,
                                                     )
                                                 }
-                                                // Comments: YouTube Music's comment sheet for this track. The bubble
-                                                // fills its 20×20 live area, so its corners reach 13.3dp from the
-                                                // centre, past the 24dp circle the buttons beside it clip to: this
-                                                // one clips to 28dp in the same 24dp slot.
-                                                Box(modifier = Modifier.size(24.dp)) {
-                                                    IconButton(
-                                                        modifier =
-                                                            Modifier
-                                                                .requiredSize(28.dp)
-                                                                .clip(CircleShape),
-                                                        onClick = {
-                                                            actions.onShowComments()
-                                                        },
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = SimpIcons.CommentOutline,
-                                                            tint = Color.White,
-                                                            contentDescription = stringResource(Res.string.comments),
-                                                        )
-                                                    }
+                                                val shareTitle = stringResource(Res.string.share)
+                                                val shareText = songLink(state.videoId)
+                                                IconButton(
+                                                    modifier = Modifier.size(40.dp).clip(CircleShape),
+                                                    onClick = { shareUrl(shareTitle, shareText) },
+                                                ) {
+                                                    Icon(
+                                                        imageVector = SimpIcons.Share,
+                                                        tint = Color.White,
+                                                        contentDescription = shareTitle,
+                                                    )
                                                 }
                                             }
 
                                             Row(
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 // NEW: Add to Playlist Button (Center-Right)
                                                 IconButton(
                                                     modifier =
                                                         Modifier
-                                                            .size(24.dp)
-                                                            .aspectRatio(1f)
+                                                            .size(40.dp)
                                                             .clip(CircleShape),
                                                     onClick = {
                                                         actions.onShowAddToPlaylist()
@@ -1158,7 +1143,7 @@ fun NowPlayingContentSpotify(
                                                     Icon(
                                                         imageVector = SimpIcons.PlaylistAdd,
                                                         tint = Color.White,
-                                                        contentDescription = "Add to Playlist",
+                                                        contentDescription = stringResource(Res.string.add_to_a_playlist),
                                                     )
                                                 }
 
@@ -1166,8 +1151,7 @@ fun NowPlayingContentSpotify(
                                                 IconButton(
                                                     modifier =
                                                         Modifier
-                                                            .size(24.dp)
-                                                            .aspectRatio(1f)
+                                                            .size(40.dp)
                                                             .clip(CircleShape),
                                                     onClick = {
                                                         actions.onShowQueue()
@@ -1176,7 +1160,7 @@ fun NowPlayingContentSpotify(
                                                     Icon(
                                                         imageVector = SimpIcons.QueueMusic,
                                                         tint = Color.White,
-                                                        contentDescription = "",
+                                                        contentDescription = stringResource(Res.string.queue),
                                                     )
                                                 }
                                             }
@@ -1577,75 +1561,13 @@ fun NowPlayingContentSpotify(
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
-                        AnimatedVisibility(visible = state.screenData.songInfoData != null) {
-                            ElevatedCard(
-                                onClick = {},
-                                shape = RoundedCornerShape(8.dp),
-                                colors =
-                                    CardDefaults.elevatedCardColors().copy(
-                                        containerColor = state.startColor.value,
-                                    ),
-                            ) {
-                                Column(
-                                    Modifier
-                                        .padding(15.dp)
-                                        .fillMaxWidth(),
-                                ) {
-                                    Spacer(modifier = Modifier.height(5.dp))
-                                    Text(
-                                        text = stringResource(Res.string.published_at, state.screenData.songInfoData?.uploadDate ?: ""),
-                                        style = typo().labelSmall,
-                                        color = Color.White,
-                                    )
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text(
-                                        text =
-                                            stringResource(
-                                                Res.string.view_count,
-                                                "%,d".format(state.screenData.songInfoData?.viewCount),
-                                            ),
-                                        style = typo().labelMedium,
-                                        color = Color.White,
-                                    )
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text(
-                                        text =
-                                            stringResource(
-                                                Res.string.like_and_dislike,
-                                                state.screenData.songInfoData?.like ?: 0,
-                                                state.screenData.songInfoData?.dislike ?: 0,
-                                            ),
-                                        style = typo().bodyMedium,
-                                    )
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text(
-                                        text = stringResource(Res.string.description),
-                                        style = typo().labelSmall,
-                                        color = Color.White,
-                                    )
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    DescriptionView(
-                                        text = state.screenData.songInfoData?.description ?: "",
-                                        onTimeClicked = { raw ->
-                                            val timestamp = parseTimestampToMilliseconds(raw)
-                                            if (timestamp != 0.0 && timestamp < state.timelineState.total) {
-                                                actions.onUIEvent(
-                                                    UIEvent.UpdateProgress(
-                                                        ((timestamp * 100) / state.timelineState.total).toFloat(),
-                                                    ),
-                                                )
-                                            }
-                                        },
-                                        onURLClicked = { url ->
-                                            uriHandler.openUri(
-                                                url,
-                                            )
-                                        },
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(5.dp))
-                        }
+                        CreditsCard(
+                            title = state.screenData.nowPlayingTitle,
+                            artist = state.screenData.artistName,
+                            info = state.screenData.songInfoData,
+                            color = state.startColor.value,
+                            onShowAll = actions.onShowInfo,
+                        )
                         Spacer(modifier = Modifier.height(10.dp))
                         Spacer(
                             modifier =
@@ -1706,7 +1628,7 @@ fun NowPlayingContentSpotify(
                                     text = state.screenData.nowPlayingTitle,
                                     style = typo().bodyMedium,
                                     color = Color.White,
-                                    maxLines = 1,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
@@ -1740,7 +1662,7 @@ fun NowPlayingContentSpotify(
                                         Text(
                                             text = state.screenData.artistName,
                                             style = typo().bodySmall,
-                                            maxLines = 1,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
@@ -1873,7 +1795,7 @@ internal fun NowPlayingTrackInfoRow(
             Text(
                 text = state.screenData.nowPlayingTitle,
                 style = typo().titleMedium,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = Color.White,
                 modifier =
                     Modifier
@@ -1907,7 +1829,7 @@ internal fun NowPlayingTrackInfoRow(
                         text = state.screenData.artistName,
                         style = typo().bodyMedium,
                         color = state.secondaryTextColor(),
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -1923,61 +1845,10 @@ internal fun NowPlayingTrackInfoRow(
                 }
             }
         }
-        if (state.isUserLoggedIn) {
-            Spacer(modifier = Modifier.size(16.dp))
-            Crossfade(
-                targetState = state.likeStatus,
-            ) {
-                if (it) {
-                    IconButton(
-                        modifier =
-                            Modifier
-                                .size(24.dp)
-                                .aspectRatio(1f)
-                                .clip(
-                                    CircleShape,
-                                ),
-                        onClick = {
-                            actions.onAddToYouTubeLiked()
-                        },
-                    ) {
-                        Icon(imageVector = SimpIcons.CheckCircle, tint = Color.White, contentDescription = "")
-                    }
-                } else {
-                    IconButton(
-                        modifier =
-                            Modifier
-                                .size(24.dp)
-                                .aspectRatio(1f)
-                                .clip(
-                                    CircleShape,
-                                ),
-                        onClick = {
-                            actions.onAddToYouTubeLiked()
-                        },
-                    ) {
-                        Icon(
-                            imageVector = SimpIcons.AddCircleOutline,
-                            tint = Color.White,
-                            contentDescription = "",
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(modifier = Modifier.size(12.dp))
-        // Thumbs-down: hide this song or its artist from mixes and radios (the TV has had it since
-        // 2026-11-23; the phone player had no way to say "not this").
-        var showDislike by remember { mutableStateOf(false) }
-        IconButton(
-            modifier = Modifier.size(32.dp).clip(CircleShape),
-            onClick = { showDislike = true },
-        ) {
-            Icon(imageVector = SimpIcons.ThumbDownOutline, tint = Color.White, contentDescription = stringResource(Res.string.hide_song))
-        }
-        if (showDislike) DislikeDialog(onDismiss = { showDislike = false })
-        Spacer(modifier = Modifier.size(12.dp))
-        HeartCheckBox(checked = state.controllerState.isLiked, size = 32) {
+        // One heart. Signed in, it also likes the song on YouTube Music (SongRepositoryImpl), so a
+        // second like button said the same thing twice; "not this" is in the song menu.
+        Spacer(modifier = Modifier.size(8.dp))
+        HeartCheckBox(checked = state.controllerState.isLiked, size = 48, iconPadding = 10) {
             actions.onUIEvent(UIEvent.ToggleLike)
         }
     }

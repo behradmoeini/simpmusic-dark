@@ -8,6 +8,7 @@ import com.maxrave.domain.repository.CacheRepository
 import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.extension.zipOutputStream
+import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -63,6 +64,8 @@ actual suspend fun restoreNative(
                         inputStream.copyTo(outputStream)
                     }
                 }
+
+                RecommenderFiles.owns(entry.name) -> RecommenderFiles.restore(entry.name, inputStream)
             }
             entry = inputStream.nextEntry
         }
@@ -96,6 +99,8 @@ actual suspend fun backupNative(
                 outputStream.putNextEntry(ZipEntry(DB_NAME))
                 inputStream.copyTo(outputStream)
             }
+            // What was learned about the listener's taste, and which songs were matched.
+            RecommenderFiles.addTo(outputStream)
         }
     }
 }

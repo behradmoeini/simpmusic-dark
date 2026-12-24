@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,14 +34,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.maxrave.simpmusic.expect.ui.isTelevision
 import com.maxrave.simpmusic.ui.component.TvHeroItem
 import com.maxrave.simpmusic.ui.component.tvHero
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
+import com.maxrave.simpmusic.ui.icon.PlayArrow
+import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.discover_mix_play
 import simpmusic.composeapp.generated.resources.home_albums_you_like
 import simpmusic.composeapp.generated.resources.home_mix_and_more
 import simpmusic.composeapp.generated.resources.home_mix_name
@@ -57,10 +63,10 @@ import simpmusic.composeapp.generated.resources.home_weekly_subtitle
  * is hidden until it has cards, so a new install shows none of them.
  */
 
-internal val CARD = 150.dp
+internal val CARD = 160.dp
 
 @Composable
-private fun ShelfTitle(text: String) {
+internal fun ShelfTitle(text: String) {
     Text(
         text = text,
         style = typo().headlineMedium,
@@ -73,7 +79,7 @@ private fun ShelfTitle(text: String) {
 
 /** A cover with up to three lines under it. [busy] lays a spinner over the cover while the card resolves. */
 @Composable
-private fun ShelfCard(
+internal fun ShelfCard(
     cover: String?,
     title: String,
     subtitle: String,
@@ -229,7 +235,19 @@ internal fun NewReleasesShelf(
     val busy by viewModel.shelfBusy.collectAsStateWithLifecycle()
     if (shelves.newReleases.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
-        ShelfTitle(stringResource(Res.string.home_new_releases))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { ShelfTitle(stringResource(Res.string.home_new_releases)) }
+            // The releases as one list, newest first: the song each single and EP is named after.
+            if (!isTelevision() && viewModel.releaseSongs().size >= 3) {
+                IconButton(onClick = { viewModel.playReleases() }) {
+                    if (busy == "releases") {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(SimpIcons.PlayArrow, contentDescription = stringResource(Res.string.discover_mix_play), tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                }
+            }
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(shelves.newReleases, key = { index, a -> "$index:${a.artist}:${a.title}" }) { _, album ->
                 ShelfCard(

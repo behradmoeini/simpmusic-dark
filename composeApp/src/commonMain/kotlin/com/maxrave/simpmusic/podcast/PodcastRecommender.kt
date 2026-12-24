@@ -48,6 +48,8 @@ data class PodcastPlay(
     val episodeId: String,
     val episodeTitle: String,
     val at: Long,
+    /** The episode itself, to go on with it from "Continue listening". Only the latest plays keep it. */
+    val episode: OpenPodcastEpisode? = null,
 )
 
 /** What the listener has played, kept on this device only. */
@@ -62,12 +64,21 @@ class OpenPodcastHistory(
         show: OpenPodcastShow,
         episode: OpenPodcastEpisode,
         now: Long,
-    ) {
-        val list = decode(dataStoreManager.getString(KEY).first())
-        val entry = PodcastPlay(show.copy(description = null), episode.id, episode.title, now)
-        val next = (listOf(entry) + list.filterNot { it.episodeId == episode.id }).take(MAX)
-        dataStoreManager.putString(KEY, json.encodeToString(LIST, next))
+    ) = change { list ->
+        val entry = PodcastPlay(show.copy(description = null), episode.id, episode.title, now, episode.copy(description = null))
+        (listOf(entry) + list.filterNot { it.episodeId == episode.id })
+            .take(MAX)
+            .mapIndexed { index, play -> if (index >= MAX_WITH_EPISODE && play.episode != null) play.copy(episode = null) else play }
     }
+
+    /** Takes an episode off "Continue listening"; it still counts as played for the suggestions. */
+    suspend fun dropFromContinue(episodeId: String) = change { list -> list.map { if (it.episodeId == episodeId) it.copy(episode = null) else it } }
+
+    private suspend fun change(edit: (List<PodcastPlay>) -> List<PodcastPlay>) =
+        LOCK.withLock {
+            val next = edit(decode(dataStoreManager.getString(KEY).first()))
+            dataStoreManager.putString(KEY, json.encodeToString(LIST, next))
+        }
 
     private fun decode(raw: String?): List<PodcastPlay> =
         raw?.takeIf { it.isNotBlank() }?.let { runCatching { json.decodeFromString(LIST, it) }.getOrNull() } ?: emptyList()
@@ -75,6 +86,10 @@ class OpenPodcastHistory(
     private companion object {
         const val KEY = "open_podcast_history"
         const val MAX = 200
+        const val MAX_WITH_EPISODE = 40
+
+        /** Each change reads the list and writes it back; two at once would lose one. */
+        val LOCK = Mutex()
         val LIST = ListSerializer(PodcastPlay.serializer())
     }
 }
@@ -145,10 +160,10 @@ class PodcastRecommender(
         return PodcastForYou(shows, episodes)
     }
 
-    /** The newest episode of each followed show, published in the last month, newest first. */
+    /** The latest episodes of every followed show, published in the last month, newest first. */
     suspend fun newFromFollowed(now: Long): List<EpisodeSuggestion> {
-        val followed = subscriptions.shows.first().take(MAX_FOLLOWED_FEEDS)
-        return newestEpisodes(followed.map { it to "" }, now, NEW_WITHIN_DAYS).sortedByDescending { it.episode.pubDateMillis ?: 0L }
+        val followed = subscriptions.shows.first()
+        return newestEpisodes(followed.map { it to "" }, now, NEW_WITHIN_DAYS, perShow = NEW_PER_SHOW).sortedByDescending { it.episode.pubDateMillis ?: 0L }
     }
 
     /** The listener's shows with their weights, heaviest first: played ones count for more, recent plays most. */
@@ -379,11 +394,12 @@ class PodcastRecommender(
         dataStoreManager.putString(SEEN_KEY, json.encodeToString(SEEN_MAP, kept))
     }
 
-    /** Each show's newest episode when it is no older than [withinDays], in the order of [shows]. */
+    /** Each show's newest [perShow] episodes no older than [withinDays], in the order of [shows]. */
     private suspend fun newestEpisodes(
         shows: List<Pair<OpenPodcastShow, String>>,
         now: Long,
         withinDays: Long,
+        perShow: Int = 1,
     ): List<EpisodeSuggestion> =
         coroutineScope {
             val gate = Semaphore(4)
@@ -391,15 +407,15 @@ class PodcastRecommender(
                 .map { (show, because) ->
                     async {
                         gate.withPermit {
-                            val feed = attempt("feed ${show.title}") { withTimeoutOrNull(FEED_TIMEOUT_MS) { OpenPodcastDirectory.feed(show.feedUrl, show) } }
-                            val newest = feed?.episodes?.firstOrNull() ?: return@withPermit null
-                            val age = now - (newest.pubDateMillis ?: return@withPermit null)
-                            if (age > withinDays * DAY) return@withPermit null
-                            EpisodeSuggestion(show.copy(imageUrl = show.imageUrl ?: feed.show.imageUrl), newest.copy(description = null), because)
+                            val feed = attempt("feed ${show.title}") { withTimeoutOrNull(FEED_TIMEOUT_MS) { OpenPodcastDirectory.feed(show.feedUrl, show, maxAgeMs = FEED_MAX_AGE_MS) } } ?: return@withPermit emptyList()
+                            feed.episodes
+                                .take(perShow)
+                                .filter { now - (it.pubDateMillis ?: 0L) <= withinDays * DAY }
+                                .map { EpisodeSuggestion(show.copy(imageUrl = show.imageUrl ?: feed.show.imageUrl), it.copy(description = null), because) }
                         }
                     }
                 }.awaitAll()
-                .filterNotNull()
+                .flatten()
         }
 
     private suspend fun <T> attempt(
@@ -447,7 +463,8 @@ class PodcastRecommender(
         const val MAX_POOL_EPISODES = 80
         const val MAX_SEEN = 600
         const val MAX_SEED_CACHE = 40
-        const val MAX_FOLLOWED_FEEDS = 15
+        const val NEW_PER_SHOW = 5
+        const val FEED_MAX_AGE_MS = 30 * 60_000L
         const val NEW_WITHIN_DAYS = 30L
         const val TRY_WITHIN_DAYS = 90L
         const val FEED_TIMEOUT_MS = 20_000L

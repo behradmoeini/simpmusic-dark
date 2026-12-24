@@ -125,8 +125,6 @@ class SettingsViewModel(
     val skipSilent: StateFlow<String?> = _skipSilent
     private var _savedPlaybackState: MutableStateFlow<String?> = MutableStateFlow(null)
     val savedPlaybackState: StateFlow<String?> = _savedPlaybackState
-    private var _lastCheckForUpdate: MutableStateFlow<String?> = MutableStateFlow(null)
-    val lastCheckForUpdate: StateFlow<String?> = _lastCheckForUpdate
     private var _sponsorBlockEnabled: MutableStateFlow<String?> = MutableStateFlow(null)
     val sponsorBlockEnabled: StateFlow<String?> = _sponsorBlockEnabled
     private var _sponsorBlockCategories: MutableStateFlow<ArrayList<String>?> =
@@ -166,10 +164,6 @@ class SettingsViewModel(
     val proxyUsername: StateFlow<String> = _proxyUsername
     private var _proxyPassword = MutableStateFlow("")
     val proxyPassword: StateFlow<String> = _proxyPassword
-    private var _autoCheckUpdate = MutableStateFlow(false)
-    val autoCheckUpdate: StateFlow<Boolean> = _autoCheckUpdate
-    private var _updateChannel: MutableStateFlow<String> = MutableStateFlow(DataStoreManager.GITHUB)
-    val updateChannel: StateFlow<String> = _updateChannel
     private val _aiProvider = MutableStateFlow<String>(DataStoreManager.AI_PROVIDER_OPENAI)
     val aiProvider: StateFlow<String> = _aiProvider
     private val _isHasApiKey = MutableStateFlow<Boolean>(false)
@@ -222,7 +216,7 @@ class SettingsViewModel(
     private var _enableLiquidGlass: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val enableLiquidGlass: StateFlow<Boolean> = _enableLiquidGlass
 
-    private val _titleMarquee = MutableStateFlow(true)
+    private val _titleMarquee = MutableStateFlow(false)
     val titleMarquee: StateFlow<Boolean> = _titleMarquee
 
     private val _animatedLyricsBackground = MutableStateFlow(false)
@@ -271,8 +265,6 @@ class SettingsViewModel(
     private val _localTrackingEnabled = MutableStateFlow<Boolean>(false)
     val localTrackingEnabled: StateFlow<Boolean> = _localTrackingEnabled
 
-    private val _blogNotificationEnabled = MutableStateFlow(true)
-    val blogNotificationEnabled: StateFlow<Boolean> = _blogNotificationEnabled
 
     // Auto Backup
     private val _autoBackupEnabled = MutableStateFlow<Boolean>(false)
@@ -324,7 +316,6 @@ class SettingsViewModel(
         getSkipSilent()
         getSavedPlaybackState()
         getSendBackToGoogle()
-        getLastCheckForUpdate()
         getSponsorBlockEnabled()
         getSponsorBlockCategories()
         getTranslationLanguage()
@@ -344,7 +335,6 @@ class SettingsViewModel(
         getAMAnimatedArtwork()
         getUsingProxy()
         getCanvasCache()
-        getAutoCheckUpdate()
         getAIProvider()
         getAIApiKey()
         getAITranslation()
@@ -360,10 +350,9 @@ class SettingsViewModel(
         getSmartDownloads()
         getContributorNameAndEmail()
         getBackupDownloaded()
-        getUpdateChannel()
         getEnableLiquidGlass()
         viewModelScope.launch {
-            dataStoreManager.getString(TITLE_MARQUEE_KEY).collect { _titleMarquee.value = it != DataStoreManager.FALSE }
+            dataStoreManager.getString(TITLE_MARQUEE_KEY).collect { _titleMarquee.value = it == DataStoreManager.TRUE }
         }
         viewModelScope.launch {
             dataStoreManager.getString(ANIMATED_LYRICS_BACKGROUND_KEY).collect { _animatedLyricsBackground.value = it == DataStoreManager.TRUE }
@@ -381,7 +370,6 @@ class SettingsViewModel(
         getDownloadQuality()
         getVideoDownloadQuality()
         getLocalTrackingEnabled()
-        getBlogNotificationEnabled()
         getAutoBackupEnabled()
         getAutoBackupFrequency()
         getAutoBackupMaxFiles()
@@ -411,21 +399,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun getBlogNotificationEnabled() {
-        viewModelScope.launch {
-            dataStoreManager.blogNotificationEnabled.collect { enabled ->
-                _blogNotificationEnabled.value = enabled == DataStoreManager.TRUE
-            }
-        }
-    }
 
-    fun setBlogNotificationEnabled(enabled: Boolean) {
-        Logger.i("Settings", "setBlogNotificationEnabled: enabled=${enabled}")
-        viewModelScope.launch {
-            dataStoreManager.setBlogNotificationEnabled(enabled)
-            getBlogNotificationEnabled()
-        }
-    }
 
     private fun getDownloadQuality() {
         viewModelScope.launch {
@@ -762,21 +736,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun getUpdateChannel() {
-        viewModelScope.launch {
-            dataStoreManager.updateChannel.collect { channel ->
-                _updateChannel.value = channel
-            }
-        }
-    }
 
-    fun setUpdateChannel(channel: String) {
-        Logger.i("Settings", "setUpdateChannel: channel=${channel}")
-        viewModelScope.launch {
-            dataStoreManager.setUpdateChannel(channel)
-            getUpdateChannel()
-        }
-    }
 
     private fun getBackupDownloaded() {
         viewModelScope.launch {
@@ -995,21 +955,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun getAutoCheckUpdate() {
-        viewModelScope.launch {
-            dataStoreManager.autoCheckForUpdates.collect { autoCheckUpdate ->
-                _autoCheckUpdate.value = autoCheckUpdate == DataStoreManager.TRUE
-            }
-        }
-    }
 
-    fun setAutoCheckUpdate(autoCheckUpdate: Boolean) {
-        Logger.i("Settings", "setAutoCheckUpdate: autoCheckUpdate=${autoCheckUpdate}")
-        viewModelScope.launch {
-            dataStoreManager.setAutoCheckForUpdates(autoCheckUpdate)
-            getAutoCheckUpdate()
-        }
-    }
 
     private fun getCanvasCache() {
         viewModelScope.launch {
@@ -1019,16 +965,6 @@ class SettingsViewModel(
 
     fun setAlertData(alertData: SettingAlertState?) {
         _alertData.value = alertData
-    }
-
-    /** Developer test: runs the Spotify playlist steps and shows each result in a dialog. */
-    fun runSpotifyPlaylistTest() {
-        val close = "OK" to { _: SettingAlertState -> setAlertData(null) }
-        setAlertData(SettingAlertState(title = "Spotify test", message = "Running…", confirm = close, dismiss = "Close"))
-        viewModelScope.launch {
-            val report = com.maxrave.simpmusic.spotify.SpotifyPlaylistProbe.run()
-            setAlertData(SettingAlertState(title = "Spotify test", message = report, confirm = close, dismiss = "Close"))
-        }
     }
 
     fun setBasicAlertData(alertData: SettingBasicAlertState?) {
@@ -1290,13 +1226,6 @@ class SettingsViewModel(
         }
     }
 
-    fun getLastCheckForUpdate() {
-        viewModelScope.launch {
-            dataStoreManager.getString("CheckForUpdateAt").first().let { lastCheckForUpdate ->
-                _lastCheckForUpdate.emit(lastCheckForUpdate)
-            }
-        }
-    }
 
     fun getSponsorBlockEnabled() {
         viewModelScope.launch {

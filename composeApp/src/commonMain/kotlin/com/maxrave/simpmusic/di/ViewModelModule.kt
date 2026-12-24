@@ -52,7 +52,6 @@ val viewModelModule =
                 get(),
                 get(),
                 get(),
-                get(),
             )
         }
         single {
@@ -84,7 +83,11 @@ val viewModelModule =
         // One matcher, so a song is searched for on YouTube Music once, whoever asks.
         single { com.maxrave.simpmusic.recommendation.YouTubeMatcher(get()) }
         single { com.maxrave.simpmusic.recommendation.NamedSongsPlayer(get(), get()) }
+        // Outlives the page an import from Spotify is started on.
+        single { com.maxrave.simpmusic.library.SpotifyImporter(get(), get()) }
+        single { com.maxrave.simpmusic.library.PlaylistAdder(get(), get(), get()) }
         single { com.maxrave.simpmusic.recommendation.engine.RecommendationEngine(get(), get(), get(), get()) }
+        single { com.maxrave.simpmusic.recommendation.HomeHistoryLoader(get(), get(), get(), get(), get()) }
         // Resolves the streams of songs about to be pressed, so they start sooner.
         single { com.maxrave.simpmusic.recommendation.StreamPrewarmer(get(), get()) }
         viewModel { SoundCloudPlayerViewModel(get()) }
@@ -98,9 +101,6 @@ val viewModelModule =
         }
         viewModel {
             LibraryViewModel(
-                get(),
-                get(),
-                get(),
                 get(),
                 get(),
                 get(),
@@ -126,14 +126,17 @@ val viewModelModule =
             AlbumViewModel(
                 get(),
                 get(),
+                get(),
             )
         }
         viewModel {
             HomeViewModel(
                 get(),
                 get(),
+                get(),
             )
         }
+        viewModel { com.maxrave.simpmusic.viewModel.ArtistPickerViewModel(get()) }
         viewModel {
             AutoEqViewModel(
                 get(),

@@ -251,7 +251,7 @@ fun DesktopSidebar(
         modifier
             .width(width)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(containerColor),
     ) {
         // Off, the controls draw flat and nothing reads the recording.
@@ -421,8 +421,8 @@ private fun SidebarNavRow(
         Modifier
             .padding(horizontal = if (collapsed) 12.dp else 8.dp)
             .then(if (collapsed) Modifier.size(48.dp) else Modifier.fillMaxWidth().height(48.dp))
-            .then(if (selected) Modifier.liquidGlass(backdrop, RoundedCornerShape(24.dp), highlight = SidebarGlassRim) else Modifier)
-            .clip(RoundedCornerShape(24.dp))
+            .then(if (selected) Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), highlight = SidebarGlassRim) else Modifier)
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = if (collapsed) 0.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -464,11 +464,11 @@ private fun LibraryHeader(
             .height(48.dp)
             .then(
                 if (selected && !searching) {
-                    Modifier.liquidGlass(backdrop, RoundedCornerShape(24.dp), highlight = SidebarGlassRim)
+                    Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), highlight = SidebarGlassRim)
                 } else {
                     Modifier
                 },
-            ).clip(RoundedCornerShape(24.dp))
+            ).clip(RoundedCornerShape(16.dp))
             .clickable(enabled = !searching, onClick = onOpenLibrary)
             .padding(start = 4.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -564,7 +564,7 @@ private fun LibrarySearchField(
     Row(
         modifier
             .height(36.dp)
-            .liquidGlass(backdrop, RoundedCornerShape(18.dp), interactive = false, highlight = SidebarGlassRim)
+            .liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false, highlight = SidebarGlassRim)
             .padding(start = 12.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

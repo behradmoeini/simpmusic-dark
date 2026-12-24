@@ -24,6 +24,7 @@ import com.maxrave.simpmusic.extension.bytesToMB
 import com.maxrave.simpmusic.extension.getSizeOfFile
 import com.maxrave.simpmusic.extension.zipInputStream
 import com.maxrave.simpmusic.extension.zipOutputStream
+import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -158,6 +159,8 @@ actual suspend fun restoreNative(
                         }
                         restoreFolder(entry.name, inputStream, "download")
                     }
+
+                    RecommenderFiles.owns(entry.name) -> RecommenderFiles.restore(entry.name, inputStream)
 
                     else -> {
                         Logger.d("BackupRestore", "Unhandled entry: ${entry.name}")
@@ -306,6 +309,8 @@ actual suspend fun backupNative(
                 outputStream.putNextEntry(ZipEntry(DB_NAME))
                 inputStream.copyTo(outputStream)
             }
+            // What was learned about the listener's taste, and which songs were matched.
+            RecommenderFiles.addTo(outputStream)
             if (backupDownloaded) {
                 (application.getDatabasePath(EXOPLAYER_DB_NAME))
                     .inputStream()

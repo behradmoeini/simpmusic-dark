@@ -78,4 +78,36 @@ class AudiobookLibraryTest {
         assertEquals(listOf(null, 95L), chapters.map { it.durationSeconds })
         assertEquals("https://i.ganjoor.net/a/2131-ff.mp3", chapters[0].audioUrl)
     }
+
+    @Test
+    fun theSmallCopyPlaysAndTheUploadNamesIt() {
+        val files =
+            item(
+                """
+                {"name":"01.mp3","format":"128Kbps MP3","source":"original","length":"100","title":"One"},
+                {"name":"01_64kb.mp3","format":"64Kbps MP3","source":"derivative","original":"01.mp3","length":"100"},
+                {"name":"whole.m4b","format":"LibriVox Apple Audiobook","source":"derivative","original":"whole.zip"}
+                """,
+            )
+        val chapter = AudiobookLibrary.parseArchiveChapters("x", files).single()
+        assertEquals("One", chapter.title)
+        assertEquals("https://archive.org/download/x/01_64kb.mp3", chapter.audioUrl)
+    }
+
+    @Test
+    fun aBookWithoutMp3StillHasItsParts() {
+        val files = item("""{"name":"a.m4b","format":"M4B","source":"original"},{"name":"b.m4b","format":"M4B","source":"original"}""")
+        assertEquals(listOf("بخش 1", "بخش 2"), AudiobookLibrary.parseArchiveChapters("x", files, persian = true).map { it.title })
+    }
+
+    @Test
+    fun progressFollowsItsPartWhenTheListGrows() {
+        val parts = listOf("a", "b", "c").map { AudiobookChapter(it, "https://e.com/$it.mp3", 600) }
+        val progress =
+            AudiobookProgress(Audiobook(id = "1"), 1, 3, "b", 0, chapterId = parts[1].audioId, secondsTotal = 1800, secondsBefore = 600)
+        assertEquals(1, progress.indexIn(parts))
+        assertEquals(2, progress.indexIn(listOf(AudiobookChapter("0", "https://e.com/0.mp3", 600)) + parts))
+        assertEquals(1100L, progress.secondsLeft(100_000))
+        assertEquals(null, progress.copy(secondsTotal = 0).secondsLeft(0))
+    }
 }

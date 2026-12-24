@@ -119,7 +119,7 @@ fun EqualizerSection(viewModel: SettingsViewModel = koinViewModel()) {
     // the reset button read as three unrelated rows in the list.
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {

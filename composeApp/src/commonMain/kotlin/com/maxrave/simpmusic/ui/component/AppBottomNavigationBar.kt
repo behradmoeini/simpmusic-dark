@@ -151,8 +151,8 @@ fun AppBottomNavigationBar(
                 // Content fades into black under the tabs instead of meeting a hard bar edge.
                 .background(
                     Brush.verticalGradient(
-                        0f to pageBackground.copy(alpha = 0.6f),
-                        0.3f to pageBackground.copy(alpha = 0.97f),
+                        0f to pageBackground.copy(alpha = 0.9f),
+                        0.3f to pageBackground,
                         1f to pageBackground,
                     ),
                 ),
@@ -218,7 +218,7 @@ private fun StreamTab(
                 },
             style =
                 typo().bodySmall.copy(
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 ),
             color = color,

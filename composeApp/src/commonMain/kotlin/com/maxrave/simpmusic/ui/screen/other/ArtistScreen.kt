@@ -572,7 +572,7 @@ fun ArtistScreen(
                                     LiquidGlassIconButton(
                                         backdrop = artworkBackdrop,
                                         imageVector = SimpIcons.ArrowBackIosNew,
-                                        shape = RoundedCornerShape(24.dp),
+                                        shape = RoundedCornerShape(16.dp),
                                         // Matching the other three headers: the pill-style directional rim, thickened
                                         // from the 0.5.dp default so it stays visible around a 48dp circle.
                                         highlight = Highlight(width = 1.dp),
@@ -595,7 +595,7 @@ fun ArtistScreen(
                                                 .padding(12.dp)
                                                 .windowInsetsPadding(WindowInsets.statusBars)
                                                 .height(48.dp)
-                                                .liquidGlass(artworkBackdrop, RoundedCornerShape(24.dp)),
+                                                .liquidGlass(artworkBackdrop, RoundedCornerShape(16.dp)),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         if (artistMotion != null) {
@@ -738,7 +738,7 @@ fun ArtistScreen(
                                 Text(
                                     text = state.data.title ?: "",
                                     style = typo().titleMedium,
-                                    maxLines = 1,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
@@ -838,6 +838,7 @@ fun ArtistScreen(
                         },
                         navController = navController,
                         song = choosingTrack?.toSongEntity(),
+                        onSelect = { selectionState.start(it) },
                     )
                 }
             }
@@ -1330,6 +1331,7 @@ private fun ArtistSections(
                         .padding(vertical = 12.dp),
             )
         }
+        if (!state.data.description.isNullOrBlank()) {
         val urlHandler = LocalUriHandler.current
         ElevatedCard(
             modifier = Modifier.padding(horizontal = 20.dp),
@@ -1341,13 +1343,14 @@ private fun ArtistSections(
         ) {
             DescriptionView(
                 modifier = Modifier.padding(16.dp),
-                text = state.data.description ?: stringResource(Res.string.no_description),
+                text = state.data.description.orEmpty(),
                 limitLine = 5,
                 onTimeClicked = {},
                 onURLClicked = { url ->
                     urlHandler.openUri(url)
                 },
             )
+        }
         }
         EndOfPage()
     }

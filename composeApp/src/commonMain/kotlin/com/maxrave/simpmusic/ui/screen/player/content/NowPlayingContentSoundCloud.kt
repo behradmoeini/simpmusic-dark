@@ -518,16 +518,6 @@ private fun NowPlayingSoundCloudLayout(
                         tint = if (state.screenData.lyricsData != null) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
                         onClick = onOpenLyrics,
                     )
-                    // The other styles' add-to-YouTube-Liked (signed in only, a tick once liked) and
-                    // add-to-playlist, with the same actions.
-                    if (state.isUserLoggedIn) {
-                        CornerIconButton(
-                            backdrop = backdrop,
-                            icon = if (state.likeStatus) SimpIcons.CheckCircle else SimpIcons.AddCircleOutline,
-                            tint = colors.onSurface,
-                            onClick = actions.onAddToYouTubeLiked,
-                        )
-                    }
                     CornerIconButton(
                         backdrop = backdrop,
                         icon = SimpIcons.PlaylistAdd,
@@ -1130,7 +1120,7 @@ private fun TimedCommentBubble(comment: TimedComment) {
             overflow = TextOverflow.Ellipsis,
             modifier =
                 Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f))
                     .padding(horizontal = 12.dp, vertical = 5.dp),
         )
@@ -1190,7 +1180,7 @@ private fun compact(
 
 // Read off SoundCloud's own player (Mobbin, iOS 2024, and the owner's iOS captures), converted from
 // its 390pt-wide frame.
-private val CARD_SHAPE = RoundedCornerShape(20.dp)
+private val CARD_SHAPE = RoundedCornerShape(16.dp)
 private val CARD_PADDING = 16.dp
 private const val LABELS_WIDTH_FRACTION = 0.78f
 private const val TITLE_MAX_LINES = 3

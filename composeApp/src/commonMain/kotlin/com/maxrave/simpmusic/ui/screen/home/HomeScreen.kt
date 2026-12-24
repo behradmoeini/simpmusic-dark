@@ -139,14 +139,12 @@ import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.rgbFactor
 import com.maxrave.simpmusic.extension.ultraThinBarStyle
 import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.ui.component.BlogPromoDialog
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.Chip
 import com.maxrave.simpmusic.ui.component.CreateActions
 import com.maxrave.simpmusic.ui.component.DropdownButton
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.ExpandableChip
-import com.maxrave.simpmusic.ui.component.FootgunsStarDialog
 import com.maxrave.simpmusic.ui.component.HidePullIndicatorOnKeys
 import com.maxrave.simpmusic.ui.component.LocalTvHero
 import com.maxrave.simpmusic.ui.component.TvHeroItem
@@ -162,21 +160,16 @@ import com.maxrave.simpmusic.ui.component.HomeItem
 import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist
 import com.maxrave.simpmusic.ui.component.HomeShimmer
 import com.maxrave.simpmusic.ui.component.ItemArtistChart
-import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
-import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
-import com.maxrave.simpmusic.ui.component.LocalUserStarted
 import com.maxrave.simpmusic.ui.component.MoodMomentAndGenreHomeItem
 import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
 import com.maxrave.simpmusic.ui.component.OfflineErrorState
-import com.maxrave.simpmusic.ui.component.PromoBanner
-import com.maxrave.simpmusic.ui.component.PromoBannerData
 import com.maxrave.simpmusic.ui.component.QuickPicksItem
 import com.maxrave.simpmusic.ui.component.SectionHeaderButton
-import com.maxrave.simpmusic.ui.component.ShareSavedLyricsDialog
 import com.maxrave.simpmusic.ui.component.homeCardAspectRatio
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.icon.Notifications
 import com.maxrave.simpmusic.ui.icon.Person
+import com.maxrave.simpmusic.ui.icon.Settings
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
@@ -193,8 +186,6 @@ import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
 import com.maxrave.simpmusic.ui.theme.desktopPanelDark
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.utils.VersionManager
-import com.maxrave.simpmusic.utils.eligiblePromos
-import com.maxrave.simpmusic.utils.osRequirementOf
 import com.maxrave.simpmusic.viewModel.FOOTGUNS_STAR_KEY
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_COMMUTE
@@ -242,7 +233,6 @@ import simpmusic.composeapp.generated.resources.guest
 import simpmusic.composeapp.generated.resources.let_s_pick_a_playlist_for_you
 import simpmusic.composeapp.generated.resources.let_s_start_with_a_radio
 import simpmusic.composeapp.generated.resources.log_in_to_YouTube
-import simpmusic.composeapp.generated.resources.log_in_warning
 import simpmusic.composeapp.generated.resources.mood
 import simpmusic.composeapp.generated.resources.podcasts
 import simpmusic.composeapp.generated.resources.notification
@@ -252,26 +242,19 @@ import simpmusic.composeapp.generated.resources.quick_picks
 import simpmusic.composeapp.generated.resources.relax
 import simpmusic.composeapp.generated.resources.romance
 import simpmusic.composeapp.generated.resources.sad
+import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.sleep
 import simpmusic.composeapp.generated.resources.top_artists
 import simpmusic.composeapp.generated.resources.warning
 import simpmusic.composeapp.generated.resources.what_is_best_choice_today
 import simpmusic.composeapp.generated.resources.workout
 
-// DataStore key for blog-promo one-shot dialog. Bump the suffix (v2, v3, …) to re-promote.
-private const val BLOG_PROMO_KEY = "blog_promo_v1_seen"
-
-// Launch banner timing: how long Home's own launch dialogs get to settle, and how long the screen must
-// stay free of other dialogs before the banner draws.
-private const val PROMO_SETTLE_MS = 1_000L
-private const val PROMO_CLEAR_MS = 400L
-
 // The height the first item lost with the old app bar (64dp + the 50dp chip row, now one 56dp row) and
 // the Welcome back row (81dp), which Home's top glow still has to cover.
 private val HomeGlowOverflow = 140.dp
 
 // The moods behind the Mood chip, each with the Home params it loads.
-private val homeMoods =
+internal val homeMoods =
     listOf(
         Res.string.relax to HOME_PARAMS_RELAX,
         Res.string.sleep to HOME_PARAMS_SLEEP,
@@ -611,12 +594,18 @@ fun HomeScreen(
                             }
                             val ownShelves: List<@Composable () -> Unit> =
                                 listOf(
+                                    { JumpBackInGrid(viewModel, navController) },
                                     { TopMixesShelf(viewModel) },
-                                    { SimilarShelf(viewModel) },
-                                    { DiscoverMixShelf(viewModel) },
+                                    { RecentlyPlayedShelf(viewModel, navController) },
+                                    { SimilarShelf(viewModel, navController) },
+                                    { DailyPlaylistsShelf(viewModel, navController) },
+                                    { OnRepeatShelf(viewModel, navController) },
+                                    { DiscoverMixShelf(viewModel, navController) },
+                                    { FavouriteArtistsShelf(viewModel, navController) },
                                     { MoreLikeShelfRow(viewModel) },
                                     { NewReleasesShelf(viewModel, navController) },
                                     { LikedAlbumsShelf(viewModel, navController) },
+                                    { MoodGridShelf(viewModel) },
                                 )
                             items(ownShelves.size, key = { "own-$it" }) { index ->
                                 CompositionLocalProvider(LocalBringIntoViewSpec provides rowBringIntoView) {
@@ -969,13 +958,8 @@ fun HomeScreen(
                                 WindowInsets.statusBars,
                             ),
                 )
-                // The avatar stays put and the chips scroll only to its right, clipped there instead of
-                // passing over it, each end faded while chips wait past that edge. On a phone held
-                // upright Create rides at the end of the chip row: the row is at least as wide as its
-                // strip, so at rest Create sits at the right edge, and a Mood that opens wide pushes it
-                // along instead of sliding under it. On Desktop and in landscape Create stays put at the
-                // right edge, like the avatar.
-                val createPinned = getPlatform() == Platform.Desktop || getScreenSizeInfo().let { it.wDP >= it.hDP }
+                // The avatar and Create stay put; the chips scroll between them, each end faded while
+                // chips wait past that edge. Settings is in the avatar's menu.
                 val chipHeadFade by animateFloatAsState(if (chipRowState.canScrollBackward) 1f else 0f)
                 val chipTailFade by animateFloatAsState(if (chipRowState.canScrollForward) 1f else 0f)
                 // Notifications moved into the avatar menu, Listen Together into the Create sheet.
@@ -983,7 +967,6 @@ fun HomeScreen(
                     CreateActions(
                         backdrop = chipBackdrop,
                         navController = navController,
-                        onSettings = { navController.navigate(SettingsDestination) },
                     )
                 }
                 // Not on a TV: the avatar, the chips and Create made a second row of controls
@@ -1017,7 +1000,7 @@ fun HomeScreen(
                                     .mouseDragScroll(chipRowState)
                                     .horizontalScroll(chipRowState)
                                     .widthIn(min = maxWidth)
-                                    .padding(end = if (createPinned) 0.dp else 16.dp),
+                                    ,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -1077,14 +1060,9 @@ fun HomeScreen(
                                     backdrop = chipBackdrop,
                                 )
                             }
-                            if (!createPinned) {
-                                Box(Modifier.padding(start = 8.dp)) { createActions() }
-                            }
                         }
                     }
-                    if (createPinned) {
-                        Box(Modifier.padding(start = 8.dp, end = 16.dp)) { createActions() }
-                    }
+                    Box(Modifier.padding(start = 8.dp, end = 16.dp)) { createActions() }
                 }
                 // On a TV the card the remote is on, drawn large (ui/component/TvHero.kt). It is part
                 // of the header, so the page starts below it by the header's measured height.
@@ -1212,6 +1190,14 @@ private fun HomeAccountButton(
                 onClick = {
                     menuOpen = false
                     navController.navigate(NotificationDestination)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.settings), style = typo().bodyMedium) },
+                leadingIcon = { Icon(SimpIcons.Settings, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    navController.navigate(SettingsDestination)
                 },
             )
             if (!signedIn) {

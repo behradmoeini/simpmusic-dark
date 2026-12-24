@@ -169,7 +169,6 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.albums
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.clear_search_history
-import simpmusic.composeapp.generated.resources.everything_you_need
 import simpmusic.composeapp.generated.resources.in_search
 import simpmusic.composeapp.generated.resources.playlists
 import simpmusic.composeapp.generated.resources.podcasts
@@ -178,7 +177,6 @@ import simpmusic.composeapp.generated.resources.retry
 import simpmusic.composeapp.generated.resources.search_for
 import simpmusic.composeapp.generated.resources.search_forget
 import simpmusic.composeapp.generated.resources.you_are_offline
-import simpmusic.composeapp.generated.resources.search_for_songs_artists_albums_playlists_and_more
 import simpmusic.composeapp.generated.resources.song
 import simpmusic.composeapp.generated.resources.videos
 import simpmusic.composeapp.generated.resources.what_do_you_want_to_listen_to
@@ -472,6 +470,7 @@ fun SearchScreen(
             },
             navController = navController,
             song = sheetSong,
+            onSelect = { selectionState.start(it) },
         )
     }
     if (showRecognition) {
@@ -546,9 +545,7 @@ fun SearchScreen(
                             }
                         }
                         item {
-                            EndOfPage(
-                                withoutCredit = true,
-                            )
+                            EndOfPage()
                         }
                     }
                     VerticalScrollBar(
@@ -624,9 +621,7 @@ fun SearchScreen(
                                 }
                             }
                             item {
-                                EndOfPage(
-                                    withoutCredit = true,
-                                )
+                                EndOfPage()
                             }
                         }
                     }
@@ -675,47 +670,17 @@ fun SearchScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            // Breathing room on both sides of this block: above it
-                                            // sits the floating search bar, below it the tile grid.
-                                            .padding(top = 36.dp, bottom = 20.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
+                            mood.sections.forEach { section ->
+                                item(span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
-                                        text = stringResource(Res.string.everything_you_need),
+                                        // Section titles come from YouTube already localised,
+                                        // so there is no string resource to pick here.
+                                        text = section.title,
                                         style = typo().titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth(),
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        modifier = Modifier.padding(top = 8.dp),
                                     )
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text(
-                                        text = stringResource(Res.string.search_for_songs_artists_albums_playlists_and_more),
-                                        style = typo().bodyMedium,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            }
-                            mood.sections.forEachIndexed { index, section ->
-                                // First section runs straight on from the header block above it,
-                                // so its own heading would just be a second title in a row.
-                                if (index > 0) {
-                                    item(span = { GridItemSpan(maxLineSpan) }) {
-                                        Text(
-                                            // Section titles come from YouTube already localised,
-                                            // so there is no string resource to pick here.
-                                            text = section.title,
-                                            style = typo().titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            modifier = Modifier.padding(top = 8.dp),
-                                        )
-                                    }
                                 }
                                 // Key must include the section: every section lives in this ONE
                                 // grid, and "For you" repeats categories that also appear under
@@ -748,7 +713,9 @@ fun SearchScreen(
                 }
 
                 SearchUIType.SEARCH_RESULTS -> {
-                    val loading = searchScreenState.current.loading
+                    // The spinner is for pulling a page that already has results; a first search shows
+                    // its grey rows and nothing on top of them.
+                    val loading = searchScreenState.current.loading && (searchScreenState.current.items.isNotEmpty() || searchScreenState.overview != null)
                     HidePullIndicatorOnKeys(pullToRefreshState, loading)
                     PullToRefreshBox(
                         modifier = Modifier.fillMaxSize(),
@@ -994,7 +961,6 @@ fun SearchScreen(
                             val isSelected = id == searchScreenState.searchType
                             Spacer(modifier = Modifier.width(4.dp))
                             Chip(
-                                isAnimated = searchScreenState.current.loading,
                                 isSelected = isSelected,
                                 text = stringResource(id.toStringRes()),
                                 backdrop = chipBackdrop,

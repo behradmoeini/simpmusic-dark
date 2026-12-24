@@ -141,6 +141,8 @@ import com.maxrave.simpmusic.ui.component.AmbientThemeGlow
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.LoadingDialog
+import com.maxrave.simpmusic.recommendation.SpotifyCatalog
+import com.maxrave.simpmusic.ui.component.LocalAdvancedSettings
 import com.maxrave.simpmusic.ui.component.LocalSettingSearch
 import com.maxrave.simpmusic.ui.component.RippleIconButton
 import com.maxrave.simpmusic.ui.component.SearchTextField
@@ -164,6 +166,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.SpotifyLoginDestination
 import com.maxrave.simpmusic.ui.theme.md_theme_dark_primary
 import com.maxrave.simpmusic.ui.theme.parseThemeColorHex
+import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.viewModel.ImportViewModel
@@ -195,6 +198,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.update_automatic
+import simpmusic.composeapp.generated.resources.update_found
+import simpmusic.composeapp.generated.resources.update_none
+import simpmusic.composeapp.generated.resources.update_check_failed
+import simpmusic.composeapp.generated.resources.advanced
+import simpmusic.composeapp.generated.resources.advanced_settings
+import simpmusic.composeapp.generated.resources.advanced_settings_description
+import simpmusic.composeapp.generated.resources.recommender_status
+import simpmusic.composeapp.generated.resources.recommender_not_asked
+import simpmusic.composeapp.generated.resources.recommender_working
+import simpmusic.composeapp.generated.resources.recommender_failed
 import simpmusic.composeapp.generated.resources.app_icon_close_warning
 import simpmusic.composeapp.generated.resources.app_icon_liquid_glass
 import simpmusic.composeapp.generated.resources.app_icon_minimalism_dark
@@ -590,12 +604,10 @@ fun SettingScreen(
     val videoDownloadQuality by viewModel.videoDownloadQuality.collectAsStateWithLifecycle()
     val keepYoutubePlaylistOffline by viewModel.keepYouTubePlaylistOffline.collectAsStateWithLifecycle()
     val localTrackingEnabled by viewModel.localTrackingEnabled.collectAsStateWithLifecycle(initialValue = false)
-    val blogNotificationEnabled by viewModel.blogNotificationEnabled.collectAsStateWithLifecycle()
     val combineLocalAndYouTubeLiked by viewModel.combineLocalAndYouTubeLiked.collectAsStateWithLifecycle()
     val playVideo by remember { viewModel.playVideoInsteadOfAudio.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val radioAudioOnly by remember { viewModel.radioAudioOnly.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val videoQuality by viewModel.videoQuality.collectAsStateWithLifecycle()
-    val sendData by remember { viewModel.sendBackToGoogle.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val normalizeVolume by remember { viewModel.normalizeVolume.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val skipSilent by remember { viewModel.skipSilent.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val savePlaybackState by remember { viewModel.savedPlaybackState.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
@@ -616,7 +628,6 @@ fun SettingScreen(
     val canvasCache by viewModel.canvasCacheSize.collectAsStateWithLifecycle()
     val limitPlayerCache by viewModel.playerCacheLimit.collectAsStateWithLifecycle()
     val fraction by viewModel.fraction.collectAsStateWithLifecycle()
-    val lastCheckUpdate by viewModel.lastCheckForUpdate.collectAsStateWithLifecycle()
     val explicitContentEnabled by viewModel.explicitContentEnabled.collectAsStateWithLifecycle()
     val usingProxy by viewModel.usingProxy.collectAsStateWithLifecycle()
     val proxyType by viewModel.proxyType.collectAsStateWithLifecycle()
@@ -624,7 +635,6 @@ fun SettingScreen(
     val proxyPort by viewModel.proxyPort.collectAsStateWithLifecycle()
     val proxyUsername by viewModel.proxyUsername.collectAsStateWithLifecycle()
     val proxyPassword by viewModel.proxyPassword.collectAsStateWithLifecycle()
-    val autoCheckUpdate by viewModel.autoCheckUpdate.collectAsStateWithLifecycle()
     val aiProvider by viewModel.aiProvider.collectAsStateWithLifecycle()
     // Stored provider → its name, in the order the picker lists them: OpenAI and Gemini, the presets,
     // then the compatible endpoint the user configures.
@@ -642,14 +652,11 @@ fun SettingScreen(
     val customOpenAIBaseUrl by viewModel.customOpenAIBaseUrl.collectAsStateWithLifecycle()
     val customOpenAIHeaders by viewModel.customOpenAIHeaders.collectAsStateWithLifecycle()
     val localNetworkPermission = rememberLocalNetworkPermission()
-    val helpBuildLyricsDatabase by viewModel.helpBuildLyricsDatabase.collectAsStateWithLifecycle()
-    val contributor by viewModel.contributor.collectAsStateWithLifecycle()
     val backupDownloaded by viewModel.backupDownloaded.collectAsStateWithLifecycle()
     val autoBackupEnabled by viewModel.autoBackupEnabled.collectAsStateWithLifecycle()
     val autoBackupFrequency by viewModel.autoBackupFrequency.collectAsStateWithLifecycle()
     val autoBackupMaxFiles by viewModel.autoBackupMaxFiles.collectAsStateWithLifecycle()
     val autoBackupLastTime by viewModel.autoBackupLastTime.collectAsStateWithLifecycle()
-    val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
     val enableLiquidGlass by viewModel.enableLiquidGlass.collectAsStateWithLifecycle()
     val scrollLongText by viewModel.titleMarquee.collectAsStateWithLifecycle()
     val animatedLyricsBackground by viewModel.animatedLyricsBackground.collectAsStateWithLifecycle()
@@ -682,29 +689,10 @@ fun SettingScreen(
     val crossfadeSkipAlbum by viewModel.crossfadeSkipAlbum.collectAsStateWithLifecycle()
     val castState by viewModel.castState.collectAsStateWithLifecycle()
 
-    val isCheckingUpdate by sharedViewModel.isCheckingUpdate.collectAsStateWithLifecycle()
 
     val hazeState =
         rememberHazeState()
 
-    val checkForUpdateSubtitle by remember {
-        derivedStateOf {
-            if (isCheckingUpdate) {
-                return@derivedStateOf runBlocking { getString(Res.string.checking) }
-            } else {
-                val lastCheckLong = lastCheckUpdate?.toLong() ?: 0L
-                return@derivedStateOf runBlocking {
-                    getString(
-                        Res.string.last_checked_at,
-                        DateTimeFormatter
-                            .ofPattern("yyyy-MM-dd HH:mm:ss")
-                            .withZone(ZoneId.systemDefault())
-                            .format(Instant.ofEpochMilli(lastCheckLong)),
-                    )
-                }
-            }
-        }
-    }
     var showAiModelPicker by rememberSaveable { mutableStateOf(false) }
     var showYouTubeAccountDialog by rememberSaveable {
         mutableStateOf(false)
@@ -763,7 +751,12 @@ fun SettingScreen(
                     }
             },
     )
-    CompositionLocalProvider(LocalSettingSearch provides searchText) {
+    // Off, the rows few people ever touch are left out; a search still finds every one of them.
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
+    CompositionLocalProvider(
+        LocalSettingSearch provides searchText,
+        LocalAdvancedSettings provides (showAdvanced || searchText.isNotEmpty()),
+    ) {
         LazyColumn(
             state = settingListState,
             contentPadding = innerPadding,
@@ -935,6 +928,7 @@ fun SettingScreen(
                                     Triple(AppIconStyle.PIXEL, stringResource(Res.string.app_icon_pixel), Res.drawable.app_icon_option_pixel),
                                 )
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.app_icon_title),
                                 subtitle = appIconOptions.firstOrNull { it.first == current }?.second ?: "",
                                 onClick = {
@@ -1009,11 +1003,13 @@ fun SettingScreen(
                             // Same Android 12 gate as the style above: the background is a blur too, and without
                             // one it would show four turning squares of artwork.
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.animated_lyrics_background),
                                 subtitle = stringResource(Res.string.animated_lyrics_background_description),
                                 switch = (animatedLyricsBackground to { viewModel.setAnimatedLyricsBackground(it) }),
                             )
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.lyrics_background_pulse),
                                 subtitle =
                                     stringResource(
@@ -1049,6 +1045,7 @@ fun SettingScreen(
                             )
                         val romanizationSelected = RomanizationLanguage.parse(romanizationStored)
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.lyrics_romanization),
                             // Two different jobs for one line. Off, the row has to explain what the
                             // feature IS — nobody guesses "romanization" from the title alone. On, the only
@@ -1149,12 +1146,14 @@ fun SettingScreen(
                             )
                         }
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.enable_liquid_glass_effect),
                             subtitle = stringResource(Res.string.enable_liquid_glass_effect_description),
                             smallSubtitle = true,
                             switch = (enableLiquidGlass to { viewModel.setEnableLiquidGlass(it) }),
                         )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.scroll_long_text),
                             subtitle = stringResource(Res.string.scroll_long_text_description),
                             smallSubtitle = true,
@@ -1210,6 +1209,7 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.content_country),
                         subtitle = location ?: "",
                         onClick = {
@@ -1235,6 +1235,7 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.preferred_audio_language),
                         subtitle = preferredAudioLanguage.ifEmpty { stringResource(Res.string.original_audio) },
                         onClick = {
@@ -1310,6 +1311,7 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.video_quality),
                         subtitle = videoQuality ?: "",
                         onClick = {
@@ -1333,6 +1335,7 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.video_download_quality),
                         subtitle = videoDownloadQuality ?: "",
                         onClick = {
@@ -1370,6 +1373,7 @@ fun SettingScreen(
                             switch = (downloadOnWifiOnly to { viewModel.setDownloadOnWifiOnly(it) }),
                         )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.smart_downloads),
                             subtitle =
                                 stringResource(
@@ -1387,6 +1391,7 @@ fun SettingScreen(
                         )
                         if (smartDownloadsEnabled) {
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.smart_downloads_size),
                                 subtitle = stringResource(Res.string.smart_downloads_size_value, smartDownloadsCount),
                                 smallSubtitle = true,
@@ -1413,18 +1418,21 @@ fun SettingScreen(
                         }
                     }
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.play_video_for_video_track_instead_of_audio_only),
                         subtitle = stringResource(Res.string.such_as_music_video_lyrics_video_podcasts_and_more),
                         smallSubtitle = true,
                         switch = (playVideo to { viewModel.setPlayVideoInsteadOfAudio(it) }),
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.radio_audio_only),
                         subtitle = stringResource(Res.string.radio_audio_only_description),
                         smallSubtitle = true,
                         switch = (radioAudioOnly to { viewModel.setRadioAudioOnly(it) }),
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.sync_follow_to_youtube),
                         subtitle = stringResource(Res.string.sync_follow_to_youtube_description),
                         smallSubtitle = true,
@@ -1436,33 +1444,26 @@ fun SettingScreen(
                         isEnable = loggedIn == DataStoreManager.TRUE,
                     )
                     SettingItem(
-                        title = stringResource(Res.string.send_back_listening_data_to_google),
-                        subtitle =
-                            stringResource(
-                                Res.string
-                                    .upload_your_listening_history_to_youtube_music_server_it_will_make_yt_music_recommendation_system_better_working_only_if_logged_in,
-                            ),
-                        smallSubtitle = true,
-                        switch = (sendData to { viewModel.setSendBackToGoogle(it) }),
-                    )
-                    SettingItem(
                         title = stringResource(Res.string.play_explicit_content),
                         subtitle = stringResource(Res.string.play_explicit_content_description),
                         switch = (explicitContentEnabled to { viewModel.setExplicitContentEnabled(it) }),
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.keep_your_youtube_playlist_offline),
                         subtitle = stringResource(Res.string.keep_your_youtube_playlist_offline_description),
                         switch = (keepYoutubePlaylistOffline to { viewModel.setKeepYouTubePlaylistOffline(it) }),
                     )
                     /*
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.combine_local_and_youtube_liked_songs),
                         subtitle = stringResource(Res.string.combine_local_and_youtube_liked_songs_description),
                         switch = (combineLocalAndYouTubeLiked to { viewModel.setCombineLocalAndYouTubeLiked(it) })
                     )
                      */
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.proxy),
                         subtitle = stringResource(Res.string.proxy_description),
                         switch = (usingProxy to { viewModel.setUsingProxy(it) }),
@@ -1471,6 +1472,7 @@ fun SettingScreen(
                         if (it) {
                             Column {
                                 SettingItem(
+                                    advanced = true,
                                     title = stringResource(Res.string.proxy_type),
                                     subtitle =
                                         when (proxyType) {
@@ -1513,6 +1515,7 @@ fun SettingScreen(
                                     },
                                 )
                                 SettingItem(
+                                    advanced = true,
                                     title = stringResource(Res.string.proxy_host),
                                     subtitle = proxyHost,
                                     onClick = {
@@ -1542,6 +1545,7 @@ fun SettingScreen(
                                     },
                                 )
                                 SettingItem(
+                                    advanced = true,
                                     title = stringResource(Res.string.proxy_port),
                                     subtitle = proxyPort.toString(),
                                     onClick = {
@@ -1571,6 +1575,7 @@ fun SettingScreen(
                                     },
                                 )
                                 SettingItem(
+                                    advanced = true,
                                     title = stringResource(Res.string.proxy_username),
                                     subtitle = proxyUsername,
                                     onClick = {
@@ -1596,6 +1601,7 @@ fun SettingScreen(
                                     },
                                 )
                                 SettingItem(
+                                    advanced = true,
                                     title = stringResource(Res.string.proxy_password),
                                     subtitle =
                                         if (proxyPassword.isEmpty()) {
@@ -1649,6 +1655,7 @@ fun SettingScreen(
                                 DataStoreManager.EQUALIZER_TYPE_SYSTEM to stringResource(Res.string.equalizer_type_system),
                             )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.equalizer_type),
                             subtitle = equalizerTypeLabels.firstOrNull { it.first == equalizerType }?.second ?: "",
                             onClick = {
@@ -1673,6 +1680,7 @@ fun SettingScreen(
                         )
                         AnimatedVisibility(visible = equalizerType == DataStoreManager.EQUALIZER_TYPE_SYSTEM) {
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.open_system_equalizer),
                                 subtitle =
                                     if (castState.isRemote) {
@@ -1723,6 +1731,7 @@ fun SettingScreen(
                     // hunting for "reverb" looks wherever the sound settings are, not under a heading
                     // they have to guess.
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.audio_delay),
                         subtitle = stringResource(Res.string.audio_delay_description),
                         smallSubtitle = true,
@@ -1736,6 +1745,7 @@ fun SettingScreen(
                         DelaySection()
                     }
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.audio_reverb),
                         subtitle = stringResource(Res.string.audio_reverb_description),
                         smallSubtitle = true,
@@ -1748,6 +1758,7 @@ fun SettingScreen(
                         ReverbSection()
                     }
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.audio_eight_d),
                         subtitle =
                             when {
@@ -1770,12 +1781,14 @@ fun SettingScreen(
                         EightDSection()
                     }
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.save_playback_state),
                         subtitle = stringResource(Res.string.save_shuffle_and_repeat_mode),
                         switch = (savePlaybackState to { viewModel.setSavedPlaybackState(it) }),
                     )
                     if (getPlatform() == Platform.Android) {
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.kill_service_on_exit),
                             subtitle = stringResource(Res.string.kill_service_on_exit_description),
                             switch = (killServiceOnExit to { viewModel.setKillServiceOnExit(it) }),
@@ -1860,6 +1873,7 @@ fun SettingScreen(
                             )
     //                        if (getPlatform() == Platform.Android) {
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.crossfade_dj_mode),
                                 subtitle =
                                     if (castState.isRemote) {
@@ -1872,6 +1886,7 @@ fun SettingScreen(
                                 isEnable = !castState.isRemote,
                             )
                             SettingItem(
+                                advanced = true,
                                 title = stringResource(Res.string.crossfade_skip_album),
                                 subtitle =
                                     if (castState.isRemote) {
@@ -1924,6 +1939,7 @@ fun SettingScreen(
             item(key = "lyrics") {
                 SettingGroup(title = stringResource(Res.string.lyrics)) {
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.main_lyrics_provider),
                         subtitle =
                             when (mainLyricsProvider) {
@@ -1969,6 +1985,7 @@ fun SettingScreen(
                     )
 
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.lyrics_offset),
                         subtitle =
                             stringResource(
@@ -2009,6 +2026,7 @@ fun SettingScreen(
                     )
 
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.translation_language),
                         subtitle = translationLanguage ?: "",
                         onClick = {
@@ -2036,6 +2054,7 @@ fun SettingScreen(
                         isEnable = true,
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.youtube_subtitle_language),
                         subtitle = youtubeSubtitleLanguage,
                         onClick = {
@@ -2061,68 +2080,10 @@ fun SettingScreen(
                             )
                         },
                     )
-                    SettingItem(
-                        title = stringResource(Res.string.help_build_lyrics_database),
-                        subtitle = stringResource(Res.string.help_build_lyrics_database_description),
-                        switch = (helpBuildLyricsDatabase to { viewModel.setHelpBuildLyricsDatabase(it) }),
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.contributor_name),
-                        subtitle = contributor.first.ifEmpty { stringResource(Res.string.anonymous) },
-                        isEnable = helpBuildLyricsDatabase,
-                        onClick = {
-                            viewModel.setAlertData(
-                                SettingAlertState(
-                                    title = runBlocking { getString(Res.string.contributor_name) },
-                                    textField =
-                                        SettingAlertState.TextFieldData(
-                                            label = runBlocking { getString(Res.string.contributor_name) },
-                                            value = "",
-                                        ),
-                                    message = "",
-                                    confirm =
-                                        runBlocking { getString(Res.string.set) } to { state ->
-                                            viewModel.setContributorName(state.textField?.value ?: "")
-                                        },
-                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                ),
-                            )
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.contributor_email),
-                        subtitle = contributor.second.ifEmpty { stringResource(Res.string.anonymous) },
-                        isEnable = helpBuildLyricsDatabase,
-                        onClick = {
-                            viewModel.setAlertData(
-                                SettingAlertState(
-                                    title = runBlocking { getString(Res.string.contributor_email) },
-                                    textField =
-                                        SettingAlertState.TextFieldData(
-                                            label = runBlocking { getString(Res.string.contributor_email) },
-                                            value = "",
-                                            verifyCodeBlock = {
-                                                if (it.isNotEmpty()) {
-                                                    (it.contains("@")) to runBlocking { getString(Res.string.invalid) }
-                                                } else {
-                                                    true to ""
-                                                }
-                                            },
-                                        ),
-                                    message = "",
-                                    confirm =
-                                        runBlocking { getString(Res.string.set) } to { state ->
-                                            viewModel.setContributorEmail(state.textField?.value ?: "")
-                                        },
-                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                ),
-                            )
-                        },
-                    )
                 }
             }
             item(key = "AI") {
-                SettingGroup(title = stringResource(Res.string.ai)) {
+                SettingGroup(advanced = true, title = stringResource(Res.string.ai)) {
                     SettingItem(
                         title = "Connect OpenRouter account",
                         subtitle =
@@ -2339,6 +2300,7 @@ fun SettingScreen(
                         isEnable = spotifyLoggedIn,
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.enable_canvas),
                         subtitle = stringResource(Res.string.canvas_info),
                         switch = (spotifyCanvas to { viewModel.setSpotifyCanvas(it) }),
@@ -2348,6 +2310,7 @@ fun SettingScreen(
                     // rows above need a Spotify session and this one needs no account at all, so
                     // gating it on spotifyLoggedIn would lock it away from the users it works for.
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.enable_animated_artwork),
                         subtitle = stringResource(Res.string.animated_artwork_info),
                         switch = (amAnimatedArtwork to { viewModel.setAMAnimatedArtwork(it) }),
@@ -2355,7 +2318,7 @@ fun SettingScreen(
                 }
             }
             item(key = "discord") {
-                SettingGroup(title = stringResource(Res.string.discord_integration)) {
+                SettingGroup(advanced = true, title = stringResource(Res.string.discord_integration)) {
                     SettingItem(
                         title =
                             if (discordLoggedIn) {
@@ -2391,7 +2354,7 @@ fun SettingScreen(
             // build whose local.properties has no key.
             if (viewModel.lastfmAvailable) {
                 item(key = "lastfm") {
-                    SettingGroup(title = stringResource(Res.string.lastfm_integration)) {
+                    SettingGroup(advanced = true, title = stringResource(Res.string.lastfm_integration)) {
                         SettingItem(
                             title =
                                 if (lastfmLoggedIn) {
@@ -2425,7 +2388,7 @@ fun SettingScreen(
                 }
             }
             item(key = "sponsor_block") {
-                SettingGroup(
+                SettingGroup(advanced = true, 
                     title = stringResource(Res.string.sponsorBlock),
                     // The project's note sits under the card, where a grouped list keeps its explanations.
                     footer = {
@@ -2503,6 +2466,7 @@ fun SettingScreen(
                 item(key = "storage") {
                     SettingGroup(title = stringResource(Res.string.storage)) {
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.player_cache),
                             subtitle = "${playerCache.bytesToMB()} MB",
                             onClick = {
@@ -2537,6 +2501,7 @@ fun SettingScreen(
                             },
                         )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.thumbnail_cache),
                             subtitle = "${thumbnailCache.bytesToMB()} MB",
                             onClick = {
@@ -2554,6 +2519,7 @@ fun SettingScreen(
                             },
                         )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.spotify_canvas_cache),
                             subtitle = "${canvasCache.bytesToMB()} MB",
                             onClick = {
@@ -2571,6 +2537,7 @@ fun SettingScreen(
                             },
                         )
                         SettingItem(
+                            advanced = true,
                             title = stringResource(Res.string.limit_player_cache),
                             subtitle = LIMIT_CACHE_SIZE.getItemFromData(limitPlayerCache).toString(),
                             onClick = {
@@ -2660,7 +2627,7 @@ fun SettingScreen(
                                                     .width(
                                                         (fraction.canvasCache * width).dp,
                                                     ).background(
-                                                        Color.Cyan,
+                                                        seed,
                                                     ).fillMaxHeight(),
                                         )
                                     }
@@ -2753,7 +2720,7 @@ fun SettingScreen(
                                         .size(12.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            Color.Cyan,
+                                            seed,
                                         ),
                                 )
                                 Spacer(Modifier.width(8.dp))
@@ -2812,27 +2779,9 @@ fun SettingScreen(
             item(key = "backup") {
                 SettingGroup(
                     title = stringResource(Res.string.backup),
-                    footer = {
-                        val beforeUrl = stringResource(Res.string.import_data_intro).substringBefore("https://www.simpmusic.org/tools")
-                        val afterUrl = stringResource(Res.string.import_data_intro).substringAfter("https://www.simpmusic.org/tools")
-                        Text(
-                            buildAnnotatedString {
-                                append(beforeUrl)
-                                withLink(
-                                    LinkAnnotation.Url(
-                                        "https://www.simpmusic.org/tools",
-                                        TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
-                                    ),
-                                ) {
-                                    append("https://www.simpmusic.org/tools")
-                                }
-                                append(afterUrl)
-                            },
-                            style = typo().bodySmall,
-                        )
-                    },
                 ) {
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.backup_downloaded),
                         subtitle = stringResource(Res.string.backup_downloaded_description),
                         switch = (backupDownloaded to { viewModel.setBackupDownloaded(it) }),
@@ -2963,6 +2912,7 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        advanced = true,
                         title = stringResource(Res.string.import_data),
                         subtitle = stringResource(Res.string.import_playlists_from_other_apps),
                         onClick = {
@@ -2975,79 +2925,33 @@ fun SettingScreen(
             }
             item(key = "about_us") {
                 SettingGroup(title = stringResource(Res.string.about_us)) {
+                    val buildCommit = com.maxrave.simpmusic.expect.forkBuildCommit()
                     SettingItem(
                         title = stringResource(Res.string.version),
-                        subtitle = stringResource(Res.string.version_format, VersionManager.getVersionName()),
-                        onClick = {
-                            navController.navigate(CreditDestination)
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.auto_check_for_update),
-                        subtitle = stringResource(Res.string.auto_check_for_update_description),
-                        switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.update_channel),
                         subtitle =
-                            if (updateChannel == DataStoreManager.FDROID) {
-                                "F-Droid"
-                            } else {
-                                "Listen GitHub Release"
-                            },
-                        onClick = {
-                            viewModel.setAlertData(
-                                SettingAlertState(
-                                    title = runBlocking { getString(Res.string.update_channel) },
-                                    selectOne =
-                                        SettingAlertState.SelectData(
-                                            listSelect =
-                                                listOf(
-                                                    (updateChannel == DataStoreManager.FDROID) to "F-Droid",
-                                                    (updateChannel == DataStoreManager.GITHUB) to "Listen GitHub Release",
-                                                ),
-                                        ),
-                                    confirm =
-                                        runBlocking { getString(Res.string.change) } to { state ->
-                                            viewModel.setUpdateChannel(
-                                                when (state.selectOne?.getSelected()) {
-                                                    "F-Droid" -> DataStoreManager.FDROID
-                                                    "Listen GitHub Release" -> DataStoreManager.GITHUB
-                                                    else -> DataStoreManager.GITHUB
-                                                },
-                                            )
-                                        },
-                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                ),
-                            )
-                        },
+                            stringResource(Res.string.version_format, VersionManager.getVersionName()) +
+                                if (buildCommit.isEmpty()) "" else " · $buildCommit",
+                        onClick = { navController.navigate(CreditDestination) },
                     )
-                    SettingItem(
-                        title = stringResource(Res.string.check_for_update),
-                        subtitle = checkForUpdateSubtitle,
-                        onClick = {
-                            sharedViewModel.checkForUpdate()
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.author),
-                        subtitle = stringResource(Res.string.maxrave_dev),
-                        onClick = {
-                            uriHandler.openUri("https://github.com/maxrave-dev")
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.developer_blog),
-                        subtitle = stringResource(Res.string.developer_blog_tagline),
-                        onClick = {
-                            uriHandler.openUri("https://www.simpmusic.org/blogs")
-                        },
-                    )
-                    if (getPlatform() == Platform.Android) {
+                    if (buildCommit.isNotEmpty()) {
+                        var checking by remember { mutableStateOf(false) }
                         SettingItem(
-                            title = stringResource(Res.string.blog_notification_title),
-                            subtitle = stringResource(Res.string.blog_notification_description),
-                            switch = (blogNotificationEnabled to { viewModel.setBlogNotificationEnabled(it) }),
+                            title = stringResource(Res.string.check_for_update),
+                            subtitle = stringResource(if (checking) Res.string.checking else Res.string.update_automatic),
+                            isEnable = !checking,
+                            onClick = {
+                                coroutineScope.launch {
+                                    checking = true
+                                    val message =
+                                        when (com.maxrave.simpmusic.expect.checkForkUpdateNow()) {
+                                            true -> Res.string.update_found
+                                            false -> Res.string.update_none
+                                            null -> Res.string.update_check_failed
+                                        }
+                                    checking = false
+                                    viewModel.makeToast(getString(message))
+                                }
+                            },
                         )
                     }
                     SettingItem(
@@ -3059,8 +2963,28 @@ fun SettingScreen(
                     )
                 }
             }
+            item(key = "advanced") {
+                val catalogue by SpotifyCatalog.status.collectAsStateWithLifecycle()
+                SettingGroup(title = stringResource(Res.string.advanced)) {
+                    SettingItem(
+                        title = stringResource(Res.string.advanced_settings),
+                        subtitle = stringResource(Res.string.advanced_settings_description),
+                        switch = (showAdvanced to { showAdvanced = it }),
+                    )
+                    SettingItem(
+                        advanced = true,
+                        title = stringResource(Res.string.recommender_status),
+                        subtitle =
+                            when {
+                                catalogue.answeredAt == 0L && catalogue.failedAt == 0L -> stringResource(Res.string.recommender_not_asked)
+                                catalogue.answeredAt >= catalogue.failedAt -> stringResource(Res.string.recommender_working)
+                                else -> stringResource(Res.string.recommender_failed, catalogue.failure.orEmpty())
+                            },
+                    )
+                }
+            }
             item(key = "developer_option") {
-                SettingGroup(title = stringResource(Res.string.developer_option)) {
+                SettingGroup(advanced = true, title = stringResource(Res.string.developer_option)) {
                     SettingItem(
                         title = stringResource(Res.string.app_log),
                         subtitle = stringResource(Res.string.app_log_description),
@@ -3068,24 +2992,6 @@ fun SettingScreen(
                             navController.navigate(AppLogDestination)
                         },
                     )
-                    val buildCommit = com.maxrave.simpmusic.expect.forkBuildCommit()
-                    if (buildCommit.isNotEmpty()) {
-                        SettingItem(
-                            title = "Check for update",
-                            subtitle = "This build: $buildCommit",
-                            onClick = {
-                                coroutineScope.launch {
-                                    val message =
-                                        when (com.maxrave.simpmusic.expect.checkForkUpdateNow()) {
-                                            true -> "A newer build is out"
-                                            false -> "This is the latest build ($buildCommit)"
-                                            null -> "Couldn't check. Are you online?"
-                                        }
-                                    viewModel.makeToast(message)
-                                }
-                            },
-                        )
-                    }
                     // Straight from here, so a report can still be sent when the log page itself fails.
                     SettingItem(
                         title = "Share short report",
@@ -3095,11 +3001,6 @@ fun SettingScreen(
                                 com.maxrave.simpmusic.ui.screen.other.exportLog("Share", short = true)
                             }
                         },
-                    )
-                    SettingItem(
-                        title = "Spotify playlist test",
-                        subtitle = "Reads your Spotify playlists the way the app would, and shows each step",
-                        onClick = { viewModel.runSpotifyPlaylistTest() },
                     )
                 }
             }
@@ -3193,7 +3094,7 @@ fun SettingScreen(
                                     modifier =
                                         Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(RoundedCornerShape(8.dp))
                                             .clickable { pendingHex = hex.takeLast(6) }
                                             .padding(vertical = 4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -3551,7 +3452,7 @@ fun SettingScreen(
                                 Text(
                                     text = item.second,
                                     style = typo().bodyMedium,
-                                    maxLines = 1,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()

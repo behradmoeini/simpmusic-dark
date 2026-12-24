@@ -839,7 +839,11 @@ fun NowPlayingScreenContent(
             },
             song = null, // Auto set now playing
             setSleepTimerEnable = true,
-            changeMainLyricsProviderEnable = true,
+            onShowCredits = { showInfoBottomSheet = true },
+            onShowComments = {
+                commentDraft = ""
+                showCommentsSheet = true
+            },
             // Offered only once every provider and the offline cache came back empty for this song.
             onAddLyrics =
                 nowPlayingState

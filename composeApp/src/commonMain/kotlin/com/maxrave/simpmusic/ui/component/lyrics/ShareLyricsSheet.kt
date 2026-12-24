@@ -356,7 +356,7 @@ private fun ShareLyricsLineRow(
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 3.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(if (selected) content else Color.Transparent)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 12.dp),

@@ -50,7 +50,7 @@ fun InfiniteBorderAnimationView(
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     contentPadding: Dp = 0.dp,
     borderWidth: Dp = 1.dp,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = RoundedCornerShape(8.dp),
     oneCircleDurationMillis: Int = 3000,
     content: @Composable () -> Unit,
 ) {
@@ -123,7 +123,7 @@ fun LimitedBorderAnimationView(
     backgroundColor: Color = MaterialTheme.colorScheme.background,
     contentPadding: Dp = 0.dp,
     borderWidth: Dp = 1.dp,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = RoundedCornerShape(8.dp),
     oneCircleDurationMillis: Int = 3000,
     interactionNumber: Int = 1,
     content: @Composable () -> Unit,

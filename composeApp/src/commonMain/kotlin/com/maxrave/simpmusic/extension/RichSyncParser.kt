@@ -48,6 +48,8 @@ fun parseRichSyncWords(
     val timestampRegex = Regex("""<(\d{2}):(\d{2})\.(\d{2,3})>""")
 
     val wordTimings = mutableListOf<WordTiming>()
+    // The text before the current one, as written: tells a syllable of the same word from a new word.
+    var previous = ""
 
     // Find all timestamp matches with their positions
     val timestamps = timestampRegex.findAll(words).toList()
@@ -74,10 +76,17 @@ fun parseRichSyncWords(
             }
 
         // Get the text between timestamps and trim it
-        val textBetween = words.substring(startPos, endPos).trim()
+        val raw = words.substring(startPos, endPos)
+        val textBetween = raw.trim()
+        val sameWord = wordTimings.isNotEmpty() && previous.lastOrNull().joins() && raw.firstOrNull().joins()
+        previous = raw
 
         // Only add if there's actual text (not just whitespace or empty)
-        if (textBetween.isNotBlank()) {
+        if (textBetween.isNotBlank() && sameWord) {
+            // "Dracu" + "la": one word on screen, lit from its first syllable to the next word.
+            val word = wordTimings.last()
+            wordTimings[wordTimings.lastIndex] = word.copy(text = word.text + decodeHtmlEntities(textBetween))
+        } else if (textBetween.isNotBlank()) {
             wordTimings.add(WordTiming(text = decodeHtmlEntities(textBetween), startTimeMs = timeMs))
         }
     }
@@ -100,3 +109,10 @@ fun parseRichSyncWords(
         lineEndTimeMs = lineEnd,
     )
 }
+
+/**
+ * Whether this character can continue a word across a timestamp. Scripts written without spaces
+ * (Chinese, Japanese, Thai) are timed per character: joining those would make one word of a line.
+ */
+private fun Char?.joins(): Boolean =
+    this != null && !isWhitespace() && this !in '\u0E00'..'\u0E7F' && this !in '\u2E80'..'\u9FFF' && this !in '\uF900'..'\uFAFF'

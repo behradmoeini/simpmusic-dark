@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,5 +44,33 @@ class SpotifyCatalogTest {
             )
         assertEquals(1, SpotifyCatalog.pickMatch("Artist", "Khoshgel", 229, results))
         assertEquals(2, SpotifyCatalog.pickMatch("Artist", "Khoshgel", 190, results))
+    }
+
+    @Test
+    fun aPlaylistPageGivesItsSongsAndCountsWhatIsNotOne() {
+        val page =
+            SpotifyCatalog.parsePlaylistPage(
+                Json.parseToJsonElement(
+                    """{"data":{"playlistV2":{"__typename":"Playlist","name":"Mix","images":{"items":[{"sources":[{"url":"https://i.scdn.co/image/1"}]}]},""" +
+                        """"content":{"totalCount":212,"items":[""" +
+                        """{"itemV2":{"data":{"__typename":"Track","uri":"spotify:track:aaa","name":"Taghdir","artists":{"items":[{"uri":"spotify:artist:s","profile":{"name":"Shadmehr"}}]},"trackDuration":{"totalMilliseconds":284746}}}},""" +
+                        """{"itemV2":{"data":{"__typename":"Episode","uri":"spotify:episode:e","name":"Talk"}}},""" +
+                        """{"itemV2":{"data":null}}]}}}}""",
+                ),
+            )!!
+        assertEquals("Mix", page.name)
+        assertEquals("https://i.scdn.co/image/1", page.imageUrl)
+        assertEquals(212, page.total)
+        assertEquals(3, page.rows)
+        assertEquals(SpotifySong("aaa", "Taghdir", listOf("Shadmehr"), 284746, listOf("s")), page.songs.single())
+        assertNull(SpotifyCatalog.parsePlaylistPage(Json.parseToJsonElement("""{"data":{"playlistV2":{"__typename":"NotFound","message":"x"}}}""")))
+    }
+
+    @Test
+    fun aSharedLinkNamesItsPlaylist() {
+        val id = "37i9dQZF1DXcBWIGoYBM5M"
+        assertEquals(id, SpotifyCatalog.playlistId("Listen: https://open.spotify.com/intl-de/playlist/$id?si=abc"))
+        assertEquals(id, SpotifyCatalog.playlistId("spotify:playlist:$id"))
+        assertNull(SpotifyCatalog.playlistId("https://open.spotify.com/album/$id"))
     }
 }

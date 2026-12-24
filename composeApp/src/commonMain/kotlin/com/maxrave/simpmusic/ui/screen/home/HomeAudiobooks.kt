@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -46,11 +45,13 @@ import com.maxrave.simpmusic.audiobook.Audiobook
 import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
+import com.maxrave.simpmusic.ui.component.SpokenProgressLine
+import com.maxrave.simpmusic.ui.component.rememberSpokenProgress
+import com.maxrave.simpmusic.ui.component.spokenLength
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.AudiobookViewModel
 import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
@@ -59,12 +60,15 @@ import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.audiobooks_continue
 import simpmusic.composeapp.generated.resources.audiobooks_downloads
+import simpmusic.composeapp.generated.resources.audiobooks_finished
 import simpmusic.composeapp.generated.resources.audiobooks_from_youtube
 import simpmusic.composeapp.generated.resources.audiobooks_no_results
 import simpmusic.composeapp.generated.resources.audiobooks_part_of
 import simpmusic.composeapp.generated.resources.audiobooks_saved
 import simpmusic.composeapp.generated.resources.audiobooks_search_hint
 import simpmusic.composeapp.generated.resources.audiobooks_source
+import simpmusic.composeapp.generated.resources.spoken_downloaded
+import simpmusic.composeapp.generated.resources.spoken_time_left
 
 internal fun NavController.openAudiobook(book: Audiobook) =
     navigate(
@@ -97,7 +101,7 @@ internal fun compactCount(value: Long): String =
 /**
  * Home's Audiobooks filter: the books being listened to, saved books, a search, and the
  * catalogue's shelves (Persian and English, most downloaded first). Books play from archive.org
- * or a feed; YouTube only supplies the playlists of its own shelf.
+ * or a feed; YouTube only supplies the playlists of its own shelf, which open as books too.
  */
 @Composable
 internal fun HomeAudiobooksView(
@@ -109,6 +113,7 @@ internal fun HomeAudiobooksView(
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val progress by viewModel.progress.collectAsStateWithLifecycle()
     val results by viewModel.search.collectAsStateWithLifecycle()
+    val downloaded by viewModel.downloadedBooks.collectAsStateWithLifecycle()
     val youtubeShelf by viewModel.youtubeShelf.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
 
@@ -162,7 +167,7 @@ internal fun HomeAudiobooksView(
                     if (r.value.youtube.isNotEmpty()) {
                         item { AudiobookSectionTitle(stringResource(Res.string.audiobooks_from_youtube)) }
                         items(r.value.youtube, key = { "y" + it.browseId }) { playlist ->
-                            YouTubePlaylistRow(playlist) { navController.navigate(PlaylistDestination(playlistId = playlist.browseId)) }
+                            YouTubePlaylistRow(playlist) { navController.openAudiobook(AudiobookViewModel.bookOf(playlist)) }
                         }
                     }
                 }
@@ -190,6 +195,10 @@ internal fun HomeAudiobooksView(
             item { AudiobookSectionTitle(stringResource(Res.string.audiobooks_saved)) }
             item { BookRow(saved) { navController.openAudiobook(it) } }
         }
+        if (downloaded.isNotEmpty()) {
+            item { AudiobookSectionTitle(stringResource(Res.string.spoken_downloaded)) }
+            item { BookRow(downloaded) { navController.openAudiobook(it) } }
+        }
 
         when (val c = catalog) {
             is OpenPodcastLoad.Ready -> {
@@ -203,7 +212,7 @@ internal fun HomeAudiobooksView(
                     if (youtubeShelf.isNotEmpty() && c.value.shelves.getOrNull(index + 1)?.id == "en_top") {
                         item(key = "yt-title") { AudiobookSectionTitle(stringResource(Res.string.audiobooks_from_youtube)) }
                         item(key = "yt-row") {
-                            YouTubeRow(youtubeShelf) { navController.navigate(PlaylistDestination(playlistId = it.browseId)) }
+                            YouTubeRow(youtubeShelf) { navController.openAudiobook(AudiobookViewModel.bookOf(it)) }
                         }
                     }
                 }
@@ -225,7 +234,7 @@ internal fun HomeAudiobooksView(
 }
 
 @Composable
-private fun BookRow(
+internal fun BookRow(
     books: List<Audiobook>,
     onOpen: (Audiobook) -> Unit,
 ) {
@@ -272,10 +281,12 @@ private fun BookRow(
 }
 
 @Composable
-private fun ProgressCard(
+internal fun ProgressCard(
     entry: AudiobookProgress,
     onOpen: () -> Unit,
 ) {
+    val position = rememberSpokenProgress(entry.chapterId)?.takeIf { !it.finished }?.positionMs ?: entry.positionMs
+    val left = entry.secondsLeft(position)
     Column(
         Modifier
             .width(140.dp)
@@ -284,11 +295,7 @@ private fun ProgressCard(
         OpenPodcastCover(entry.book.cover, 140.dp)
         if (entry.chapterCount > 0) {
             Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { ((entry.chapterIndex + 1).toFloat() / entry.chapterCount).coerceIn(0f, 1f) },
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth().height(3.dp),
-            )
+            SpokenProgressLine(entry.fraction(position), Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -299,7 +306,12 @@ private fun ProgressCard(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = stringResource(Res.string.audiobooks_part_of, (entry.chapterIndex + 1).toString(), entry.chapterCount.toString()),
+            text =
+                when {
+                    entry.finished -> stringResource(Res.string.audiobooks_finished)
+                    left != null -> stringResource(Res.string.spoken_time_left, spokenLength(left))
+                    else -> stringResource(Res.string.audiobooks_part_of, (entry.chapterIndex + 1).toString(), entry.chapterCount.toString())
+                },
             style = typo().bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

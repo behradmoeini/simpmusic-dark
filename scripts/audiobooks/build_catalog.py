@@ -63,6 +63,14 @@ def seconds(value):
         return 0.0
 
 
+def runtime(value):
+    """LibriVox's running time: "11:36:48", or "11:36" for hours and minutes. Theirs, not archive.org's
+    file lengths, where two parts are minutes and seconds."""
+    if isinstance(value, str) and value.count(":") == 1:
+        value += ":00"
+    return seconds(value)
+
+
 def first(value):
     if isinstance(value, list):
         return value[0] if value else None
@@ -295,12 +303,30 @@ def english_books():
             "cover": "https://archive.org/services/img/" + identifier,
             "description": strip_html(first(d.get("description")) or "")[:600],
             "chapters": 0,
-            "seconds": int(seconds(first(d.get("runtime")))),
+            "seconds": int(runtime(first(d.get("runtime")))),
             "shelf": shelf,
             "downloads": int(d.get("downloads") or 0),
             "month": int(d.get("month") or 0),
         })
+    with cf.ThreadPoolExecutor(8) as pool:
+        list(pool.map(add_parts, books))
     return books
+
+
+def add_parts(book):
+    """Counts the book's parts and adds up their lengths, which the search does not tell."""
+    try:
+        files = get_json("https://archive.org/metadata/" + urllib.parse.quote(book["ref"]) + "/files").get("result") or []
+    except Exception as e:  # noqa: BLE001
+        print("parts failed:", book["ref"], e, file=sys.stderr)
+        return
+    files = [f for f in files if f.get("format") in AUDIO]
+    # One of the copies of each part: every part has the same set of them.
+    originals = [f for f in files if f.get("source") == "original"] or [f for f in files if f.get("format") == "64Kbps MP3"]
+    book["chapters"] = len(originals)
+    total = sum(seconds(f.get("length")) for f in originals)
+    if total > 0:
+        book["seconds"] = int(total)
 
 
 # ---- podcast feeds --------------------------------------------------------------------------
@@ -532,15 +558,21 @@ def main():
         english_best.setdefault((b["title"].lower().split(",")[0], b["author"].lower()[:12]), b)
     english = list(english_best.values())
     feeds = feed_books()
+    old_feeds = previous_books("rss")
+    if len(feeds) < len(old_feeds) / 2:
+        # Apple refuses a runner that asks too often; the books already published stay.
+        print(f"feeds: only {len(feeds)} found, keeping the {len(old_feeds)} known", file=sys.stderr)
+        known = {b["ref"] for b in feeds}
+        feeds += [b for b in old_feeds if b["ref"] not in known]
     try:
         poetry, chapter_files = ganjoor_books()
     except Exception as e:  # noqa: BLE001
         # Ganjoor down: the books already published keep their chapter files.
         print("ganjoor failed:", e, file=sys.stderr)
-        poetry, chapter_files = previous_list_books(), None
+        poetry, chapter_files = [dict(b, shelf="poetry") for b in previous_books("list")], None
     books = persian + english + feeds + poetry
 
-    def ids_of(pool, key, limit, minimum=0):
+    def ids_of(pool, key, limit=None, minimum=0):
         ranked = sorted(pool, key=lambda b: -b[key])
         return [b["id"] for b in ranked if b[key] >= minimum][:limit]
 
@@ -551,11 +583,12 @@ def main():
         "en_month": ids_of([b for b in english if b["downloads"] > 4 * b["month"]], "month", 25, 1),
     }
     for key in ("feeds", "feeds_classic", "feeds_kids"):
-        shelves[key] = ids_of([b for b in feeds if b["shelf"] == key], "chapters", 80)
+        shelves[key] = ids_of([b for b in feeds if b["shelf"] == key], "chapters")
     order = {name: index for index, name in enumerate(GANJOOR_FIRST)}
-    shelves["poetry"] = [b["id"] for b in sorted(poetry, key=lambda b: (order.get(b.get("poet"), 99), -b["chapters"]))][:120]
+    shelves["poetry"] = [b["id"] for b in sorted(poetry, key=lambda b: (order.get(b.get("poet"), 99), -b["chapters"]))]
+    # Whole shelves: a book on none can only be found by searching for it.
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
-        shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads", 60)
+        shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
     for b in books:
         b.pop("shelf", None)
         b.pop("poet", None)
@@ -581,12 +614,15 @@ def main():
     print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}")
 
 
-def previous_list_books():
+def previous_books(source):
+    """The published books from [source], each with the shelf it stood on."""
     try:
         with open(OUT, encoding="utf-8") as f:
-            return [dict(b, shelf="poetry") for b in json.load(f)["books"] if b.get("source") == "list"]
+            old = json.load(f)
     except Exception:  # noqa: BLE001
         return []
+    shelf_by_id = {i: shelf["id"] for shelf in old.get("shelves", []) for i in shelf["books"]}
+    return [dict(b, shelf=shelf_by_id.get(b["id"], "feeds")) for b in old.get("books", []) if b.get("source") == source]
 
 
 if __name__ == "__main__":

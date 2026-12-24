@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.MarqueeAnimationMode
@@ -345,7 +346,7 @@ fun FullscreenPlayer(
                                 Text(
                                     text = nowPlayingState.nowPlayingTitle,
                                     style = typo().titleMedium,
-                                    maxLines = 1,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
@@ -764,7 +765,6 @@ fun FullscreenPlayer(
                     onDismiss = { showBottom = false },
                     navController = navController,
                     setSleepTimerEnable = true,
-                    changeMainLyricsProviderEnable = true,
                     song = null,
                     // Offered only once every provider and the offline cache came back empty for this song.
                     onAddLyrics =

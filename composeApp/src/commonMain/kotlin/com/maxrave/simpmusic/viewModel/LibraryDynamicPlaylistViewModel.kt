@@ -10,6 +10,7 @@ import com.maxrave.domain.extension.now
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
+import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.AnalyticsRepository
 import com.maxrave.domain.repository.ArtistRepository
 import com.maxrave.domain.repository.CacheRepository
@@ -17,6 +18,9 @@ import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.REPLAY_MIX_PLAYLIST_ID
 import com.maxrave.domain.utils.toArrayListTrack
 import com.maxrave.domain.utils.toTrack
+import com.maxrave.simpmusic.library.LibraryPrefs
+import com.maxrave.simpmusic.library.SongSort
+import com.maxrave.simpmusic.library.sortSongs
 import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullNameResource
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
@@ -24,10 +28,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,6 +60,25 @@ class LibraryDynamicPlaylistViewModel(
     private val cacheRepository: CacheRepository,
 ) : BaseViewModel() {
     private val downloadUtils: DownloadHandler by inject()
+    private val dataStoreManager: DataStoreManager by inject()
+    private val prefs by lazy { LibraryPrefs(dataStoreManager) }
+
+    /** The order of each page that can be sorted. The lists below are kept in it, so they play in it too. */
+    val favoriteSort: StateFlow<SongSort> = sortOf(LibraryDynamicPlaylistType.Favorite, SongSort.RECENTLY_ADDED)
+    val downloadedSort: StateFlow<SongSort> = sortOf(LibraryDynamicPlaylistType.Downloaded, SongSort.RECENTLY_ADDED)
+    val mostPlayedSort: StateFlow<SongSort> = sortOf(LibraryDynamicPlaylistType.MostPlayed, SongSort.MOST_PLAYED)
+
+    private fun sortOf(
+        type: LibraryDynamicPlaylistType,
+        usual: SongSort,
+    ): StateFlow<SongSort> = prefs.songSort(type.toStringParams()).map { it ?: usual }.stateIn(viewModelScope, SharingStarted.Eagerly, usual)
+
+    fun sortBy(
+        type: LibraryDynamicPlaylistType,
+        sort: SongSort,
+    ) {
+        viewModelScope.launch { prefs.setSongSort(type.toStringParams(), sort) }
+    }
 
     private val _listFavoriteSong: MutableStateFlow<List<SongEntity>> = MutableStateFlow(emptyList())
     val listFavoriteSong: StateFlow<List<SongEntity>> get() = _listFavoriteSong
@@ -116,12 +144,9 @@ class LibraryDynamicPlaylistViewModel(
 
     private fun getFavoriteSong() {
         viewModelScope.launch {
-            songRepository.getLikedSongs().collectLatest { likedSong ->
-                _listFavoriteSong.value =
-                    likedSong.sortedByDescending {
-                        it.favoriteAt ?: REMOVED_SONG_DATE_TIME
-                    }
-            }
+            combine(songRepository.getLikedSongs(), favoriteSort) { likedSong, sort ->
+                sortSongs(likedSong, sort) { it.favoriteAt ?: REMOVED_SONG_DATE_TIME }
+            }.flowOn(Dispatchers.Default).collectLatest { _listFavoriteSong.value = it }
         }
     }
 
@@ -138,19 +163,19 @@ class LibraryDynamicPlaylistViewModel(
 
     private fun getMostPlayedSong() {
         viewModelScope.launch {
-            songRepository.getMostPlayedSongs().collectLatest { mostPlayedSong ->
-                _listMostPlayedSong.value = mostPlayedSong.sortedByDescending { it.totalPlayTime }
-            }
+            combine(songRepository.getMostPlayedSongs(), mostPlayedSort) { mostPlayedSong, sort ->
+                sortSongs(mostPlayedSong, sort) { it.inLibrary }
+            }.flowOn(Dispatchers.Default).collectLatest { _listMostPlayedSong.value = it }
         }
     }
 
     private fun getDownloadedSong() {
         viewModelScope.launch {
-            songRepository.getDownloadedSongs().collectLatest { downloadedSong ->
-                _listDownloadedSong.value =
-                    (downloadedSong ?: emptyList()).sortedByDescending {
-                        it.downloadedAt ?: REMOVED_SONG_DATE_TIME
-                    }
+            // The songs are read once, so a new order sorts what is on the page, without the
+            // downloads removed since.
+            _listDownloadedSong.value = songRepository.getDownloadedSongs().firstOrNull().orEmpty()
+            downloadedSort.collect { sort ->
+                _listDownloadedSong.update { songs -> sortSongs(songs, sort) { it.downloadedAt ?: REMOVED_SONG_DATE_TIME } }
             }
         }
     }
@@ -286,7 +311,7 @@ class LibraryDynamicPlaylistViewModel(
     }
 
     /** Replay Mix plays as a radio and is extended once it runs out; every other list just ends. */
-    private fun queueId(type: LibraryDynamicPlaylistType): String? =
+    fun queueId(type: LibraryDynamicPlaylistType): String? =
         if (type == LibraryDynamicPlaylistType.ReplayMix) REPLAY_MIX_PLAYLIST_ID else null
 
     fun playSong(

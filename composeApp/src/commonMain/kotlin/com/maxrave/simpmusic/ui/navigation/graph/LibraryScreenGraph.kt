@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.navigation.graph
 
+import com.maxrave.simpmusic.ui.theme.ForceDarkContent
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation.NavController
@@ -16,10 +17,11 @@ fun NavGraphBuilder.libraryScreenGraph(
 ) {
     composable<LibraryDynamicPlaylistDestination> { entry ->
         val data = entry.toRoute<LibraryDynamicPlaylistDestination>()
-        LibraryDynamicPlaylistScreen(
-            innerPadding = innerPadding,
-            navController = navController,
-            type = data.type,
-        )
+        ForceDarkContent {
+            LibraryDynamicPlaylistScreen(
+                navController = navController,
+                type = data.type,
+            )
+        }
     }
 }

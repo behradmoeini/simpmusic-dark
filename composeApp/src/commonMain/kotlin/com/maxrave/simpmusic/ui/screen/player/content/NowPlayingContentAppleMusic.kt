@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -286,7 +287,7 @@ fun NowPlayingContentAppleMusic(
                 LiquidGlassIconButton(
                     backdrop = panelBackdrop,
                     imageVector = state.dismissIcon,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(16.dp),
                     // Same as AnalyticsScreen's back button: a 48dp circle catches only a short arc
                     // of the default directional sweep and reads as rimless. 1.dp is the smallest
                     // step that stays visible without looking like a plain border.
@@ -750,7 +751,7 @@ private fun AppleMusicMainView(
                                     Text(
                                         text = state.screenData.nowPlayingTitle,
                                         style = typography.compactTitle,
-                                        maxLines = 1,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
@@ -761,7 +762,7 @@ private fun AppleMusicMainView(
                                     Text(
                                         text = state.screenData.artistName,
                                         style = typography.compactArtist,
-                                        maxLines = 1,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
@@ -902,7 +903,7 @@ internal fun AppleMusicMainTitleRow(
             Text(
                 text = state.screenData.nowPlayingTitle,
                 style = typography.mainTitle,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -917,7 +918,7 @@ internal fun AppleMusicMainTitleRow(
                 Text(
                     text = state.screenData.artistName,
                     style = typography.mainArtist,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier =
                         Modifier
                             .titleMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately)

@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the app hands to other apps: the update APK (ForkUpdater) and shared pictures
+     (ShareImage.android.kt). A new use needs a folder of its own here. -->
 <paths>
-    <external-path
-        name="external_files"
-        path="." />
     <cache-path
-        name="cache"
-        path="." />
-    <external-cache-path
-        name="external_cache"
-        path="." />
+        name="fork_update"
+        path="fork-update/" />
+    <cache-path
+        name="shared_images"
+        path="shared_images/" />
 </paths>

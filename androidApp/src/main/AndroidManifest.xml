@@ -5,10 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Only Android 9 and older need this: there MediaStore still writes through shared
          storage. From Android 10 an app writing its own new image needs no permission, and
@@ -25,7 +23,7 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Song recognition in Search: a few seconds of microphone audio, fingerprinted for Shazam. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Fork: forced updates install the new APK from the "latest" release (ForkUpdater). -->
+    <!-- Fork: updates install the new APK from the "latest" release (ForkUpdater). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <uses-feature
@@ -79,6 +77,7 @@
         android:allowBackup="true"
         android:appCategory="audio"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -94,7 +93,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="keyboardHidden|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
             android:exported="true"
             android:supportsPictureInPicture="true"
             android:enableOnBackInvokedCallback="true"
@@ -349,7 +348,7 @@
         </service>
         <service
             android:name="com.maxrave.media3.service.download.MusicDownloadService"
-            android:exported="true"
+            android:exported="false"
             android:foregroundServiceType="dataSync">
             <intent-filter>
                 <action android:name="androidx.media3.exoplayer.downloadService.action.RESTART" />
@@ -385,6 +384,11 @@
             </intent-filter>
         </service>
 
+
+        <!-- Fork: this build's number, read by ForkUpdater. Set in both apps' build.gradle.kts. -->
+        <meta-data
+            android:name="com.maxrave.simpmusic.FORK_BUILD_NUMBER"
+            android:value="${forkBuildNumber}" />
 
         <meta-data
             android:name="io.sentry.auto-init"

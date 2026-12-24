@@ -28,7 +28,6 @@ import com.maxrave.domain.data.model.canvas.CanvasResult
 import com.maxrave.domain.data.model.download.DownloadProgress
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.data.model.metadata.Lyrics
-import com.maxrave.domain.data.model.promo.Promo
 import com.maxrave.domain.data.model.streams.TimeLine
 import com.maxrave.domain.data.model.update.UpdateData
 import com.maxrave.domain.data.player.GenericCastState
@@ -58,7 +57,6 @@ import com.maxrave.domain.repository.LyricsCanvasRepository
 import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.repository.StreamRepository
-import com.maxrave.domain.repository.UpdateRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.YouTubeLikeStatus
 import com.maxrave.domain.utils.isEndlessQueueId
@@ -77,12 +75,7 @@ import com.maxrave.simpmusic.expect.getDownloadFolderPath
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
 import com.maxrave.simpmusic.expect.ui.toByteArray
 import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.utils.LyricsPromo
 import com.maxrave.simpmusic.utils.VersionManager
-import com.maxrave.simpmusic.utils.decodeLyricsPromos
-import com.maxrave.simpmusic.utils.decodePromos
-import com.maxrave.simpmusic.utils.shownPromoIds
-import com.maxrave.simpmusic.utils.withShownPromo
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -143,7 +136,6 @@ const val FOOTGUNS_STAR_KEY = "footguns_starred"
 class SharedViewModel(
     private val dataStoreManager: DataStoreManager,
     private val streamRepository: StreamRepository,
-    private val updateRepository: UpdateRepository,
     private val songRepository: SongRepository,
     private val albumRepository: AlbumRepository,
     private val localPlaylistRepository: LocalPlaylistRepository,
@@ -155,12 +147,9 @@ class SharedViewModel(
     var isFirstLiked: Boolean = false
     var isFirstMiniplayer: Boolean = false
     var isFirstSuggestions: Boolean = false
-    var showedUpdateDialog: Boolean = false
 
     private val appIdentity: AppIdentity by inject()
 
-    private val _isCheckingUpdate = MutableStateFlow(false)
-    val isCheckingUpdate: StateFlow<Boolean> = _isCheckingUpdate
 
     private var _liked: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val liked: SharedFlow<Boolean> = _liked.asSharedFlow()
@@ -193,11 +182,7 @@ class SharedViewModel(
     private val _intent: MutableStateFlow<GenericIntent?> = MutableStateFlow(null)
     val intent: StateFlow<GenericIntent?> = _intent
 
-    private val _showNotificationPermissionDialog = MutableStateFlow(false)
-    val showNotificationPermissionDialog: StateFlow<Boolean> = _showNotificationPermissionDialog
 
-    private val _isOfficialBuild = MutableStateFlow(true)
-    val isOfficialBuild: StateFlow<Boolean> = _isOfficialBuild
 
     // One-shot: the Desktop capsule asks the Now Playing panel, which hosts the page, to open
     // full-screen lyrics. The panel consumes it once shown.
@@ -679,16 +664,7 @@ class SharedViewModel(
         }
     }
 
-    fun showNotificationPermissionDialog() {
-        _showNotificationPermissionDialog.value = true
-    }
 
-    fun dismissNotificationPermissionDialog(doNotShowAgain: Boolean) {
-        _showNotificationPermissionDialog.value = false
-        if (doNotShowAgain) {
-            putString("notification_permission_do_not_ask", "true")
-        }
-    }
 
     private fun getLikeStatus(videoId: String?) {
         // Only the latest track may write: a slower reply for the previous track would otherwise
@@ -775,45 +751,6 @@ class SharedViewModel(
     }
 
     fun getString(key: String): String? = runBlocking { dataStoreManager.getString(key).first() }
-
-    /**
-     * The `promos` block the last config fetch saved, as it changes. Every DataStore write re-emits
-     * the whole settings file (the playback position is saved every few seconds), so only a change
-     * to this block's own text gets through.
-     */
-    fun cachedPromos(): Flow<List<Promo>> =
-        dataStoreManager
-            .getString(Promo.cacheKey(appIdentity.isDevBuild))
-            .distinctUntilChanged()
-            .map(::decodePromos)
-
-    /** The same block's entries placed under the lyrics, as it changes. */
-    fun cachedLyricsPromos(): Flow<List<LyricsPromo>> =
-        dataStoreManager
-            .getString(Promo.cacheKey(appIdentity.isDevBuild))
-            .distinctUntilChanged()
-            .map(::decodeLyricsPromos)
-
-    /** The ids of the launch banners this app version has already shown. */
-    suspend fun shownPromos(): Set<String> = shownPromosFlow().first()
-
-    /** The same ids as they change: the lyrics line stays on screen, and on two pages at once. */
-    fun shownPromosFlow(): Flow<Set<String>> =
-        dataStoreManager
-            .getString(Promo.shownKey(appIdentity.isDevBuild))
-            .distinctUntilChanged()
-            .map { shownPromoIds(stored = it, appVersion = VersionManager.getVersionName()) }
-
-    /** Each banner once per app version, however it was closed. */
-    fun markPromoShown(id: String) {
-        viewModelScope.launch {
-            val key = Promo.shownKey(appIdentity.isDevBuild)
-            dataStoreManager.putString(
-                key,
-                withShownPromo(dataStoreManager.getString(key).first(), VersionManager.getVersionName(), id),
-            )
-        }
-    }
 
     // A Library tab asked for from outside the Library screen (a deep link); the screen selects it
     // the next time it composes and clears the request.
@@ -1364,79 +1301,8 @@ class SharedViewModel(
             }
     }
 
-    private var _updateResponse = MutableStateFlow<UpdateData?>(null)
-    val updateResponse: StateFlow<UpdateData?> = _updateResponse
 
-    fun checkForUpdate() {
-        // Raised before the coroutine starts, so Home's launch banner, which reads it right after
-        // startup, can never miss a check that is already under way but not yet marked.
-        _isCheckingUpdate.value = true
-        viewModelScope.launch {
-            val updateChannel = dataStoreManager.updateChannel.first()
-            dataStoreManager.putString(
-                "CheckForUpdateAt",
-                System.currentTimeMillis().toString(),
-            )
-            if (updateChannel == DataStoreManager.GITHUB) {
-                updateRepository.checkForGithubReleaseUpdate().collectLatest { response ->
-                    val data = response.data
-                    when (response) {
-                        is Resource.Success if (data != null) -> {
-                            _updateResponse.value = data
-                            showedUpdateDialog = true
-                        }
 
-                        else -> {
-                            log("Check for update error: ${response.message}", LogLevel.WARN)
-                        }
-                    }
-                    _isCheckingUpdate.value = false
-                }
-            } else if (updateChannel == DataStoreManager.FDROID) {
-                updateRepository.checkForFdroidUpdate().collectLatest { response ->
-                    val data = response.data
-                    when (response) {
-                        is Resource.Success if (data != null) -> {
-                            _updateResponse.value = data
-                            showedUpdateDialog = true
-                        }
-
-                        else -> {
-                            log("Check for update error: ${response.message}", LogLevel.WARN)
-                        }
-                    }
-                    _isCheckingUpdate.value = false
-                }
-            }
-        }.invokeOnCompletion {
-            // Also for a channel neither branch handles, and for a check that throws: the launch
-            // banner waits for this flag, so it must never stay raised.
-            _isCheckingUpdate.value = false
-        }
-    }
-
-    /**
-     * [signingCerts]: SHA-256 hex of each certificate this APK is signed with. A failed fetch leaves
-     * the app usable — it plays offline, and an unknown answer must not lock out our own users.
-     */
-    fun checkOfficialBuild(
-        packageName: String,
-        signingCerts: List<String>,
-    ) {
-        if (packageName !in Config.OFFICIAL_PACKAGE_NAMES) {
-            _isOfficialBuild.value = false
-            return
-        }
-        viewModelScope.launch {
-            updateRepository.getFdroidSigningKeys().collect { response ->
-                val keys = response.data
-                // No certificate read at all is an unknown answer, and unknown never blocks.
-                if (response is Resource.Success && keys != null && signingCerts.isNotEmpty() && keys.none { it in signingCerts }) {
-                    _isOfficialBuild.value = false
-                }
-            }
-        }
-    }
 
     fun stopPlayer() {
         _nowPlayingScreenData.value = NowPlayingScreenData.initial()
@@ -2216,7 +2082,7 @@ class SharedViewModel(
     fun getEnableLiquidGlass() = dataStoreManager.enableLiquidGlass
 
     /** "Scroll long text": on unless the user turned it off, so a fresh install keeps scrolling. */
-    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString(TITLE_MARQUEE_KEY).map { it != DataStoreManager.FALSE }
+    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString(TITLE_MARQUEE_KEY).map { it == DataStoreManager.TRUE }
 
     fun getLocalTrackingEnabled() = dataStoreManager.localTrackingEnabled
 
@@ -2292,8 +2158,6 @@ class SharedViewModel(
     fun reloadDestinationDone() {
         _reloadDestination.value = null
     }
-
-    fun shouldCheckForUpdate(): Boolean = runBlocking { dataStoreManager.autoCheckForUpdates.first() == TRUE }
 
     private var _downloadFileProgress = MutableStateFlow<DownloadProgress>(DownloadProgress.INIT)
     val downloadFileProgress: StateFlow<DownloadProgress> get() = _downloadFileProgress

@@ -4,12 +4,14 @@ Reads every source below and writes data/spotify_playlists.json: one entry per p
 name and its songs in playlist order. Spotify playlists are read with spotapi (no login). A YouTube
 channel stands for all of its public playlists, listed again every day, so a playlist the channel
 adds later shows up by itself; their songs keep their video id, so the app plays them as they are.
-Playlists that fail keep their previous snapshot, so one bad day does not empty the cards.
+Playlists that fail, or come back with a fraction of their songs, keep their previous snapshot, so one
+bad day does not empty the cards. The file is written only when a playlist changed.
 
 Farsichart (farsichart.com/music, /trending, /new) was asked for too, but it sits behind a
 Cloudflare bot check that answers every scripted request with 403, so it is not read.
 
 Usage: python scripts/spotify_playlists.py [output_path]
+Tests (no network): python scripts/test_spotify_playlists.py
 """
 import datetime
 import json
@@ -32,6 +34,12 @@ YOUTUBE_CHANNELS = [
 # The snapshot is downloaded by every phone and TV on each Home load: keep each playlist bounded.
 MAX_TRACKS = 200
 
+# A list of at least SHORT_FROM songs that comes back with less than SHORT_SHARE of them is not
+# believed until it has done so SHORT_READS runs in a row.
+SHORT_FROM = 10
+SHORT_SHARE = 0.4
+SHORT_READS = 4
+
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / "data" / "spotify_playlists.json"
 
 
@@ -49,7 +57,7 @@ def spotify_track(item: dict) -> dict | None:
         "title": data["name"],
         "artists": [a for a in artists if a],
         "durationMs": (data.get("trackDuration") or {}).get("totalMilliseconds"),
-        "artwork": sources[0]["url"] if sources else None,
+        "artwork": _largest([sources]),
     }
 
 
@@ -64,6 +72,8 @@ def read_spotify(url: str) -> dict:
             track = spotify_track(item)
             if track:
                 tracks.append(track)
+    if len(tracks) > MAX_TRACKS:
+        note_cut(head.get("name", ""), f"{len(tracks)}")
     return {"id": pl.playlist_id, "name": head.get("name", ""), "artwork": _largest(_walk(head.get("images") or {}, "sources")), "tracks": tracks[:MAX_TRACKS]}
 
 
@@ -120,6 +130,10 @@ def _pages(url: str, limit: int = 20):
         )
         page = json.loads(urllib.request.urlopen(req, timeout=30).read())
         yield page
+
+
+def note_cut(name: str, total: str) -> None:
+    print(f"note: {name!r} has {total} songs, only the first {MAX_TRACKS} are kept")
 
 
 def _largest(source_lists) -> str | None:
@@ -191,6 +205,7 @@ def read_youtube_playlist(playlist_id: str, name: str, cover: str | None = None)
                 }
             )
         if len(tracks) >= MAX_TRACKS:
+            note_cut(name, f"at least {len(tracks)}")
             break
     artwork = cover or (tracks[0]["artwork"] if tracks else None)
     return {"id": playlist_id, "name": clean_youtube_name(name), "artwork": artwork, "tracks": tracks[:MAX_TRACKS]}
@@ -199,55 +214,96 @@ def read_youtube_playlist(playlist_id: str, name: str, cover: str | None = None)
 # ---------- snapshot ----------
 
 
-def sources() -> list[tuple[str, object]]:
+def warn(text: str) -> None:
+    """Shown on the run's page: a run that kept old data is green, but it must not look like a good one."""
+    print(f"::warning title=Playlists::{text}")
+
+
+def is_youtube(playlist_id: str) -> bool:
+    return not re.fullmatch(r"[0-9A-Za-z]{22}", playlist_id)
+
+
+def channel_sources(handle: str, previous: dict[str, dict]) -> list[tuple[str, object]]:
+    """The channel's playlists. When the listing fails or comes back with less than half of what the
+    last snapshot has, the playlists it left out are asked for by their id, so they stay as long as
+    they still exist."""
+    known = {pid: p for pid, p in previous.items() if is_youtube(pid) and p.get("channel", handle) == handle}
+    try:
+        listed = youtube_channel_playlists(handle)
+        print(f"{handle}: {len(listed)} playlists")
+    except Exception as e:
+        warn(f"{handle}: the listing failed ({type(e).__name__}: {e}); the known playlists are read one by one")
+        listed = []
+    if len(listed) * 2 < len(known):
+        if listed:
+            warn(f"{handle}: only {len(listed)} playlists listed, {len(known)} known; the others are read one by one")
+        found = {pid for pid, _, _ in listed}
+        listed += [(pid, p["name"], p.get("artwork")) for pid, p in known.items() if pid not in found]
+
+    def reader(pid, name, cover):
+        return lambda: {**read_youtube_playlist(pid, name, cover), "channel": handle}
+
+    return [(pid, reader(pid, name, cover)) for pid, name, cover in listed]
+
+
+def sources(previous: dict[str, dict]) -> list[tuple[str, object]]:
     """(playlist id, reader) in the order the cards are shown."""
-    out: list[tuple[str, object]] = []
-    for url in SPOTIFY_PLAYLISTS:
-        out.append((url.rsplit("/", 1)[-1], lambda url=url: read_spotify(url)))
+    out: list[tuple[str, object]] = [(url.rsplit("/", 1)[-1], lambda url=url: read_spotify(url)) for url in SPOTIFY_PLAYLISTS]
     for handle in YOUTUBE_CHANNELS:
-        try:
-            playlists = youtube_channel_playlists(handle)
-            print(f"{handle}: {len(playlists)} playlists")
-        except Exception as e:
-            print(f"{handle}: listing failed ({type(e).__name__}: {e})", file=sys.stderr)
-            continue
-        for pid, name, cover in playlists:
-            out.append((pid, lambda pid=pid, name=name, cover=cover: read_youtube_playlist(pid, name, cover)))
+        out += channel_sources(handle, previous)
     return out
 
 
-def main() -> int:
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUT
-    previous = {}
-    if out.exists():
-        previous = {p["id"]: p for p in json.loads(out.read_text()).get("playlists", [])}
+def settle(entry: dict, old: dict | None) -> dict:
+    """The entry to keep: today's, unless it lost most of its songs since the last snapshot, which is
+    far more often a page that was cut short than a playlist that shrank. A playlist that reads short
+    SHORT_READS days in a row did shrink."""
+    if old is None or len(old["tracks"]) < SHORT_FROM or len(entry["tracks"]) >= len(old["tracks"]) * SHORT_SHARE:
+        return entry
+    reads = old.get("shortReads", 0) + 1
+    if reads >= SHORT_READS:
+        return entry
+    warn(f"{entry['id']}: {len(entry['tracks'])} tracks instead of {len(old['tracks'])}; the old list stays ({reads} of {SHORT_READS})")
+    return {**old, "shortReads": reads}
 
+
+def read_all(previous: dict[str, dict]) -> list[dict]:
     playlists = []
-    failed = 0
-    for pid, read in sources():
+    for pid, read in sources(previous):
+        old = previous.get(pid)
         try:
             entry = read()
             if not entry["tracks"]:
                 raise ValueError("no tracks")
             print(f"{pid}: {entry['name']!r}, {len(entry['tracks'])} tracks")
-            playlists.append(entry)
+            playlists.append(settle(entry, old))
         except Exception as e:  # keep yesterday's snapshot for this playlist
-            failed += 1
-            print(f"{pid}: failed ({type(e).__name__}: {e})", file=sys.stderr)
-            if pid in previous:
-                playlists.append(previous[pid])
+            warn(f"{pid}: failed ({type(e).__name__}: {e})" + ("; the old list stays" if old else ""))
+            if old:
+                playlists.append(old)
+    return playlists
+
+
+def main() -> int:
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUT
+    before = json.loads(out.read_text(encoding="utf-8")).get("playlists", []) if out.exists() else []
+    playlists = read_all({p["id"]: p for p in before})
 
     if not playlists:
         print("No playlist could be read; leaving the snapshot unchanged.", file=sys.stderr)
         return 1
+    if playlists == before:
+        # Not even the date: a commit a day that changes nothing else is half a megabyte of history.
+        print("Nothing changed; leaving the snapshot as it is.")
+        return 0
 
     snapshot = {
         "updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "playlists": playlists,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
-    print(f"Wrote {out} ({failed} playlist(s) failed)")
+    out.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {out}")
     return 0
 
 

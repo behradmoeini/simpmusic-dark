@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -137,10 +138,10 @@ import simpmusic.composeapp.generated.resources.unsynced
 import simpmusic.composeapp.generated.resources.view_count
 
 // Shared shape for the below-the-fold tonal cards.
-private val ExpressiveCardShape = RoundedCornerShape(20.dp)
+private val ExpressiveCardShape = RoundedCornerShape(16.dp)
 
 // Artwork card corner radius — the signature shape of the "Tonal pills" design.
-private val ArtworkCardShape = RoundedCornerShape(28.dp)
+private val ArtworkCardShape = RoundedCornerShape(16.dp)
 
 /**
  * Width / height of the slot the artwork card takes in the column: the video's own shape while
@@ -980,7 +981,7 @@ internal fun ExpressiveCollapsedToolbar(
                                 text = state.screenData.nowPlayingTitle,
                                 style = typo().bodyMedium,
                                 color = Color.White,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -1013,7 +1014,7 @@ internal fun ExpressiveCollapsedToolbar(
                                     Text(
                                         text = state.screenData.artistName,
                                         style = typo().bodySmall,
-                                        maxLines = 1,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()

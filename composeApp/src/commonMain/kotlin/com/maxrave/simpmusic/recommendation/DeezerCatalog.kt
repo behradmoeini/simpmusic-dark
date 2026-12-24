@@ -91,6 +91,16 @@ object DeezerCatalog {
         return (hits.firstOrNull { SimilarMix.key(it.str("name").orEmpty()) == wanted } ?: hits.firstOrNull())?.toArtist()
     }
 
+    /** Every artist answering to [query], most listened to first, for the first screen's search. */
+    suspend fun searchArtists(
+        query: String,
+        limit: Int = 24,
+    ): List<DeezerArtist> = rows(getJson("/search/artist", "q" to query, "limit" to limit.toString())).mapNotNull { it.toArtist() }
+
+    /** The artists most played on Deezer right now. */
+    suspend fun chartArtists(limit: Int = 40): List<DeezerArtist> =
+        rows(getJson("/chart/0/artists", "limit" to limit.toString())).mapNotNull { it.toArtist() }
+
     suspend fun artistId(name: String): Long? = artist(name)?.id
 
     /** Related artists of an artist, Deezer's order. */

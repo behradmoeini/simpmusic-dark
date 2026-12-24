@@ -49,6 +49,7 @@ import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.domain.repository.ListenTogetherRepository
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
 import com.maxrave.simpmusic.ui.icon.Add
+import com.maxrave.simpmusic.ui.icon.Download
 import com.maxrave.simpmusic.ui.icon.Groups
 import com.maxrave.simpmusic.ui.icon.PlaylistAdd
 import com.maxrave.simpmusic.ui.icon.Sensors
@@ -75,10 +76,12 @@ import simpmusic.composeapp.generated.resources.playlist_name
 import simpmusic.composeapp.generated.resources.playlist_name_cannot_be_empty
 import simpmusic.composeapp.generated.resources.radio
 import simpmusic.composeapp.generated.resources.settings
+import simpmusic.composeapp.generated.resources.spotify_import
+import simpmusic.composeapp.generated.resources.spotify_import_description
 
 /**
- * The top-bar "+" (Spotify's Create): a local playlist, a radio built from picked artists, or a
- * Listen Together room.
+ * The top-bar "+" (Spotify's Create): a local playlist, a radio built from picked artists, a
+ * playlist brought from Spotify, or a Listen Together room.
  *
  * With liquid glass on it is a glass pill, shared with Settings when [onSettings] is given, like the
  * like/search/more pill on the playlist screens; [backdrop] must be a sibling of this, never an
@@ -95,6 +98,7 @@ fun CreateActions(
     val room by koinInject<ListenTogetherRepository>().room.collectAsStateWithLifecycle()
     var showCreate by remember { mutableStateOf(false) }
     var showPlaylistName by remember { mutableStateOf(false) }
+    var showImport by remember { mutableStateOf(false) }
     val tint = MaterialTheme.colorScheme.onBackground
 
     val createButton: @Composable () -> Unit = {
@@ -137,7 +141,7 @@ fun CreateActions(
                     .height(44.dp)
                     .liquidGlass(
                         backdrop,
-                        RoundedCornerShape(24.dp),
+                        RoundedCornerShape(16.dp),
                         // Alone, the "+" is a small circle, which the directional default rim misses.
                         highlight = if (onSettings == null) Highlight(width = 1.dp) else Highlight.Default,
                     ),
@@ -165,12 +169,17 @@ fun CreateActions(
                 showCreate = false
                 navController.navigate(RadioBuilderDestination)
             },
+            onImport = {
+                showCreate = false
+                showImport = true
+            },
             onListenTogether = {
                 showCreate = false
                 navController.navigate(ListenTogetherDestination)
             },
         )
     }
+    if (showImport) SpotifyImportSheet(onDismiss = { showImport = false })
     if (showPlaylistName) {
         CreateLocalPlaylistSheet(
             onDismiss = { showPlaylistName = false },
@@ -186,6 +195,7 @@ private fun CreateSheet(
     onDismiss: () -> Unit,
     onPlaylist: () -> Unit,
     onRadio: () -> Unit,
+    onImport: () -> Unit,
     onListenTogether: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -218,6 +228,12 @@ private fun CreateSheet(
                     title = stringResource(Res.string.radio),
                     subtitle = stringResource(Res.string.create_radio_description),
                     onClick = onRadio,
+                )
+                CreateRow(
+                    icon = SimpIcons.Download,
+                    title = stringResource(Res.string.spotify_import),
+                    subtitle = stringResource(Res.string.spotify_import_description),
+                    onClick = onImport,
                 )
                 CreateRow(
                     icon = SimpIcons.Groups,
@@ -265,7 +281,7 @@ private fun CreateRow(
 }
 
 @Composable
-private fun SheetHandle() {
+internal fun SheetHandle() {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(modifier = Modifier.height(5.dp))

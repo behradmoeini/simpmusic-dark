@@ -1,8 +1,11 @@
 package com.maxrave.simpmusic.ui.screen.library
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -14,8 +17,10 @@ import com.maxrave.domain.utils.LocalResource
 import com.maxrave.simpmusic.ui.component.GridLibraryPlaylist
 import com.maxrave.simpmusic.ui.component.WrappedEntryCard
 import com.maxrave.simpmusic.ui.navigation.destination.home.WrappedDestination
+import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.WrappedUiState
 import com.maxrave.simpmusic.viewModel.WrappedViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.wrapped_recap_empty
@@ -46,6 +51,8 @@ fun LibraryWrappedTab(
     contentPadding: PaddingValues,
     recaps: LocalResource<List<MonthlyRecapItem>>,
     onScrolling: (onTop: Boolean) -> Unit = {},
+    /** Shown between the entry card and the months. */
+    belowCard: @Composable () -> Unit = {},
     wrappedViewModel: WrappedViewModel = koinViewModel(),
     onReload: () -> Unit,
 ) {
@@ -61,16 +68,27 @@ fun LibraryWrappedTab(
         // Only the reel knows whether the year holds enough to open, and the card is built from
         // that answer — so there is nothing to draw until it arrives. Same gate the Analytics
         // screen uses for it.
-        header =
-            ready?.let {
-                {
+        header = {
+            Column {
+                ready?.let {
                     WrappedEntryCard(
                         wrapped = it.wrapped,
                         onClick = { navController.navigate(WrappedDestination) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = CARD_GUTTER, vertical = 8.dp),
                     )
                 }
-            },
+                belowCard()
+                // The grid's own empty text gives way to a header, so the header says it.
+                if (recaps is LocalResource.Success && recaps.data.isNullOrEmpty()) {
+                    Text(
+                        text = stringResource(Res.string.wrapped_recap_empty),
+                        style = typo().bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
+        },
         onReload = onReload,
     )
 }

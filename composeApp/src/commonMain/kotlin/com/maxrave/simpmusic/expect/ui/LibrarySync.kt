@@ -66,7 +66,7 @@ internal fun SyncProblemBox(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.errorContainer)
                 .padding(12.dp),
     ) {
@@ -91,7 +91,7 @@ internal fun PendingSettingsCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -288,6 +288,7 @@ fun AnalyticsScreen(
             },
             navController = navController,
             song = track,
+            onSelect = { selectionState.start(it) },
         )
     }
 
@@ -474,7 +475,7 @@ fun AnalyticsScreen(
         LiquidGlassIconButton(
             backdrop = headerBackdrop,
             imageVector = SimpIcons.ArrowBackIosNew,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(16.dp),
             // A 48dp circle catches only a short arc of the default directional sweep and reads
             // as rimless; 1.dp is the smallest step that stays visible without looking a border.
             highlight = Highlight(width = 1.dp),
@@ -553,8 +554,8 @@ private fun DayRangePill(
             modifier =
                 Modifier
                     .height(48.dp)
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp), highlight = Highlight(width = 1.dp))
-                    .clip(RoundedCornerShape(24.dp))
+                    .liquidGlass(backdrop, RoundedCornerShape(16.dp), highlight = Highlight(width = 1.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { expanded = true }
                     .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,

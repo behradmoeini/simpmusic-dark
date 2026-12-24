@@ -2,11 +2,15 @@ package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
+import com.maxrave.domain.data.player.DirectAudio
+import com.maxrave.domain.data.player.SpokenWord
 import com.maxrave.domain.manager.DataStoreManager
+import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.audiobook.Audiobook
+import com.maxrave.simpmusic.audiobook.AudiobookBookmark
 import com.maxrave.simpmusic.audiobook.AudiobookCatalog
 import com.maxrave.simpmusic.audiobook.AudiobookChapter
 import com.maxrave.simpmusic.audiobook.AudiobookLibrary
@@ -14,7 +18,10 @@ import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.audiobook.AudiobookStore
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayer
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayerState
+import com.maxrave.simpmusic.podcast.SpokenDownload
+import com.maxrave.simpmusic.podcast.SpokenDownloadState
 import com.maxrave.simpmusic.podcast.openPodcastPlayer
+import com.maxrave.simpmusic.podcast.spokenDownloads
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -25,8 +32,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.koin.core.component.inject
+import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.audiobooks_bookmark_added
 
 /** What a search of the Audiobooks page found, by where it was found. */
 data class AudiobookSearch(
@@ -41,6 +53,7 @@ class AudiobookViewModel(
     dataStoreManager: DataStoreManager,
     private val searchRepository: SearchRepository,
 ) : BaseViewModel() {
+    private val playlists: PlaylistRepository by inject()
     private val store = AudiobookStore(dataStoreManager)
     val player: OpenPodcastPlayer = openPodcastPlayer()
     val playerState: StateFlow<OpenPodcastPlayerState> = player.state
@@ -49,6 +62,16 @@ class AudiobookViewModel(
         store.saved.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val progress: StateFlow<List<AudiobookProgress>> =
         store.progress.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val bookmarks: StateFlow<List<AudiobookBookmark>> =
+        store.bookmarks.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val downloadStates: StateFlow<Map<String, SpokenDownloadState>> = spokenDownloads().states
+
+    /** Books with parts on the device, the last asked for first. */
+    val downloadedBooks: StateFlow<List<Audiobook>> =
+        spokenDownloads()
+            .items
+            .map { items: List<SpokenDownload> -> items.mapNotNull { it.book }.distinctBy { it.id } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _catalog = MutableStateFlow<OpenPodcastLoad<AudiobookCatalog>>(OpenPodcastLoad.Idle)
     val catalog: StateFlow<OpenPodcastLoad<AudiobookCatalog>> = _catalog
@@ -120,7 +143,7 @@ class AudiobookViewModel(
         viewModelScope.launch {
             _chapters.value =
                 try {
-                    OpenPodcastLoad.Ready(AudiobookLibrary.chapters(book))
+                    OpenPodcastLoad.Ready(if (book.source == Audiobook.SOURCE_YOUTUBE) youtubeChapters(book) else AudiobookLibrary.chapters(book))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -128,6 +151,14 @@ class AudiobookViewModel(
                     OpenPodcastLoad.Failed
                 }
         }
+    }
+
+    /** A playlist's videos as the parts of a book, so it keeps the listener's place like any other. */
+    private suspend fun youtubeChapters(book: Audiobook): List<AudiobookChapter> {
+        val playlist = (playlists.getFullPlaylistData(book.ref, "").lastOrNull() as? Resource.Success)?.data ?: error("No playlist ${book.ref}")
+        return playlist.tracks
+            .map { AudiobookChapter(title = it.title, audioUrl = "", durationSeconds = it.durationSeconds?.toLong()?.takeIf { s -> s > 0 }, videoId = it.videoId) }
+            .distinctBy { it.videoId }
     }
 
     /** The catalogue's copy of a book, which has the description a navigation route does not carry. */
@@ -150,9 +181,64 @@ class AudiobookViewModel(
         if (playerState.value.isChapter(chapter)) player.togglePlayPause() else player.playBook(book, chapters, index)
     }
 
-    private companion object {
-        const val TAG = "Audiobook"
-        const val YOUTUBE_PREFIX = "کتاب صوتی"
-        const val YOUTUBE_SHELF_QUERY = "کتاب صوتی کامل"
+    /** Remembers where the player is now; [chapters] are the open book's. */
+    fun addBookmark(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+    ) {
+        val chapter = chapters.firstOrNull { playerState.value.isChapter(it) } ?: return
+        val position = mediaPlayerHandler.player.currentPosition.coerceAtLeast(0L)
+        viewModelScope.launch {
+            store.addBookmark(AudiobookBookmark(book.id, chapter.audioId, chapter.title, position, System.currentTimeMillis()))
+            makeToast(getString(Res.string.audiobooks_bookmark_added))
+        }
+    }
+
+    fun removeBookmark(bookmark: AudiobookBookmark) {
+        viewModelScope.launch { store.removeBookmark(bookmark) }
+    }
+
+    fun playBookmark(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+        bookmark: AudiobookBookmark,
+    ) {
+        val key = DirectAudio.progressKeyOf(bookmark.chapterId)
+        val index = chapters.indexOfFirst { DirectAudio.progressKeyOf(it.audioId) == key }
+        if (index >= 0) player.playBook(book, chapters, index, bookmark.positionMs)
+    }
+
+    fun download(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+    ) = spokenDownloads().download(book, chapters)
+
+    fun removeDownload(chapters: List<AudiobookChapter>) = spokenDownloads().remove(chapters.map { it.audioId })
+
+    /** Back to never opened: the book leaves "Continue listening" and every part starts at its beginning. */
+    fun startOver(
+        book: Audiobook,
+        chapters: List<AudiobookChapter>,
+    ) {
+        forgetProgress(book.id)
+        chapters.forEach { if (SpokenWord.of(it.audioId) != null) player.markPlayed(it.audioId, false) }
+    }
+
+    companion object {
+        /** A YouTube playlist as a book. */
+        fun bookOf(playlist: PlaylistsResult): Audiobook =
+            Audiobook(
+                id = "yt:" + playlist.browseId,
+                source = Audiobook.SOURCE_YOUTUBE,
+                ref = playlist.browseId,
+                title = playlist.title,
+                author = playlist.author,
+                lang = "fa",
+                cover = playlist.thumbnails.maxByOrNull { it.width }?.url.orEmpty(),
+            )
+
+        private const val TAG = "Audiobook"
+        private const val YOUTUBE_PREFIX = "کتاب صوتی"
+        private const val YOUTUBE_SHELF_QUERY = "کتاب صوتی کامل"
     }
 }

@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -138,13 +137,11 @@ fun AppLogScreen(
     var minLevel by rememberSaveable { mutableStateOf('I') }
     var query by rememberSaveable { mutableStateOf("") }
     var paused by rememberSaveable { mutableStateOf(false) }
-    // Clearing hides what came before instead of deleting it: the writer keeps the file open.
-    var clearedAt by rememberSaveable { mutableLongStateOf(0L) }
     // Android Studio's "Scroll to the End": a mode that keeps the newest line in view as lines
     // arrive, not a one-off jump. A person scrolling up turns it off, scrolling back to the bottom
     // turns it on again, and the toolbar button does either at will.
     var stickToBottom by rememberSaveable { mutableStateOf(true) }
-    // Bumped by Restart, which re-reads the files from the top.
+    // Bumped by Restart and by Clear, which re-read the files from the top.
     var restarts by remember { mutableIntStateOf(0) }
 
     val appTail = remember { LogTail(Logger.APP_LOG, keep = MAX_SHOWN_LINES) }
@@ -187,16 +184,16 @@ fun AppLogScreen(
     }
 
     val shownLines =
-        remember(appLines, minLevel, query, clearedAt) {
+        remember(appLines, minLevel, query) {
             val floor = levelRank(minLevel)
-            appLines.filter { it.epochMillis > clearedAt && levelRank(it.level) >= floor && it.matches(query) }
+            appLines.filter { levelRank(it.level) >= floor && it.matches(query) }
         }
     // Newest first: an error is read from the top, unlike the running log.
     val shownErrors =
-        remember(errorLines, query, clearedAt) {
-            errorLines.filter { it.epochMillis > clearedAt && it.matches(query) }.asReversed()
+        remember(errorLines, query) {
+            errorLines.filter { it.matches(query) }.asReversed()
         }
-    val errorCount = remember(errorLines, clearedAt) { errorLines.count { it.epochMillis > clearedAt } }
+    val errorCount = errorLines.size
 
     val logListState = rememberLazyListState()
     // Only a person scrolling reaches onPostScroll; scrollToItem below is not a nested scroll, so
@@ -255,20 +252,25 @@ fun AppLogScreen(
                 actions = {
                     // Android Studio's Logcat toolbar, in its order: clear, pause, restart, stick.
                     RippleIconButton(SimpIcons.Delete, tint = onSurface) {
-                        clearedAt = nowEpochMillis()
+                        scope.launch {
+                            withContext(Dispatchers.IO) { Logger.clearFiles() }
+                            // At once, since a paused page does not read the files again.
+                            appLines = emptyList()
+                            errorLines = emptyList()
+                            restarts++
+                        }
                     }
                     RippleIconButton(if (paused) SimpIcons.PlayArrow else SimpIcons.Pause, tint = onSurface) {
                         paused = !paused
                     }
                     RippleIconButton(SimpIcons.RestartAlt, tint = onSurface) {
-                        clearedAt = 0L
                         paused = false
                         stickToBottom = true
                         restarts++
                     }
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
                                 if (stickToBottom) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent,
                             ),
@@ -479,7 +481,7 @@ private fun MetaText(
         Box(
             Modifier
                 .size(6.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.primary),
         )
         Spacer(Modifier.width(6.dp))
@@ -608,7 +610,7 @@ private fun ErrorCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(cardColor.copy(alpha = 0.5f))
             .clickable(enabled = hasTrace, onClick = onToggle)
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 14.dp),
@@ -649,7 +651,7 @@ private fun ErrorCard(
                     Modifier
                         .padding(top = 10.dp, end = 12.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 10.dp),

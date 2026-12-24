@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen
 
+import androidx.compose.runtime.rememberUpdatedState
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -273,13 +274,14 @@ fun MiniPlayer(
     }
 
     if (getPlatform() == Platform.Android) {
+        val currentOnClick by rememberUpdatedState(onClick)
         // One shape for both the Card and the clip below. They must not diverge: the clip wraps
         // the Card's own background draw, so the larger radius wins and silently becomes the
         // visible one.
         // The flat (default) card: a slightly rounded rectangle tinted from the artwork, square cover,
         // plain icons and a thin progress line along the bottom. Glass keeps its own look.
         val isFlat = isLiquidGlassEnabled != DataStoreManager.TRUE
-        val miniPlayerShape = if (isFlat) RoundedCornerShape(6.dp) else CircleShape
+        val miniPlayerShape = if (isFlat) RoundedCornerShape(8.dp) else CircleShape
         val miniPaletteState = rememberPaletteState()
         var miniArtBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
         LaunchedEffect(miniArtBitmap) { miniArtBitmap?.let { miniPaletteState.generate(it) } }
@@ -316,12 +318,11 @@ fun MiniPlayer(
                                     onDragStart = {
                                     },
                                     onVerticalDrag = { change: PointerInputChange, dragAmount: Float ->
-                                        if (offsetY.value + dragAmount > 0) {
-                                            coroutineScope.launch {
-                                                change.consume()
-                                                offsetY.animateTo(offsetY.value + 2 * dragAmount)
-                                                Logger.w("MiniPlayer", "Dragged ${offsetY.value}")
-                                            }
+                                        // Up opens the player. Down does nothing: it used to stop the
+                                        // music and empty the queue, from a slip of the thumb.
+                                        change.consume()
+                                        coroutineScope.launch {
+                                            offsetY.snapTo((offsetY.value + dragAmount).coerceIn(-MINI_PLAYER_PULL, 0f))
                                         }
                                     },
                                     onDragCancel = {
@@ -332,9 +333,7 @@ fun MiniPlayer(
                                     onDragEnd = {
                                         Logger.w("MiniPlayer", "Drag Ended")
                                         coroutineScope.launch {
-                                            if (offsetY.value > 70) {
-                                                onClose()
-                                            }
+                                            if (offsetY.value <= -MINI_PLAYER_PULL / 2) currentOnClick()
                                             offsetY.animateTo(0f)
                                         }
                                     },
@@ -466,7 +465,7 @@ fun MiniPlayer(
                                             text = (songEntity?.title ?: "").toString(),
                                             style = if (isFlat) typo().titleSmall else typo().labelSmall,
                                             color = textColor,
-                                            maxLines = 1,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
@@ -489,8 +488,8 @@ fun MiniPlayer(
                                             }
                                             Text(
                                                 text = (songEntity?.artistName?.connectArtists() ?: ""),
-                                                style = if (isFlat) typo().bodySmall.copy(fontSize = 12.sp) else typo().bodySmall,
-                                                maxLines = 1,
+                                                style = if (isFlat) typo().bodySmall else typo().bodySmall,
+                                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                                 color = if (isFlat) Color.White.copy(alpha = 0.7f) else textColor,
                                                 modifier =
                                                     Modifier
@@ -509,18 +508,18 @@ fun MiniPlayer(
                         }
                     }
                     // Flat: plain icons straight on the tinted card, no filled circles behind them.
-                    val controlSize = if (isFlat) 40.dp else 48.dp
+                    val controlSize = 48.dp
                     val playColor = textColor
                     Spacer(modifier = Modifier.width(if (isFlat) 4.dp else 15.dp))
                     Box(
-                        modifier = if (isFlat) Modifier.size(controlSize) else Modifier,
+                        modifier = Modifier.size(controlSize),
                         contentAlignment = Alignment.Center,
                     ) {
-                        HeartCheckBox(checked = liked, size = if (isFlat) 26 else 30, tint = textColor) {
+                        HeartCheckBox(checked = liked, size = 48, iconPadding = 12, tint = textColor) {
                             sharedViewModel.onUIEvent(UIEvent.ToggleLike)
                         }
                     }
-                    Spacer(modifier = Modifier.width(if (isFlat) 2.dp else 15.dp))
+                    Spacer(modifier = Modifier.width(if (isFlat) 0.dp else 4.dp))
                     Box(
                         modifier = Modifier.size(controlSize),
                         contentAlignment = Alignment.Center,
@@ -799,7 +798,7 @@ fun MiniPlayer(
                                 // weight, drop the size a notch.
                                 style = typo().labelSmall.copy(fontSize = 12.sp),
                                 color = textColor,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -1063,7 +1062,7 @@ fun MiniPlayer(
                                             .hoverable(popupInteraction)
                                             .width(44.dp)
                                             .height(VOLUME_POPUP_HEIGHT)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(RoundedCornerShape(16.dp))
                                             // Theme surface, not `background` — that one animates to the
                                             // artwork's palette colour, which turned the popup olive green
                                             // for one cover and pink for the next.
@@ -1283,3 +1282,6 @@ private fun CapsuleProgress(
         }
     }
 }
+
+/** How far, in pixels, the mini player follows a finger pulling it up; half of it opens the player. */
+private const val MINI_PLAYER_PULL = 120f

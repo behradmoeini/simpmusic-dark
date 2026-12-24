@@ -84,7 +84,8 @@ case "${1:-}" in
       done
     ) &
     ticker=$!
-    "$@"
+    # Without the token: the command runs other people's build plugins, which have no use for it.
+    env -u GH_TOKEN "$@"
     code=$?
     # The ticker's sleep too: left running it would hold the step open for up to 30 seconds.
     pkill -P "$ticker" 2> /dev/null

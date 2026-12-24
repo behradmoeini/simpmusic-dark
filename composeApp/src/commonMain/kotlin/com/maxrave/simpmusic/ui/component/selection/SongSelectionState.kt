@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
 import multiplatform.network.cmptoast.ToastGravity
 import multiplatform.network.cmptoast.showToast
 import org.jetbrains.compose.resources.stringResource
@@ -104,5 +105,8 @@ class SongSelectionState(
 @Composable
 fun rememberSongSelectionState(): SongSelectionState {
     val limitMessage = stringResource(Res.string.max_selection_reached, MAX_SONG_SELECTION)
-    return remember(limitMessage) { SongSelectionState(limitMessage) }
+    val state = remember(limitMessage) { SongSelectionState(limitMessage) }
+    // Back leaves the selection before it leaves the screen.
+    PlatformBackHandler(enabled = state.isActive) { state.exit() }
+    return state
 }

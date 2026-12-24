@@ -649,7 +649,7 @@ private fun SignedInInput(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(colors.content.copy(alpha = 0.08f))
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                     ) {

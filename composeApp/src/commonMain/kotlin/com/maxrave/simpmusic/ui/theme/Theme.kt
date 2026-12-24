@@ -86,7 +86,7 @@ val LocalLiquidGlassEnabled = staticCompositionLocalOf { true }
  * [AppTheme] from the "Scroll long text" setting, and by the Desktop mini player window, which sits
  * outside it; true elsewhere, which is today's behaviour.
  */
-val LocalTitleMarquee = staticCompositionLocalOf { true }
+val LocalTitleMarquee = staticCompositionLocalOf { false }
 
 /** Whether the AMOLED theme is on: pure black pages, which the Desktop panels follow too ([desktopPanelDark]). */
 val LocalIsAmoled = staticCompositionLocalOf { false }
@@ -195,7 +195,7 @@ fun AppTheme(
     themeColorSource: String = DataStoreManager.THEME_COLOR_DEFAULT,
     customThemeColor: Color? = null,
     liquidGlassEnabled: Boolean = true,
-    titleMarquee: Boolean = true,
+    titleMarquee: Boolean = false,
     content:
         @Composable()
         () -> Unit,

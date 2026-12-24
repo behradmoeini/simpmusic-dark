@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.viewModel
 
+import simpmusic.composeapp.generated.resources.removed_download
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import androidx.paging.LoadState
@@ -986,6 +988,23 @@ class LocalPlaylistViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /** Takes the playlist's files off the device; the songs stay in it. */
+    fun removeDownloads() {
+        // First, or the watcher of a downloaded playlist would fetch the songs again as they go.
+        newUpdateJob?.cancel()
+        val id = uiState.value.id
+        viewModelScope.launch {
+            updatePlaylistDownloadState(id, STATE_NOT_DOWNLOADED)
+            withContext(Dispatchers.IO) {
+                localPlaylistRepository.getFullPlaylistTracks(id = id).map { it.videoId }.distinct().forEach { videoId ->
+                    downloadUtils.removeDownload(videoId)
+                    songRepository.updateDownloadState(videoId, STATE_NOT_DOWNLOADED)
+                }
+            }
+            makeToast(getString(Res.string.removed_download))
         }
     }
 

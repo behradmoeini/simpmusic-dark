@@ -1241,7 +1241,7 @@ internal fun LiveBadge(modifier: Modifier = Modifier) {
         modifier =
             modifier
                 // YouTube's own live red, so the chip reads the same as on the web.
-                .background(LiveBadgeRed, RoundedCornerShape(2.dp))
+                .background(LiveBadgeRed, RoundedCornerShape(4.dp))
                 .padding(horizontal = 3.dp),
     )
 }
@@ -1342,7 +1342,7 @@ fun MoodMomentAndGenreHomeItem(
                 defaultElevation = 6.dp,
             ),
         onClick = onClick,
-        shape = RoundedCornerShape(5.dp),
+        shape = RoundedCornerShape(4.dp),
         modifier =
             (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.width(160.dp))
                 .height(50.dp)

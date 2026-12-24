@@ -24,6 +24,7 @@ import java.util.concurrent.Executors
  */
 object AudioDiagnostics {
     private const val KEEP_DAYS = 7L
+    private const val MAX_BYTES_A_DAY = 256 * 1024L
     private const val TAG = "Audio"
     private var folder: File? = null
 
@@ -79,7 +80,10 @@ object AudioDiagnostics {
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
         writer.execute {
-            runCatching { File(dir, "audio-$day.log").appendText("$stamp $line\n") }
+            runCatching {
+                val file = File(dir, "audio-$day.log")
+                if (file.length() < MAX_BYTES_A_DAY) file.appendText("$stamp $line\n")
+            }
         }
     }
 
