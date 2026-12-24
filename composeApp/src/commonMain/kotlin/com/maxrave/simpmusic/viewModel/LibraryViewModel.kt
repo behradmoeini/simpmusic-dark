@@ -192,18 +192,19 @@ class LibraryViewModel(
     /** Playlists, albums, artists and podcasts, from the database. */
     private val kept: Flow<List<LibraryEntry>> =
         combine(
-            libraryRepository.localPlaylists(),
+            combine(libraryRepository.localPlaylists(), libraryRepository.localPlaylistPictures(), ::Pair),
             libraryRepository.savedPlaylists(),
             libraryRepository.savedAlbums(),
             libraryRepository.followedArtists(),
             libraryRepository.savedPodcasts(),
-        ) { local, playlists, albums, artists, podcasts ->
+        ) { (local, pictures), playlists, albums, artists, podcasts ->
             local.map {
                 LibraryEntry(
                     key = "local_${it.id}",
                     kind = LibraryKind.PLAYLIST,
                     title = it.title,
                     image = it.thumbnail,
+                    songImages = pictures[it.id].orEmpty(),
                     count = it.tracks?.size ?: 0,
                     addedAt = it.inLibrary.millis(),
                     downloaded = it.downloadState == DownloadState.STATE_DOWNLOADED,
@@ -384,7 +385,8 @@ class LibraryViewModel(
                 loading = false,
                 entries = arrangeLibrary(all, tab?.filter, sort, query, pins),
                 pins = pins,
-                nothingKept = kept.isEmpty(),
+                // A liked or downloaded song is something kept, even with no playlist, album or artist yet.
+                nothingKept = kept.isEmpty() && special.none { (it.count ?: 0) > 0 },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryListState())
 

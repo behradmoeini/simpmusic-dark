@@ -499,7 +499,7 @@ private fun LibraryList(
                     if (entries.isEmpty() && readyMade.hiddenCount == 0) {
                         wide("nothing") {
                             Note(stringResource(Res.string.no_charts_found)) {
-                                Button(onClick = viewModel::loadReadyMade) { Text(stringResource(Res.string.retry)) }
+                                Button(onClick = viewModel::loadReadyMade) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.onPrimary) }
                             }
                         }
                     }
@@ -508,7 +508,7 @@ private fun LibraryList(
                 list.nothingKept && (tab == null || tab == LibraryTab.PLAYLISTS) ->
                     wide("nothing") {
                         Note(stringResource(Res.string.library_empty)) {
-                            Button(onClick = onImport) { Text(stringResource(Res.string.spotify_import)) }
+                            Button(onClick = onImport) { Text(stringResource(Res.string.spotify_import), color = MaterialTheme.colorScheme.onPrimary) }
                         }
                     }
 

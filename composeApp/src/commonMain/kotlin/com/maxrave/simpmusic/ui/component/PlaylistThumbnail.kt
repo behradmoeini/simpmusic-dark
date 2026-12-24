@@ -164,13 +164,14 @@ fun painterPlaylistThumbnail(
     title: String,
     style: TextStyle,
     sizeDp: Pair<Dp, Dp>,
+    showTitle: Boolean = true,
 ): Painter {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
     val textLayoutResult =
-        remember(title, style, sizeDp) {
+        remember(title, style, sizeDp, showTitle) {
             textMeasurer.measure(
-                title,
+                if (showTitle) title else "",
                 style.copy(
                     color = Color.White,
                     textAlign = TextAlign.Start
@@ -181,8 +182,8 @@ fun painterPlaylistThumbnail(
                 layoutDirection = LayoutDirection.Ltr,
                 constraints =
                     Constraints(
-                        maxWidth = with(density) { (sizeDp.first - 32.dp).toPx().toInt() },
-                        maxHeight = with(density) { (sizeDp.second - 32.dp).toPx().toInt() },
+                        maxWidth = with(density) { (sizeDp.first - 32.dp).toPx().toInt() }.coerceAtLeast(0),
+                        maxHeight = with(density) { (sizeDp.second - 32.dp).toPx().toInt() }.coerceAtLeast(0),
                     ),
             )
         }

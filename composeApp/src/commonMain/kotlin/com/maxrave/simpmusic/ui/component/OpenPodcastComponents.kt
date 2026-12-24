@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -103,7 +104,24 @@ fun OpenPodcastCover(
     size: Dp,
     modifier: Modifier = Modifier,
     corner: Dp = 8.dp,
+    title: String? = null,
 ) {
+    // No picture at all: a coloured cover with the title, as playlists without artwork have.
+    if (url.isNullOrBlank() && !title.isNullOrBlank()) {
+        val roomForTitle = size >= 100.dp
+        Image(
+            painter =
+                painterPlaylistThumbnail(
+                    title = title,
+                    style = if (roomForTitle) typo().titleSmall else typo().bodySmall,
+                    sizeDp = size to size,
+                    showTitle = roomForTitle,
+                ),
+            contentDescription = null,
+            modifier = modifier.size(size).clip(RoundedCornerShape(corner)),
+        )
+        return
+    }
     AsyncImage(
         model =
             ImageRequest

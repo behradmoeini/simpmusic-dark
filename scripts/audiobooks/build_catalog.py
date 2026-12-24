@@ -29,6 +29,7 @@ OUT = os.path.join(HERE, "..", "..", "data", "audiobooks.json")
 CHAPTERS_DIR = os.path.join(HERE, "..", "..", "data", "audiobook_chapters")
 CHAPTERS_URL = "https://raw.githubusercontent.com/behradmoeini/simpmusic-dark/main/data/audiobook_chapters/"
 UA = {"User-Agent": "SimpMusicDark/1.0 (audiobook catalogue)"}
+PICTURE = (".jpg", ".jpeg", ".png", ".gif", ".webp")
 AUDIO = ("VBR MP3", "MP3", "64Kbps MP3", "128Kbps MP3")
 PERSIAN = re.compile(r"[؀-ۿ]")
 
@@ -215,6 +216,13 @@ def persian_candidates():
     return out
 
 
+def has_picture(item):
+    return any(
+        f.get("source") == "original" and f.get("name", "") != "__ia_thumb.jpg" and f.get("name", "").lower().endswith(PICTURE)
+        for f in item.get("files", [])
+    )
+
+
 def persian_book(identifier):
     try:
         item = get_json("https://archive.org/metadata/" + urllib.parse.quote(identifier))
@@ -241,7 +249,9 @@ def persian_book(identifier):
         "author": author,
         "narrator": narrator,
         "lang": "fa",
-        "cover": "https://archive.org/services/img/" + identifier,
+        # Without an uploaded picture archive.org answers with the sound wave of a chapter; the app
+        # draws a cover with the title instead.
+        "cover": "https://archive.org/services/img/" + identifier if has_picture(item) else "",
         "description": strip_html(first(md.get("description")) or "")[:600],
         "chapters": len(originals),
         "seconds": int(total),

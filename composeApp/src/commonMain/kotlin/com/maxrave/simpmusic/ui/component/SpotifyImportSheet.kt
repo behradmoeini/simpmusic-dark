@@ -119,7 +119,7 @@ fun SpotifyImportSheet(
                     Counted(state)
                     Quiet(stringResource(if (state.failure != null) Res.string.spotify_import_stopped_error else Res.string.spotify_import_stopped))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = importer::resume) { Text(stringResource(Res.string.spotify_import_continue)) }
+                        Button(onClick = importer::resume) { Text(stringResource(Res.string.spotify_import_continue), color = MaterialTheme.colorScheme.onPrimary) }
                         TextButton(onClick = importer::dismiss) { Text(stringResource(Res.string.spotify_import_discard)) }
                     }
                 }
@@ -182,7 +182,7 @@ private fun Start(
         enabled = link.isNotBlank(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
-        Text(stringResource(Res.string.spotify_import_start))
+        Text(stringResource(Res.string.spotify_import_start), color = MaterialTheme.colorScheme.onPrimary)
     }
     TwoLines(
         stringResource(Res.string.spotify_import_file),
@@ -217,7 +217,7 @@ private fun Result(
                 importer.dismiss()
                 onDismiss()
             },
-        ) { Text(stringResource(Res.string.icon_done)) }
+        ) { Text(stringResource(Res.string.icon_done), color = MaterialTheme.colorScheme.onPrimary) }
         if (state.notFound.isNotEmpty()) {
             TextButton(onClick = importer::retryNotFound) { Text(stringResource(Res.string.spotify_import_look_again)) }
         }

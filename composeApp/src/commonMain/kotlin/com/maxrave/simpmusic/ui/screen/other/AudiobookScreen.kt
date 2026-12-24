@@ -71,6 +71,7 @@ import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.icon_pause
 import simpmusic.composeapp.generated.resources.audiobooks_bookmark_add
 import simpmusic.composeapp.generated.resources.audiobooks_bookmarks
 import simpmusic.composeapp.generated.resources.audiobooks_chapters
@@ -148,7 +149,7 @@ fun AudiobookScreen(
         }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                OpenPodcastCover(book.cover, 200.dp, corner = 12.dp)
+                OpenPodcastCover(book.cover, 200.dp, corner = 12.dp, title = book.title)
                 Spacer(Modifier.height(16.dp))
                 Text(
                     text = book.title,
@@ -224,6 +225,7 @@ fun AudiobookScreen(
                         Text(
                             stringResource(
                                 when {
+                                    playing -> Res.string.icon_pause
                                     resumeIndex != null || playingIndex >= 0 -> Res.string.audiobooks_resume
                                     finished -> Res.string.audiobooks_play_again
                                     else -> Res.string.audiobooks_play
@@ -273,6 +275,9 @@ fun AudiobookScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (expanded) Int.MAX_VALUE else 3,
                         overflow = TextOverflow.Ellipsis,
+                        // A Persian paragraph keeps to the right: cut off with "…" its last line is a few
+                        // pixels too wide, and from the left edge that hides its first letter.
+                        textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
                     )
                 }

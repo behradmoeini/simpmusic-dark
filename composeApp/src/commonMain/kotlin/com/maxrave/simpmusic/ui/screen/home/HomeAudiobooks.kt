@@ -248,7 +248,7 @@ internal fun BookRow(
                     .width(140.dp)
                     .clickable { onOpen(book) },
             ) {
-                OpenPodcastCover(book.cover, 140.dp)
+                OpenPodcastCover(book.cover, 140.dp, title = book.title)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = book.title,
@@ -292,7 +292,7 @@ internal fun ProgressCard(
             .width(140.dp)
             .clickable(onClick = onOpen),
     ) {
-        OpenPodcastCover(entry.book.cover, 140.dp)
+        OpenPodcastCover(entry.book.cover, 140.dp, title = entry.book.title)
         if (entry.chapterCount > 0) {
             Spacer(Modifier.height(6.dp))
             SpokenProgressLine(entry.fraction(position), Modifier.fillMaxWidth())
@@ -333,7 +333,7 @@ internal fun AudiobookRow(
                 .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OpenPodcastCover(book.cover, 56.dp, corner = 6.dp)
+        OpenPodcastCover(book.cover, 56.dp, corner = 6.dp, title = book.title)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(

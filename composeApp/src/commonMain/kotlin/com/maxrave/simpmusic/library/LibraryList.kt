@@ -35,6 +35,8 @@ data class LibraryEntry(
     /** The author, the artists, the host; blank for what the listener made. */
     val creator: String = "",
     val image: String? = null,
+    /** The pictures of its first songs, one or four, for a playlist without an [image]. */
+    val songImages: List<String> = emptyList(),
     /** How many songs it holds, when that is known. */
     val count: Int? = null,
     /** When it was saved, in epoch milliseconds; 0 when nobody wrote it down. */

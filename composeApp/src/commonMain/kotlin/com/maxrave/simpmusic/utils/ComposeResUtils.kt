@@ -10,6 +10,7 @@ import simpmusic.composeapp.generated.resources.new_singles
 import simpmusic.composeapp.generated.resources.song_cannot_play
 import simpmusic.composeapp.generated.resources.song_skipped
 import simpmusic.composeapp.generated.resources.sponsorblock_skip_segment
+import simpmusic.composeapp.generated.resources.waiting_for_network
 import simpmusic.composeapp.generated.resources.this_app_needs_to_access_your_notification
 
 object ComposeResUtils {
@@ -28,6 +29,10 @@ object ComposeResUtils {
 
             StringType.SONG_CANNOT_PLAY -> {
                 getString(Res.string.song_cannot_play, *format)
+            }
+
+            StringType.WAITING_FOR_NETWORK -> {
+                getString(Res.string.waiting_for_network)
             }
 
             StringType.SONG_SKIPPED -> {
@@ -56,6 +61,7 @@ object ComposeResUtils {
         NOTIFICATION_REQUEST,
         SONG_CANNOT_PLAY,
         SONG_SKIPPED,
+        WAITING_FOR_NETWORK,
         NEW_SINGLES,
         NEW_ALBUMS,
         SPONSOR_BLOCK_SKIP,

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -144,6 +145,7 @@ private fun ArtistPicker(
                 } else {
                     stringResource(Res.string.picker_continue)
                 },
+                color = LocalContentColor.current,
             )
         }
     }

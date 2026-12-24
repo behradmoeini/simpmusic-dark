@@ -306,6 +306,10 @@ class MainActivity : AppCompatActivity() {
                         runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.EXPLICIT_CONTENT_BLOCKED) }
                     }
 
+                    is ToastType.WaitingForNetwork -> {
+                        runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.WAITING_FOR_NETWORK) }
+                    }
+
                     is ToastType.PlayerError -> {
                         runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.SONG_CANNOT_PLAY, type.title) }
                     }

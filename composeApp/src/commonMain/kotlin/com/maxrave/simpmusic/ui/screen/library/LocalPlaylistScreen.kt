@@ -13,7 +13,7 @@ import com.maxrave.simpmusic.ui.component.songListLength
 import com.maxrave.simpmusic.ui.component.MoreListButton
 import com.maxrave.simpmusic.ui.component.DownloadListButton
 import com.maxrave.simpmusic.ui.component.PlaylistTopBar
-import com.maxrave.simpmusic.ui.component.PlaylistCover
+import com.maxrave.simpmusic.ui.component.PlaylistSongsCover
 import com.maxrave.simpmusic.ui.component.PlaylistHeader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -387,7 +387,8 @@ fun LocalPlaylistScreen(
     var paletteGeneratedFor by remember {
         mutableStateOf<String?>(null)
     }
-    val currentThumbnail = uiState.thumbnail
+    val coverPictures by viewModel.cover.collectAsStateWithLifecycle()
+    val currentThumbnail = coverPictures.firstOrNull()
 
     LaunchedEffect(bitmap) {
         val bm = bitmap
@@ -520,8 +521,8 @@ fun LocalPlaylistScreen(
                     title = uiState.title,
                     color = mutedPaletteBg,
                     cover = { modifier ->
-                        PlaylistCover(
-                            uiState.thumbnail,
+                        PlaylistSongsCover(
+                            coverPictures,
                             painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
                             modifier,
                         ) { bitmap = it }

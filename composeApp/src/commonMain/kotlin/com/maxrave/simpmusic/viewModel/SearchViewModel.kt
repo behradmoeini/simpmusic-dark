@@ -82,6 +82,8 @@ data class SearchScreenState(
     val suggestQueries: List<String> = emptyList(),
     val suggestItems: List<SearchResultType> = emptyList(),
     val suggestLibrary: LibraryHits = LibraryHits(),
+    /** YouTube Music could not be asked for suggestions, so an empty list does not mean "nothing found". */
+    val suggestFailed: Boolean = false,
 ) {
     val current: SearchList get() = lists[searchType] ?: SearchList()
 }
@@ -283,7 +285,7 @@ class SearchViewModel(
         suggestJob?.cancel()
         val words = query.trim()
         if (words.isEmpty()) {
-            _state.update { it.copy(suggestQueries = emptyList(), suggestItems = emptyList(), suggestLibrary = LibraryHits()) }
+            _state.update { it.copy(suggestQueries = emptyList(), suggestItems = emptyList(), suggestLibrary = LibraryHits(), suggestFailed = false) }
             return
         }
         suggestJob =
@@ -292,8 +294,14 @@ class SearchViewModel(
                 _state.update { it.copy(suggestLibrary = hits) }
                 delay(TYPING_REST_MS)
                 searchRepository.getSuggestQuery(words).collect { answer ->
-                    val data = (answer as? Resource.Success)?.data ?: return@collect
-                    _state.update { it.copy(suggestQueries = data.queries, suggestItems = data.recommendedItems.distinctById()) }
+                    val data = (answer as? Resource.Success)?.data
+                    if (data == null) {
+                        _state.update { it.copy(suggestFailed = true) }
+                        return@collect
+                    }
+                    _state.update {
+                        it.copy(suggestQueries = data.queries, suggestItems = data.recommendedItems.distinctById(), suggestFailed = false)
+                    }
                 }
             }
     }

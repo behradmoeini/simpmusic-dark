@@ -30,6 +30,7 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
+import com.maxrave.domain.repository.LibraryRepository
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.FilterState
@@ -94,6 +95,7 @@ class LocalPlaylistViewModel(
 ) : BaseViewModel() {
     private val converter = Converters()
     private val downloadUtils: DownloadHandler by inject<DownloadHandler>()
+    private val libraryRepository: LibraryRepository by inject<LibraryRepository>()
 
     private var _offset: MutableStateFlow<Int> = MutableStateFlow(0)
     val offset: StateFlow<Int> = _offset
@@ -106,6 +108,12 @@ class LocalPlaylistViewModel(
 
     private val _uiState: MutableStateFlow<LocalPlaylistState> = MutableStateFlow(LocalPlaylistState.initial())
     val uiState: StateFlow<LocalPlaylistState> get() = _uiState
+
+    /** The cover: the playlist's own picture, or else its first songs' (one or four). */
+    val cover: StateFlow<List<String>> =
+        combine(_uiState, libraryRepository.localPlaylistPictures()) { state, pictures ->
+            state.thumbnail?.takeIf { it.isNotBlank() }?.let(::listOf) ?: pictures[state.id].orEmpty()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private fun setFilter(filterState: FilterState) {
         _uiState.update {

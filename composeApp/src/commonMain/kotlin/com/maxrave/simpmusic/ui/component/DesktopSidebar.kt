@@ -175,6 +175,11 @@ fun DesktopSidebar(
             selectedIndex = BottomNavScreen.Home.ordinal
         }
     }
+    // The page on screen decides the highlight, however it was reached: Back, a link, the system.
+    LaunchedEffect(currentBackStackEntry) {
+        val page = currentBackStackEntry?.destination ?: return@LaunchedEffect
+        (navScreens + BottomNavScreen.Library).firstOrNull { page.hasRoute(it.destination::class) }?.let { selectedIndex = it.ordinal }
+    }
     val selectTab: (BottomNavScreen) -> Unit = { screen ->
         if (selectedIndex == screen.ordinal) {
             if (currentBackStackEntry?.destination?.hierarchy?.any { it.hasRoute(screen.destination::class) } == true) {

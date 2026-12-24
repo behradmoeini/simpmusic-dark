@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -150,6 +151,30 @@ fun PlaylistCover(
     )
 }
 
+/** The cover made from a playlist's own songs: one picture, or four in a square. */
+@Composable
+fun PlaylistSongsCover(
+    pictures: List<String>,
+    placeholder: Painter,
+    modifier: Modifier = Modifier,
+    onLoaded: (ImageBitmap) -> Unit = {},
+) {
+    if (pictures.size < 4) {
+        PlaylistCover(pictures.firstOrNull(), placeholder, modifier, onLoaded)
+        return
+    }
+    Column(modifier) {
+        pictures.take(4).chunked(2).forEachIndexed { row, pair ->
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                pair.forEachIndexed { column, url ->
+                    // The page takes its colour from the first picture.
+                    PlaylistCover(url, placeholder, Modifier.weight(1f).fillMaxHeight()) { if (row == 0 && column == 0) onLoaded(it) }
+                }
+            }
+        }
+    }
+}
+
 /** The cover of a list the app keeps itself, such as Liked songs. */
 @Composable
 fun PlaylistIconCover(
@@ -272,7 +297,7 @@ private fun HeaderWords(
             style = typo().titleLarge.copy(fontSize = if (large) 34.sp else 24.sp, lineHeight = if (large) 40.sp else 30.sp),
             fontWeight = FontWeight.Bold,
             color = Color.White,
-            maxLines = 2,
+            maxLines = 3, // Bilingual names, English and Persian, need the third.
             overflow = TextOverflow.Ellipsis,
         )
         if (!description.isNullOrBlank()) {

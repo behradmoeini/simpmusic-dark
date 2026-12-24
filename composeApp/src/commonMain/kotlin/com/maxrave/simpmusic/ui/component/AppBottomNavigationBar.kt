@@ -114,6 +114,11 @@ fun AppBottomNavigationBar(
             selectedIndex = BottomNavScreen.Home.ordinal
         }
     }
+    // The page on screen decides the highlight, however it was reached: Back, a link, the system.
+    LaunchedEffect(currentBackStackEntry) {
+        val page = currentBackStackEntry?.destination ?: return@LaunchedEffect
+        bottomNavScreens.firstOrNull { page.hasRoute(it.destination::class) }?.let { selectedIndex = it.ordinal }
+    }
     val selectTab: (BottomNavScreen) -> Unit = { screen ->
         if (selectedIndex == screen.ordinal) {
             if (currentBackStackEntry?.destination?.hierarchy?.any {
@@ -121,7 +126,8 @@ fun AppBottomNavigationBar(
                 } == true
             ) {
                 reloadDestinationIfNeeded(screen.destination::class)
-            } else {
+            } else if (!navController.popBackStack(screen.destination, inclusive = false)) {
+                // From a page opened inside the tab, back to its first page rather than a second copy of it.
                 navController.navigate(screen.destination)
             }
         } else {

@@ -1260,6 +1260,7 @@
     <string name="search_nothing_for">Nothing found for “%1$s”</string>
     <string name="search_nothing_hint">Check the spelling, or try fewer words.</string>
     <string name="search_refused">YouTube is not answering searches right now. Try again in a few minutes.</string>
+    <string name="waiting_for_network">You’re offline and this song isn’t downloaded. It plays once you’re back online.</string>
     <string name="you_are_offline">No connection. Check your internet and try again.</string>
     <string name="home_because">Because you play %1$s</string>
     <string name="home_weekly_name">New this week</string>

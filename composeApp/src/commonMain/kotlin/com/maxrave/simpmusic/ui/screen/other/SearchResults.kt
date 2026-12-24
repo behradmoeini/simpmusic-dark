@@ -474,6 +474,6 @@ internal fun Notice(
         if (subtitle != null) {
             Text(subtitle, style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        if (button != null) Button(onClick = onButton) { Text(stringResource(button)) }
+        if (button != null) Button(onClick = onButton) { Text(stringResource(button), color = MaterialTheme.colorScheme.onPrimary) }
     }
 }

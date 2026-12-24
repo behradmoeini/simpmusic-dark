@@ -331,6 +331,21 @@ are kept (`MatchStore`), so a name is searched for once.
   recommender shelf when it loads, and on a TV the song the remote rests on for half a second. A
   resolved stream is stored for its lifetime (about six hours) and the player uses it.
 
+## Downloads and unavailable songs (2026-12-24)
+
+- `RangedDataSource` downloads from YouTube's media servers in 5 MB ranges, as playback does. Asked for a
+  whole file at once they send it at little more than playing speed (over 20 s for one song, now about 5).
+- When a server turns an address down (403, 410), the stored address is dropped, so the next try resolves a
+  new one. Before, all retries used the refused address and the download failed for good.
+- Rows YouTube marks `MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT` are left out of playlists and of their
+  song count: they can only fail when tapped (33 of 59 songs in one Shajarian list).
+- A song that is not on the device, started without a network, says so and plays once the network is back.
+
+- A playlist made on this device has its songs' covers: four in a square, or the first one when it has fewer
+  than four different ones (`playlistPictures`). A picture of its own still comes first.
+- Books without an uploaded picture (their archive.org "cover" is a grey sound wave) have an empty `cover` in
+  `data/audiobooks.json` and get a drawn one with the title.
+
 ## Library charts: your playlists only
 
 Since 2026-12-20 Your library shows no SimpMusic chart playlists ("Trending Weekly" per country,

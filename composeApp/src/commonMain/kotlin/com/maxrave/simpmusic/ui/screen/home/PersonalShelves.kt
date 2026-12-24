@@ -103,7 +103,7 @@ internal fun ShelfCard(
                         .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primaryContainer))),
                 )
             } else {
-                OpenPodcastCover(cover, size)
+                OpenPodcastCover(cover, size, title = title)
             }
             if (band != null) {
                 // Spotify's mix cards print the mix's name on a band across the artwork.

@@ -778,7 +778,6 @@ fun FullscreenPlayer(
                         } else {
                             null
                         },
-                    onDeleteLyrics = nowPlayingState.lyricsData?.let { shown -> { sharedViewModel.deleteLyrics(shown) } },
                 )
             }
             addLyricsFor?.let { (videoId, title, artist) ->

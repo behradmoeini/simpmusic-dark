@@ -519,6 +519,15 @@ fun SearchScreen(
                         state = suggestionsState,
                         contentPadding = PaddingValues(top = searchBarHeight, bottom = 10.dp),
                     ) {
+                        if (searchScreenState.suggestFailed && searchScreenState.suggestQueries.isEmpty() && searchScreenState.suggestItems.isEmpty()) {
+                            item {
+                                Notice(
+                                    title = stringResource(Res.string.you_are_offline),
+                                    button = Res.string.retry,
+                                    onButton = { searchViewModel.suggest(searchText) },
+                                )
+                            }
+                        }
                         items(searchScreenState.suggestLibrary.songs, key = { "own:" + it.videoId }) { song ->
                             OwnSongRow(song, currentVideoId, null, actions)
                         }

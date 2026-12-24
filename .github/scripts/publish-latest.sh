@@ -108,7 +108,8 @@ gh release create "$next" "$out"/*.apk "$out/simpmusic-mcp.zip" "$out/listen-upd
   --target "$sha" \
   --title "$title ($short)" \
   --notes "Debug APK built from $sha. Most phones want the arm64-v8a file; the universal one runs on any device. simpmusic-mcp.zip is the MCP server that plays music from a chat client (see mcpServer/README.md). listen-update.json is what the app reads to update itself."
-next_id="$(gh release view "$next" --json databaseId,assets -q 'if (.assets | length) == 6 then .databaseId else empty end')"
+expected="$(find "$out" -maxdepth 1 \( -name '*.apk' -o -name simpmusic-mcp.zip -o -name listen-update.json \) | wc -l | tr -d ' ')"
+next_id="$(gh release view "$next" --json databaseId,assets -q "if (.assets | length) == $expected then .databaseId else empty end")"
 [ -n "$next_id" ] || { echo "::error::The new release is not complete"; exit 1; }
 
 # ---- The two change places ---------------------------------------------------------------------

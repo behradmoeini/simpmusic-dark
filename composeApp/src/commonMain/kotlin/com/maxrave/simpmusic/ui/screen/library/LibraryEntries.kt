@@ -34,6 +34,7 @@ import coil3.request.crossfade
 import com.maxrave.simpmusic.library.LibraryEntry
 import com.maxrave.simpmusic.library.LibraryKind
 import com.maxrave.simpmusic.library.LibrarySpecial
+import com.maxrave.simpmusic.ui.component.PlaylistSongsCover
 import com.maxrave.simpmusic.ui.component.PlainSheet
 import com.maxrave.simpmusic.ui.component.SheetRow
 import com.maxrave.simpmusic.ui.component.playlistTitleGradient
@@ -225,6 +226,8 @@ private fun LibraryArtwork(
                         .background(if (entry.special == LibrarySpecial.LIKED) colors.primaryContainer else colors.surfaceContainerHighest),
                 tint = if (entry.special == LibrarySpecial.LIKED) colors.onPrimaryContainer else colors.onSurface,
             )
+        entry.image.isNullOrBlank() && entry.songImages.isNotEmpty() ->
+            PlaylistSongsCover(entry.songImages, rememberHolderPainter(), modifier.clip(shape))
         entry.image.isNullOrBlank() ->
             IconPicture(
                 icon =

@@ -263,6 +263,10 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                     runBlocking { getString(Res.string.explicit_content_blocked) }
                 }
 
+                ToastType.WaitingForNetwork -> {
+                    runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.WAITING_FOR_NETWORK) }
+                }
+
                 is ToastType.PlayerError -> {
                     runBlocking { getString(Res.string.song_cannot_play, type.title) }
                 }
