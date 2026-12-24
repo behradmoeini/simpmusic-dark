@@ -156,6 +156,8 @@ fun NowPlayingScreen(
             onDismiss()
         },
         containerColor = Color.Black,
+        // The sheet draws the clock and battery dark or light after this colour; the page is always dark.
+        contentColor = Color.White,
         dragHandle = {},
         scrimColor = Color.Black.copy(alpha = .5f),
         sheetState = sheetState,

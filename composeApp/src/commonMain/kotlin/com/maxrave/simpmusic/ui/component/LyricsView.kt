@@ -1406,7 +1406,7 @@ fun FullscreenLyricsSheet(
             onDismiss()
         },
         containerColor = Color.Black,
-        contentColor = Color.Transparent,
+        contentColor = Color.White, // Keeps the clock and battery light over this dark page.
         dragHandle = {},
         scrimColor = Color.Black.copy(alpha = .5f),
         sheetMaxWidth = if (isLandscape) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth,

@@ -345,6 +345,10 @@ are kept (`MatchStore`), so a name is searched for once.
   than four different ones (`playlistPictures`). A picture of its own still comes first.
 - Books without an uploaded picture (their archive.org "cover" is a grey sound wave) have an empty `cover` in
   `data/audiobooks.json` and get a drawn one with the title.
+- **The queue is saved with its song.** The position is written every few seconds, the queue only on a pause or a
+  song change; an app closed by the system in between came back with the new song in front of the old queue. The
+  periodic save (`mayBeSaveRecentPosition`, both handlers) now writes the whole queue when it is not the one saved last.
+- **Sheets that are always dark set `contentColor = Color.White`**: Material picks the clock and battery colour from it.
 
 ## Library charts: your playlists only
 
