@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,7 +50,9 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.fork_update_available
 import simpmusic.composeapp.generated.resources.fork_update_button
 import simpmusic.composeapp.generated.resources.fork_update_cannot_install
+import simpmusic.composeapp.generated.resources.fork_update_changes
 import simpmusic.composeapp.generated.resources.fork_update_continue
+import simpmusic.composeapp.generated.resources.fork_update_done
 import simpmusic.composeapp.generated.resources.fork_update_download_anyway
 import simpmusic.composeapp.generated.resources.fork_update_downloading
 import simpmusic.composeapp.generated.resources.fork_update_failed
@@ -61,6 +66,8 @@ import simpmusic.composeapp.generated.resources.fork_update_ready
 import simpmusic.composeapp.generated.resources.fork_update_size
 import simpmusic.composeapp.generated.resources.fork_update_title
 import simpmusic.composeapp.generated.resources.fork_update_try_again
+import simpmusic.composeapp.generated.resources.icon_close
+import simpmusic.composeapp.generated.resources.search_see_all
 
 /** Set when the listener goes on without the update; the wall then stays away until the next start. */
 private var wallPassed by mutableStateOf(false)
@@ -92,6 +99,40 @@ private fun ForkUpdateState.buttonText(): String =
             ForkUpdatePhase.NO_SPACE, ForkUpdatePhase.FAILED, ForkUpdatePhase.CANNOT_INSTALL -> Res.string.fork_update_try_again
         },
     )
+
+/** What changed, a line each. Beyond [CHANGES_AT_FIRST] the rest waits behind "See all". */
+@Composable
+private fun Changes(
+    lines: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    if (lines.isEmpty()) return
+    var all by remember(lines) { mutableStateOf(false) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(Res.string.fork_update_changes),
+            style = typo().labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        (if (all) lines else lines.take(CHANGES_AT_FIRST)).forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text = "•", style = typo().bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text(text = line, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (!all && lines.size > CHANGES_AT_FIRST) {
+            TextButton(onClick = { all = true }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Text(
+                    text = stringResource(Res.string.search_see_all),
+                    style = typo().labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+private const val CHANGES_AT_FIRST = 5
 
 @Composable
 actual fun ForkUpdateScreenIfRequired(): Boolean {
@@ -144,6 +185,17 @@ actual fun ForkUpdateScreenIfRequired(): Boolean {
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 480.dp),
         )
+        if (state.changes.isNotEmpty()) {
+            Changes(
+                lines = state.changes,
+                modifier =
+                    Modifier
+                        .weight(1f, fill = false)
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+            )
+        }
         if (downloading) {
             LinearProgressIndicator(
                 progress = { state.progress },
@@ -189,7 +241,9 @@ actual fun ForkUpdateBanner(modifier: Modifier) {
     if (ForkUpdater.currentCommit.isBlank()) return
     val context = LocalContext.current
     val state by ForkUpdater.state.collectAsState()
-    if (state.need == ForkUpdateNeed.NONE || state.dismissed) return
+    // Nothing newer: what the update installed last changed, until it is put away.
+    val updated = state.need == ForkUpdateNeed.NONE
+    if (if (updated) state.changes.isEmpty() else state.dismissed) return
 
     val downloading = state.phase == ForkUpdatePhase.DOWNLOADING
     Surface(
@@ -210,17 +264,19 @@ actual fun ForkUpdateBanner(modifier: Modifier) {
                 )
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(
-                        text = stringResource(Res.string.fork_update_available),
+                        text = stringResource(if (updated) Res.string.fork_update_done else Res.string.fork_update_available),
                         style = typo().labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(
-                        text = state.statusText() ?: stringResource(Res.string.fork_update_size, state.megabytes),
-                        style = typo().bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (!updated) {
+                        Text(
+                            text = state.statusText() ?: stringResource(Res.string.fork_update_size, state.megabytes),
+                            style = typo().bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                if (!downloading) {
+                if (!downloading && !updated) {
                     TextButton(
                         onClick = {
                             ForkUpdater.advance(context, allowMetered = state.phase == ForkUpdatePhase.ASK_METERED)
@@ -233,15 +289,20 @@ actual fun ForkUpdateBanner(modifier: Modifier) {
                         )
                     }
                 }
-                IconButton(onClick = { ForkUpdater.dismiss(context.applicationContext) }) {
+                IconButton(
+                    onClick = {
+                        if (updated) ForkUpdater.dismissChanges(context.applicationContext) else ForkUpdater.dismiss(context.applicationContext)
+                    },
+                ) {
                     Icon(
                         imageVector = SimpIcons.Close,
-                        contentDescription = stringResource(Res.string.fork_update_later),
+                        contentDescription = stringResource(if (updated) Res.string.icon_close else Res.string.fork_update_later),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }
             }
+            Changes(state.changes, Modifier.padding(start = 52.dp, end = 16.dp, bottom = 14.dp))
             if (downloading) {
                 LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
             }

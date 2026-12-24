@@ -68,7 +68,8 @@ gh release delete "$next" --yes > /dev/null 2>&1 || true
 
 # ---- Never an older build over a newer one --------------------------------------------------
 
-published="$(gh release download "$live" -p listen-update.json -O - 2> /dev/null | jq -r '.build // 0' 2> /dev/null || true)"
+previous="$(gh release download "$live" -p listen-update.json -O - 2> /dev/null || true)"
+published="$(jq -r '.build // 0' <<< "$previous" 2> /dev/null || true)"
 if [ "${published:-0}" -gt "$build" ]; then
   echo "::notice title=Publish::Build $published is out already; build $build is not published over it"
   exit 0
@@ -95,8 +96,17 @@ for abi in arm64-v8a armeabi-v7a universal; do
   cp "$out/$name" "$out/simpmusic-dark-$abi.apk"
 done
 [ -s "$out/simpmusic-mcp.zip" ] || { echo "::error::simpmusic-mcp.zip is missing"; exit 1; }
-jq -n --arg commit "$sha" --argjson build "$build" --argjson minimum "$minimum" --argjson files "$files" \
-  '{commit: $commit, build: $build, minimumBuild: $minimum, files: $files}' > "$out/listen-update.json"
+# What changed, for the people who use the app: the "- " lines of .github/whats-new.md, kept with those
+# of the builds before, so someone who skipped a few updates sees them all. Every
+# update says something: with nothing in the file it is "Small bug fixes".
+lines="$(sed -n 's/^-  *//p' .github/whats-new.md | jq -R . | jq -cs 'map(select(. != ""))')"
+before="$(jq -c '.notes // []' <<< "$previous" 2> /dev/null || true)"
+notes="$(jq -cn --argjson build "$build" --argjson lines "$lines" --argjson before "${before:-[]}" \
+  '[{build: $build, lines: (if ($lines | length) == 0 then ["Small bug fixes"] else $lines end)}]
+   + ($before | map(select(.build != $build))) | .[:20]')"
+
+jq -n --arg commit "$sha" --argjson build "$build" --argjson minimum "$minimum" --argjson files "$files" --argjson notes "$notes" \
+  '{commit: $commit, build: $build, minimumBuild: $minimum, files: $files, notes: $notes}' > "$out/listen-update.json"
 cat "$out/listen-update.json"
 ls -la "$out"
 
@@ -107,7 +117,9 @@ gh release create "$next" "$out"/*.apk "$out/simpmusic-mcp.zip" "$out/listen-upd
   --prerelease \
   --target "$sha" \
   --title "$title ($short)" \
-  --notes "Debug APK built from $sha. Most phones want the arm64-v8a file; the universal one runs on any device. simpmusic-mcp.zip is the MCP server that plays music from a chat client (see mcpServer/README.md). listen-update.json is what the app reads to update itself."
+  --notes "$(sed -n '/^- /p' .github/whats-new.md)
+
+Debug APK built from $sha. Most phones want the arm64-v8a file; the universal one runs on any device. simpmusic-mcp.zip is the MCP server that plays music from a chat client (see mcpServer/README.md). listen-update.json is what the app reads to update itself."
 expected="$(find "$out" -maxdepth 1 \( -name '*.apk' -o -name simpmusic-mcp.zip -o -name listen-update.json \) | wc -l | tr -d ' ')"
 next_id="$(gh release view "$next" --json databaseId,assets -q "if (.assets | length) == $expected then .databaseId else empty end")"
 [ -n "$next_id" ] || { echo "::error::The new release is not complete"; exit 1; }

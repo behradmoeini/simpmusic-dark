@@ -1171,6 +1171,8 @@
     <string name="fork_update_install_permission">Allow Listen to install apps in the settings screen that opened, then come back.</string>
     <string name="fork_update_failed">The update could not be downloaded. Try again later.</string>
     <string name="fork_update_available">A new version of Listen is out</string>
+    <string name="fork_update_done">Listen was updated</string>
+    <string name="fork_update_changes">What's new</string>
     <string name="fork_update_size">%1$s MB</string>
     <string name="fork_update_ready">The update is ready. Installing it closes the app for a moment.</string>
     <string name="fork_update_install">Install</string>

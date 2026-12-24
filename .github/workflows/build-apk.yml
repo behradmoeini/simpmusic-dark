@@ -110,6 +110,11 @@ jobs:
               git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed"
               grep -vE '^(mcpServer|desktopApp|vivoAndroidApp|data|scripts|fastlane|asset|changelogs|\.claude)/|^\.github/(workflows|scripts|ISSUE_TEMPLATE)/|^[^/]*\.(sh|ps1|conf)$|\.md$' \
                 "$RUNNER_TEMP/changed" > "$RUNNER_TEMP/app" || apk=false
+              # Every update tells people what changed (the owner's rule, 2026-12-24).
+              if [ "$apk" = true ] && ! grep -qx '.github/whats-new.md' "$RUNNER_TEMP/changed"; then
+                echo "::error file=.github/whats-new.md::Say in plain words what this update changes: rewrite the list in .github/whats-new.md"
+                exit 1
+              fi
             fi
             # The MCP server is rebuilt only when its own code, the scraper it uses (core) or the
             # build files changed; otherwise the release's zip is carried over.

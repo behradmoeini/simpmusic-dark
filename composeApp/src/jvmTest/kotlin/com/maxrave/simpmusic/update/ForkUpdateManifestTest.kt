@@ -54,6 +54,26 @@ class ForkUpdateManifestTest {
     }
 
     @Test
+    fun `an update tells everything that changed since the build in use, newest first`() {
+        val told =
+            manifest.copy(
+                notes =
+                    listOf(
+                        ForkUpdateNote(200, listOf("Charts play to the end", "Faster start")),
+                        ForkUpdateNote(198, listOf("Faster start", " New Home rows ", "")),
+                        ForkUpdateNote(190, listOf("Older")),
+                    ),
+            )
+        assertEquals(told, parseForkUpdateManifest(told.toText()))
+        assertEquals(listOf("Charts play to the end", "Faster start"), told.changesSince(198))
+        assertEquals(listOf("Charts play to the end", "Faster start", "New Home rows"), told.changesSince(195))
+        // After the update to 198, with 200 out as well: only what 198 brought.
+        assertEquals(listOf("Faster start", "New Home rows"), told.changesSince(190, upTo = 198))
+        assertEquals(emptyList(), told.changesSince(200))
+        assertEquals(emptyList(), manifest.changesSince(100))
+    }
+
+    @Test
     fun `each device gets the file it can run`() {
         assertEquals(arm, manifest.fileFor(listOf("arm64-v8a", "armeabi-v7a")))
         assertEquals(universal, manifest.fileFor(listOf("armeabi-v7a")))

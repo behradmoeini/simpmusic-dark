@@ -17,6 +17,15 @@ data class ForkUpdateManifest(
     /** Builds older than this one must update before they can be used (.github/minimum-build). */
     val minimumBuild: Long = 0,
     val files: List<ForkUpdateFile> = emptyList(),
+    /** What the last builds changed, newest first (.github/whats-new.md at the time of each). */
+    val notes: List<ForkUpdateNote> = emptyList(),
+)
+
+/** What one build changed, in words for the people who use the app. */
+@Serializable
+data class ForkUpdateNote(
+    val build: Long = 0,
+    val lines: List<String> = emptyList(),
 )
 
 @Serializable
@@ -67,6 +76,22 @@ fun ForkUpdateManifest.needFor(
         runningBuild < minimumBuild -> ForkUpdateNeed.REQUIRED
         else -> ForkUpdateNeed.OPTIONAL
     }
+
+/**
+ * What changed after build [after], up to and including [upTo], newest first: everything a listener
+ * who skipped a few updates gets with this one.
+ */
+fun ForkUpdateManifest.changesSince(
+    after: Long,
+    upTo: Long = build,
+): List<String> =
+    notes
+        .filter { it.build in (after + 1)..upTo }
+        .sortedByDescending { it.build }
+        .flatMap { it.lines }
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
 
 /** The smallest file this device can run. */
 fun ForkUpdateManifest.fileFor(supportedAbis: List<String>): ForkUpdateFile? =

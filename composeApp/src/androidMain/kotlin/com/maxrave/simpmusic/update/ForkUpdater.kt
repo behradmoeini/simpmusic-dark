@@ -54,6 +54,11 @@ data class ForkUpdateState(
     val size: Long = 0,
     /** The row was put away for this build. */
     val dismissed: Boolean = false,
+    /**
+     * What changed, in plain words: what the offered update brings, or, with nothing to offer, what the
+     * update installed last brought, until that was put away.
+     */
+    val changes: List<String> = emptyList(),
 )
 
 /**
@@ -76,6 +81,10 @@ object ForkUpdater {
     private const val KEY_CHECKED_AT = "checked_at"
     private const val KEY_DISMISSED_BUILD = "dismissed_build"
     private const val KEY_DISMISSED_AT = "dismissed_at"
+    /** The build that made the last check. An update asks again at once: what it changed may not be here yet. */
+    private const val KEY_CHECKED_BY = "checked_by"
+    /** The newest build whose changes were put away after it was installed, by this app or any other way. */
+    private const val KEY_CHANGES_SEEN = "changes_seen"
     private const val BUILD_META_DATA = "com.maxrave.simpmusic.FORK_BUILD_NUMBER"
     /** The file is under 1 kB; four hours, as it was, kept a published update out of sight for that long. */
     private const val CHECK_INTERVAL_MS = 10 * 60_000L
@@ -123,20 +132,31 @@ object ForkUpdater {
     fun open(context: Context) {
         if (opened) return
         opened = true
+        rememberWhereChangesStart(context)
         val remembered = prefs(context).getString(KEY_MANIFEST, null)?.let { parseForkUpdateManifest(it) }
         show(context, remembered)
         wallAtStart = _state.value.need == ForkUpdateNeed.REQUIRED
         scope.launch { cleanUp(context) }
     }
 
+    /** A fresh install has no changes to show; one that was updated from a build before this has its own. */
+    private fun rememberWhereChangesStart(context: Context) {
+        val prefs = prefs(context)
+        val build = currentBuild(context)
+        if (build <= 0 || prefs.contains(KEY_CHANGES_SEEN)) return
+        prefs.edit { putLong(KEY_CHANGES_SEEN, if (prefs.contains(KEY_CHECKED_AT)) build - 1 else build) }
+    }
+
     private fun show(
         context: Context,
         manifest: ForkUpdateManifest?,
     ) {
-        val need = manifest?.needFor(currentCommit, currentBuild(context)) ?: ForkUpdateNeed.NONE
+        val running = currentBuild(context)
+        val need = manifest?.needFor(currentCommit, running) ?: ForkUpdateNeed.NONE
         val file = manifest?.fileFor(Build.SUPPORTED_ABIS.toList())
         if (manifest == null || file == null || need == ForkUpdateNeed.NONE) {
-            _state.value = ForkUpdateState()
+            val seen = prefs(context).getLong(KEY_CHANGES_SEEN, running)
+            _state.value = ForkUpdateState(changes = manifest?.changesSince(seen, upTo = running).orEmpty())
             return
         }
         val prefs = prefs(context)
@@ -158,6 +178,7 @@ object ForkUpdater {
                 progress = if (same) old.progress else 0f,
                 size = file.size,
                 dismissed = !due,
+                changes = manifest.changesSince(running),
             )
         }
     }
@@ -175,7 +196,9 @@ object ForkUpdater {
     /** The check made when the app comes to the front: at most one request every ten minutes. */
     fun checkIfDue(context: Context) {
         if (currentCommit.isBlank()) return
-        if (!forkUpdateCheckDue(System.currentTimeMillis(), prefs(context).getLong(KEY_CHECKED_AT, 0), CHECK_INTERVAL_MS)) return
+        val prefs = prefs(context)
+        val justUpdated = prefs.getLong(KEY_CHECKED_BY, 0) != currentBuild(context)
+        if (!justUpdated && !forkUpdateCheckDue(System.currentTimeMillis(), prefs.getLong(KEY_CHECKED_AT, 0), CHECK_INTERVAL_MS)) return
         scope.launch { check(context) }
     }
 
@@ -189,6 +212,7 @@ object ForkUpdater {
             remove("size")
             putString(KEY_MANIFEST, latest.toText())
             putLong(KEY_CHECKED_AT, System.currentTimeMillis())
+            putLong(KEY_CHECKED_BY, currentBuild(context))
         }
         if (job?.isActive != true) {
             show(context, latest)
@@ -227,6 +251,12 @@ object ForkUpdater {
             putLong(KEY_DISMISSED_AT, System.currentTimeMillis())
         }
         _state.update { it.copy(dismissed = true) }
+    }
+
+    /** The changes of the update that is installed were read. */
+    fun dismissChanges(context: Context) {
+        prefs(context).edit { putLong(KEY_CHANGES_SEEN, currentBuild(context)) }
+        _state.update { it.copy(changes = emptyList()) }
     }
 
     private suspend fun fetchLatest(): ForkUpdateManifest? =

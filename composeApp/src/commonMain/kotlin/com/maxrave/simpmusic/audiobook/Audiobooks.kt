@@ -113,19 +113,24 @@ object AudiobookLibrary {
 
     // Best for speech first: 64 kbit/s is half the data of the usual upload, and MP3 seeks cleanly.
     private val AUDIO_TYPES = listOf("mp3", "m4b", "m4a", "aac", "opus", "ogg", "oga", "flac", "wav")
-    private const val CATALOG_FRESH_MS = 12 * 60 * 60_000L
+    private const val CATALOG_FRESH_MS = 60 * 60_000L
     private const val CHAPTERS_FRESH_MS = 24 * 60 * 60_000L
 
     @Volatile
     private var cached: AudiobookCatalog? = null
+    private var cachedAt = 0L
 
-    /** The catalogue: rebuilt weekly, so the copy on disk is asked about twice a day at most. */
+    /**
+     * The catalogue. New books show within the hour: twelve, as it was, hid a new list for half a day.
+     * Asking costs next to nothing while it has not changed (300 kB when it has).
+     */
     suspend fun catalog(force: Boolean = false): AudiobookCatalog {
-        cached?.takeIf { !force }?.let { return it }
+        cached?.takeIf { !force && System.currentTimeMillis() - cachedAt in 0 until CATALOG_FRESH_MS }?.let { return it }
         val text = String(OpenPodcastDirectory.getStored(AUDIOBOOK_CATALOG_URL, if (force) 0L else CATALOG_FRESH_MS), Charsets.UTF_8)
         val catalog = withContext(Dispatchers.Default) { json.decodeFromString(AudiobookCatalog.serializer(), text) }
         Logger.i(TAG, "Catalogue ${catalog.updated}: ${catalog.books.size} books, ${catalog.shelves.size} shelves")
         cached = catalog
+        cachedAt = System.currentTimeMillis()
         return catalog
     }
 

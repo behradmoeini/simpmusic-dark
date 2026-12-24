@@ -434,6 +434,11 @@ the APK as `FORK_BUILD_NUMBER`), the files per processor with size and SHA-256, 
   hides that one build only; "Check for update" in Settings asks at once.
 - A newer build shows a card on Home and a row in Settings; the app stays usable. The download can be
   resumed and is checked against the SHA-256 before Android's installer gets it.
+- **What's new**: rewrite `.github/whats-new.md` with every push to `main` that changes the app: a few plain
+  lines about what people will notice. The build stops when it was not touched since the last release.
+  `publish-latest.sh` adds the list to `notes` in `listen-update.json` and keeps the last 20. The card on
+  Home shows everything newer than the build in use; after an update, however it was installed, the
+  card says "Listen was updated" with that build's changes until it is closed.
 - **Forcing**: put a build number in `.github/minimum-build`. Phones on an older build then get the
   full-screen "Update required" page. It is `0` normally; use it when old builds stop working.
 - Builds from before this (to 2026-12-24) compare the release's `target_commitish` with their own commit
