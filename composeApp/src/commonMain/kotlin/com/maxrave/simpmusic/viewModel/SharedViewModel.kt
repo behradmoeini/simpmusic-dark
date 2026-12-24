@@ -50,7 +50,6 @@ import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
-import com.maxrave.domain.mediaservice.handler.addToQueueBlock
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.CacheRepository
 import com.maxrave.domain.repository.DiscordRepository
@@ -112,6 +111,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.koin.core.component.get
 import org.koin.core.component.inject
@@ -125,7 +125,6 @@ import simpmusic.composeapp.generated.resources.error
 import simpmusic.composeapp.generated.resources.discord_login_failed
 import simpmusic.composeapp.generated.resources.lastfm_login_failed
 import simpmusic.composeapp.generated.resources.login_success
-import simpmusic.composeapp.generated.resources.play_next
 import simpmusic.composeapp.generated.resources.removed_from_youtube_liked
 import simpmusic.composeapp.generated.resources.shared
 import simpmusic.composeapp.generated.resources.updated
@@ -452,13 +451,6 @@ class SharedViewModel(
                     state.mediaItem.let { now ->
                         _canvas.value = null
                         getLikeStatus(now.mediaId)
-                        getSongInfo(now.mediaId)
-                        getSpotifyArtist(
-                            now.mediaId,
-                            state.songEntity?.title,
-                            state.songEntity?.artistName?.firstOrNull(),
-                            state.songEntity?.durationSeconds ?: 0,
-                        )
                         getFormat(now.mediaId)
                         _nowPlayingScreenData.update {
                             it.copy(
@@ -475,6 +467,16 @@ class SharedViewModel(
                             )
                         }
                     }
+                    // The rest of the page waits for the sound, which has the connection to itself until
+                    // then. Not for long: a song that is loaded paused still gets its page.
+                    withTimeoutOrNull(LOOKUPS_WAIT_MS) { mediaPlayerHandler.controlState.first { it.isPlaying } }
+                    getSongInfo(state.mediaItem.mediaId)
+                    getSpotifyArtist(
+                        state.mediaItem.mediaId,
+                        state.songEntity?.title,
+                        state.songEntity?.artistName?.firstOrNull(),
+                        state.songEntity?.durationSeconds ?: 0,
+                    )
                 }
         }
         viewModelScope.launch {
@@ -1248,24 +1250,19 @@ class SharedViewModel(
         }
     }
 
+    /**
+     * A song still marked as downloading with no download behind it goes back to not downloaded. One that
+     * has a download carries on: it used to be reset here on every start while it ran on unseen.
+     */
     private fun checkAllDownloadingSongs() {
+        val downloadUtils: DownloadHandler by inject()
         viewModelScope.launch {
-            songRepository.getDownloadingSongs().collect { songs ->
-                songs?.forEach { song ->
-                    songRepository.updateDownloadState(
-                        song.videoId,
-                        DownloadState.STATE_NOT_DOWNLOADED,
-                    )
-                }
+            val running = downloadUtils.downloads.value
+            val marked = songRepository.getDownloadingSongs().firstOrNull().orEmpty() + songRepository.getPreparingSongs().firstOrNull().orEmpty()
+            marked.filter { it.videoId !in running }.forEach { song ->
+                songRepository.updateDownloadState(song.videoId, DownloadState.STATE_NOT_DOWNLOADED)
             }
-            songRepository.getPreparingSongs().collect { songs ->
-                songs.forEach { song ->
-                    songRepository.updateDownloadState(
-                        song.videoId,
-                        DownloadState.STATE_NOT_DOWNLOADED,
-                    )
-                }
-            }
+            downloadUtils.resumeUnfinished()
         }
     }
 
@@ -2150,16 +2147,8 @@ class SharedViewModel(
 
     fun addListToQueue(listTrack: ArrayList<Track>) {
         viewModelScope.launch {
-            // A radio, a mix or an Endless queue has no end to append to, so a single song (the swipe
-            // on a song row) goes right after the current one instead.
-            val endlessQueue = dataStoreManager.endlessQueue.first() == TRUE
-            if (listTrack.size == 1 && mediaPlayerHandler.queueData.value.addToQueueBlock(endlessQueue) != null) {
-                mediaPlayerHandler.playNext(listTrack.first())
-                makeToast(getString(Res.string.play_next))
-            } else {
-                mediaPlayerHandler.loadMoreCatalog(listTrack)
-                makeToast(getString(Res.string.added_to_queue))
-            }
+            mediaPlayerHandler.addToQueue(listTrack)
+            makeToast(getString(Res.string.added_to_queue))
         }
     }
 
@@ -2618,3 +2607,6 @@ sealed class VoteState {
  * of a track onwards.
  */
 private fun String.isCanvasVideoUrl(): Boolean = contains(".mp4") || contains(".m3u8")
+
+/** How long a song's page waits for the song to start before it is filled in anyway. */
+private const val LOOKUPS_WAIT_MS = 5_000L

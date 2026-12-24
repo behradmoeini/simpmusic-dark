@@ -214,6 +214,8 @@ import simpmusic.composeapp.generated.resources.custom_base_url_message
 import simpmusic.composeapp.generated.resources.custom_headers
 import simpmusic.composeapp.generated.resources.custom_headers_json
 import simpmusic.composeapp.generated.resources.custom_headers_message
+import simpmusic.composeapp.generated.resources.download_wifi_only
+import simpmusic.composeapp.generated.resources.download_wifi_only_description
 import simpmusic.composeapp.generated.resources.headers_json
 import simpmusic.composeapp.generated.resources.invalid_json_format
 import simpmusic.composeapp.generated.resources.invalid_url_format
@@ -581,6 +583,7 @@ fun SettingScreen(
     val librarySyncState by viewModel.librarySyncState.collectAsStateWithLifecycle()
     val quality by viewModel.quality.collectAsStateWithLifecycle()
     val downloadQuality by viewModel.downloadQuality.collectAsStateWithLifecycle()
+    val downloadOnWifiOnly by viewModel.downloadOnWifiOnly.collectAsStateWithLifecycle()
     val autoDownloadLikedSongs by viewModel.autoDownloadLikedSongs.collectAsStateWithLifecycle()
     val smartDownloadsEnabled by viewModel.smartDownloadsEnabled.collectAsStateWithLifecycle()
     val smartDownloadsCount by viewModel.smartDownloadsCount.collectAsStateWithLifecycle()
@@ -1358,8 +1361,14 @@ fun SettingScreen(
                         smallSubtitle = true,
                         switch = (autoDownloadLikedSongs to { viewModel.setAutoDownloadLikedSongs(it) }),
                     )
-                    // Smart downloads are Android only.
+                    // These two are Android only.
                     if (getPlatform() == Platform.Android) {
+                        SettingItem(
+                            title = stringResource(Res.string.download_wifi_only),
+                            subtitle = stringResource(Res.string.download_wifi_only_description),
+                            smallSubtitle = true,
+                            switch = (downloadOnWifiOnly to { viewModel.setDownloadOnWifiOnly(it) }),
+                        )
                         SettingItem(
                             title = stringResource(Res.string.smart_downloads),
                             subtitle =

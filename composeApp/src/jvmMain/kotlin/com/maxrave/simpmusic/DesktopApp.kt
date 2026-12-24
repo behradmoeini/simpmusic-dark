@@ -87,7 +87,8 @@ import simpmusic.composeapp.generated.resources.explicit_content_blocked
 import simpmusic.composeapp.generated.resources.open_app
 import simpmusic.composeapp.generated.resources.open_miniplayer
 import simpmusic.composeapp.generated.resources.quit_app
-import simpmusic.composeapp.generated.resources.time_out_check_internet_connection_or_change_piped_instance_in_settings
+import simpmusic.composeapp.generated.resources.song_cannot_play
+import simpmusic.composeapp.generated.resources.song_skipped
 import java.awt.Canvas
 import java.awt.Container
 import java.awt.event.ComponentAdapter
@@ -263,7 +264,11 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 }
 
                 is ToastType.PlayerError -> {
-                    runBlocking { getString(Res.string.time_out_check_internet_connection_or_change_piped_instance_in_settings, type.error) }
+                    runBlocking { getString(Res.string.song_cannot_play, type.title) }
+                }
+
+                is ToastType.SongSkipped -> {
+                    runBlocking { getString(Res.string.song_skipped, type.title) }
                 }
 
                 is ToastType.SponsorBlockSkip -> {

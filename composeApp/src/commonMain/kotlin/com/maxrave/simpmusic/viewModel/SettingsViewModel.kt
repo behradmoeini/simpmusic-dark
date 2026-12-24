@@ -40,13 +40,16 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.singleOrNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -193,6 +196,10 @@ class SettingsViewModel(
     val crossfadeSkipAlbum: StateFlow<Boolean> = _crossfadeSkipAlbum
     private val _autoDownloadLikedSongs = MutableStateFlow<Boolean>(false)
     val autoDownloadLikedSongs: StateFlow<Boolean> = _autoDownloadLikedSongs
+    val downloadOnWifiOnly: StateFlow<Boolean> =
+        dataStoreManager.downloadOnWifiOnly
+            .map { it == DataStoreManager.TRUE }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     private val _smartDownloadsEnabled = MutableStateFlow<Boolean>(false)
     val smartDownloadsEnabled: StateFlow<Boolean> = _smartDownloadsEnabled
     private val _smartDownloadsCount = MutableStateFlow<Int>(50)
@@ -579,6 +586,11 @@ class SettingsViewModel(
                 }
             }
         }
+    }
+
+    fun setDownloadOnWifiOnly(enabled: Boolean) {
+        Logger.i("Settings", "setDownloadOnWifiOnly: $enabled")
+        viewModelScope.launch { dataStoreManager.setDownloadOnWifiOnly(enabled) }
     }
 
     private fun getSmartDownloads() {

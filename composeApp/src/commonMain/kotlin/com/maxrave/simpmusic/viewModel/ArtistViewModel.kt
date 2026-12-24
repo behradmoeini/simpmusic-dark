@@ -226,7 +226,7 @@ class ArtistViewModel(
                     }
 
                     else -> {
-                        makeToast(res.message)
+                        toastFailure(res.message)
                     }
                 }
             }
@@ -257,7 +257,7 @@ class ArtistViewModel(
                     }
 
                     else -> {
-                        makeToast(res.message)
+                        toastFailure(res.message)
                     }
                 }
             }

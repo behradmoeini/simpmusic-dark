@@ -279,7 +279,7 @@ fun BrowseScreen(
 
                     is BrowseUIState.Error -> {
                         LaunchedEffect(state) {
-                            viewModel.makeToast(state.message)
+                            viewModel.toastFailure(state.message)
                         }
                     }
 

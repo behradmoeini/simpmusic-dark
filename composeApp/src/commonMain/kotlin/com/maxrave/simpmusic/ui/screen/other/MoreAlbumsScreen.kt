@@ -181,7 +181,7 @@ fun MoreAlbumsScreen(
             }
 
             is MoreAlbumsUIState.Error -> {
-                viewModel.makeToast(state.message)
+                viewModel.toastFailure(state.message)
             }
 
             MoreAlbumsUIState.Loading -> {

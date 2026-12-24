@@ -7,9 +7,10 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.explicit_content_blocked
 import simpmusic.composeapp.generated.resources.new_albums
 import simpmusic.composeapp.generated.resources.new_singles
+import simpmusic.composeapp.generated.resources.song_cannot_play
+import simpmusic.composeapp.generated.resources.song_skipped
 import simpmusic.composeapp.generated.resources.sponsorblock_skip_segment
 import simpmusic.composeapp.generated.resources.this_app_needs_to_access_your_notification
-import simpmusic.composeapp.generated.resources.time_out_check_internet_connection_or_change_piped_instance_in_settings
 
 object ComposeResUtils {
     suspend fun getResString(
@@ -25,8 +26,12 @@ object ComposeResUtils {
                 getString(Res.string.this_app_needs_to_access_your_notification)
             }
 
-            StringType.TIME_OUT_ERROR -> {
-                getString(Res.string.time_out_check_internet_connection_or_change_piped_instance_in_settings, *format)
+            StringType.SONG_CANNOT_PLAY -> {
+                getString(Res.string.song_cannot_play, *format)
+            }
+
+            StringType.SONG_SKIPPED -> {
+                getString(Res.string.song_skipped, *format)
             }
 
             StringType.NEW_SINGLES -> {
@@ -49,7 +54,8 @@ object ComposeResUtils {
     enum class StringType {
         EXPLICIT_CONTENT_BLOCKED,
         NOTIFICATION_REQUEST,
-        TIME_OUT_ERROR,
+        SONG_CANNOT_PLAY,
+        SONG_SKIPPED,
         NEW_SINGLES,
         NEW_ALBUMS,
         SPONSOR_BLOCK_SKIP,

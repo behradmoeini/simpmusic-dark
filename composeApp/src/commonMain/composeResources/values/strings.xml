@@ -58,6 +58,11 @@
     <string name="error">Error</string>
     <string name="follow">Follow</string>
     <string name="retry">Retry</string>
+    <string name="back">Back</string>
+    <string name="something_failed">That didn’t work. Check your internet connection and try again.</string>
+    <string name="load_more_failed">Couldn’t load more songs. Tap to try again.</string>
+    <string name="download_wifi_only">Download on Wi-Fi only</string>
+    <string name="download_wifi_only_description">Downloads wait while you are on mobile data</string>
     <string name="removed_download">Removed download</string>
     <string name="share_url">Share URL</string>
     <string name="available_online">Available online</string>
@@ -329,8 +334,8 @@
     <string name="play_video_instead_of_audio_warning">This action will delete player cache. Continue?</string>
     <string name="quality_video">Video Quality</string>
     <string name="add_to_queue">Add to queue</string>
-    <string name="add_to_queue_disabled_radio">Add to queue (disabled while a radio or mix is playing)</string>
-    <string name="add_to_queue_disabled_endless">Add to queue (disabled when endless queue is enabled)</string>
+    <string name="song_skipped">Skipped “%1$s”, it can’t be played right now</string>
+    <string name="song_cannot_play">Can’t play “%1$s”. Check your internet connection and press play to try again.</string>
     <string name="download_disabled_live">Download (disabled for live streams)</string>
     <string name="added_to_queue">Added to queue</string>
     <string name="new_release">New release</string>

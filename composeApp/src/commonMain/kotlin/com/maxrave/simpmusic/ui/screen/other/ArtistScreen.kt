@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.ui.component.PageLoadFailed
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -842,8 +843,15 @@ fun ArtistScreen(
             }
 
             is ArtistScreenState.Error -> {
-                viewModel.makeToast(state.message ?: stringResource(Res.string.error))
-                navController.navigateUp()
+                PageLoadFailed(
+                    onRetry = { viewModel.browseArtist(channelId) },
+                    onBack = { navController.navigateUp() },
+                    onOpenDownloaded = {
+                        navController.navigate(
+                            LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Downloaded.toStringParams()),
+                        )
+                    },
+                )
             }
         }
     }

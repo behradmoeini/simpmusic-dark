@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager
@@ -34,7 +35,9 @@ class StreamPrewarmer(
     private val gate = Semaphore(PARALLEL)
     private val asked = HashMap<String, Long>()
 
+    /** Does nothing on mobile data: most of what is resolved ahead is never played. */
     fun prewarm(videoIds: List<String>) {
+        if (!isOnUnmeteredNetwork()) return
         val nowMs = System.currentTimeMillis()
         val wanted =
             synchronized(asked) {

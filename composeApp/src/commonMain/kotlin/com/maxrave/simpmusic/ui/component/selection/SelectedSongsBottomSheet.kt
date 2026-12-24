@@ -26,7 +26,6 @@ import com.maxrave.simpmusic.ui.component.ActionButton
 import com.maxrave.simpmusic.ui.component.EndOfModalBottomSheet
 import com.maxrave.simpmusic.ui.component.SheetSurface
 import com.maxrave.simpmusic.ui.component.addToQueueLabel
-import com.maxrave.simpmusic.ui.component.rememberAddToQueueBlock
 import com.maxrave.simpmusic.ui.component.rememberSurfaceDarkColors
 import com.maxrave.simpmusic.ui.icon.Download
 import com.maxrave.simpmusic.ui.icon.Favorite
@@ -122,11 +121,9 @@ fun SelectedSongsBottomSheet(
                             ) { hideThen(onPlayNext) }
                         }
                         if (onAddToQueue != null) {
-                            val addToQueueBlock = rememberAddToQueueBlock()
                             ActionButton(
                                 icon = SimpIcons.QueueMusic,
-                                text = addToQueueBlock.addToQueueLabel(),
-                                enable = addToQueueBlock == null,
+                                text = addToQueueLabel(),
                             ) { hideThen(onAddToQueue) }
                         }
                         if (onAddToPlaylist != null) {

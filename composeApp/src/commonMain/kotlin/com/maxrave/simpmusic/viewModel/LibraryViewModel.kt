@@ -247,7 +247,7 @@ class LibraryViewModel(
         _youTubeMixForYou.value = LocalResource.Loading()
         viewModelScope.launch {
             playlistRepository.getMixedForYou().collect { res ->
-                if (res is Resource.Error) makeToast(res.message)
+                if (res is Resource.Error) toastFailure(res.message)
                 _youTubeMixForYou.value = LocalResource.Success(res.data ?: emptyList())
             }
         }

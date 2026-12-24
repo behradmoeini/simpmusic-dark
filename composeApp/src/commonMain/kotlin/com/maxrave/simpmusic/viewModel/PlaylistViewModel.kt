@@ -215,6 +215,7 @@ class PlaylistViewModel(
                                             ),
                                     )
                                 _tracks.value = data.first.tracks
+                                resolveAhead(data.first.tracks)
                                 _continuation.value = data.second
                                 if (data.second.isNullOrEmpty()) _tracksListState.value = ListState.PAGINATION_EXHAUST
                                 // insertRadioPlaylist replaces the whole row, so a saved radio keeps its
@@ -263,6 +264,7 @@ class PlaylistViewModel(
                                             ),
                                     )
                                 _tracks.value = data.first.tracks
+                                resolveAhead(data.first.tracks)
                                 _continuation.value = data.second
                                 if (data.second.isNullOrEmpty()) _tracksListState.value = ListState.PAGINATION_EXHAUST
                                 getPlaylistEntity(id = data.first.id, playlistBrowse = data.first)
@@ -293,6 +295,11 @@ class PlaylistViewModel(
                         continuation,
                         fromPlaylist = true,
                     ).collectLatest { res ->
+                        if (res.first == null && !res.second.isNullOrEmpty()) {
+                            // The request failed; the page is still there to ask for again.
+                            _tracksListState.value = ListState.ERROR
+                            return@collectLatest
+                        }
                         res.first?.forEach { track ->
                             songRepository
                                 .insertSong(
@@ -544,7 +551,7 @@ class PlaylistViewModel(
                             loadMediaItem(first, Config.RADIO_CLICK, 0)
                         } else if (!playLoadedTracksShuffled(data)) {
                             // No connection (a downloaded playlist offline) falls back to the songs already here.
-                            makeToast(res.message ?: getString(Res.string.shuffle_not_available))
+                            toastFailure(res.message)
                         }
                     }
                 }
@@ -688,7 +695,7 @@ class PlaylistViewModel(
                         }
 
                         is Resource.Error -> {
-                            makeToast(it.message ?: getString(Res.string.error))
+                            toastFailure(it.message)
                         }
                     }
                 }

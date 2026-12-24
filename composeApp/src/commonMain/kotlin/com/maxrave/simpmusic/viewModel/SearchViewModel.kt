@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
+import com.maxrave.domain.utils.toTrack
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.SearchHistory
 import com.maxrave.domain.data.entities.SongEntity
@@ -181,6 +182,8 @@ class SearchViewModel(
                         lists = state.lists + (SearchType.ALL to SearchList(failure = outcome.failure())),
                     )
                 }
+                val found = outcome.valueOrNull()?.let { listOfNotNull(it.top) + it.topMore + it.items }.orEmpty()
+                resolveAhead(found.filterIsInstance<SongsResult>().map { it.toTrack() })
             }
         loadPodcasts(words)
         if (type != SearchType.ALL && type != SearchType.PODCASTS) loadList(type, words)

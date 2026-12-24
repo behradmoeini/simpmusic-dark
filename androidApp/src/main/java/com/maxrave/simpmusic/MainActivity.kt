@@ -31,6 +31,7 @@ import com.maxrave.common.SELECTED_LANGUAGE
 import com.maxrave.common.STATUS_DONE
 import com.maxrave.common.SUPPORTED_LANGUAGE
 import com.maxrave.common.SUPPORTED_LOCATION
+import com.maxrave.domain.data.player.AppOnScreen
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
@@ -88,6 +89,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        AppOnScreen.set(true)
         startMusicService()
         // Every return to the screen asks; the pass itself runs at most once a day.
         viewModel.runSmartDownloadsIfDue()
@@ -105,6 +107,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        AppOnScreen.set(false)
         if (shouldUnbind) {
             unbindService(serviceConnection)
         }
@@ -313,7 +316,11 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     is ToastType.PlayerError -> {
-                        runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.TIME_OUT_ERROR, type.error) }
+                        runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.SONG_CANNOT_PLAY, type.title) }
+                    }
+
+                    is ToastType.SongSkipped -> {
+                        runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.SONG_SKIPPED, type.title) }
                     }
 
                     is ToastType.SponsorBlockSkip -> {

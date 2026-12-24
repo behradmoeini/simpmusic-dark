@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
+import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
+import com.maxrave.simpmusic.ui.component.PageLoadFailed
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -1065,7 +1068,15 @@ fun AlbumScreen(
             }
 
             LocalPlaylistState.PlaylistLoadState.Error -> {
-                navController.navigateUp()
+                PageLoadFailed(
+                    onRetry = { viewModel.updateBrowseId(browseId) },
+                    onBack = { navController.navigateUp() },
+                    onOpenDownloaded = {
+                        navController.navigate(
+                            LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Downloaded.toStringParams()),
+                        )
+                    },
+                )
             }
 
             LocalPlaylistState.PlaylistLoadState.Loading -> {

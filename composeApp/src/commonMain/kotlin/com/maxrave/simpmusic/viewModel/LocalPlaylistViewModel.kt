@@ -1009,7 +1009,7 @@ class LocalPlaylistViewModel(
             showLoadingDialog(getString(Res.string.add_to_queue))
             val fullTracks = localPlaylistRepository.getFullPlaylistTracks(id = uiState.value.id)
             if (fullTracks.isNotEmpty()) {
-                mediaPlayerHandler.loadMoreCatalog(fullTracks.toArrayListTrack(), true)
+                mediaPlayerHandler.addToQueue(fullTracks.toArrayListTrack())
                 makeToast(getString(Res.string.added_to_queue))
                 hideLoadingDialog()
             } else {
@@ -1043,7 +1043,7 @@ class LocalPlaylistViewModel(
                     },
                     onError = { message ->
                         log("changeLocalPlaylistItemPosition (synced): error $message", LogLevel.WARN)
-                        makeToast(message ?: getString(Res.string.error))
+                        toastFailure(message)
                         hideLoadingDialog()
                     },
                 )
@@ -1063,7 +1063,7 @@ class LocalPlaylistViewModel(
                     },
                     onError = { message ->
                         log("changeLocalPlaylistItemPosition (local): error $message", LogLevel.WARN)
-                        makeToast(message)
+                        toastFailure(message)
                     },
                 )
         }

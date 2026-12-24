@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
+import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
+import com.maxrave.simpmusic.ui.component.PageLoadFailed
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -160,6 +163,7 @@ import simpmusic.composeapp.generated.resources.baseline_downloaded
 import simpmusic.composeapp.generated.resources.downloaded
 import simpmusic.composeapp.generated.resources.downloading
 import simpmusic.composeapp.generated.resources.error
+import simpmusic.composeapp.generated.resources.load_more_failed
 import simpmusic.composeapp.generated.resources.no_description
 import simpmusic.composeapp.generated.resources.playlist
 import simpmusic.composeapp.generated.resources.radio
@@ -1146,10 +1150,12 @@ fun PlaylistScreen(
                                             .height(64.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(
-                                        text = stringResource(Res.string.error),
-                                        style = typo().bodyMedium,
-                                    )
+                                    TextButton(onClick = { viewModel.getContinuationTrack(id, continuation) }) {
+                                        Text(
+                                            text = stringResource(Res.string.load_more_failed),
+                                            style = typo().bodyMedium,
+                                        )
+                                    }
                                 }
                             }
                             item {
@@ -1395,8 +1401,15 @@ fun PlaylistScreen(
             }
 
             is PlaylistUIState.Error -> {
-                viewModel.makeToast("Error: ${state.message}")
-                navController.navigateUp()
+                PageLoadFailed(
+                    onRetry = { viewModel.getData(id) },
+                    onBack = { navController.navigateUp() },
+                    onOpenDownloaded = {
+                        navController.navigate(
+                            LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Downloaded.toStringParams()),
+                        )
+                    },
+                )
             }
         }
     }

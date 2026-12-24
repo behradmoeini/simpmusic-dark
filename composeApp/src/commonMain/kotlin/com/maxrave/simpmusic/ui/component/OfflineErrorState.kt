@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.CloudOff
 import com.maxrave.simpmusic.ui.icon.Download
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.back
 import simpmusic.composeapp.generated.resources.home_offline_subtitle
 import simpmusic.composeapp.generated.resources.home_offline_title
 import simpmusic.composeapp.generated.resources.listen_to_downloaded
@@ -121,6 +125,28 @@ fun OfflineErrorState(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
+        }
+    }
+}
+
+/** A playlist, album or artist page that could not be loaded: what is wrong, Retry, and the way back. */
+@Composable
+fun PageLoadFailed(
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+    onOpenDownloaded: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        OfflineErrorState(onRetry = onRetry, onOpenDownloaded = onOpenDownloaded)
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.statusBarsPadding().padding(8.dp),
+        ) {
+            Icon(
+                imageVector = SimpIcons.ArrowBackIosNew,
+                contentDescription = stringResource(Res.string.back),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
         }
     }
 }

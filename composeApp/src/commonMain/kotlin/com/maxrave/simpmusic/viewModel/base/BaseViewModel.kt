@@ -2,6 +2,7 @@ package com.maxrave.simpmusic.viewModel.base
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.maxrave.simpmusic.recommendation.StreamPrewarmer
 import com.maxrave.common.Config
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.streams.YouTubeWatchEndpoint
@@ -30,6 +31,7 @@ import org.koin.core.component.inject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.error
 import simpmusic.composeapp.generated.resources.loading
+import simpmusic.composeapp.generated.resources.something_failed
 
 abstract class BaseViewModel :
     ViewModel(),
@@ -78,10 +80,21 @@ abstract class BaseViewModel :
 
     fun makeToast(message: String?) {
         showToast(
-            message = message ?: "NO MESSAGE",
+            message = message ?: getString(Res.string.something_failed),
             duration = ToastDuration.Short,
             gravity = ToastGravity.Bottom,
         )
+    }
+
+    private val prewarmer: StreamPrewarmer by inject()
+
+    /** Gets the songs most likely to be tapped next ready to play: the first of a page, the top of a search. */
+    protected fun resolveAhead(tracks: List<Track>) = prewarmer.prewarm(tracks.take(RESOLVED_AHEAD).map { it.videoId })
+
+    /** Says that something did not work in words for the listener; [reason], written for us, goes to the log. */
+    fun toastFailure(reason: String?) {
+        log("Failed: $reason", LogLevel.WARN)
+        makeToast(getString(Res.string.something_failed))
     }
 
     protected fun getString(resId: StringResource): String =
@@ -192,9 +205,11 @@ abstract class BaseViewModel :
                     )
                     loadMediaItem(tracks.first(), if (isRadio) Config.RADIO_CLICK else Config.PLAYLIST_CLICK, 0)
                 } else {
-                    makeToast(res.message ?: getString(Res.string.error))
+                    toastFailure(res.message)
                 }
             }
         }
     }
 }
+
+private const val RESOLVED_AHEAD = 2

@@ -47,7 +47,7 @@ class AlbumViewModel(
 
     fun updateBrowseId(browseId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(browseId = browseId) }
+            _uiState.update { it.copy(browseId = browseId, loadState = LocalPlaylistState.PlaylistLoadState.Loading) }
             albumRepository.getAlbumData(browseId).collectLatest { res ->
                 when (res) {
                     is Resource.Success -> {
@@ -83,6 +83,7 @@ class AlbumViewModel(
                                 }
                                 albumRepository.updateAlbumInLibrary(now(), browseId)
                             } else {
+                                resolveAhead(data.tracks)
                                 albumRepository.insertAlbum(data.toAlbumEntity(browseId)).singleOrNull().let {
                                     log("Insert Album $it")
                                     data.tracks.forEach { track ->
@@ -100,7 +101,7 @@ class AlbumViewModel(
                             }
                             getAlbumFlow(browseId)
                         } else {
-                            makeToast(getString(Res.string.error) + ": Null data")
+                            log("Album $browseId came back empty", LogLevel.ERROR)
                             _uiState.update {
                                 it.copy(
                                     loadState = LocalPlaylistState.PlaylistLoadState.Error,
@@ -138,7 +139,6 @@ class AlbumViewModel(
                                 }
                             } else {
                                 log("Error: ${res.message}", LogLevel.ERROR)
-                                makeToast(getString(Res.string.error) + ": ${res.message}")
                                 _uiState.update {
                                     it.copy(
                                         loadState = LocalPlaylistState.PlaylistLoadState.Error,

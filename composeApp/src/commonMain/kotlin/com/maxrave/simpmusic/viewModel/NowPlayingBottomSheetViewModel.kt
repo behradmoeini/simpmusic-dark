@@ -312,7 +312,7 @@ class NowPlayingBottomSheetViewModel(
 
                 is NowPlayingBottomSheetUIEvent.AddToQueue -> {
                     val songEntity = songRepository.getSongById(songUIState.videoId).singleOrNull() ?: return@launch
-                    mediaPlayerHandler.loadMoreCatalog(arrayListOf(songEntity.toTrack()), isAddToQueue = true)
+                    mediaPlayerHandler.addToQueue(listOf(songEntity.toTrack()))
                     makeToast(getString(Res.string.added_to_queue))
                 }
 
@@ -378,7 +378,7 @@ class NowPlayingBottomSheetViewModel(
                                 }
 
                                 else -> {
-                                    makeToast(res.message ?: getString(Res.string.error))
+                                    toastFailure(res.message)
                                 }
                             }
                         }

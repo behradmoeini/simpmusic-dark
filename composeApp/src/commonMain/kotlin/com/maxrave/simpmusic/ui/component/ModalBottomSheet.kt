@@ -140,10 +140,8 @@ import com.maxrave.domain.data.model.download.DownloadProgress
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.manager.DataStoreManager
-import com.maxrave.domain.mediaservice.handler.AddToQueueBlock
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.QueueData
-import com.maxrave.domain.mediaservice.handler.addToQueueBlock
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.utils.FilterState
@@ -225,8 +223,6 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.add_lyrics
 import simpmusic.composeapp.generated.resources.add_to_a_playlist
 import simpmusic.composeapp.generated.resources.add_to_queue
-import simpmusic.composeapp.generated.resources.add_to_queue_disabled_endless
-import simpmusic.composeapp.generated.resources.add_to_queue_disabled_radio
 import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.baseline_favorite_24
@@ -1811,11 +1807,9 @@ fun NowPlayingBottomSheet(
                         ) {
                             viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.PlayNext)
                         }
-                        val addToQueueBlock = rememberAddToQueueBlock()
                         ActionButton(
                             icon = SimpIcons.QueueMusic,
-                            text = addToQueueBlock.addToQueueLabel(),
-                            enable = addToQueueBlock == null,
+                            text = addToQueueLabel(),
                         ) {
                             viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.AddToQueue)
                         }
@@ -1956,35 +1950,13 @@ fun NowPlayingBottomSheet(
 }
 
 /**
- * Why Add to queue is unavailable for the queue playing now, or null when it is not; see
- * [addToQueueBlock]. Each sheet reads it itself, so every Add to queue button follows the same rule
- * without its screen having to pass anything in.
+ * The Add to queue label. With nothing queued it reads "Create a new queue and add to play", since
+ * adding there starts a new queue and plays it (#2596).
  */
 @Composable
-fun rememberAddToQueueBlock(): AddToQueueBlock? {
-    val handler = koinInject<MediaPlayerHandler>()
-    val dataStoreManager = koinInject<DataStoreManager>()
-    val queueData by handler.queueData.collectAsState()
-    val endlessQueueFlow =
-        remember(dataStoreManager) {
-            dataStoreManager.endlessQueue.map { it == DataStoreManager.TRUE }
-        }
-    val endlessQueue by endlessQueueFlow.collectAsState(false)
-    return queueData.addToQueueBlock(endlessQueue)
-}
-
-/**
- * The Add to queue label, with the reason in brackets while it is blocked. With nothing queued it
- * reads "Create a new queue and add to play", since adding there starts a new queue and plays it (#2596).
- */
-@Composable
-fun AddToQueueBlock?.addToQueueLabel(): StringResource {
+fun addToQueueLabel(): StringResource {
     val queueData by koinInject<MediaPlayerHandler>().queueData.collectAsState()
-    return when (this) {
-        null -> if (queueData?.data?.listTracks.isNullOrEmpty()) Res.string.create_new_queue_and_play else Res.string.add_to_queue
-        AddToQueueBlock.RADIO -> Res.string.add_to_queue_disabled_radio
-        AddToQueueBlock.ENDLESS_QUEUE -> Res.string.add_to_queue_disabled_endless
-    }
+    return if (queueData?.data?.listTracks.isNullOrEmpty()) Res.string.create_new_queue_and_play else Res.string.add_to_queue
 }
 
 /**
@@ -3223,11 +3195,9 @@ fun PlaylistBottomSheet(
                     }
                 }
                 if (onAddToQueue != null) {
-                    val addToQueueBlock = rememberAddToQueueBlock()
                     ActionButton(
                         icon = SimpIcons.QueueMusic,
-                        text = addToQueueBlock.addToQueueLabel(),
-                        enable = addToQueueBlock == null,
+                        text = addToQueueLabel(),
                     ) {
                         onAddToQueue()
                         hideModalBottomSheet()
@@ -3408,11 +3378,9 @@ fun LocalPlaylistBottomSheet(
                     ActionButton(icon = SimpIcons.AddPhotoAlternate, text = Res.string.edit_thumbnail) {
                         resultLauncher.launch()
                     }
-                    val addToQueueBlock = rememberAddToQueueBlock()
                     ActionButton(
                         icon = SimpIcons.QueueMusic,
-                        text = addToQueueBlock.addToQueueLabel(),
-                        enable = addToQueueBlock == null,
+                        text = addToQueueLabel(),
                     ) {
                         onAddToQueue()
                     }

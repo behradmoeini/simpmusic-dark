@@ -69,10 +69,7 @@ class SongSelectionViewModel(
                 makeToast(getString(Res.string.error_occurred))
                 return@launch
             }
-            mediaPlayerHandler.loadMoreCatalog(
-                ArrayList(songs.map { it.toTrack() }),
-                isAddToQueue = true,
-            )
+            mediaPlayerHandler.addToQueue(songs.map { it.toTrack() })
             makeToast(getString(Res.string.added_to_queue))
         }
     }
