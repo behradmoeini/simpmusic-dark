@@ -5,7 +5,6 @@ import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.recommendation.OwnRadioSource
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.PlaylistRepository
-import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
@@ -14,17 +13,22 @@ import com.maxrave.simpmusic.recommendation.DeezerCatalog
 import com.maxrave.simpmusic.recommendation.DeezerTrack
 import com.maxrave.simpmusic.recommendation.DiscoverMix
 import com.maxrave.simpmusic.recommendation.ListenBrainzCatalog
+import com.maxrave.simpmusic.recommendation.NamedSong
+import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import com.maxrave.simpmusic.recommendation.SimilarArtist
 import com.maxrave.simpmusic.recommendation.SimilarMix
+import com.maxrave.simpmusic.recommendation.SongMatch
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
 import com.maxrave.simpmusic.recommendation.SpotifySong
 import com.maxrave.simpmusic.recommendation.YouTubeMatcher
-import com.maxrave.simpmusic.viewModel.getFileDir
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.sync.Mutex
@@ -32,11 +36,10 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import java.io.File
 import java.time.LocalDate
 import kotlin.random.Random
 
@@ -78,8 +81,9 @@ private class Hidden(
             track.artists.orEmpty().any { SimilarMix.key(it.name) in artists }
 }
 
+/** What Home shows of the recommender: one day's lists, built together. */
 @Serializable
-private data class DailyLists(
+data class DailyLists(
     val day: Long = 0,
     val variant: Int = 0,
     val discover: List<Track> = emptyList(),
@@ -87,6 +91,25 @@ private data class DailyLists(
     val mixes: List<TasteMix> = emptyList(),
     /** Built with no taste to go on (the chart). Never kept: the next build may know the listener. */
     val coldStart: Boolean = false,
+    /** The artists whose songs [discover] was built from, for the line under its title. */
+    val because: List<String> = emptyList(),
+)
+
+/** An artist chosen on the first screen: taste to start from, before there is any history. */
+@Serializable
+data class PickedArtist(
+    val name: String,
+    val deezerId: Long = 0,
+    val picture: String? = null,
+)
+
+/** One list a week, the same all week: [songs] are named here and found when they are played. */
+@Serializable
+data class WeeklyList(
+    /** Monday of its week, as an epoch day. */
+    val week: Long = 0,
+    val songs: List<NamedSong> = emptyList(),
+    val covers: List<String> = emptyList(),
 )
 
 /**
@@ -99,18 +122,19 @@ private data class DailyLists(
  */
 class RecommendationEngine(
     private val songRepository: SongRepository,
-    searchRepository: SearchRepository,
+    private val matcher: YouTubeMatcher,
     private val playlistRepository: PlaylistRepository,
     private val dataStoreManager: DataStoreManager,
 ) : OwnRadioSource {
-    private val matcher = YouTubeMatcher(searchRepository)
-    private val json = Json { ignoreUnknownKeys = true }
+    private val files = RecommenderFiles()
     private val network = Semaphore(PARALLEL)
 
-    /** One build at a time: the map and the log are plain objects. */
+    /** One radio batch or mix at a time. Home's build is not behind it: that one takes a while, and a tapped song does not wait. */
     private val lock = Mutex()
+    private val dailyLock = Mutex()
     private var graph: ArtistGraph? = null
     private var served: List<Served>? = null
+    @Volatile
     private var snapshot: Snapshot? = null
     private val topTracks = HashMap<String, List<DeezerTrack>>()
     private val radios = HashMap<String, RadioSession>()
@@ -215,13 +239,11 @@ class RecommendationEngine(
                 hiddenItems = next
                 write(HIDDEN_FILE, ListSerializer(HiddenItem.serializer()), next)
                 // Today's lists are already built: take it out of them as well.
-                read(DAILY_FILE, DailyLists.serializer())?.let { daily ->
+                (_daily.value ?: read(DAILY_FILE, DailyLists.serializer()))?.let { lists ->
                     val now = Hidden(next)
-                    write(
-                        DAILY_FILE,
-                        DailyLists.serializer(),
-                        daily.copy(discover = daily.discover.filterNot { now.covers(it) }, newArtists = daily.newArtists.filterNot { now.covers(it) }),
-                    )
+                    val left = lists.copy(discover = lists.discover.filterNot { now.covers(it) }, newArtists = lists.newArtists.filterNot { now.covers(it) })
+                    _daily.value = left
+                    write(DAILY_FILE, DailyLists.serializer(), left)
                 }
             }
         }
@@ -231,26 +253,34 @@ class RecommendationEngine(
 
     /* ------------------------------------------------------------ Home */
 
-    /** "Like what you play": songs not yet played, by artists near the listener's taste. */
-    suspend fun discover(newVariant: Boolean = false): List<Track> = daily(newVariant).discover
+    private val _daily = MutableStateFlow<DailyLists?>(null)
 
-    /** "Same vibe, new artists": the same, from artists the listener has never played. */
-    suspend fun newArtists(newVariant: Boolean = false): List<Track> = daily(newVariant).newArtists
+    /** Home's lists, null until the first are read or built. Everything on Home reads this one build. */
+    val daily: StateFlow<DailyLists?> = _daily
 
-    /** One mix per taste group, biggest first. */
-    suspend fun mixes(): List<TasteMix> = daily(false).mixes
-
-    private suspend fun daily(newVariant: Boolean): DailyLists =
-        lock.withLock {
+    /**
+     * Makes sure [daily] is today's. The last lists kept are published first, so Home opens with
+     * them while today's are made. [newVariant] makes another set for the same day.
+     */
+    suspend fun refreshDaily(newVariant: Boolean = false) =
+        dailyLock.withLock {
             withContext(Dispatchers.IO) {
                 val today = LocalDate.now().toEpochDay()
-                val cached = read(DAILY_FILE, DailyLists.serializer())
-                if (!newVariant && cached != null && cached.day == today && cached.discover.isNotEmpty() && !cached.coldStart) return@withContext cached
-                val variant = if (cached?.day == today) cached.variant + 1 else 0
-                val built = buildDaily(today, variant)
-                // A day with no network must not pin empty shelves until tomorrow.
-                if (built.discover.isNotEmpty() && !built.coldStart) write(DAILY_FILE, DailyLists.serializer(), built)
-                built
+                val last =
+                    _daily.value ?: read(DAILY_FILE, DailyLists.serializer())?.let { saved ->
+                        val hide = Hidden(hidden())
+                        saved.copy(discover = saved.discover.filterNot { hide.covers(it) }, newArtists = saved.newArtists.filterNot { hide.covers(it) })
+                    }
+                if (last != null && _daily.value == null) _daily.value = last
+                readWeekly()
+                // The chart stands in until there is something to learn from; then it makes way at once.
+                val stillCold = last?.coldStart == true && snapshot().taste.isEmpty
+                if (!newVariant && last != null && last.day == today && last.discover.isNotEmpty() && (!last.coldStart || stillCold)) return@withContext
+                val built = buildDaily(today, if (last?.day == today) last.variant + 1 else 0)
+                // A day with no network must not pin empty shelves until tomorrow, nor take the last ones away.
+                if (built.discover.isEmpty()) return@withContext
+                _daily.value = built
+                write(DAILY_FILE, DailyLists.serializer(), built)
             }
         }
 
@@ -263,10 +293,27 @@ class RecommendationEngine(
         if (snap.taste.isEmpty) {
             // No history yet: what is played most on Deezer today, until there is something to learn from.
             val chart = guarded("chart") { DeezerCatalog.chart() }.orEmpty()
-            return DailyLists(day = today, variant = variant, discover = match(chart.take(COLD_START_SONGS), emptySet()).map { it.first }, coldStart = true)
+            return DailyLists(day = today, variant = variant, discover = match(chart.map { it.wanted() }, emptySet(), COLD_START_SONGS).map { it.first }, coldStart = true)
         }
         val g = graph()
         val hide = Hidden(hidden())
+        val records = Feedback.records(served(), snap.plays, today)
+        val cooling = Feedback.cooling(served(), snap.plays.keys, today)
+        // Spotify's radios of the listener's favourite songs first: they need nothing from the artist
+        // map, which takes far longer to grow, so their shelves are on screen while it does.
+        val spotify = spotifyShelves(snap, today, random, hide, records, cooling)
+        val spotifyDiscover = spotify?.discover?.takeIf { it.size >= MIN_SPOTIFY_SHELF }
+        if (spotifyDiscover != null) {
+            _daily.value =
+                DailyLists(
+                    today,
+                    variant,
+                    spotifyDiscover,
+                    spotify.newArtists.filter { t -> spotifyDiscover.none { it.videoId == t.videoId } },
+                    _daily.value?.mixes.orEmpty(),
+                    because = spotify.because,
+                )
+        }
         val dislikes = snap.taste.disliked() + hide.artists.associateWith { 1.0 }
         val liked = snap.taste.liked().filter { it.first !in hide.artists }.take(TASTE_ARTISTS)
         liked.forEach { (key, _) -> g.upsert(GraphNode(key, snap.taste.names[key] ?: key)) }
@@ -284,8 +331,6 @@ class RecommendationEngine(
         val groups = Clusters.groups(liked, adjacency).let { all -> if (all.size <= MAX_GROUPS) all else all.take(MAX_GROUPS - 1) + TasteGroup(all.drop(MAX_GROUPS - 1).flatMap { it.artists }, all.drop(MAX_GROUPS - 1).sumOf { it.weight }) }
         val known = snap.taste.artist.keys
         val scenes = Scenes.of(adjacency)
-        val records = Feedback.records(served(), snap.plays, today)
-        val cooling = Feedback.cooling(served(), snap.plays.keys, today)
 
         suspend fun shelf(newOnly: Boolean): List<Track> {
             val slots = Calibration.allocate(SHELF_ARTISTS, groups.map { it.weight })
@@ -313,17 +358,17 @@ class RecommendationEngine(
                 chosen += Selection.diverse(candidates, adjacency, slots[index])
             }
             val picked = pickFresh(g, chosen.sortedByDescending { it.score }, SONGS_PER_ARTIST, snap.taste.playedKeys + cooling + hide.songs, random, hide.artists)
-            val matched = match(DiscoverMix.interleave(picked.groupBy { it.second }.values.map { it.toList() }).map { it.first }, snap.songs.keys + hide.ids)
-                .filterNot { hide.covers(it.first) }
+            val matched =
+                match(DiscoverMix.interleave(picked.groupBy { it.second }.values.map { it.toList() }).map { it.first.wanted() }, snap.songs.keys + hide.ids, SHELF_SONGS)
+                    .filterNot { hide.covers(it.first) }
             remember(matched, today)
-            return Sequencer.spread(matched, 2) { it.second }.map { it.first }.take(SHELF_SONGS)
+            return Sequencer.spread(matched, 2) { it.second }.map { it.first }
         }
 
-        // Spotify's radios of the listener's favourite songs first; the artist map only when they fail.
-        val spotify = spotifyShelves(snap, today, random, hide, records, cooling)
-        val discover = spotify?.first?.takeIf { it.size >= MIN_SPOTIFY_SHELF } ?: shelf(newOnly = false)
+        // The artist map makes the shelves only when Spotify could not.
+        val discover = spotifyDiscover ?: shelf(newOnly = false)
         val newArtists =
-            (spotify?.second?.takeIf { it.size >= MIN_SPOTIFY_SHELF } ?: shelf(newOnly = true))
+            (spotify?.newArtists?.takeIf { it.size >= MIN_SPOTIFY_SHELF } ?: shelf(newOnly = true))
                 .filter { t -> discover.none { it.videoId == t.videoId } }
         val mixes =
             groups.take(MAX_MIXES).mapNotNull { group ->
@@ -342,16 +387,27 @@ class RecommendationEngine(
                     deezerId = node?.deezerId ?: 0,
                     artists = group.artists,
                 )
-            }
+                // Two spellings of one artist can lead two groups: one card.
+            }.distinctBy { mix -> mix.deezerId.takeIf { it != 0L }?.toString() ?: mix.key }
+        // Their radios are asked for now and kept, so a tapped mix opens at once.
+        mixes.forEach { spotifyRadios(mixSeeds(it, snap, today), today) }
         Logger.i(TAG, "Daily: artists ${liked.size}, map ${g.size}, groups ${groups.size}, discover ${discover.size}, new artists ${newArtists.size}, from Spotify ${spotify != null}")
-        return DailyLists(today, variant, discover, newArtists, mixes)
+        return DailyLists(
+            today,
+            variant,
+            discover,
+            newArtists,
+            mixes,
+            because = if (spotifyDiscover != null) spotify.because else liked.take(BECAUSE).map { (key, _) -> snap.taste.names[key] ?: key },
+        )
     }
 
     /**
-     * The songs of a taste group's mix. It opens with the artist on its card (up to three of their
-     * songs), then new songs from around the group woven with ones already loved.
+     * The songs of a taste group's mix, in order. It opens with the artist on its card (up to three of
+     * their songs), then new songs from around the group. Most are only named here: the player looks
+     * them up as it goes, so the mix starts at once.
      */
-    suspend fun mix(mix: TasteMix): List<Track> =
+    suspend fun mix(mix: TasteMix): List<NamedSong> =
         lock.withLock {
             withContext(Dispatchers.IO) {
                 val snap = snapshot()
@@ -362,11 +418,21 @@ class RecommendationEngine(
                 val opening =
                     theirs.ifEmpty {
                         // Nothing of theirs made the cut (all played lately): their best-known songs then.
-                        match(topTracks(graph(), mix.key).take(MIX_OPENING), emptySet()).map { it.first }
+                        match(topTracks(graph(), mix.key).map { it.wanted() }, emptySet(), MIX_OPENING).map { it.first }
                     }
-                (opening.take(MIX_OPENING) + others + opening.drop(MIX_OPENING)).distinctBy { it.videoId }
+                (opening.take(MIX_OPENING) + others + opening.drop(MIX_OPENING)).distinctBy { it.videoId }.map { it.named() }
             }
         }
+
+    /** A mix's song was found and queued: it counts as offered, like the shelves' songs. */
+    suspend fun offered(
+        song: NamedSong,
+        track: Track,
+    ) = withContext(Dispatchers.IO) {
+        if (song.track == null) remember(listOf(track to SimilarMix.key(song.artists.firstOrNull().orEmpty())), LocalDate.now().toEpochDay(), queued = true)
+    }
+
+    private fun Track.named() = NamedSong(title, artists.orEmpty().map { it.name }, durationSeconds, track = this)
 
     /* ----------------------------------------------------------- radio */
 
@@ -377,14 +443,14 @@ class RecommendationEngine(
         lock.withLock {
             withContext(Dispatchers.IO) {
                 val seed = seedSong(seedVideoId) ?: return@withContext null
-                val seedArtists = seed.artistName.orEmpty().map { SimilarMix.key(it) to it }.filter { it.first.isNotEmpty() }
+                val seedArtists = seed.artists.orEmpty().map { SimilarMix.key(it.name) to it.name }.filter { it.first.isNotEmpty() }
                 if (seedArtists.isEmpty()) return@withContext null
                 val snap = snapshot()
                 val session = if (more) radios.getOrPut(seedVideoId) { RadioSession() } else RadioSession().also { radios[seedVideoId] = it }
                 if (radios.size > MAX_RADIOS) radios.keys.filter { it != seedVideoId }.take(radios.size - MAX_RADIOS).forEach { radios.remove(it) }
                 session.emittedIds += seedVideoId
-                session.emittedKeys += SimilarMix.trackKey(seed.artistName?.firstOrNull().orEmpty(), seed.title)
-                if (session.played.none { it.videoId == seedVideoId }) session.played += seed.toTrack()
+                session.emittedKeys += SimilarMix.trackKey(seed.artists?.firstOrNull()?.name.orEmpty(), seed.title)
+                if (session.played.none { it.videoId == seedVideoId }) session.played += seed
 
                 spotifyRadioBatch(seed.videoId, snap, session)?.let { return@withContext it }
 
@@ -416,11 +482,17 @@ class RecommendationEngine(
             }
         }
 
-    private suspend fun seedSong(videoId: String): SongEntity? {
-        songRepository.getSongById(videoId).first()?.let { return it }
+    /**
+     * The song a radio starts from. A song that has never played is not in the database, but one that
+     * was offered is known all the same: from Home's lists, or from having been found by name.
+     */
+    private suspend fun seedSong(videoId: String): Track? {
+        songRepository.getSongById(videoId).first()?.let { return it.toTrack() }
+        _daily.value?.let { it.discover + it.newArtists }?.firstOrNull { it.videoId == videoId }?.let { return it }
+        matcher.known(videoId)?.let { return it }
         // A song tapped a moment ago may not be stored yet.
         kotlinx.coroutines.delay(1_500)
-        return songRepository.getSongById(videoId).first()
+        return songRepository.getSongById(videoId).first()?.toTrack()
     }
 
     /**
@@ -480,7 +552,7 @@ class RecommendationEngine(
         val exclude = snap.taste.playedKeys + cooling + session.emittedKeys + hide.songs
         val fresh =
             match(
-                pickFresh(g, chosen, 2, exclude, random, hide.artists).let { picks -> DiscoverMix.interleave(picks.groupBy { it.second }.values.map { it.toList() }) }.map { it.first },
+                pickFresh(g, chosen, 2, exclude, random, hide.artists).let { picks -> DiscoverMix.interleave(picks.groupBy { it.second }.values.map { it.toList() }) }.map { it.first.wanted() },
                 snap.songs.keys + session.emittedIds + hide.ids,
             ).filterNot { hide.covers(it.first) }
 
@@ -504,7 +576,7 @@ class RecommendationEngine(
                 DiscoverMix.weightedSample(pool, knownSongs, random) { it.third }.sortedByDescending { it.third }
             }
 
-        remember(fresh, today)
+        remember(fresh, today, queued = true)
         val picked = Sequencer.weave(fresh.map { Picked(it.first, it.second, true) }, familiar.map { Picked(it.first, it.second, false) })
         val ordered = Sequencer.spread(picked.distinctBy { it.track.videoId }, 3) { it.artistKey }
         ordered.forEach {
@@ -559,18 +631,18 @@ class RecommendationEngine(
             } else {
                 val found =
                     try {
-                        withTimeoutOrNull(REQUEST_TIMEOUT_MS) { SpotifyCatalog.findSong(artist, track.title, track.durationSeconds ?: 0) } ?: return null
+                        withTimeout(REQUEST_TIMEOUT_MS) { SpotifyCatalog.findSong(artist, track.title, track.durationSeconds ?: 0) }
+                    } catch (e: TimeoutCancellationException) {
+                        Logger.w(TAG, "Spotify search took too long for ${track.title}")
+                        return null
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         Logger.w(TAG, "Spotify search failed for ${track.title}: ${e.message}")
                         return null
                     }
-                // A result whose name and artist both disagree is another song: keep "not on Spotify".
-                val agrees =
-                    SimilarMix.key(SimilarMix.stripVersion(found.title)) == SimilarMix.key(SimilarMix.stripVersion(track.title)) ||
-                        found.artists.any { SimilarMix.key(it) == SimilarMix.key(artist) }
-                val id = found.id.takeIf { agrees }
+                // Only the song itself: the radio of another song by the same artist is another radio.
+                val id = found?.id
                 synchronized(spotifyLock) { spotifyCache = cache().copy(ids = cache().ids + (track.videoId to SpotifyIdEntry(id, today))) }
                 id
             }
@@ -648,6 +720,12 @@ class RecommendationEngine(
         }
     }
 
+    private class SpotifyShelves(
+        val discover: List<Track>,
+        val newArtists: List<Track>,
+        val because: List<String>,
+    )
+
     /** Spotify's songs for Home: "Like what you play" and "Same vibe, new artists", or null to fall back. */
     private suspend fun spotifyShelves(
         snap: Snapshot,
@@ -656,8 +734,8 @@ class RecommendationEngine(
         hide: Hidden,
         records: Map<String, ArtistRecord>,
         cooling: Set<String>,
-    ): Pair<List<Track>, List<Track>>? {
-        val seeds = favouriteSeeds(snap, random, HOME_SEEDS)
+    ): SpotifyShelves? {
+        val seeds = favouriteSeeds(snap, random, HOME_SEEDS).ifEmpty { pickedSeeds() }
         if (seeds.isEmpty()) return null
         val radios = spotifyRadios(seeds, today)
         if (radios.isEmpty()) return null
@@ -673,25 +751,69 @@ class RecommendationEngine(
         val taken = discoverPicks.map { it.trackKey }.toSet()
         val newPicks = SpotifyBlend.capPerArtist(ranked.filter { it.artistKey !in known && it.trackKey !in taken }, 1).take(SHELF_SONGS + SPARE)
         val exclude = snap.songs.keys + hide.ids
-        val discover = match(discoverPicks.map { DeezerTrack(it.song.artist, it.song.title) }, exclude).filterNot { hide.covers(it.first) }
-        val newArtists = match(newPicks.map { DeezerTrack(it.song.artist, it.song.title) }, exclude).filterNot { hide.covers(it.first) }
+        val discover = match(discoverPicks.map { it.wanted() }, exclude, SHELF_SONGS).filterNot { hide.covers(it.first) }
+        val newArtists = match(newPicks.map { it.wanted() }, exclude, SHELF_SONGS).filterNot { hide.covers(it.first) }
         remember(discover + newArtists, today)
         Logger.i(TAG, "Spotify shelves: ${radios.size} radios of ${seeds.size} favourites, ${ranked.size} candidates, discover ${discover.size}, new artists ${newArtists.size}")
-        return Sequencer.spread(discover, 2) { it.second }.map { it.first }.take(SHELF_SONGS) to
-            Sequencer.spread(newArtists, 2) { it.second }.map { it.first }.take(SHELF_SONGS)
+        // What the shelves did not take is the week's list, when a new week has started.
+        val offered = (discoverPicks + newPicks).map { it.trackKey }.toSet()
+        saveWeekly(SpotifyBlend.capPerArtist(ranked.filter { it.trackKey !in offered }, 1).take(WEEKLY_SONGS), today)
+        return SpotifyShelves(
+            Sequencer.spread(discover, 2) { it.second }.map { it.first },
+            Sequencer.spread(newArtists, 2) { it.second }.map { it.first },
+            seeds.sortedByDescending { it.second }.mapNotNull { it.first.artists?.firstOrNull()?.name }.distinct().take(BECAUSE),
+        )
     }
+
+    /** The songs a mix's radios start from: the same all day, so the radios asked for in the morning serve the tap. */
+    private suspend fun mixSeeds(
+        mix: TasteMix,
+        snap: Snapshot,
+        today: Long,
+    ): List<Pair<Track, Double>> {
+        val group = mix.artists.ifEmpty { listOf(mix.key) }.toSet()
+        return favouriteSeeds(snap, Random(today + mix.key.hashCode()), MIX_SEEDS, group).ifEmpty { pickedSeeds(group) }
+    }
+
+    /** Songs to start from by the artists chosen on the first screen: their best known, before any has been played. */
+    private suspend fun pickedSeeds(artists: Set<String>? = null): List<Pair<Track, Double>> {
+        val picks = picked().filter { artists == null || SimilarMix.key(it.name) in artists }
+        val g = graph()
+        return coroutineScope {
+            picks.take(HOME_SEEDS).map { pick -> async { topTracks(g, SimilarMix.key(pick.name)).firstOrNull() } }.awaitAll()
+        }.filterNotNull().map { song -> seedTrack(song.artist, song.title, song.seconds) to 1.0 }
+    }
+
+    /** A song known by name only, shaped as a track: Spotify is asked by name, so the id is just a key. */
+    private fun seedTrack(
+        artist: String,
+        title: String,
+        seconds: Int?,
+    ) = Track(
+        album = null,
+        artists = listOf(com.maxrave.domain.data.model.searchResult.songs.Artist(id = null, name = artist)),
+        duration = null,
+        durationSeconds = seconds,
+        isAvailable = true,
+        isExplicit = false,
+        likeStatus = null,
+        thumbnails = null,
+        title = title,
+        videoId = PICK_PREFIX + SimilarMix.trackKey(artist, title),
+        videoType = null,
+        category = null,
+        feedbackTokens = null,
+        resultType = null,
+    )
 
     /** A taste group's mix from Spotify's radios of the group's favourite songs, or null to fall back. */
     private suspend fun spotifyMix(
         mix: TasteMix,
         snap: Snapshot,
-    ): List<Track>? {
+    ): List<NamedSong>? {
         val today = LocalDate.now().toEpochDay()
         val random = Random(today + mix.key.hashCode())
-        val group = mix.artists.ifEmpty { listOf(mix.key) }.toSet()
-        val seeds = favouriteSeeds(snap, random, MIX_SEEDS, group)
-        if (seeds.isEmpty()) return null
-        val radios = spotifyRadios(seeds, today)
+        val radios = spotifyRadios(mixSeeds(mix, snap, today), today)
         if (radios.isEmpty()) return null
         val hide = Hidden(hidden())
         val recent = recentlyPlayedKeys(snap, RECENT_DAYS)
@@ -701,9 +823,8 @@ class RecommendationEngine(
                 exclude = { key, artist -> key in recent || key in hide.songs || artist in hide.artists },
                 artistFactor = artistFactor(snap, hide, Feedback.records(served(), snap.plays, today), random),
             )
-        val picks = match(SpotifyBlend.capPerArtist(ranked, 2).take(MIX_SONGS).map { DeezerTrack(it.song.artist, it.song.title) }, hide.ids).filterNot { hide.covers(it.first) }
+        val picks = SpotifyBlend.capPerArtist(ranked, 2).take(MIX_SONGS)
         if (picks.size < MIN_SPOTIFY_SHELF) return null
-        remember(picks.filter { it.first.videoId !in snap.songs }, today)
         // The mix opens with the artist on its card, as before: their songs the listener loves most.
         val opening =
             snap.taste.tracks.values
@@ -713,7 +834,57 @@ class RecommendationEngine(
                 .filterNot { hide.covers(it) }
                 .take(MIX_OPENING)
         Logger.i(TAG, "Spotify mix ${mix.name}: ${radios.size} radios, ${picks.size} songs")
-        return (opening + Sequencer.spread(picks, 2) { it.second }.map { it.first }).distinctBy { it.videoId }
+        val opened = opening.map { SimilarMix.trackKey(it.artists?.firstOrNull()?.name.orEmpty(), it.title) }.toSet()
+        return opening.map { it.named() } + Sequencer.spread(picks.filter { it.trackKey !in opened }, 2) { it.artistKey }.map { it.song.named() }
+    }
+
+    private val _weekly = MutableStateFlow<WeeklyList?>(null)
+
+    /** This week's list of songs new to the listener; null until there is one. */
+    val weekly: StateFlow<WeeklyList?> = _weekly
+
+    private fun mondayOf(day: Long): Long = LocalDate.ofEpochDay(day).with(java.time.DayOfWeek.MONDAY).toEpochDay()
+
+    private fun readWeekly(): WeeklyList? = _weekly.value ?: read(WEEKLY_FILE, WeeklyList.serializer())?.also { _weekly.value = it }
+
+    private fun saveWeekly(
+        songs: List<BlendedSong>,
+        today: Long,
+    ) {
+        val week = mondayOf(today)
+        if (readWeekly()?.week == week || songs.size < MIN_SPOTIFY_SHELF) return
+        val list = WeeklyList(week, songs.map { it.song.named() })
+        _weekly.value = list
+        write(WEEKLY_FILE, WeeklyList.serializer(), list)
+    }
+
+    /* ----------------------------------------------------- first screen */
+
+    private var pickedArtists: List<PickedArtist>? = null
+
+    /** The artists chosen on the first screen. */
+    fun picked(): List<PickedArtist> =
+        synchronized(hiddenLock) {
+            pickedArtists ?: (read(PICKED_FILE, ListSerializer(PickedArtist.serializer())) ?: emptyList()).also { pickedArtists = it }
+        }
+
+    /** Whether the listener has neither played, liked nor chosen anything yet. */
+    suspend fun knowsNobody(): Boolean = withContext(Dispatchers.IO) { snapshot(force = true).taste.isEmpty }
+
+    suspend fun pick(artists: List<PickedArtist>) {
+        withContext(Dispatchers.IO) {
+            synchronized(hiddenLock) {
+                pickedArtists = artists
+                write(PICKED_FILE, ListSerializer(PickedArtist.serializer()), artists)
+            }
+            val g = graph()
+            artists.forEach { pick ->
+                val key = SimilarMix.key(pick.name)
+                if (key.isNotEmpty()) g.upsert(GraphNode(key, pick.name, deezerId = pick.deezerId.takeIf { it != 0L }, picture = pick.picture))
+            }
+            snapshot = null
+        }
+        refreshDaily(newVariant = true)
     }
 
     /** Track keys of songs played in the last [days] days. */
@@ -781,12 +952,9 @@ class RecommendationEngine(
         session.spotifyPending.sortWith(compareBy { if (it.artistKey in skippedNow) 1 else 0 })
         val take = session.spotifyPending.take(RADIO_BATCH + 4)
         session.spotifyPending.removeAll(take.toSet())
-        val matched =
-            match(take.map { DeezerTrack(it.song.artist, it.song.title) }, session.emittedIds + hide.ids)
-                .filterNot { hide.covers(it.first) }
-                .take(RADIO_BATCH)
+        val matched = match(take.map { it.wanted() }, session.emittedIds + hide.ids, RADIO_BATCH).filterNot { hide.covers(it.first) }
         if (matched.isEmpty()) return null
-        remember(matched.filter { it.first.videoId !in snap.songs }, today)
+        remember(matched.filter { it.first.videoId !in snap.songs }, today, queued = true)
         val ordered = Sequencer.spread(matched, 2) { it.second }
         ordered.forEach { (track, artistKey) ->
             session.played += track
@@ -842,19 +1010,43 @@ class RecommendationEngine(
         return tracks
     }
 
-    /** Finds each song on YouTube Music; (track, key of the artist it was picked for), in order. */
+    /** A song to find, and the key of the artist it was picked for. */
+    private class Wanted(
+        val song: NamedSong,
+        val artistKey: String,
+    )
+
+    private fun DeezerTrack.wanted() = Wanted(NamedSong(title, listOf(artist), seconds), SimilarMix.key(artist))
+
+    private fun SpotifySong.named() = NamedSong(title, artists, (durationMs / 1000).toInt().takeIf { it > 0 })
+
+    private fun BlendedSong.wanted() = Wanted(song.named(), artistKey)
+
+    /**
+     * Finds the songs on YouTube Music, in order, until [enough] are found; (track, key of the artist
+     * it was picked for). Stops when YouTube refuses to be searched: asking for the rest would only
+     * make it refuse for longer.
+     */
     private suspend fun match(
-        songs: List<DeezerTrack>,
+        songs: List<Wanted>,
         excludeIds: Set<String>,
-    ): List<Pair<Track, String>> =
-        coroutineScope {
-            songs
-                .map { song ->
-                    async { network.withPermit { guarded("match ${song.title}") { matcher.song(song.artist, song.title, excludeIds) } }?.let { it to SimilarMix.key(song.artist) } }
-                }.awaitAll()
-                .filterNotNull()
-                .distinctBy { it.first.videoId }
+        enough: Int = Int.MAX_VALUE,
+    ): List<Pair<Track, String>> {
+        val found = LinkedHashMap<String, Pair<Track, String>>()
+        for (some in songs.chunked(PARALLEL)) {
+            val answers = coroutineScope { some.map { wanted -> async { wanted to matcher.find(wanted.song) } }.awaitAll() }
+            for ((wanted, answer) in answers) {
+                val track = (answer as? SongMatch.Found)?.track ?: continue
+                if (track.videoId !in excludeIds && found.size < enough) found.getOrPut(track.videoId) { track to wanted.artistKey }
+            }
+            if (found.size >= enough) break
+            if (answers.any { (_, answer) -> answer is SongMatch.Unavailable }) {
+                Logger.w(TAG, "YouTube Music cannot be searched now: ${found.size} of ${songs.size} songs found")
+                break
+            }
         }
+        return found.values.toList()
+    }
 
     /* ------------------------------------------------------------ the map */
 
@@ -933,8 +1125,10 @@ class RecommendationEngine(
         return fetched
     }
 
+    @Synchronized
     private fun graph(): ArtistGraph = graph ?: ArtistGraph(read(GRAPH_FILE, ArtistGraphData.serializer()) ?: ArtistGraphData()).also { graph = it }
 
+    @Synchronized
     private fun saveGraph(g: ArtistGraph) {
         g.prune()
         write(GRAPH_FILE, ArtistGraphData.serializer(), g.snapshot())
@@ -964,6 +1158,11 @@ class RecommendationEngine(
             if (track.videoId in facts) continue
             songs[track.videoId] = track
             facts[track.videoId] = SongFacts(track.videoId, track.title, track.artists.orEmpty().map { it.name }, liked = true)
+        }
+        // The artists chosen on the first screen count as liked, with no song of theirs in the history.
+        picked().forEach { pick ->
+            val id = PICK_PREFIX + SimilarMix.key(pick.name)
+            facts[id] = SongFacts(id, "", listOf(pick.name), liked = true)
         }
         var plays = history.map { Play(it.videoId, it.ageDays, it.listenedSecond, it.durationSecond) }
         // The account's listening history stands in while this device has little of its own (a
@@ -1015,44 +1214,36 @@ class RecommendationEngine(
         return fetched
     }
 
-    private fun served(): List<Served> = served ?: (read(SERVED_FILE, ListSerializer(Served.serializer())) ?: emptyList()).also { served = it }
+    private val servedLock = Any()
+
+    private fun served(): List<Served> = synchronized(servedLock) { served ?: (read(SERVED_FILE, ListSerializer(Served.serializer())) ?: emptyList()).also { served = it } }
 
     private fun remember(
         offered: List<Pair<Track, String>>,
         today: Long,
+        queued: Boolean = false,
     ) {
         if (offered.isEmpty()) return
-        val added = offered.map { (track, artistKey) -> Served(track.videoId, artistKey, today, SimilarMix.trackKey(track.artists?.firstOrNull()?.name.orEmpty(), track.title)) }
-        val log = Feedback.append(served(), added)
-        served = log
-        write(SERVED_FILE, ListSerializer(Served.serializer()), log)
+        val added = offered.map { (track, artistKey) -> Served(track.videoId, artistKey, today, SimilarMix.trackKey(track.artists?.firstOrNull()?.name.orEmpty(), track.title), queued) }
+        synchronized(servedLock) {
+            val log = Feedback.append(served(), added)
+            served = log
+            write(SERVED_FILE, ListSerializer(Served.serializer()), log)
+        }
     }
 
     /* -------------------------------------------------------------- files */
 
-    private val dir: File by lazy {
-        File(getFileDir().ifBlank { System.getProperty("user.home").orEmpty() + "/.simpmusic" }, "recommender").also { it.mkdirs() }
-    }
-
     private fun <T> read(
         name: String,
         serializer: kotlinx.serialization.KSerializer<T>,
-    ): T? = runCatching { File(dir, name).takeIf { it.exists() }?.readText()?.let { json.decodeFromString(serializer, it) } }.getOrNull()
+    ): T? = files.read(name, serializer)
 
     private fun <T> write(
         name: String,
         serializer: kotlinx.serialization.KSerializer<T>,
         value: T,
-    ) {
-        runCatching {
-            val temp = File(dir, "$name.tmp")
-            temp.writeText(json.encodeToString(serializer, value))
-            if (!temp.renameTo(File(dir, name))) {
-                File(dir, name).delete()
-                temp.renameTo(File(dir, name))
-            }
-        }.onFailure { Logger.w(TAG, "Could not save $name: ${it.message}") }
-    }
+    ) = files.write(name, serializer, value)
 
     /** One slow or failing request costs its own result, not the whole list. */
     private suspend fun <T> guarded(
@@ -1074,6 +1265,11 @@ class RecommendationEngine(
         const val SERVED_FILE = "offered.json"
         const val DAILY_FILE = "daily.json"
         const val HIDDEN_FILE = "hidden.json"
+        const val PICKED_FILE = "picked-artists.json"
+        const val WEEKLY_FILE = "weekly.json"
+        const val PICK_PREFIX = "pick:"
+        const val WEEKLY_SONGS = 30
+        const val BECAUSE = 3
         const val LIKES_FILE = "account-likes.json"
         const val HISTORY_FILE = "account-history.json"
         const val SPOTIFY_FILE = "spotify.json"

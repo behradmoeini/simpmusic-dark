@@ -17,14 +17,6 @@ import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import kotlin.random.Random
 
-/** "<Artist> Mix": the artist's Deezer station, resolved to songs only when it is played. */
-@Serializable
-data class MixCard(
-    val artist: DeezerArtist,
-    /** A few artists the mix also plays, for the line under the card. */
-    val alsoPlays: List<String> = emptyList(),
-)
-
 @Serializable
 data class MoreLikeShelf(
     val artist: DeezerArtist,
@@ -43,7 +35,6 @@ data class LikedAlbum(
 @Serializable
 data class HomeShelves(
     val day: Long = 0,
-    val mixes: List<MixCard> = emptyList(),
     val moreLike: MoreLikeShelf? = null,
     val newReleases: List<DeezerAlbum> = emptyList(),
     val albums: List<LikedAlbum> = emptyList(),
@@ -51,8 +42,7 @@ data class HomeShelves(
 
 /**
  * The Home shelves Spotify builds from the listener's history, rebuilt here from the local play
- * history and Deezer's catalogue: "Your top mixes", "More like <artist>", "New releases for you"
- * and "Albums featuring songs you like". Built once a day and cached; nothing here searches
+ * history and Deezer's catalogue: "More like <artist>", "New releases for you" and "Albums featuring songs you like". Built once a day and cached; nothing here searches
  * YouTube, cards are matched when they are tapped.
  */
 class HomeShelvesLoader(
@@ -72,7 +62,7 @@ class HomeShelvesLoader(
         if (cached != null && cached.day == today) return cached
         val built = build(today)
         // A day with no network must not pin an empty Home until tomorrow.
-        if (built.mixes.isNotEmpty()) dataStoreManager.putString(CACHE_KEY, json.encodeToString(HomeShelves.serializer(), built))
+        if (built.moreLike != null || built.newReleases.isNotEmpty()) dataStoreManager.putString(CACHE_KEY, json.encodeToString(HomeShelves.serializer(), built))
         return built
     }
 
@@ -122,15 +112,6 @@ class HomeShelvesLoader(
         val random = Random(today)
         val moreLikeArtist = artists.take(MORE_LIKE_POOL).random(random)
         return coroutineScope {
-            val mixes =
-                artists.take(MAX_MIXES).map { artist ->
-                    async {
-                        limit.withPermit {
-                            val related = guarded("related ${artist.name}") { DeezerCatalog.relatedArtists(artist.id, 3) }.orEmpty()
-                            MixCard(artist, related.map { it.name })
-                        }
-                    }
-                }
             val releases =
                 forReleases.map { artist ->
                     async { limit.withPermit { guarded("albums ${artist.name}") { DeezerCatalog.albums(artist.id, artist.name) }.orEmpty() } }
@@ -146,12 +127,11 @@ class HomeShelvesLoader(
             val shelves =
                 HomeShelves(
                     day = today,
-                    mixes = mixes.awaitAll(),
                     moreLike = moreLike.await().takeIf { it.size >= 3 }?.let { MoreLikeShelf(moreLikeArtist, it) },
                     newReleases = HomeShelvesLogic.newReleases(releases.awaitAll().flatten(), LocalDate.ofEpochDay(today), MAX_RELEASES),
                     albums = albums,
                 )
-            Logger.i(TAG, "Shelves: mixes ${shelves.mixes.size}, more like ${shelves.moreLike?.tracks?.size ?: 0}, releases ${shelves.newReleases.size}, albums ${albums.size}")
+            Logger.i(TAG, "Shelves: more like ${shelves.moreLike?.tracks?.size ?: 0}, releases ${shelves.newReleases.size}, albums ${albums.size}")
             shelves
         }
     }
@@ -210,11 +190,10 @@ class HomeShelvesLoader(
 
     private companion object {
         const val TAG = "HomeShelves"
-        const val CACHE_KEY = "home_shelves_cache_v2"
+        const val CACHE_KEY = "home_shelves_cache_v3"
         const val HISTORY_ROWS = 400
         const val TOP_ARTISTS = 8
         const val RELEASE_ARTISTS = 20
-        const val MAX_MIXES = 6
         const val MORE_LIKE_POOL = 5
         const val MORE_LIKE_CARDS = 10
         const val MAX_RELEASES = 12

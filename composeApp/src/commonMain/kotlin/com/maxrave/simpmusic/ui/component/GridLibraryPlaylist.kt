@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -48,7 +47,7 @@ import com.maxrave.domain.data.entities.PodcastsEntity
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.type.ChartItem
 import com.maxrave.simpmusic.chart.SPOTIFY_CHART_PREFIX
-import com.maxrave.simpmusic.ui.navigation.destination.list.SpotifyChartDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.openSnapshotPlaylist
 import com.maxrave.domain.data.type.MonthlyRecapItem
 import com.maxrave.domain.data.type.PlaylistType
 import com.maxrave.domain.utils.LocalResource
@@ -238,9 +237,7 @@ internal inline fun <reified T> GridLibraryPlaylist(
                                 when (item) {
                                     is ChartItem -> {
                                         if (item.ytPlaylistId.startsWith(SPOTIFY_CHART_PREFIX)) {
-                                            navController.navigate(
-                                                SpotifyChartDestination(playlistId = item.ytPlaylistId.removePrefix(SPOTIFY_CHART_PREFIX)),
-                                            )
+                                            navController.openSnapshotPlaylist(item.ytPlaylistId.removePrefix(SPOTIFY_CHART_PREFIX))
                                         } else {
                                             navController.navigate(
                                                 PlaylistDestination(
@@ -314,19 +311,6 @@ internal inline fun <reified T> GridLibraryPlaylist(
                             // The cell decides the width now, so the artwork follows it instead of
                             // being pinned to thumbSize and cropped by a narrower cell.
                             fillMaxWidth = true,
-                        )
-                    }
-
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        val uriHandler = LocalUriHandler.current
-                        SimpMusicChartButton(
-                            modifier =
-                                Modifier.wrapContentWidth().padding(
-                                    vertical = 16.dp,
-                                ),
-                            onClick = {
-                                uriHandler.openUri("https://chart.simpmusic.org")
-                            },
                         )
                     }
 

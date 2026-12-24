@@ -1,12 +1,12 @@
 package com.maxrave.simpmusic.recommendation
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -20,27 +20,52 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 object DeezerCatalog {
     private const val API = "https://api.deezer.com"
+    private const val LIMIT = 40
+    private const val WINDOW_MS = 5_000L
+    private const val QUOTA = "4"
+    private const val NO_DATA = "800"
     private val json = Json { ignoreUnknownKeys = true }
-    private val client by lazy { HttpClient(CIO) }
+    private val client by lazy { recommenderHttp }
+
+    private val turn = Mutex()
+    private val sent = ArrayDeque<Long>()
+
+    /** Deezer allows 50 requests in 5 seconds, over the whole app: the [LIMIT]st waits until the first is that old. */
+    private suspend fun waitTurn() =
+        turn.withLock {
+            while (sent.isNotEmpty() && System.currentTimeMillis() - sent.first() > WINDOW_MS) sent.removeFirst()
+            if (sent.size >= LIMIT) {
+                delay((WINDOW_MS - (System.currentTimeMillis() - sent.first())).coerceAtLeast(0))
+                sent.removeFirst()
+            }
+            sent.addLast(System.currentTimeMillis())
+        }
 
     private suspend fun getJson(
         path: String,
         vararg params: Pair<String, String>,
         retry: Boolean = true,
     ): JsonObject {
-        val body =
-            client
-                .get("$API$path") {
-                    header("User-Agent", "SimpMusicDark/1.0 (recommendations)")
-                    params.forEach { parameter(it.first, it.second) }
-                }.bodyAsText()
-        val parsed = json.parseToJsonElement(body) as? JsonObject ?: JsonObject(emptyMap())
-        // Deezer allows 50 requests per 5 seconds and answers over that with error code 4.
-        if (retry && ((parsed["error"] as? JsonObject)?.get("code") as? JsonPrimitive)?.content == "4") {
-            delay(1_500)
-            return getJson(path, *params, retry = false)
+        waitTurn()
+        val response =
+            client.get("$API$path") {
+                header("User-Agent", "Listen/1.0 (recommendations)")
+                params.forEach { parameter(it.first, it.second) }
+            }
+        val parsed =
+            runCatching { json.parseToJsonElement(response.bodyAsText()) as? JsonObject }.getOrNull()
+                ?: throw CatalogueUnavailable("Deezer answered ${response.status.value}")
+        val error = parsed["error"] as? JsonObject ?: return parsed
+        return when (val code = (error["code"] as? JsonPrimitive)?.content) {
+            // Over the limit all the same (another device on this network): once more, after a wait.
+            QUOTA -> {
+                if (!retry) throw CatalogueUnavailable("Deezer's limit")
+                delay(WINDOW_MS)
+                getJson(path, *params, retry = false)
+            }
+            NO_DATA -> JsonObject(emptyMap())
+            else -> throw CatalogueUnavailable("Deezer error $code")
         }
-        return parsed
     }
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString || it.content.isNotEmpty() }?.content
@@ -56,7 +81,7 @@ object DeezerCatalog {
         val title = str("title") ?: return null
         val artist = (this["artist"] as? JsonObject)?.str("name") ?: return null
         val album = this["album"] as? JsonObject
-        return DeezerTrack(artist, title, album?.str("cover_big") ?: album?.str("cover_medium"))
+        return DeezerTrack(artist, title, album?.str("cover_big") ?: album?.str("cover_medium"), str("duration")?.toIntOrNull())
     }
 
     /** The artist Deezer lists under [name]: the exact name match if there is one, else the first hit. */
@@ -125,6 +150,8 @@ data class DeezerTrack(
     val artist: String,
     val title: String,
     val cover: String? = null,
+    /** Running time, for telling the studio take from the others. */
+    val seconds: Int? = null,
 )
 
 @Serializable

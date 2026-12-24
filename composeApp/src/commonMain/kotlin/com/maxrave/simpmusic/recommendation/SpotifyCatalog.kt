@@ -1,8 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
 import com.maxrave.logger.Logger
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -12,6 +10,10 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -74,14 +76,57 @@ object SpotifyCatalog {
     private const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
     private const val SECRETS = "https://raw.githubusercontent.com/xyloflake/spot-secrets-go/refs/heads/main/secrets/secretDict.json"
 
-    /** `searchTracks`, the same persisted query the app's lyrics search uses. */
-    private const val SEARCH_HASH = "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428"
+    /**
+     * What Spotify may change at any time, kept in the app's own repository (data/spotify_web.json)
+     * and read from there, so a change needs an edit of that file and not a new build. The defaults
+     * are the values checked on 2026-12-07 and serve until the file has been read.
+     */
+    @Serializable
+    data class WebValues(
+        /** `searchTracks`, the same persisted query the app's lyrics search uses. */
+        val searchHash: String = "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428",
+        /** `queryArtistOverview`, the web player's artist page query. */
+        val artistHash: String = "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497",
+        val clientVersion: String = "1.2.61.20.g3b4cd5b2",
+        val secretsUrl: String = SECRETS,
+        /** The secret itself (version to its numbers), used when [secretsUrl] does not answer. */
+        val secrets: Map<String, List<Int>> = emptyMap(),
+    )
 
-    /** `queryArtistOverview`, the web player's artist page query (checked 2026-12-07). */
-    private const val ARTIST_HASH = "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497"
+    private const val WEB_VALUES = "https://raw.githubusercontent.com/behradmoeini/simpmusic-dark/main/data/spotify_web.json"
+    private const val WEB_VALUES_MS = 12 * 3_600_000L
+    private var webValues = WebValues()
+    private var webValuesAt = 0L
+
+    private suspend fun web(): WebValues {
+        val now = System.currentTimeMillis()
+        if (now - webValuesAt > WEB_VALUES_MS) {
+            webValuesAt = now
+            try {
+                val response = client.get(WEB_VALUES)
+                if (response.status.value == 200) webValues = json.decodeFromString(WebValues.serializer(), response.bodyAsText())
+            } catch (e: CancellationException) {
+                webValuesAt = 0
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "Spotify values: ${e.message}")
+            }
+        }
+        return webValues
+    }
+
+    /** Whether Spotify answered the last time it was asked, for "Recommender status" in Settings. */
+    data class Status(
+        val answeredAt: Long = 0,
+        val failedAt: Long = 0,
+        val failure: String? = null,
+    )
+
+    private val _status = MutableStateFlow(Status())
+    val status: StateFlow<Status> = _status
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val client by lazy { HttpClient(CIO) }
+    private val client by lazy { recommenderHttp }
     private val lock = Mutex()
     private var token: String? = null
     private var tokenExpiresAt = 0L
@@ -105,7 +150,7 @@ object SpotifyCatalog {
                 put("includeAudiobooks", false)
                 put("includePreReleases", false)
             }.toString()
-        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", SEARCH_HASH) } }.toString()
+        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().searchHash) } }.toString()
         val body =
             authorized { access, ct ->
                 client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
@@ -129,7 +174,7 @@ object SpotifyCatalog {
                 SpotifySong(id, name, artists, (data.path("duration", "totalMilliseconds") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0, artistIds)
             }
         if (items.isEmpty()) return null
-        return items[pickMatch(artist, title, durationSec, items)]
+        return items.getOrNull(pickMatch(artist, title, durationSec, items))
     }
 
     /**
@@ -153,7 +198,7 @@ object SpotifyCatalog {
         val overview =
             runCatching {
                 val variables = buildJsonObject { put("uri", "spotify:artist:$id"); put("locale", ""); put("includePrerelease", false) }.toString()
-                val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", ARTIST_HASH) } }.toString()
+                val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().artistHash) } }.toString()
                 authorized { access, ct ->
                     client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
                         parameter("operationName", "queryArtistOverview")
@@ -214,6 +259,12 @@ object SpotifyCatalog {
         return parseEmbed(response.bodyAsText())
     }
 
+    /**
+     * The artists of an embed row. Spotify joins them with a comma and a no-break space, while a comma
+     * inside a name ("Tyler, The Creator", "Earth, Wind & Fire") is followed by a plain one.
+     */
+    fun splitArtists(subtitle: String): List<String> = subtitle.split(",\u00A0").map { it.replace('\u00A0', ' ').trim() }.filter { it.isNotEmpty() }
+
     /** The songs of an embed page's `__NEXT_DATA__`. */
     fun parseEmbed(page: String): List<SpotifySong>? {
         val start = page.indexOf("<script id=\"__NEXT_DATA__\"").takeIf { it >= 0 } ?: return null
@@ -227,15 +278,15 @@ object SpotifyCatalog {
                 val o = row as? JsonObject ?: return@mapNotNull null
                 val id = o.str("uri")?.takeIf { it.startsWith("spotify:track:") }?.substringAfterLast(':') ?: return@mapNotNull null
                 val title = o.str("title") ?: return@mapNotNull null
-                val artists = o.str("subtitle").orEmpty().split(',').map { it.replace(' ', ' ').trim() }.filter { it.isNotEmpty() }
+                val artists = splitArtists(o.str("subtitle").orEmpty())
                 SpotifySong(id, title, artists, (o["duration"] as? JsonPrimitive)?.content?.toLongOrNull() ?: 0)
             }.takeIf { it.isNotEmpty() }
     }
 
     /**
-     * Which search result answers (artist, title). Name agreement first ([SimilarMix.bestMatch]); among
-     * results that agree as well as the best one, the closest running time, since a live take and a
-     * studio take share a name and not a length.
+     * Which search result is (artist, title), or -1 ([SimilarMix.confidentMatch]). Among results that
+     * agree as well as the best one, the closest running time: a live take and a studio take can share
+     * a name and not a length.
      */
     fun pickMatch(
         artist: String,
@@ -243,19 +294,30 @@ object SpotifyCatalog {
         durationSec: Int,
         results: List<SpotifySong>,
     ): Int {
-        val best = SimilarMix.bestMatch(artist, title, results.map { it.title to it.artists.joinToString(" ") })
-        if (durationSec <= 0 || best < 0) return best
-        val wantedTitle = SimilarMix.key(SimilarMix.stripVersion(title))
-        val sameName =
-            results.indices.filter { SimilarMix.key(SimilarMix.stripVersion(results[it].title)) == wantedTitle && results[it].durationMs > 0 }
-        if (sameName.size < 2) return best
-        return sameName.minBy { kotlin.math.abs(results[it].durationMs / 1000 - durationSec) }
+        val named = results.map { SimilarMix.NamedResult(it.title, it.artists.joinToString(" "), (it.durationMs / 1000).toInt()) }
+        val seconds = durationSec.takeIf { it > 0 }
+        val best = SimilarMix.confidentMatch(listOf(artist), title, seconds, named)
+        if (seconds == null || best < 0) return best
+        return named.indices
+            .filter { (named[it].durationSeconds ?: 0) > 0 && SimilarMix.confidentMatch(listOf(artist), title, seconds, listOf(named[it])) == 0 }
+            .filter { SimilarMix.titleScore(title, named[it].title) == SimilarMix.titleScore(title, named[best].title) }
+            .minByOrNull { kotlin.math.abs((named[it].durationSeconds ?: 0) - seconds) } ?: best
     }
 
     /* ------------------------------------------------------------- tokens */
 
     /** Runs [call] with fresh tokens; asks once more with new ones when Spotify refuses them. */
-    private suspend fun authorized(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject {
+    private suspend fun authorized(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject =
+        try {
+            authorizedCall(call).also { _status.update { it.copy(answeredAt = System.currentTimeMillis()) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _status.update { it.copy(failedAt = System.currentTimeMillis(), failure = e.message) }
+            throw e
+        }
+
+    private suspend fun authorizedCall(call: suspend (access: String, clientToken: String) -> HttpResponse): JsonObject {
         repeat(2) { attempt ->
             val (access, ct) = tokens(forceNew = attempt > 0) ?: throw SpotifyUnavailable("no token")
             val response = call(access, ct)
@@ -286,9 +348,21 @@ object SpotifyCatalog {
 
     /** The web player's anonymous token. It wants a TOTP from a secret Spotify rotates; the community list tracks it. */
     private suspend fun anonymousToken(): Pair<String, Long>? {
-        val secrets = json.parseToJsonElement(client.get(SECRETS) { header("User-Agent", UA) }.bodyAsText()) as? JsonObject ?: return null
+        val web = web()
+        val listed =
+            try {
+                (json.parseToJsonElement(client.get(web.secretsUrl) { header("User-Agent", UA) }.bodyAsText()) as? JsonObject)
+                    ?.mapValues { (_, numbers) -> numbers.array().mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull() } }
+                    ?.filterValues { it.isNotEmpty() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "Spotify secrets: ${e.message}")
+                null
+            }
+        val secrets = listed?.takeIf { it.isNotEmpty() } ?: web.secrets
         val version = secrets.keys.maxByOrNull { it.toIntOrNull() ?: -1 } ?: return null
-        val bytes = secrets[version].array().mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull() }
+        val bytes = secrets.getValue(version)
         val serverTime =
             (
                 json.parseToJsonElement(
@@ -322,7 +396,7 @@ object SpotifyCatalog {
         val request =
             buildJsonObject {
                 putJsonObject("client_data") {
-                    put("client_version", "1.2.61.20.g3b4cd5b2")
+                    put("client_version", web().clientVersion)
                     put("client_id", "d8a5ed958d274c2e8ee717e6a4b0971d")
                     putJsonObject("js_sdk_data") {
                         put("device_brand", "unknown")

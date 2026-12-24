@@ -1,0 +1,7 @@
+{
+  "searchHash": "bc1ca2fcd0ba1013a0fc88e6cc4f190af501851e3dafd3e1ef85840297694428",
+  "artistHash": "35648a112beb1794e39ab931365f6ae4a8d45e65396d641eeda94e4003d41497",
+  "clientVersion": "1.2.61.20.g3b4cd5b2",
+  "secretsUrl": "https://raw.githubusercontent.com/xyloflake/spot-secrets-go/refs/heads/main/secrets/secretDict.json",
+  "secrets": {}
+}

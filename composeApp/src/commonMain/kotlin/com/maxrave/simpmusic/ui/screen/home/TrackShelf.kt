@@ -1,6 +1,5 @@
 package com.maxrave.simpmusic.ui.screen.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.simpmusic.expect.ui.isTelevision
 import com.maxrave.simpmusic.ui.component.TvHeroItem
 import com.maxrave.simpmusic.ui.component.tvHero
@@ -48,30 +47,66 @@ import simpmusic.composeapp.generated.resources.discover_mix_play
 import simpmusic.composeapp.generated.resources.discover_mix_refresh
 import simpmusic.composeapp.generated.resources.discover_mix_subtitle
 import simpmusic.composeapp.generated.resources.discover_mix_title
+import simpmusic.composeapp.generated.resources.home_because
+import simpmusic.composeapp.generated.resources.similar_mix_subtitle
+import simpmusic.composeapp.generated.resources.similar_mix_title
 
-/** Home shelf for the fork's "Same vibe, new artists" mix. Hidden until it has tracks. */
+/** "Like what you play": songs the listener has not played, from the recommender's daily build. */
+@Composable
+internal fun SimilarShelf(viewModel: HomeViewModel) {
+    val daily by viewModel.daily.collectAsStateWithLifecycle()
+    val because = daily?.because.orEmpty()
+    TrackShelf(
+        viewModel = viewModel,
+        title = stringResource(Res.string.similar_mix_title),
+        subtitle =
+            if (because.isEmpty()) {
+                stringResource(Res.string.similar_mix_subtitle)
+            } else {
+                stringResource(Res.string.home_because, because.joinToString())
+            },
+        tracks = daily?.discover.orEmpty(),
+    )
+}
+
+/** "Same vibe, new artists": the same build, kept to artists the listener has not played. */
 @Composable
 internal fun DiscoverMixShelf(viewModel: HomeViewModel) {
-    val tracks by viewModel.discoverMix.collectAsStateWithLifecycle()
-    val loading by viewModel.discoverMixLoading.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadDiscoverMix() }
+    val daily by viewModel.daily.collectAsStateWithLifecycle()
+    TrackShelf(
+        viewModel = viewModel,
+        title = stringResource(Res.string.discover_mix_title),
+        subtitle = stringResource(Res.string.discover_mix_subtitle),
+        tracks = daily?.newArtists.orEmpty(),
+    )
+}
+
+/** A row of songs that plays from the one tapped. Draws nothing until it has some. */
+@Composable
+private fun TrackShelf(
+    viewModel: HomeViewModel,
+    title: String,
+    subtitle: String,
+    tracks: List<Track>,
+) {
     if (tracks.isEmpty()) return
+    val loading by viewModel.ownLoading.collectAsStateWithLifecycle()
     val onTv = isTelevision()
-    var menuFor by remember { mutableStateOf<com.maxrave.domain.data.model.browse.album.Track?>(null) }
+    var menuFor by remember { mutableStateOf<Track?>(null) }
     menuFor?.let { HideMenu(it, viewModel) { menuFor = null } }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.discover_mix_title),
+                    text = title,
                     style = typo().headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(Res.string.discover_mix_subtitle),
+                    text = subtitle,
                     style = typo().bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -79,7 +114,7 @@ internal fun DiscoverMixShelf(viewModel: HomeViewModel) {
             }
             // Not on a TV: a remote only moves up, down and sideways, and a lone button at the far
             // end of a title is one more place to get lost. There a shelf is its title and its cards.
-            if (!onTv) IconButton(onClick = { viewModel.loadDiscoverMix(newVariant = true) }, enabled = !loading) {
+            if (!onTv) IconButton(onClick = { viewModel.loadOwn(newVariant = true) }, enabled = !loading) {
                 if (loading) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
                 } else {
@@ -90,7 +125,7 @@ internal fun DiscoverMixShelf(viewModel: HomeViewModel) {
         Spacer(Modifier.height(8.dp))
         // On a TV, OK on a card plays the shelf from that card; a separate Play button is not needed.
         if (!onTv) Button(
-            onClick = { viewModel.playDiscoverMix() },
+            onClick = { viewModel.playShelf(tracks, 0, title) },
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         ) {
@@ -107,16 +142,16 @@ internal fun DiscoverMixShelf(viewModel: HomeViewModel) {
                             TvHeroItem(
                                 title = track.title,
                                 subtitle = track.artists?.joinToString { it.name },
-                                artwork = track.thumbnails?.maxByOrNull { it.width }?.url?.replace(Regex("=w\\d+-h\\d+"), "=w544-h544"),
+                                artwork = track.cover(),
                                 videoId = track.videoId,
                             ),
-                        ).width(140.dp)
+                        ).width(CARD)
                         // Holding (OK on a remote) opens "don't recommend this".
-                        .songCardActions(onClick = { viewModel.playDiscoverMix(index) }, onLongClick = { menuFor = track }),
+                        .songCardActions(onClick = { viewModel.playShelf(tracks, index, title) }, onLongClick = { menuFor = track }),
                 ) {
                     Box {
                         // Artist-page rows carry 60 px art; YouTube serves any size from the same URL.
-                        OpenPodcastCover(track.thumbnails?.maxByOrNull { it.width }?.url?.replace(Regex("=w\\d+-h\\d+"), "=w544-h544"), 140.dp)
+                        OpenPodcastCover(track.cover(), CARD)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -138,3 +173,8 @@ internal fun DiscoverMixShelf(viewModel: HomeViewModel) {
         }
     }
 }
+
+private val SIZED = Regex("=w\\d+-h\\d+")
+
+/** The song's picture at card size: rows carry a 60 px one, and YouTube serves any size from the same address. */
+private fun Track.cover(): String? = thumbnails?.maxByOrNull { it.width }?.url?.replace(SIZED, "=w544-h544")

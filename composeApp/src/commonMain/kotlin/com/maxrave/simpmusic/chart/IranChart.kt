@@ -15,19 +15,22 @@ data class IranChartArtist(
 
 data class IranChart(
     val updated: String,
-    /** The weekly top-songs playlist, in Spotify's order. */
+    /** Spotify's Persian playlist, in its own order. */
     val topSongs: List<SpotifySnapshotTrack>,
+    val topName: String,
     val playlists: List<SpotifySnapshotPlaylist>,
     /** Artists by how many charted songs they have, then by their best position. */
     val artists: List<IranChartArtist>,
 )
 
+private val ELSEWHERE = Regex("global|today.s top hits|rock classics|russian", RegexOption.IGNORE_CASE)
+
 fun SpotifySnapshot.toIranChart(): IranChart? {
-    val withTracks = playlists.filter { it.tracks.isNotEmpty() }
+    // The snapshot also holds a few playlists from elsewhere (Top 50 Global, Rock Classics).
+    val withTracks = playlists.filter { it.tracks.isNotEmpty() && !ELSEWHERE.containsMatchIn(it.name) }
     if (withTracks.isEmpty()) return null
-    val top =
-        withTracks.firstOrNull { it.name.contains("Top 50", ignoreCase = true) || it.name.contains("Chart", ignoreCase = true) }
-            ?: withTracks.first()
+    // Spotify's own Persian playlist is the one that is renewed; the YouTube ones are collections.
+    val top = withTracks.firstOrNull { list -> list.tracks.any { it.videoId == null } } ?: withTracks.first()
 
     data class Tally(
         var count: Int,
@@ -35,7 +38,7 @@ fun SpotifySnapshot.toIranChart(): IranChart? {
         val artwork: String?,
     )
     val tallies = LinkedHashMap<String, Tally>()
-    mergedTracks().forEachIndexed { position, track ->
+    withTracks.mergedTracks().forEachIndexed { position, track ->
         track.artists.forEach { name ->
             val tally = tallies.getOrPut(name) { Tally(0, position, track.artwork) }
             tally.count++
@@ -50,6 +53,7 @@ fun SpotifySnapshot.toIranChart(): IranChart? {
     return IranChart(
         updated = updated.take(10),
         topSongs = top.tracks,
+        topName = top.name,
         playlists = withTracks,
         artists = artists,
     )

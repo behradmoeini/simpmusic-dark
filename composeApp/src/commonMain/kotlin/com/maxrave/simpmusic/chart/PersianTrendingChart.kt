@@ -11,7 +11,7 @@ const val SPOTIFY_CHART_PREFIX = "spotify:"
  */
 class PersianTrendingChart {
     suspend fun loadItems(): List<ChartItem> {
-        val playlists = loadSpotifySnapshot()?.playlists?.filter { it.tracks.isNotEmpty() }.orEmpty()
+        val playlists = SnapshotStore.get()?.playlists?.filter { it.tracks.isNotEmpty() }.orEmpty()
         SnapshotCovers.set(
             playlists.mapNotNull { p -> p.artwork?.let { SPOTIFY_CHART_PREFIX + p.id to it } }.toMap(),
         )

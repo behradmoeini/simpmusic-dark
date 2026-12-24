@@ -53,12 +53,14 @@ import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.simpmusic.chart.IranChart
 import com.maxrave.simpmusic.chart.SpotifySnapshotPlaylist
+import com.maxrave.simpmusic.chart.named
+import com.maxrave.simpmusic.recommendation.NamedSongsPlayer
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.ui.component.ItemArtistChart
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.SpotifyChartDestination
-import com.maxrave.simpmusic.ui.screen.other.playSpotifyTracksFrom
+import com.maxrave.simpmusic.ui.navigation.destination.list.openSnapshotPlaylist
+import org.jetbrains.compose.resources.getString
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.viewModel.SharedViewModel
@@ -79,6 +81,7 @@ fun IranChartData(
     navController: NavController,
     sharedViewModel: SharedViewModel = koinInject(),
     searchRepository: SearchRepository = koinInject(),
+    listPlayer: NamedSongsPlayer = koinInject(),
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -89,7 +92,7 @@ fun IranChartData(
     Column(Modifier.onGloballyPositioned { widthDp = with(density) { it.size.width.toDp() } }) {
         IranBanner(chart)
 
-        SectionTitle("Top songs this week")
+        SectionTitle(chart.topName)
         val songsState = rememberLazyGridState()
         val songsFling = rememberSnapFlingBehavior(SnapLayoutInfoProvider(lazyGridState = songsState, snapPosition = SnapPosition.Start))
         LazyHorizontalGrid(
@@ -101,7 +104,14 @@ fun IranChartData(
             items(chart.topSongs.size, key = { index -> (chart.topSongs[index].uri ?: chart.topSongs[index].title) + index }) { index ->
                 val track = chart.topSongs[index]
                 ItemArtistChart(
-                    onClick = { scope.launch { playSpotifyTracksFrom(index, chart.topSongs, searchRepository, sharedViewModel) } },
+                    onClick = { 
+                        scope.launch {
+                            listPlayer
+                                .play(chart.topSongs.drop(index).map { it.named() }, chart.topName)
+                                .message()
+                                ?.let { sharedViewModel.makeToast(getString(it)) }
+                        }
+                     },
                     data = chartRow(rank = index + 1, title = track.title, artwork = track.artwork),
                     widthDp = rowWidth,
                     thumbnailShape = RoundedCornerShape(8.dp),
@@ -114,7 +124,7 @@ fun IranChartData(
         SectionTitle("Playlists")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(chart.playlists, key = { it.id }) { playlist ->
-                PlaylistMosaicCard(playlist) { navController.navigate(SpotifyChartDestination(playlistId = playlist.id)) }
+                PlaylistMosaicCard(playlist) { navController.openSnapshotPlaylist(playlist.id) }
             }
         }
 

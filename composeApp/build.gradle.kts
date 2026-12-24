@@ -160,6 +160,7 @@ kotlin {
             api(libs.kmpalette.network)
             implementation(libs.materialkolor)
             implementation(libs.ktor.client.cio)
+            implementation(libs.ktor.client.encoding)
 
             // DataStore
             implementation(libs.datastore.preferences)

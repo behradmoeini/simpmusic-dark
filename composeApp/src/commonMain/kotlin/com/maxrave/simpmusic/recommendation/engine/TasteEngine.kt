@@ -86,6 +86,7 @@ object Taste {
     const val LONG_HALF_LIFE_DAYS = 180.0
     const val SHORT_SHARE = 0.55
     const val LIKE_BONUS = 2.0
+    const val SAMPLED_SEC = 45L
 
     /**
      * What one play says: 1 for a song heard (nearly) to the end, the heard share in between, and
@@ -100,7 +101,8 @@ object Taste {
         val share = (listenedSec.toDouble() / durationSec).coerceIn(0.0, 1.0)
         return when {
             listenedSec < 5 -> -0.15
-            share < 0.3 -> -0.6
+            // A minute of a long song is a listen that stopped, not a skip.
+            share < 0.3 -> if (listenedSec >= SAMPLED_SEC) 0.1 else -0.6
             share >= 0.8 -> 1.0
             else -> share
         }
@@ -223,8 +225,10 @@ class ArtistGraph(
     private val aliases = HashMap(data.aliases)
 
     /** The key an artist is kept under, whichever spelling [key] is. */
+    @Synchronized
     fun canonical(key: String): String = aliases[key] ?: key
 
+    @Synchronized
     fun alias(
         spelling: String,
         key: String,
@@ -232,10 +236,12 @@ class ArtistGraph(
         if (spelling.isNotEmpty() && spelling != key && spelling !in edges) aliases[spelling] = key
     }
 
-    val size: Int get() = nodes.size
+    val size: Int @Synchronized get() = nodes.size
 
+    @Synchronized
     fun node(key: String): GraphNode? = nodes[key]
 
+    @Synchronized
     fun isExpanded(
         key: String,
         today: Long,
@@ -243,6 +249,7 @@ class ArtistGraph(
     ): Boolean = nodes[key]?.expandedDay?.let { it >= 0 && today - it <= maxAgeDays } == true
 
     /** Adds the node, or fills in what an earlier sighting of it lacked. */
+    @Synchronized
     fun upsert(node: GraphNode): GraphNode {
         val old = nodes[node.key]
         val merged =
@@ -261,6 +268,7 @@ class ArtistGraph(
         return merged
     }
 
+    @Synchronized
     fun hasListenBrainz(
         key: String,
         today: Long,
@@ -270,6 +278,7 @@ class ArtistGraph(
      * Sets [from]'s links from one or both sources (key to strength) and marks each given source
      * fetched on [today]. A source passed as null keeps the links it gave last time.
      */
+    @Synchronized
     fun setLinks(
         from: String,
         deezer: List<Pair<String, Float>>?,
@@ -292,6 +301,7 @@ class ArtistGraph(
      * The walkable map: every fetched link, and its reverse at half strength where the other end
      * has not been fetched, so a walk can pass through an artist nobody has looked up yet.
      */
+    @Synchronized
     fun adjacency(): Map<String, List<Pair<String, Double>>> {
         val out = HashMap<String, MutableList<Pair<String, Double>>>()
         for ((from, links) in edges) {
@@ -306,11 +316,22 @@ class ArtistGraph(
         return out
     }
 
+    @Synchronized
     fun snapshot(): ArtistGraphData = ArtistGraphData(HashMap(nodes), HashMap(edges), HashMap(aliases))
 
     /** Drops the artists furthest from anything fetched when the map outgrows [maxNodes]. */
+    @Synchronized
     fun prune(maxNodes: Int = MAX_NODES) {
         if (nodes.size <= maxNodes) return
+        // The links looked up longest ago go first: keeping every one of them would leave no room for
+        // an artist not looked up yet, and the map would stop growing.
+        edges.keys
+            .sortedByDescending { nodes[it]?.expandedDay ?: -1 }
+            .drop(maxNodes / 2)
+            .forEach { key ->
+                edges.remove(key)
+                nodes[key]?.let { nodes[key] = it.copy(expandedDay = -1, listenBrainzDay = -1) }
+            }
         val keep = HashSet<String>(edges.keys)
         val referenced = HashMap<String, Double>()
         for (links in edges.values) for (link in links) referenced[link.to] = maxOf(referenced[link.to] ?: 0.0, weight(link))
@@ -587,6 +608,11 @@ data class Served(
     val day: Long,
     /** [SimilarMix.trackKey] of the song, to hold it back before it is matched on YouTube again. */
     val trackKey: String = "",
+    /**
+     * Queued by a radio, not shown on a shelf. A radio's tail is mostly never reached, so a song left
+     * unplayed there was not turned down: it neither rests nor counts as ignored.
+     */
+    val queued: Boolean = false,
 )
 
 data class ArtistRecord(
@@ -597,7 +623,8 @@ data class ArtistRecord(
 
 object Feedback {
     const val COOL_DAYS = 14L
-    const val MAX_LOG = 600
+    /** Enough for the [COOL_DAYS] a song rests, on a day of several builds and radios. */
+    const val MAX_LOG = 2_500
 
     /** How long a recommendation waits for a play before it counts as ignored. */
     const val IGNORED_AFTER_DAYS = 3L
@@ -616,7 +643,7 @@ object Feedback {
                 when {
                     after.any { Taste.signal(it.listenedSec, it.durationSec) >= 0.5 } -> old.copy(played = old.played + 1)
                     after.isNotEmpty() -> old.copy(skipped = old.skipped + 1)
-                    today - item.day >= IGNORED_AFTER_DAYS -> old.copy(ignored = old.ignored + 1)
+                    !item.queued && today - item.day >= IGNORED_AFTER_DAYS -> old.copy(ignored = old.ignored + 1)
                     else -> old
                 }
         }
@@ -643,7 +670,7 @@ object Feedback {
         served: List<Served>,
         playedIds: Set<String>,
         today: Long,
-    ): Set<String> = served.filter { today - it.day <= COOL_DAYS && it.videoId !in playedIds }.map { it.trackKey }.toSet()
+    ): Set<String> = served.filter { !it.queued && today - it.day <= COOL_DAYS && it.videoId !in playedIds }.map { it.trackKey }.toSet()
 
     fun append(
         log: List<Served>,

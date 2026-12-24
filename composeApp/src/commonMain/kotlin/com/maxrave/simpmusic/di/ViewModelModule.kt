@@ -60,6 +60,7 @@ val viewModelModule =
                 get(),
                 get(),
                 get(),
+                get(),
             )
         }
         viewModel {
@@ -80,6 +81,9 @@ val viewModelModule =
         viewModel { com.maxrave.simpmusic.viewModel.AudiobookViewModel(get(), get()) }
         single { com.maxrave.simpmusic.chart.PersianTrendingChart() }
         // The own recommender: Home's shelves and the player's radio share its map and its memory.
+        // One matcher, so a song is searched for on YouTube Music once, whoever asks.
+        single { com.maxrave.simpmusic.recommendation.YouTubeMatcher(get()) }
+        single { com.maxrave.simpmusic.recommendation.NamedSongsPlayer(get(), get()) }
         single { com.maxrave.simpmusic.recommendation.engine.RecommendationEngine(get(), get(), get(), get()) }
         // Resolves the streams of songs about to be pressed, so they start sooner.
         single { com.maxrave.simpmusic.recommendation.StreamPrewarmer(get(), get()) }

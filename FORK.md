@@ -13,7 +13,7 @@ dark streaming-app look and a Podcasts view on Home. The YouTube Music code is u
 | Chips | Filled grey pills, accent fill when selected |
 | Home | The All page is built by the fork's own recommender, not by YouTube (see "The own recommender"); no YouTube Music podcast cards or podcast chart |
 | Podcasts | Home's Podcasts chip reads open sources only: fyyd.de for search and trending, each show's RSS feed for episodes, played by the music player |
-| Search | Large title and a white search field |
+| Search | Large title and a white search field; one request answers All (see "Search") |
 | Library | "Your Library" title, + button for a new playlist, Playlists / Podcasts / Downloaded first |
 
 Files touched are under `composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/` (theme, `ui/component`,
@@ -291,8 +291,22 @@ DataStore (`home_shelves_cache_v2`):
 - **Albums featuring songs you like**: the albums behind the most played songs (local only).
 
 Deezer only supplies names and covers: a card is matched on YouTube Music when it is tapped
-(`YouTubeMatcher`), choosing among the first five results the one whose title and artist agree,
-else the first result.
+(`YouTubeMatcher`). The match has to agree in its title, in its artist (or, failing that, in length
+to three seconds) and in which recording it is: a live take, a remix or a cover is another song. When
+nothing agrees nothing is played, where it used to play the first result, some other song. Matches
+are kept (`MatchStore`), so a name is searched for once.
+
+## Search (2026-12-23)
+
+- **One request.** The All page is YouTube Music's own unfiltered search page
+  (`YouTube.searchOverview`, parsed by `SearchOverviewPage`), with its top result, its order and its
+  "Showing results for" correction, in place of seven filtered searches merged on the device. A
+  filter chip asks its own search, a page at a time.
+- **One gate** (`core/data/.../search/SearchGate.kt`) for every search the app makes. The listener's
+  own never waits. Background ones (matching names for Home) are spaced 400 ms apart, and pause
+  after a 403 or 429: a burst of them at launch is what got a home network blocked.
+- **A refusal is not "no results".** `SearchOutcome` is Found, Blocked or Failed; the page says which
+  and offers Retry.
 
 ## Starting a song sooner
 

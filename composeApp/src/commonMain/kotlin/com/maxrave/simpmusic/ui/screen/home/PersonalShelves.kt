@@ -13,17 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,13 +49,15 @@ import simpmusic.composeapp.generated.resources.home_release_album
 import simpmusic.composeapp.generated.resources.home_release_ep
 import simpmusic.composeapp.generated.resources.home_release_single
 import simpmusic.composeapp.generated.resources.home_top_mixes
+import simpmusic.composeapp.generated.resources.home_weekly_name
+import simpmusic.composeapp.generated.resources.home_weekly_subtitle
 
 /*
  * Fork: the Home shelves Spotify builds from the listener's history (HomeShelvesLoader). Each one
  * is hidden until it has cards, so a new install shows none of them.
  */
 
-private val CARD = 150.dp
+internal val CARD = 150.dp
 
 @Composable
 private fun ShelfTitle(text: String) {
@@ -87,7 +90,15 @@ private fun ShelfCard(
             .clickable(onClick = onClick),
     ) {
         Box(Modifier.size(size).clip(RoundedCornerShape(8.dp))) {
-            OpenPodcastCover(cover, size)
+            if (cover == null && band != null) {
+                Box(
+                    Modifier
+                        .size(size)
+                        .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primaryContainer))),
+                )
+            } else {
+                OpenPodcastCover(cover, size)
+            }
             if (band != null) {
                 // Spotify's mix cards print the mix's name on a band across the artwork.
                 Text(
@@ -134,24 +145,38 @@ private fun ShelfCard(
     }
 }
 
-/** "Your top mixes": one station per artist the listener plays most. A tap builds and plays it. */
+/** "Your top mixes": one for each group of artists the listener plays, and the week's list first. A tap plays it. */
 @Composable
 internal fun TopMixesShelf(viewModel: HomeViewModel) {
-    val shelves by viewModel.homeShelves.collectAsStateWithLifecycle()
+    val daily by viewModel.daily.collectAsStateWithLifecycle()
+    val weekly by viewModel.weekly.collectAsStateWithLifecycle()
     val busy by viewModel.shelfBusy.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadHomeShelves() }
-    if (shelves.mixes.isEmpty()) return
+    val mixes = daily?.mixes.orEmpty()
+    val hasWeekly = weekly?.songs.orEmpty().isNotEmpty()
+    if (mixes.isEmpty() && !hasWeekly) return
     Column(Modifier.fillMaxWidth()) {
         ShelfTitle(stringResource(Res.string.home_top_mixes))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            itemsIndexed(shelves.mixes, key = { _, m -> m.artist.id }) { _, mix ->
-                val names = (listOf(mix.artist.name) + mix.alsoPlays).joinToString()
+            if (hasWeekly) {
+                item(key = "weekly") {
+                    ShelfCard(
+                        cover = null,
+                        title = "",
+                        subtitle = stringResource(Res.string.home_weekly_subtitle),
+                        band = stringResource(Res.string.home_weekly_name),
+                        busy = busy == "weekly",
+                        onClick = { viewModel.playWeekly() },
+                    )
+                }
+            }
+            items(mixes, key = { "mix:${it.key}" }) { mix ->
+                val names = (listOf(mix.name) + mix.others).joinToString()
                 ShelfCard(
-                    cover = mix.artist.picture,
+                    cover = mix.picture,
                     title = "",
-                    subtitle = if (mix.alsoPlays.isEmpty()) names else stringResource(Res.string.home_mix_and_more, names),
-                    band = stringResource(Res.string.home_mix_name, mix.artist.name),
-                    busy = busy == "mix:${mix.artist.id}",
+                    subtitle = if (mix.others.isEmpty()) names else stringResource(Res.string.home_mix_and_more, names),
+                    band = stringResource(Res.string.home_mix_name, mix.name),
+                    busy = busy == "mix:${mix.key}",
                     onClick = { viewModel.playMix(mix) },
                 )
             }
@@ -164,7 +189,6 @@ internal fun TopMixesShelf(viewModel: HomeViewModel) {
 internal fun MoreLikeShelfRow(viewModel: HomeViewModel) {
     val shelves by viewModel.homeShelves.collectAsStateWithLifecycle()
     val busy by viewModel.shelfBusy.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadHomeShelves() }
     val shelf = shelves.moreLike ?: return
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
@@ -203,7 +227,6 @@ internal fun NewReleasesShelf(
 ) {
     val shelves by viewModel.homeShelves.collectAsStateWithLifecycle()
     val busy by viewModel.shelfBusy.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadHomeShelves() }
     if (shelves.newReleases.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         ShelfTitle(stringResource(Res.string.home_new_releases))
@@ -234,7 +257,6 @@ internal fun LikedAlbumsShelf(
     navController: NavController,
 ) {
     val shelves by viewModel.homeShelves.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadHomeShelves() }
     if (shelves.albums.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         ShelfTitle(stringResource(Res.string.home_albums_you_like))

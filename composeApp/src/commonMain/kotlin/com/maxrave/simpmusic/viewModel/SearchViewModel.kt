@@ -1,33 +1,40 @@
 package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
-import com.maxrave.common.SELECTED_LANGUAGE
+import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.SearchHistory
+import com.maxrave.domain.data.entities.SongEntity
+import com.maxrave.domain.data.model.mood.Mood
+import com.maxrave.domain.data.model.searchResult.SearchKind
+import com.maxrave.domain.data.model.searchResult.SearchOutcome
+import com.maxrave.domain.data.model.searchResult.SearchOverview
 import com.maxrave.domain.data.model.searchResult.albums.AlbumsResult
 import com.maxrave.domain.data.model.searchResult.artists.ArtistsResult
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.model.searchResult.songs.SongsResult
-import com.maxrave.domain.data.model.mood.Mood
 import com.maxrave.domain.data.model.searchResult.videos.VideosResult
 import com.maxrave.domain.data.type.SearchResultType
-import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.HomeRepository
+import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.SearchRepository
+import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.toQueryList
-import com.maxrave.logger.LogLevel
-import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
+import com.maxrave.simpmusic.podcast.OpenPodcastShow
+import com.maxrave.simpmusic.recommendation.SimilarMix
+import com.maxrave.simpmusic.utils.searchRelevance
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
-import com.maxrave.simpmusic.utils.relevanceTitle
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.albums
@@ -39,35 +46,57 @@ import simpmusic.composeapp.generated.resources.podcasts
 import simpmusic.composeapp.generated.resources.songs
 import simpmusic.composeapp.generated.resources.videos
 
-// State cho tìm kiếm
-data class SearchScreenState(
-    val searchType: SearchType = SearchType.ALL,
-    val searchAllResult: List<SearchResultType> = emptyList(),
-    val searchSongsResult: List<SongsResult> = emptyList(),
-    val searchVideosResult: List<VideosResult> = emptyList(),
-    val searchAlbumsResult: List<AlbumsResult> = emptyList(),
-    val searchArtistsResult: List<ArtistsResult> = emptyList(),
-    val searchPlaylistsResult: List<PlaylistsResult> = emptyList(),
-    val searchFeaturedPlaylistsResult: List<PlaylistsResult> = emptyList(),
-    val searchPodcastsResult: List<PlaylistsResult> = emptyList(),
-    /** Podcasts from the open directory (Apple, fyyd): the Podcasts chip shows these. */
-    val searchOpenPodcasts: List<com.maxrave.simpmusic.podcast.OpenPodcastShow> = emptyList(),
-    /** The open podcasts that answer the query well enough to head All, best first. */
-    val searchTopOpenPodcasts: List<com.maxrave.simpmusic.podcast.OpenPodcastShow> = emptyList(),
-    val suggestQueries: List<String> = emptyList(),
-    val suggestYTItems: List<SearchResultType> = emptyList(),
+/** Why a search has nothing to show, when it is not that nothing was found. */
+enum class SearchFailure { REFUSED, OFFLINE }
+
+/** One chip's list. */
+data class SearchList(
+    val items: List<SearchResultType> = emptyList(),
+    /** Asks for the next page; null at the end. */
+    val next: String? = null,
+    val loading: Boolean = false,
+    val loadingMore: Boolean = false,
+    val failure: SearchFailure? = null,
 )
 
-// Loại tìm kiếm
-enum class SearchType {
-    ALL,
-    SONGS,
-    VIDEOS,
-    ALBUMS,
-    ARTISTS,
-    PLAYLISTS,
-    FEATURED_PLAYLISTS,
-    PODCASTS,
+/** What the device itself has for the words: it answers at once, and offline. */
+data class LibraryHits(
+    val songs: List<SongEntity> = emptyList(),
+    val playlists: List<LocalPlaylistEntity> = emptyList(),
+) {
+    val isEmpty: Boolean get() = songs.isEmpty() && playlists.isEmpty()
+}
+
+data class SearchScreenState(
+    /** The words the results below answer; the field may already hold others. */
+    val query: String = "",
+    val searchType: SearchType = SearchType.ALL,
+    /** All: the best match, then a few of each kind. */
+    val overview: SearchOverview? = null,
+    /** Every chip but Podcasts, by type. ALL holds only its loading and failure here. */
+    val lists: Map<SearchType, SearchList> = emptyMap(),
+    /** Podcasts from the open directory (Apple, fyyd); null while they are not asked for yet. */
+    val podcasts: List<OpenPodcastShow>? = null,
+    val library: LibraryHits = LibraryHits(),
+    val suggestQueries: List<String> = emptyList(),
+    val suggestItems: List<SearchResultType> = emptyList(),
+    val suggestLibrary: LibraryHits = LibraryHits(),
+) {
+    val current: SearchList get() = lists[searchType] ?: SearchList()
+}
+
+enum class SearchType(
+    /** The filter of YouTube Music's search page this chip asks for. */
+    val kind: SearchKind?,
+) {
+    ALL(null),
+    SONGS(SearchKind.SONG),
+    ARTISTS(SearchKind.ARTIST),
+    ALBUMS(SearchKind.ALBUM),
+    PLAYLISTS(SearchKind.PLAYLIST),
+    VIDEOS(SearchKind.VIDEO),
+    PODCASTS(null),
+    FEATURED_PLAYLISTS(SearchKind.FEATURED_PLAYLIST),
 }
 
 fun SearchType.toStringRes(): StringResource =
@@ -82,458 +111,343 @@ fun SearchType.toStringRes(): StringResource =
         SearchType.PODCASTS -> Res.string.podcasts
     }
 
-// UI state cho tìm kiếm
-sealed class SearchScreenUIState {
-    object Empty : SearchScreenUIState()
-
-    object Loading : SearchScreenUIState()
-
-    object Success : SearchScreenUIState()
-
-    object Error : SearchScreenUIState()
-}
-
 class SearchViewModel(
-    private val dataStoreManager: DataStoreManager,
     private val searchRepository: SearchRepository,
     private val homeRepository: HomeRepository,
+    private val songRepository: SongRepository,
+    private val localPlaylistRepository: LocalPlaylistRepository,
 ) : BaseViewModel() {
-    private val _searchScreenUIState = MutableStateFlow<SearchScreenUIState>(SearchScreenUIState.Empty)
-    val searchScreenUIState: StateFlow<SearchScreenUIState> get() = _searchScreenUIState.asStateFlow()
-
-    private val _searchScreenState = MutableStateFlow(SearchScreenState())
-    val searchScreenState: StateFlow<SearchScreenState> get() = _searchScreenState.asStateFlow()
+    private val _state = MutableStateFlow(SearchScreenState())
+    val searchScreenState: StateFlow<SearchScreenState> = _state
 
     private val _searchHistory: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
-    val searchHistory: StateFlow<List<String>> get() = _searchHistory.asStateFlow()
 
-    /** Browse categories shown on the empty search screen, the way YouTube Music itself does. */
-    private val _moodAndGenres: MutableStateFlow<Mood?> = MutableStateFlow(null)
-    val moodAndGenres: StateFlow<Mood?> get() = _moodAndGenres.asStateFlow()
-
-    /** Cover art per category params, filled in as tiles scroll into view. */
-    private val _moodArtwork: MutableStateFlow<Map<String, String>> = MutableStateFlow(emptyMap())
-    val moodArtwork: StateFlow<Map<String, String>> get() = _moodArtwork.asStateFlow()
-
-    private val requestedArtwork = mutableSetOf<String>()
-
-    var regionCode: String? = null
-    var language: String? = null
+    /** Past searches, newest first. */
+    val searchHistory: StateFlow<List<String>> = _searchHistory
 
     init {
-        regionCode = runBlocking { dataStoreManager.location.first() }
-        language = runBlocking { dataStoreManager.getString(SELECTED_LANGUAGE).first() }
-        getSearchHistory()
-        getMoodAndGenres()
+        viewModelScope.launch { readHistory() }
     }
 
-    /**
-     * Fetched once for the app's lifetime — this ViewModel is a Koin `single`, and the category
-     * list changes about as often as YouTube ships a new mood, so re-fetching on every visit to
-     * the search tab would be pure waste.
-     */
-    private fun getMoodAndGenres() {
-        if (_moodAndGenres.value != null) return
-        viewModelScope.launch {
-            homeRepository.getMoodAndMomentsData().collect { resource ->
-                if (resource is Resource.Success) {
-                    _moodAndGenres.value = resource.data
-                }
-            }
+    /* ------------------------------------------------------------ results */
+
+    private var searchJob: Job? = null
+    private val listJobs = HashMap<SearchType, Job>()
+    private var podcastJob: Job? = null
+
+    /** Someone asked for [query]: it goes on the list of recent searches, and its results replace the last ones. */
+    fun submit(query: String) {
+        val words = query.trim()
+        if (words.isEmpty()) return
+        remember(words)
+        run(words)
+    }
+
+    /** The words as typed, when YouTube Music had searched for another spelling. */
+    fun searchExactly() = run(_state.value.query, exact = true)
+
+    /** The same search again: pull to refresh, and Retry. Only what the chip on screen shows is asked for. */
+    fun refresh() {
+        val state = _state.value
+        if (state.query.isEmpty()) return
+        when (state.searchType) {
+            SearchType.ALL -> run(state.query)
+            SearchType.PODCASTS -> loadPodcasts(state.query)
+            else -> loadList(state.searchType, state.query)
         }
     }
 
-    /**
-     * Resolve the cover for one category. Called from the tile itself, so only categories the user
-     * actually scrolls to cost a request — [requestedArtwork] keeps a tile scrolling in and out of
-     * view from firing it again.
-     */
-    fun loadMoodArtwork(params: String) {
-        if (!requestedArtwork.add(params)) return
-        viewModelScope.launch {
-            homeRepository.getMoodCategoryArtwork(params).collect { url ->
-                if (url != null) {
-                    _moodArtwork.update { it + (params to url) }
+    private fun run(
+        words: String,
+        exact: Boolean = false,
+    ) {
+        searchJob?.cancel()
+        podcastJob?.cancel()
+        listJobs.values.forEach { it.cancel() }
+        listJobs.clear()
+        suggestJob?.cancel()
+        val type = _state.value.searchType
+        _state.value = SearchScreenState(query = words, searchType = type, lists = mapOf(SearchType.ALL to SearchList(loading = true)))
+        searchJob =
+            viewModelScope.launch {
+                launch {
+                    val hits = library(words)
+                    _state.update { it.copy(library = hits) }
+                }
+                val outcome = searchRepository.searchOverview(words, exact)
+                _state.update { state ->
+                    state.copy(
+                        overview = outcome.valueOrNull()?.withoutDoubles(),
+                        lists = state.lists + (SearchType.ALL to SearchList(failure = outcome.failure())),
+                    )
                 }
             }
+        loadPodcasts(words)
+        if (type != SearchType.ALL && type != SearchType.PODCASTS) loadList(type, words)
+    }
+
+    /** A chip shows its own search, made the first time it is opened for these words. */
+    fun setSearchType(type: SearchType) {
+        _state.update { it.copy(searchType = type) }
+        val state = _state.value
+        if (type.kind != null && state.query.isNotEmpty() && state.lists[type].let { it == null || it.failure != null }) {
+            loadList(type, state.query)
         }
     }
 
-    private fun getSearchHistory() {
-        viewModelScope.launch {
-            searchRepository.getSearchHistory().collect { values ->
-                if (values.isNotEmpty()) {
-                    values.toQueryList().reversed().let { list ->
-                        _searchHistory.value = list
-                        log("Search history updated: $list")
+    private fun loadList(
+        type: SearchType,
+        query: String,
+    ) {
+        val kind = type.kind ?: return
+        listJobs[type]?.cancel()
+        setList(type) { it.copy(loading = true, failure = null) }
+        listJobs[type] =
+            viewModelScope.launch {
+                val outcome = searchRepository.searchPage(kind, query)
+                setList(type) { last ->
+                    when (outcome) {
+                        is SearchOutcome.Found -> SearchList(outcome.value.items.distinctById(), outcome.value.continuation)
+                        else -> last.copy(loading = false, failure = outcome.failure())
                     }
-                } else {
-                    _searchHistory.value = emptyList()
-                    log("Search history is empty")
                 }
             }
+    }
+
+    /** The list on screen reached its end. A page that does not come leaves the list as it is; scrolling asks again. */
+    fun loadMore() {
+        val state = _state.value
+        val type = state.searchType
+        val kind = type.kind ?: return
+        val list = state.current
+        val next = list.next ?: return
+        if (list.loading || list.loadingMore) return
+        setList(type) { it.copy(loadingMore = true) }
+        listJobs[type] =
+            viewModelScope.launch {
+                val outcome = searchRepository.searchPage(kind, state.query, next)
+                setList(type) { last ->
+                    when (outcome) {
+                        is SearchOutcome.Found -> {
+                            val all = (last.items + outcome.value.items).distinctById()
+                            // A page that brings nothing new is the end, whatever it says about another.
+                            SearchList(all, outcome.value.continuation.takeIf { all.size > last.items.size })
+                        }
+                        else -> last.copy(loadingMore = false)
+                    }
+                }
+            }
+    }
+
+    private fun setList(
+        type: SearchType,
+        change: (SearchList) -> SearchList,
+    ) = _state.update { it.copy(lists = it.lists + (type to change(it.lists[type] ?: SearchList()))) }
+
+    private fun loadPodcasts(query: String) {
+        podcastJob?.cancel()
+        setList(SearchType.PODCASTS) { SearchList(loading = true) }
+        podcastJob =
+            viewModelScope.launch {
+                try {
+                    val shows = OpenPodcastDirectory.search(query)
+                    _state.update { it.copy(podcasts = shows.sortedByDescending { show -> searchRelevance(query, show.title, show.author) }) }
+                    setList(SearchType.PODCASTS) { SearchList() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    setList(SearchType.PODCASTS) { SearchList(failure = SearchFailure.OFFLINE) }
+                }
+            }
+    }
+
+    private fun SearchOutcome<*>.failure(): SearchFailure? =
+        when (this) {
+            is SearchOutcome.Found -> null
+            is SearchOutcome.Blocked -> SearchFailure.REFUSED
+            is SearchOutcome.Failed -> SearchFailure.OFFLINE
+        }
+
+    /* ------------------------------------------------------ while typing */
+
+    private var suggestJob: Job? = null
+
+    /**
+     * What to show under the field for the words so far. The device's own songs come with every
+     * letter; YouTube Music is asked once the typing rests, and an older answer never lands on newer words.
+     */
+    fun suggest(query: String) {
+        suggestJob?.cancel()
+        val words = query.trim()
+        if (words.isEmpty()) {
+            _state.update { it.copy(suggestQueries = emptyList(), suggestItems = emptyList(), suggestLibrary = LibraryHits()) }
+            return
+        }
+        suggestJob =
+            viewModelScope.launch {
+                val hits = library(words)
+                _state.update { it.copy(suggestLibrary = hits) }
+                delay(TYPING_REST_MS)
+                searchRepository.getSuggestQuery(words).collect { answer ->
+                    val data = (answer as? Resource.Success)?.data ?: return@collect
+                    _state.update { it.copy(suggestQueries = data.queries, suggestItems = data.recommendedItems.distinctById()) }
+                }
+            }
+    }
+
+    /* ----------------------------------------------------------- library */
+
+    private var ownSongs: List<SongEntity> = emptyList()
+    private var ownPlaylists: List<LocalPlaylistEntity> = emptyList()
+    private var ownReadAt = 0L
+
+    /** Liked and downloaded songs and the listener's own playlists that answer [words], best first. */
+    private suspend fun library(words: String): LibraryHits =
+        withContext(Dispatchers.Default) {
+            if (System.currentTimeMillis() - ownReadAt > LIBRARY_FRESH_MS) {
+                ownSongs = (songRepository.getLikedSongs().first() + songRepository.getDownloadedSongs().first().orEmpty()).distinctBy { it.videoId }
+                ownPlaylists = localPlaylistRepository.getAllLocalPlaylists().first()
+                ownReadAt = System.currentTimeMillis()
+            }
+
+            fun <T> List<T>.best(score: (T) -> Int): List<T> =
+                map { it to score(it) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(LIBRARY_HITS).map { it.first }
+            LibraryHits(
+                songs = ownSongs.best { searchRelevance(words, it.title, it.artistName.orEmpty().joinToString(" ")) },
+                playlists = ownPlaylists.best { searchRelevance(words, it.title) },
+            )
+        }
+
+    /* ----------------------------------------------------------- history */
+
+    private suspend fun readHistory() {
+        _searchHistory.value =
+            searchRepository
+                .getSearchHistory()
+                .first()
+                .toQueryList()
+                .asReversed()
+                .distinctBy { it.trim().lowercase() }
+                .take(MAX_HISTORY)
+    }
+
+    /** Puts [query] on top of the recent searches. */
+    fun remember(query: String) {
+        val words = query.trim()
+        if (words.isEmpty()) return
+        viewModelScope.launch {
+            // "Hello" typed after "hello" is the same search.
+            _searchHistory.value.filter { it != words && it.equals(words, ignoreCase = true) }.forEach { searchRepository.deleteSearchHistory(it) }
+            searchRepository.insertSearchHistory(SearchHistory(query = words)).first()
+            readHistory()
         }
     }
 
-    fun insertSearchHistory(query: String) {
+    fun forget(query: String) {
         viewModelScope.launch {
-            searchRepository.insertSearchHistory(SearchHistory(query = query)).collectLatest {
-                Logger.d(tag, "Inserted search history: $query, $it")
-                getSearchHistory()
-            }
+            searchRepository.deleteSearchHistory(query)
+            readHistory()
         }
     }
 
     fun deleteSearchHistory() {
         viewModelScope.launch {
             searchRepository.deleteSearchHistory()
-            delay(1000)
-            getSearchHistory()
+            readHistory()
         }
     }
 
-    fun searchSongs(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
+    /* ------------------------------------------------- the page without words */
+
+    /** Browse categories shown while nothing is searched, the way YouTube Music itself does. */
+    private val _moodAndGenres: MutableStateFlow<Mood?> = MutableStateFlow(null)
+    val moodAndGenres: StateFlow<Mood?> = _moodAndGenres
+
+    /** They could not be read, and no copy of them is on the device. */
+    val moodsFailed = MutableStateFlow(false)
+
+    /** Cover art per category params, filled in as tiles scroll into view. */
+    private val _moodArtwork: MutableStateFlow<Map<String, String>> = MutableStateFlow(emptyMap())
+    val moodArtwork: StateFlow<Map<String, String>> = _moodArtwork
+
+    private val requestedArtwork = mutableSetOf<String>()
+    private var moodJob: Job? = null
+
+    /**
+     * Read once for the app's lifetime: this ViewModel is a Koin `single`, and the list changes about
+     * as often as YouTube ships a new mood. Called each time the page opens, for the times it failed.
+     */
+    fun loadMoods() {
+        if (_moodAndGenres.value != null || moodJob?.isActive == true) return
+        moodsFailed.value = false
+        moodJob =
+            viewModelScope.launch {
+                homeRepository.getMoodAndMomentsData().collect { resource ->
+                    if (resource is Resource.Success) resource.data?.let { _moodAndGenres.value = it }
+                }
+                moodsFailed.value = _moodAndGenres.value == null
+            }
+    }
+
+    /**
+     * Resolves the cover for one category. Called from the tile itself, so only categories someone
+     * scrolls to cost a request; [requestedArtwork] keeps a tile scrolling in and out from asking again.
+     */
+    fun loadMoodArtwork(params: String) {
+        if (!requestedArtwork.add(params)) return
         viewModelScope.launch {
-            searchRepository.getSearchDataSong(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { songsList ->
-                            _searchScreenState.update { state ->
-                                state.copy(searchSongsResult = songsList)
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
+            homeRepository.getMoodCategoryArtwork(params).collect { url ->
+                if (url != null) _moodArtwork.update { it + (params to url) } else requestedArtwork.remove(params)
             }
         }
     }
 
-    fun searchAll(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            var song = ArrayList<SongsResult>()
-            var video = ArrayList<VideosResult>()
-            var album = ArrayList<AlbumsResult>()
-            var artist = ArrayList<ArtistsResult>()
-            var playlist = ArrayList<PlaylistsResult>()
-            var featuredPlaylist = ArrayList<PlaylistsResult>()
-            var podcast = ArrayList<PlaylistsResult>()
-            val temp: ArrayList<SearchResultType> = ArrayList()
+    private companion object {
+        const val TYPING_REST_MS = 250L
+        const val LIBRARY_FRESH_MS = 30_000L
+        const val LIBRARY_HITS = 4
+        const val MAX_HISTORY = 50
+    }
+}
 
-            // Open podcast directory (Apple, fyyd): ranked with the rest by how closely the title matches.
-            launch {
-                val shows = runCatching { com.maxrave.simpmusic.podcast.OpenPodcastDirectory.search(query) }.getOrDefault(emptyList())
-                val top =
-                    shows
-                        .map { it to com.maxrave.simpmusic.utils.searchRelevance(query, it.title) }
-                        .filter { it.second >= 2 }
-                        .sortedByDescending { it.second }
-                        .map { it.first }
-                _searchScreenState.update { state -> state.copy(searchOpenPodcasts = shows, searchTopOpenPodcasts = top) }
-            }
-
-            val job1 =
-                launch {
-                    searchRepository.getSearchDataSong(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { song = it }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            val job2 =
-                launch {
-                    searchRepository.getSearchDataArtist(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { artist = it }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            val job3 =
-                launch {
-                    searchRepository
-                        .getSearchDataAlbum(query)
-                        .collect { values ->
-                            when (values) {
-                                is Resource.Success -> values.data?.let { album = it }
-                                is Resource.Error -> {}
-                            }
-                        }
-                }
-            val job4 =
-                launch {
-                    searchRepository.getSearchDataPlaylist(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { playlist = it }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            val job5 =
-                launch {
-                    searchRepository.getSearchDataVideo(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { video.addAll(it) }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            val job6 =
-                launch {
-                    searchRepository.getSearchDataFeaturedPlaylist(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { featuredPlaylist = it }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            val job7 =
-                launch {
-                    searchRepository.getSearchDataPodcast(query).collect { values ->
-                        when (values) {
-                            is Resource.Success -> values.data?.let { podcast = it }
-                            is Resource.Error -> {}
-                        }
-                    }
-                }
-            job1.join()
-            job2.join()
-            job3.join()
-            job4.join()
-            job5.join()
-            job6.join()
-            job7.join()
-
-            try {
-                if (artist.size >= 3) {
-                    for (i in 0..2) {
-                        temp += artist[i]
-                    }
-                    temp.addAll(song)
-                    temp.addAll(video)
-                    temp.addAll(album)
-                    temp.addAll(playlist)
-                    temp.addAll(featuredPlaylist)
-                    temp.addAll(podcast)
-                } else {
-                    temp.addAll(artist)
-                    temp.addAll(song)
-                    temp.addAll(video)
-                    temp.addAll(album)
-                    temp.addAll(playlist)
-                    temp.addAll(featuredPlaylist)
-                    temp.addAll(podcast)
-                }
-
-                // Most relevant first: each title is scored against the query, ties keep their order.
-                fun <T : SearchResultType> List<T>.byRelevance(): List<T> =
-                    sortedByDescending { com.maxrave.simpmusic.utils.searchRelevance(query, it.relevanceTitle()) }
-                val rankedAll = temp.byRelevance()
-                song = ArrayList(song.byRelevance())
-                artist = ArrayList(artist.byRelevance())
-                album = ArrayList(album.byRelevance())
-                playlist = ArrayList(playlist.byRelevance())
-                featuredPlaylist = ArrayList(featuredPlaylist.byRelevance())
-                podcast = ArrayList(podcast.byRelevance())
-                video = ArrayList(video.byRelevance())
-
-                _searchScreenState.update { state ->
-                    state.copy(
-                        searchType = SearchType.ALL,
-                        searchAllResult = rankedAll,
-                        searchSongsResult = song,
-                        searchArtistsResult = artist,
-                        searchAlbumsResult = album,
-                        searchPlaylistsResult = playlist,
-                        searchVideosResult = video,
-                        searchFeaturedPlaylistsResult = featuredPlaylist,
-                        searchPodcastsResult = podcast,
-                    )
-                }
-                _searchScreenUIState.value = SearchScreenUIState.Success
-            } catch (e: Exception) {
-                e.printStackTrace()
-                _searchScreenUIState.value = SearchScreenUIState.Error
-            }
-        }
+/** The song or page a result stands for; a list keyed by it can hold each one once. */
+fun SearchResultType.resultId(): String =
+    when (this) {
+        is SongsResult -> videoId
+        is VideosResult -> videoId
+        is AlbumsResult -> browseId
+        is ArtistsResult -> browseId
+        is PlaylistsResult -> browseId
+        else -> hashCode().toString()
     }
 
-    fun suggestQuery(query: String) {
-        viewModelScope.launch {
-            searchRepository.getSuggestQuery(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { suggestData ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    suggestQueries = suggestData.queries,
-                                    suggestYTItems = suggestData.recommendedItems,
-                                )
-                            }
-                        }
-                    }
+private fun List<SearchResultType>.distinctById(): List<SearchResultType> = filter { it.resultId().isNotBlank() }.distinctBy { it.resultId() }
 
-                    is Resource.Error -> {
-                        // Không cần xử lý lỗi đặc biệt cho gợi ý
-                        log("Error fetching suggest queries: ${values.message}", LogLevel.ERROR)
-                    }
-                }
-            }
+/**
+ * Each recording once. YouTube Music lists a song and its video as two rows; the video goes when the
+ * song is there, and nothing shown in the top result comes again under it. Its own podcasts are left
+ * out: Listen's podcasts come from the open directory.
+ */
+internal fun SearchOverview.withoutDoubles(): SearchOverview {
+    fun SearchResultType.recording(): String? =
+        when (this) {
+            is SongsResult -> SimilarMix.matchKey(artists?.firstOrNull()?.name.orEmpty(), title.orEmpty())
+            is VideosResult -> SimilarMix.matchKey(artists?.firstOrNull()?.name.orEmpty(), title)
+            else -> null
         }
-    }
 
-    fun searchAlbums(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            searchRepository.getSearchDataAlbum(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { albumsList ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    searchType = SearchType.ALBUMS,
-                                    searchAlbumsResult = albumsList,
-                                )
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
-            }
-        }
-    }
-
-    fun searchFeaturedPlaylist(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            searchRepository.getSearchDataFeaturedPlaylist(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { featuredPlaylistList ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    searchType = SearchType.FEATURED_PLAYLISTS,
-                                    searchFeaturedPlaylistsResult = featuredPlaylistList,
-                                )
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
-            }
-        }
-    }
-
-    fun searchPodcast(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            try {
-                val shows = com.maxrave.simpmusic.podcast.OpenPodcastDirectory.search(query)
-                _searchScreenState.update { state ->
-                    state.copy(searchType = SearchType.PODCASTS, searchOpenPodcasts = shows)
-                }
-                _searchScreenUIState.value = SearchScreenUIState.Success
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _searchScreenUIState.value = SearchScreenUIState.Error
-            }
-        }
-    }
-
-    fun searchArtists(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            searchRepository.getSearchDataArtist(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { artistsList ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    searchType = SearchType.ARTISTS,
-                                    searchArtistsResult = artistsList,
-                                )
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
-            }
-        }
-    }
-
-    fun searchPlaylists(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            searchRepository.getSearchDataPlaylist(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { playlistsList ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    searchType = SearchType.PLAYLISTS,
-                                    searchPlaylistsResult = playlistsList,
-                                )
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
-            }
-        }
-    }
-
-    fun searchVideos(query: String) {
-        _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
-            searchRepository.getSearchDataVideo(query).collect { values ->
-                when (values) {
-                    is Resource.Success -> {
-                        values.data?.let { videosList ->
-                            _searchScreenState.update { state ->
-                                state.copy(
-                                    searchType = SearchType.VIDEOS,
-                                    searchVideosResult = videosList,
-                                )
-                            }
-                        }
-                        _searchScreenUIState.value = SearchScreenUIState.Success
-                    }
-
-                    is Resource.Error -> {
-                        _searchScreenUIState.value = SearchScreenUIState.Error
-                    }
-                }
-            }
-        }
-    }
-
-    fun setSearchType(searchType: SearchType) {
-        _searchScreenState.update { state ->
-            state.copy(searchType = searchType)
-        }
-    }
+    fun SearchResultType.isPodcast() = this is PlaylistsResult && resultType == "Podcast"
+    val top = top?.takeUnless { it.isPodcast() }
+    val shown = listOfNotNull(top) + topMore
+    val ids = shown.map { it.resultId() }.toHashSet()
+    val songs = (shown + items).filterIsInstance<SongsResult>().mapNotNull { it.recording() }.toSet()
+    val more = topMore.filter { it.resultId() != top?.resultId() && !it.isPodcast() }.distinctBy { it.resultId() }
+    return copy(
+        top = top,
+        topMore = more,
+        items =
+            items.filter { item ->
+                !item.isPodcast() && ids.add(item.resultId()) && !(item is VideosResult && item.recording() in songs)
+            },
+    )
 }
