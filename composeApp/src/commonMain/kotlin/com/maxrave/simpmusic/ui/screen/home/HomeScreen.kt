@@ -190,6 +190,7 @@ import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.viewModel.FOOTGUNS_STAR_KEY
 import com.maxrave.simpmusic.viewModel.HomeViewModel
+import com.maxrave.simpmusic.viewModel.OpenPodcastViewModel
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_COMMUTE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_ENERGIZE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_FEEL_GOOD
@@ -279,6 +280,7 @@ fun HomeScreen(
         koinViewModel(),
     sharedViewModel: SharedViewModel =
         koinInject(),
+    podcastViewModel: OpenPodcastViewModel = koinViewModel(),
     navController: NavController,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -625,13 +627,22 @@ fun HomeScreen(
                                     { JumpBackInGrid(viewModel, navController) },
                                     { TopMixesShelf(viewModel) },
                                     { RecentlyPlayedShelf(viewModel, navController) },
-                                    { SimilarShelf(viewModel, navController) },
                                     { PlaylistPicksShelf(viewModel, navController) },
+                                    { MoreLikePlaylistShelf(0, viewModel, navController) },
+                                    { SimilarShelf(viewModel, navController) },
+                                    { ListenersShelfRow(0, podcastViewModel, navController) },
+                                    { JumpBackInShelf(viewModel, navController) },
                                     { OnRepeatShelf(viewModel, navController) },
-                                    { DiscoverMixShelf(viewModel, navController) },
+                                    { MeaningShelfRow(0, viewModel, navController) },
                                     { FavouriteArtistsShelf(viewModel, navController) },
-                                    { MoreLikeShelfRow(viewModel) },
+                                    { BestOfArtistsShelf(viewModel, navController) },
                                     { NewReleasesShelf(viewModel, navController) },
+                                    { DiscoverMixShelf(viewModel, navController) },
+                                    { MoreLikePlaylistShelf(1, viewModel, navController) },
+                                    { PopularRadioShelf(viewModel, navController) },
+                                    { ListenersShelfRow(1, podcastViewModel, navController) },
+                                    { MoreLikeShelfRow(viewModel) },
+                                    { MeaningShelfRow(1, viewModel, navController) },
                                     { LikedAlbumsShelf(viewModel, navController) },
                                     { MoodGridShelf(viewModel) },
                                 )

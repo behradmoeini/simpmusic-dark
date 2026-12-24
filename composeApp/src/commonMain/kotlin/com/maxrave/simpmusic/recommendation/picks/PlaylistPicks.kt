@@ -268,7 +268,7 @@ class PlaylistPicks(
     }
 
     /** Spotify's id of the artist, told apart from their namesakes by a song of theirs the listener played. */
-    private suspend fun spotifyId(artist: LikedArtist): String? {
+    suspend fun spotifyId(artist: LikedArtist): String? {
         kept().spotifyArtists[artist.key]?.let { return it.takeIf(String::isNotEmpty) }
         val song = artist.song ?: return null
         val match = SpotifyCatalog.findSong(artist.name, song, artist.songSeconds ?: 0)
@@ -288,21 +288,29 @@ class PlaylistPicks(
         return several + inTurn
     }
 
-    private suspend fun open(candidate: Candidate): OpenedPlaylist? {
+    private suspend fun open(candidate: Candidate): OpenedPlaylist? = open(candidate.service, candidate.id, candidate.name, candidate.image)
+
+    /** The playlist with its songs, enough of them to tell what it is; null when there is none. */
+    suspend fun open(
+        service: LinkService,
+        id: String,
+        name: String,
+        image: String?,
+    ): OpenedPlaylist? {
         // A hundred songs say what a playlist is; its other pages are not asked for.
-        if (candidate.service == LinkService.SPOTIFY) {
-            val start = SpotifyCatalog.playlistStart(candidate.id) ?: return null
+        if (service == LinkService.SPOTIFY) {
+            val start = SpotifyCatalog.playlistStart(id) ?: return null
             return OpenedPlaylist(
                 LinkService.SPOTIFY,
-                candidate.id,
+                id,
                 start.name,
-                start.imageUrl ?: candidate.image,
+                start.imageUrl ?: image,
                 start.songs.map { SourceSong(it.title, it.artists, (it.durationMs / 1000).toInt(), it.image, addedAt = it.addedAt) },
                 start.total,
             )
         }
-        val read = reader.playlist(candidate.service, candidate.id) ?: return null
-        return OpenedPlaylist(read.service, read.id, read.name.ifBlank { candidate.name }, read.image ?: candidate.image, read.songs)
+        val read = reader.playlist(service, id) ?: return null
+        return OpenedPlaylist(read.service, read.id, read.name.ifBlank { name }, read.image ?: image, read.songs)
     }
 
     private suspend fun <T> quietly(

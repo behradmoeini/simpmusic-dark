@@ -156,9 +156,12 @@ listener's. Each suggestion says which show it resembles. The newest episode (90
 the ten best becomes "Episodes for you". Built once a day and when the listener's shows change,
 kept in DataStore `podcast_for_you_cache`.
 
-This is closeness of kind, not of audience: Apple and Spotify give "listeners also follow" data to
-no outside app, Podcast Index needs a key, and fyyd has no such list. A listener with no followed
-or played show gets a hint and no suggestions.
+Closeness of audience comes from Apple's own page of each show, which lists fifteen or so under "You
+Might Also Like" (`PodcastListeners`, read from the data in the page, asked for once a week per show).
+It is the strongest source of the suggestions, and is shown as it is on Home and on the Podcasts page:
+**Popular with listeners of <show>**, for up to three shows of which two episodes were played (one, for a
+followed show), without shows the listener knows or in languages they do not listen in. A listener with
+no followed or played show gets a hint and no suggestions.
 
 Not covered: YouTube podcast results in Search and YouTube podcasts already saved in Library still
 open YouTube pages, and a YouTube radio can still slip in an episode (the queue code is in `core`).
@@ -399,6 +402,16 @@ workflow and its cards are gone. Playlists come from three places, all read when
   own recommender's artists and the artists around them give the listener's taste and scenes; playlists found
   through them are opened and scored by the share of their songs from those artists, by scene and by language.
   A list of one artist, or mostly of strangers, is left out. Rebuilt daily.
+- **More like <playlist>** (Home, `PlaylistShelves`, `PlaylistKinship`): two playlists a day, of the library or
+  opened and played (`PlaylistVisits`), each with others close to it. Candidates come from the playlists around its
+  main artists (Spotify, Deezer) and a search for what its name means; each is opened and scored by how near its
+  artists are to the source's on the artist map, by the artists they share and by meaning. `PlaylistMeaning` reads
+  a name in English and Persian: workout, sad, party, rap, old... so a sad list is not answered with a party one.
+- **Love songs, Workout, Sad songs...** (Home): two of nine moods a day, those of the listener's own playlists more
+  often. Searched in the words of the listener's scene ("persian sad", "غمگین ایرانی"), which are not listed anywhere:
+  they are the words the playlists around the listener's artists have in common. Judged like "Playlists for you".
+- **Best of artists, Popular radio** (Home): Spotify's "This Is" and radio playlist of the listener's artists, weekly.
+- **Jump back in** (Home): the podcasts, linked playlists, albums and artists used last that the tiles do not show.
 - **Your favourite artists** (Home, `recommendation/HomeHistory.kt`): counted by id and, for songs that came from
   a playlist read by name and so have no artist id, by name. Their pictures come from Deezer; the artist's page is
   looked up on YouTube Music when it is opened, not before.

@@ -77,6 +77,31 @@ internal fun ShelfTitle(text: String) {
     )
 }
 
+/** A shelf named after something of the listener's: "More like", "Popular with listeners of", its picture and name. */
+@Composable
+internal fun MoreLikeTitle(
+    overline: String,
+    title: String,
+    picture: String?,
+    modifier: Modifier = Modifier,
+    round: Boolean = false,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(top = 8.dp, bottom = 12.dp)) {
+        OpenPodcastCover(picture, 48.dp, corner = if (round) 24.dp else 4.dp, title = title)
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(overline, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = title,
+                style = typo().headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /** A cover with up to three lines under it. [busy] lays a spinner over the cover while the card resolves. */
 @Composable
 internal fun ShelfCard(
@@ -198,20 +223,7 @@ internal fun MoreLikeShelfRow(viewModel: HomeViewModel) {
     val busy by viewModel.shelfBusy.collectAsStateWithLifecycle()
     val shelf = shelves.moreLike ?: return
     Column(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
-            OpenPodcastCover(shelf.artist.picture, 48.dp, corner = 24.dp)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(stringResource(Res.string.home_more_like), style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    text = shelf.artist.name,
-                    style = typo().headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        MoreLikeTitle(stringResource(Res.string.home_more_like), shelf.artist.name, shelf.artist.picture, round = true)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(shelf.tracks, key = { index, t -> "$index:${t.artist}:${t.title}" }) { index, track ->
                 ShelfCard(

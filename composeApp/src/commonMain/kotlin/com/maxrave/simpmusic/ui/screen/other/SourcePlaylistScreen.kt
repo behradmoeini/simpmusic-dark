@@ -60,6 +60,8 @@ import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.viewModel.SharedViewModel
+import com.maxrave.simpmusic.recommendation.picks.PlaylistVisit
+import com.maxrave.simpmusic.recommendation.picks.PlaylistVisits
 import com.maxrave.simpmusic.soundcloud.findAnywhere
 import com.maxrave.simpmusic.viewModel.UIEvent
 import dev.chrisbanes.haze.hazeSource
@@ -90,6 +92,7 @@ fun SourcePlaylistScreen(
     reader: SourceReader = koinInject(),
     followed: FollowedPlaylists = koinInject(),
     chartShelves: ChartShelves = koinInject(),
+    visits: PlaylistVisits = koinInject(),
 ) {
     val scope = rememberCoroutineScope()
     var playlist by remember { mutableStateOf<SourcePlaylist?>(null) }
@@ -110,6 +113,8 @@ fun SourcePlaylistScreen(
                 null
             }
         loading = false
+        // Home goes back to it, and finds others like it.
+        playlist?.takeIf { it.songs.isNotEmpty() }?.let { visits.note(PlaylistVisit(service, id, it.name, it.image, System.currentTimeMillis())) }
     }
 
     val name = playlist?.name.orEmpty()
@@ -128,6 +133,7 @@ fun SourcePlaylistScreen(
         skipMissing: Boolean,
     ) {
         scope.launch {
+            visits.note(PlaylistVisit(service, id, name, playlist?.image, System.currentTimeMillis(), played = true))
             listPlayer
                 .play(songs, name, skipMissing)
                 .message()

@@ -43,6 +43,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import java.time.LocalDate
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /** A taste group as Home shows it: a mix card named after its leading artists. */
@@ -1096,6 +1097,48 @@ class RecommendationEngine(
             )
         }
 
+    /**
+     * A list of songs (their artists and titles) as if it were a listener: whom it holds most of, and through the
+     * artist map who is near them. What "More like <playlist>" judges other playlists by. Null when it names nobody.
+     */
+    suspend fun tasteOf(songs: List<Pair<List<String>, String>>): ListenerTaste? =
+        withContext(Dispatchers.IO) {
+            val today = LocalDate.now().toEpochDay()
+            val g = graph()
+            val count = HashMap<String, Double>()
+            val names = HashMap<String, String>()
+            val song = HashMap<String, String>()
+            for ((artists, title) in songs) {
+                artists.forEachIndexed { index, name ->
+                    val key = SimilarMix.key(name)
+                    if (key.isEmpty()) return@forEachIndexed
+                    count[key] = (count[key] ?: 0.0) + if (index == 0) 1.0 else 0.3
+                    names.putIfAbsent(key, name)
+                    if (index == 0) song.putIfAbsent(key, title)
+                }
+            }
+            val best = count.entries.sortedByDescending { it.value }.take(TASTE_ARTISTS)
+            if (best.isEmpty()) return@withContext null
+            best.forEach { (key, _) -> g.upsert(GraphNode(key, names.getValue(key))) }
+            var read = expand(g, best.map { it.key }, today, listenBrainz = false, budget = TASTE_ARTISTS)
+            val around = Walk.score(g.adjacency(), best.associate { g.canonical(it.key) to it.value }, emptyMap())
+            read += expand(g, around.entries.sortedByDescending { it.value }.take(LIST_RING).map { it.key }, today, listenBrainz = false, budget = LIST_RING)
+            if (read > 0) saveGraph(g)
+            val most = best.first().value
+            ListenerTaste.of(
+                liked =
+                    best.groupBy { g.canonical(it.key) }.map { (key, spellings) ->
+                        val first = spellings.first().key
+                        LikedArtist(key, names.getValue(first), sqrt(spellings.sumOf { it.value } / most).coerceAtMost(1.0), song = song[first], deezerId = g.node(key)?.deezerId)
+                    },
+                adjacency = g.adjacency(),
+                refused = emptySet(),
+                playedKeys = emptySet(),
+                titles = songs.map { (artists, title) -> title + " " + artists.firstOrNull().orEmpty() },
+                canonical = { g.canonical(it) },
+            )
+        }
+
     /* ------------------------------------------------------------ the map */
 
     /**
@@ -1343,6 +1386,7 @@ class RecommendationEngine(
         const val SNAPSHOT_MS = 120_000L
         const val TASTE_ARTISTS = 30
         const val TASTE_RING = 110
+        const val LIST_RING = 40
         const val FRONTIER = 24
         const val MAX_GROUPS = 5
         const val MAX_MIXES = 6

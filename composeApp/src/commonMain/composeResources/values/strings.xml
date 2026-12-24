@@ -1197,6 +1197,8 @@
     <string name="open_podcasts_episodes_for_you">Episodes for you</string>
     <string name="open_podcasts_new_episodes">New from your shows</string>
     <string name="open_podcasts_because">Like %1$s</string>
+    <string name="open_podcasts_because_audience">Popular with listeners of %1$s</string>
+    <string name="open_podcasts_listeners_of">Popular with listeners of</string>
     <string name="open_podcasts_because_topic">About %1$s</string>
     <string name="open_podcasts_because_ai">AI pick: %1$s</string>
     <string name="open_podcasts_because_explore">Something new: %1$s</string>
@@ -1341,6 +1343,14 @@
     <string name="home_on_repeat_subtitle">The songs you played most this month</string>
     <string name="home_favourite_artists">Your favourite artists</string>
     <string name="home_playlists">Playlists for you</string>
+    <string name="home_jump_back_in">Jump back in</string>
+    <string name="home_best_of_artists">Best of artists</string>
+    <string name="home_popular_radio">Popular radio</string>
+    <string name="home_meaning_chill">Chill</string>
+    <string name="home_meaning_love">Love songs</string>
+    <string name="home_meaning_sad">Sad songs</string>
+    <string name="home_meaning_drive">For the road</string>
+    <string name="home_meaning_old">Throwbacks</string>
     <string name="home_moods">Pick a mood</string>
     <string name="update_automatic">Listen updates itself when a new version is out</string>
     <string name="update_found">A newer version is ready</string>

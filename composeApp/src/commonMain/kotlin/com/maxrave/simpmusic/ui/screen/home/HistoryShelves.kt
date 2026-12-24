@@ -49,12 +49,8 @@ import com.maxrave.simpmusic.ui.component.MoodCategoryCard
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
 import com.maxrave.simpmusic.ui.icon.Favorite
 import com.maxrave.simpmusic.ui.icon.SimpIcons
-import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.playlistPageOf
-import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -80,16 +76,7 @@ internal fun JumpBackInGrid(
         tiles.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { tile ->
-                    Tile(tile, Modifier.weight(1f)) {
-                        when (tile) {
-                            is JumpTile.LikedSongs ->
-                                navController.navigate(LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Favorite.toStringParams()))
-                            is JumpTile.Playlist -> navController.navigate(LocalPlaylistDestination(tile.id))
-                            is JumpTile.Album -> navController.navigate(AlbumDestination(tile.browseId))
-                            is JumpTile.Artist ->
-                                viewModel.openArtist(tile.channelId, tile.title) { navController.navigate(ArtistDestination(it)) }
-                        }
-                    }
+                    Tile(tile, Modifier.weight(1f)) { openTile(tile, viewModel, navController) }
                 }
             }
         }

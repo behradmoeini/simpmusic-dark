@@ -141,6 +141,8 @@ object SpotifyCatalog {
         /** `browsePage`, the pages behind Search's tiles, and the id of the Charts one; checked on 2026-12-24. */
         val browseHash: String = "b59fec47e2f28e739e0932e3213132c4feea2d7b0c931872d7d636e83f9d4796",
         val chartsPage: String = "0JQ5DAudkNjCgYMM0TZXDw",
+        /** `searchDesktop`, everything Search finds; checked on 2026-12-24. */
+        val findHash: String = "d9f785900f0710b31c07818d617f4f7600c1e21217e80f5b043d1e78d74e6026",
         val clientVersion: String = "1.2.61.20.g3b4cd5b2",
         val secretsUrl: String = SECRETS,
         /** The secret itself (version to its numbers), used when [secretsUrl] does not answer. */
@@ -501,18 +503,68 @@ object SpotifyCatalog {
     fun parsePlaylistsAround(body: JsonObject): List<SpotifyListing> {
         val related = body.path("data", "artistUnion", "relatedContent")
         return listOf("discoveredOnV2", "featuringV2").flatMap { related.path(it, "items").array() }.mapNotNull { row ->
-            val data = row.path("data") as? JsonObject ?: return@mapNotNull null
-            val listed = data.str("uri")?.let(::playlistId) ?: return@mapNotNull null
-            SpotifyListing(
-                id = listed,
-                name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null,
-                imageUrl =
-                    data.path("images", "items").array().firstOrNull().path("sources").array()
-                        .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
-                owner = data.path("ownerV2", "data", "name").string(),
-            )
+            (row.path("data") as? JsonObject)?.let(::listing)
         }.distinctBy { it.id }
     }
+
+    /** The playlists Search finds for [words], best first. It reads names and descriptions in any alphabet. */
+    suspend fun searchPlaylists(
+        words: String,
+        limit: Int,
+    ): List<SpotifyListing> {
+        val variables =
+            buildJsonObject {
+                put("searchTerm", words)
+                put("offset", 0)
+                put("limit", limit)
+                put("numberOfTopResults", 5)
+                put("includeAudiobooks", true)
+                put("includeArtistHasConcertsField", false)
+                put("includePreReleases", false)
+                put("includeLocalConcertsField", false)
+                put("includeAuthors", true)
+            }.toString()
+        val extensions = buildJsonObject { putJsonObject("persistedQuery") { put("version", 1); put("sha256Hash", web().findHash) } }.toString()
+        return parsePlaylistSearch(
+            authorized { access, ct ->
+                client.get("https://api-partner.spotify.com/pathfinder/v1/query") {
+                    parameter("operationName", "searchDesktop")
+                    parameter("variables", variables)
+                    parameter("extensions", extensions)
+                    header("Authorization", "Bearer $access")
+                    header("Client-Token", ct)
+                    header("App-Platform", "WebPlayer")
+                    header("User-Agent", UA)
+                }
+            },
+        )
+    }
+
+    fun parsePlaylistSearch(body: JsonObject): List<SpotifyListing> =
+        body.path("data", "searchV2", "playlists", "items").array().mapNotNull { row -> (row.path("data") as? JsonObject)?.let(::listing) }.distinctBy { it.id }
+
+    private fun listing(data: JsonObject): SpotifyListing? =
+        SpotifyListing(
+            id = data.str("uri")?.let(::playlistId) ?: return null,
+            name = data.str("name")?.takeIf { it.isNotBlank() } ?: return null,
+            imageUrl =
+                data.path("images", "items").array().firstOrNull().path("sources").array()
+                    .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
+            owner = data.path("ownerV2", "data", "name").string(),
+            about = data.str("description")?.takeIf { it.isNotBlank() },
+        )
+
+    /** The id of the playlist behind "<artist> Radio", or null when Spotify has none. */
+    suspend fun artistRadio(artistId: String): String? =
+        (
+            authorized { access, _ ->
+                client.get("https://spclient.wg.spotify.com/inspiredby-mix/v2/seed_to_playlist/spotify:artist:$artistId") {
+                    parameter("response-format", "json")
+                    header("Authorization", "Bearer $access")
+                    header("User-Agent", UA)
+                }
+            }["mediaItems"] as? JsonArray
+        )?.firstOrNull().let { it as? JsonObject }?.str("uri")?.substringAfterLast(':')
 
     /** Spotify's Charts page, row by row: the world's, and every country's. */
     suspend fun charts(): List<SpotifyShelf> = browse(web().chartsPage)
@@ -546,18 +598,7 @@ object SpotifyCatalog {
     fun parseBrowse(body: JsonObject): List<SpotifyShelf> =
         body.path("data", "browse", "sections", "items").array().mapNotNull { row ->
             val playlists =
-                row.path("sectionItems", "items").array().mapNotNull { item ->
-                    val data = item.path("content", "data") as? JsonObject ?: return@mapNotNull null
-                    SpotifyListing(
-                        id = data.str("uri")?.let(::playlistId) ?: return@mapNotNull null,
-                        name = data.str("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null,
-                        imageUrl =
-                            data.path("images", "items").array().firstOrNull().path("sources").array()
-                                .firstNotNullOfOrNull { (it as? JsonObject)?.str("url") },
-                        owner = data.path("ownerV2", "data", "name").string(),
-                        about = data.str("description")?.takeIf { it.isNotBlank() },
-                    )
-                }
+                row.path("sectionItems", "items").array().mapNotNull { item -> (item.path("content", "data") as? JsonObject)?.let(::listing) }
             SpotifyShelf(row.path("data", "title", "transformedLabel").string().orEmpty(), playlists.distinctBy { it.id }).takeIf { playlists.isNotEmpty() }
         }
 

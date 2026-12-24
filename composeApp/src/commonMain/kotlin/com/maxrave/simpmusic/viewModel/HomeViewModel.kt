@@ -30,7 +30,9 @@ import com.maxrave.simpmusic.recommendation.engine.TasteMix
 import com.maxrave.simpmusic.recommendation.engine.WeeklyList
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import com.maxrave.simpmusic.recommendation.picks.HomePlaylists
 import com.maxrave.simpmusic.recommendation.picks.PlaylistPicks
+import com.maxrave.simpmusic.recommendation.picks.PlaylistShelves
 import com.maxrave.simpmusic.recommendation.picks.PlaylistPick
 import com.maxrave.simpmusic.utils.withoutYouTubePodcasts
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
@@ -136,6 +138,11 @@ class HomeViewModel(
         picks.open.map { it.orEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     }
 
+    private val playlistShelves: PlaylistShelves by lazy { get() }
+
+    /** The rows of playlists that start from something of the listener's: more like one of theirs, moods, artists. */
+    val playlistRows: StateFlow<HomePlaylists> by lazy { playlistShelves.state }
+
     fun pickShown(pick: PlaylistPick) {
         viewModelScope.launch { picks.shown(listOf(pick)) }
     }
@@ -174,12 +181,18 @@ class HomeViewModel(
                             _history.value = withContext(Dispatchers.IO) { historyLoader.load() }
                         }
                     }
-                    launch { quietly("playlists") { picks.showLast() } }
+                    launch {
+                        quietly("playlists") { picks.showLast() }
+                        quietly("playlist rows") { playlistShelves.showLast() }
+                    }
                     quietly("shelves") { _homeShelves.value = homeShelvesLoader.load() }
                     quietly("daily lists") { engine.refreshDaily(newVariant) }
                     _ownLoading.value = false
                     // After the daily lists: it judges with the map of artists they have just brought up to date.
-                    launch { quietly("playlists") { picks.refresh() } }
+                    launch {
+                        quietly("playlists") { picks.refresh() }
+                        quietly("playlist rows") { playlistShelves.refresh() }
+                    }
                     quietly("releases") { fillReleases() }
                 } finally {
                     _ownLoading.value = false

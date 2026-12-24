@@ -304,6 +304,15 @@ object OpenPodcastDirectory {
             ?: found.firstOrNull { it.show.title.lowercase().filter { c -> c.isLetterOrDigit() } == key }
     }
 
+    /** What the listeners of the show with Apple's id [appleId] also listen to, best first; see [PodcastListeners]. */
+    suspend fun appleAlsoLiked(appleId: String): List<PodcastInfo> {
+        // The American page names its shelves in English, and lists shows from everywhere.
+        val ids = PodcastListeners.alsoLiked(String(get("https://podcasts.apple.com/$DEFAULT_COUNTRY/podcast/id$appleId"), Charsets.UTF_8))
+        if (ids.isEmpty()) return emptyList()
+        val byId = appleInfos(String(get("$APPLE_LOOKUP?id=${ids.joinToString(",")}&country=$DEFAULT_COUNTRY"), Charsets.UTF_8)).associateBy { it.appleId }
+        return ids.mapNotNull { byId[it] }
+    }
+
     internal fun appleInfos(body: String): List<PodcastInfo> {
         val results = json.parseToJsonElement(body).jsonObject["results"] as? JsonArray ?: return emptyList()
         return results.mapNotNull { element ->

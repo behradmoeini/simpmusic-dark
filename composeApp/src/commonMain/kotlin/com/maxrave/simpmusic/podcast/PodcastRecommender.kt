@@ -27,7 +27,8 @@ import kotlin.random.Random
  * plays, the way a music service suggests songs.
  *
  * Once a day (and whenever the listener's shows change, or they ask for new picks) a pool of
- * candidates is gathered from four sources, all run against Apple's keyless podcast catalogue:
+ * candidates is gathered from five sources, all read from Apple Podcasts without an account:
+ *  - AUDIENCE: what the listeners of the listener's own shows also listen to (PodcastListeners);
  *  - LIKE: shows of the same genres and language as the listener's own (PodcastTaste ranks them);
  *    which genre searches and charts are asked rotates from day to day;
  *  - TOPIC: episodes about the words that recur in what the listener has played (PodcastSignals);
@@ -37,8 +38,8 @@ import kotlin.random.Random
  * whatever was shown and left alone counts for a little less next time. So the rows change from
  * one open to the next, and the pool itself from one day to the next.
  *
- * Apple publishes no "listeners also follow" data to outside apps, so LIKE is closeness of kind,
- * not of audience; TOPIC and AI are what reach past it.
+ * AUDIENCE is the strongest: it knows which shows go together, where LIKE only knows which are of
+ * one kind. It is also shown as it is, one shelf per show: "Popular with listeners of".
  */
 
 /** One play of an episode, newest first in the stored list. */
@@ -127,6 +128,7 @@ class PodcastRecommender(
     private val subscriptions = OpenPodcastSubscriptions(dataStoreManager)
     private val ai = PodcastAi(dataStoreManager)
     private val seedCacheLock = Mutex()
+    private val audienceLock = Mutex()
 
     /**
      * Rows for one open of the page, drawn from the day's pool. The pool is gathered again when it
@@ -159,6 +161,44 @@ class PodcastRecommender(
         remember(seen, shows.map { it.show.feedUrl } + episodes.map { it.episode.id }, now)
         Logger.i(TAG, "Drawn ${shows.size} shows, ${episodes.size} episodes from ${pool.shows.size} / ${pool.episodes.size}")
         return PodcastForYou(shows, episodes)
+    }
+
+    /** "Popular with listeners of": a shelf for each of the shows the listener listens to most. */
+    suspend fun listenersShelves(now: Long): List<ListenersShelf> {
+        val followed = subscriptions.shows.first()
+        val plays = history.plays.first()
+        val listened = PodcastListeners.listenedTo(plays, followed, now).take(AUDIENCE_SHOWS)
+        if (listened.isEmpty()) return emptyList()
+        val gate = Semaphore(2)
+        val seeds =
+            coroutineScope {
+                listened.map { show -> async { seedInfo(show, gate, now)?.let { it.copy(show = show, language = languageOf(show, plays.filter { p -> p.show.feedUrl == show.feedUrl }.map { p -> p.episodeTitle })) } } }.awaitAll()
+            }.filterNotNull()
+        val languages = PodcastTaste.languages(seeds.map { PodcastSeed(it) }).ifEmpty { setOf(SpokenLanguage.PERSIAN) }
+        val audiences = coroutineScope { seeds.map { seed -> async { seed.show to audienceOf(seed, gate, now) } }.awaitAll() }
+        return PodcastListeners.shelves(audiences, followed + plays.map { it.show }.distinctBy { it.feedUrl }, languages)
+    }
+
+    /**
+     * What [seed]'s listeners also listen to, asked for once a week and kept. Shows whose names do not tell
+     * their language have it read from their episodes, and are left out when those do not tell it either.
+     */
+    private suspend fun audienceOf(
+        seed: PodcastInfo,
+        gate: Semaphore,
+        now: Long,
+    ): List<PodcastInfo> {
+        if (seed.appleId.isBlank()) return emptyList()
+        val held = audienceLock.withLock { AUDIENCES.read().orEmpty()[seed.appleId] }
+        if (held != null && now - held.at < 7 * DAY) return held.shows
+        val found = gate.withPermit { attempt("listeners of ${seed.show.title}") { OpenPodcastDirectory.appleAlsoLiked(seed.appleId) } } ?: return held?.shows.orEmpty()
+        val told = languagesFromFeeds(found.filter { PodcastTaste.languageOf(it) == null }.map { it.show })
+        val shows = found.map { info -> if (PodcastTaste.languageOf(info) == null) info.copy(language = told[info.show.feedUrl]) else info }.filter { PodcastTaste.languageOf(it) != null }
+        audienceLock.withLock {
+            val all = AUDIENCES.read().orEmpty() + (seed.appleId to ShowAudience(shows, now))
+            AUDIENCES.write(all.entries.sortedByDescending { it.value.at }.take(MAX_SEED_CACHE).associate { it.key to it.value })
+        }
+        return shows
     }
 
     /** The latest episodes of every followed show, published in the last month, newest first. */
@@ -242,6 +282,9 @@ class PodcastRecommender(
                 persianTerms.shuffled(random).take(LIKE_TERMS).map { term -> async { gate.withPermit { attempt("search $term") { OpenPodcastDirectory.appleCatalog(term, 50) } } } } +
                     charts.shuffled(random).take(LIKE_CHARTS).map { (id, country) -> async { gate.withPermit { attempt("chart $id") { OpenPodcastDirectory.appleGenreChart(id, of = country) } } } }
 
+            // AUDIENCE: the people who listen to these shows know best what goes with them.
+            val audienceCalls = seeds.map { seed -> seed to async { audienceOf(seed.info, gate, now) } }
+
             // TOPIC: words from the played episodes, drawn by weight so the same few do not win every day.
             val topicTerms = PodcastSignals.drawWeighted(PodcastSignals.topics(plays, now), TOPIC_TERMS, random)
             val topicCalls = topicTerms.map { term -> term to async { gate.withPermit { attempt("episodes $term") { OpenPodcastDirectory.appleEpisodes(term) } } } }
@@ -302,6 +345,12 @@ class PodcastRecommender(
                 episodes += PoolEpisode(EpisodeSuggestion(info.show, episode, because, source), score, source)
             }
 
+            val heaviest = seeds.maxOf { it.weight }
+            for ((seed, call) in audienceCalls) {
+                call.await().forEachIndexed { rank, info ->
+                    offer(info, rankScore(rank) * WEIGHT_AUDIENCE * (0.5 + 0.5 * seed.weight / heaviest) * PodcastTaste.liveliness(info, now), PodcastSource.AUDIENCE, seed.info.show.title)
+                }
+            }
             val likeCandidates = likeCalls.awaitAll().filterNotNull().flatten()
             val likeByFeed = likeCandidates.associateBy { it.show.feedUrl }
             PodcastTaste.rank(seeds, likeCandidates, followedFeeds, now, limit = 60, perSeed = 20).forEachIndexed { rank, s ->
@@ -517,7 +566,10 @@ class PodcastRecommender(
         // Topics are fewer now that they have to recur, so more shows bring an episode of their own.
         const val EPISODE_SHOWS = 16
         const val MAX_UNCLEAR = 20
-        const val POOL_VERSION = "2"
+        const val POOL_VERSION = "3"
+
+        /** Shows asked about for "Popular with listeners of"; some lead to too little. */
+        const val AUDIENCE_SHOWS = 6
         const val OTHER_KIND = 0.4
 
         /** Whose chart stands for Arabic shows: the largest Arabic one Apple keeps. */
@@ -531,11 +583,13 @@ class PodcastRecommender(
         const val NEW_WITHIN_DAYS = 30L
         const val TRY_WITHIN_DAYS = 90L
         const val FEED_TIMEOUT_MS = 20_000L
+        const val WEIGHT_AUDIENCE = 1.4
         const val WEIGHT_LIKE = 1.0
         const val WEIGHT_TOPIC = 1.1
         const val WEIGHT_AI = 1.0
         const val WEIGHT_EXPLORE = 0.45
         val SEEN_MAP = MapSerializer(String.serializer(), PodcastImpression.serializer())
+        val AUDIENCES = JsonFile("podcast_audiences.json", MapSerializer(String.serializer(), ShowAudience.serializer()))
         val SEED_MAP = MapSerializer(String.serializer(), SeedEntry.serializer())
 
         // Apple's genres with their ids, for EXPLORE.

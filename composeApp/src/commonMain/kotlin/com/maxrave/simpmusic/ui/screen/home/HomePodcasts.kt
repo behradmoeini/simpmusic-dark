@@ -54,6 +54,7 @@ import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
 import com.maxrave.simpmusic.expect.ui.filePickerResult
 import com.maxrave.simpmusic.expect.ui.isTelevision
 import com.maxrave.simpmusic.getPlatform
+import com.maxrave.simpmusic.podcast.ListenersShelf
 import com.maxrave.simpmusic.podcast.OpenPodcastShow
 import com.maxrave.simpmusic.podcast.PodcastSource
 import com.maxrave.simpmusic.ui.component.EndOfPage
@@ -80,7 +81,9 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.open_podcasts_because
 import simpmusic.composeapp.generated.resources.open_podcasts_because_ai
 import simpmusic.composeapp.generated.resources.open_podcasts_because_explore
+import simpmusic.composeapp.generated.resources.open_podcasts_because_audience
 import simpmusic.composeapp.generated.resources.open_podcasts_because_topic
+import simpmusic.composeapp.generated.resources.open_podcasts_listeners_of
 import simpmusic.composeapp.generated.resources.open_podcasts_episodes
 import simpmusic.composeapp.generated.resources.open_podcasts_episodes_for_you
 import simpmusic.composeapp.generated.resources.open_podcasts_error
@@ -124,6 +127,7 @@ internal fun HomePodcastsView(
     val forYou by viewModel.forYou.collectAsStateWithLifecycle()
     val newEpisodes by viewModel.newEpisodes.collectAsStateWithLifecycle()
     val continuing by viewModel.continueListening.collectAsStateWithLifecycle()
+    val listeners by viewModel.listeners.collectAsStateWithLifecycle()
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var showTrending by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +138,10 @@ internal fun HomePodcastsView(
 
     // On every visit, for a fresh mix, and again when the followed shows change: the suggestions
     // are made from them. Null until they are read, when nothing is drawn.
-    LaunchedEffect(subscriptions) { viewModel.loadForYou() }
+    LaunchedEffect(subscriptions) {
+        viewModel.loadForYou()
+        viewModel.loadListeners()
+    }
     LaunchedEffect(showTrending, isNewListener) { if (showTrending || isNewListener) viewModel.loadTrending() }
     PlatformBackHandler(enabled = showTrending && query.isBlank()) { showTrending = false }
 
@@ -263,6 +270,10 @@ internal fun HomePodcastsView(
             items(fresh, key = { "n" + it.episode.audioId }) { suggestion ->
                 SpokenEpisodeRow(suggestion.show, suggestion.episode, onOpenShow = { navController.openPodcastShow(suggestion.show) })
             }
+        }
+
+        items(listeners, key = { "l" + it.of.feedUrl }) { shelf ->
+            ListenersRow(shelf, contentPadding = PaddingValues(horizontal = 16.dp)) { navController.openPodcastShow(it) }
         }
 
         val kept = downloads.filter { it.episode != null && it.show != null }
@@ -456,6 +467,7 @@ private fun reasonText(
     because: String,
 ): String =
     when (source) {
+        PodcastSource.AUDIENCE -> stringResource(Res.string.open_podcasts_because_audience, because)
         PodcastSource.LIKE -> stringResource(Res.string.open_podcasts_because, because)
         PodcastSource.TOPIC -> stringResource(Res.string.open_podcasts_because_topic, because)
         PodcastSource.AI -> stringResource(Res.string.open_podcasts_because_ai, because)
@@ -500,6 +512,28 @@ internal fun ErrorRow(onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onClick = onRetry) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.primary) }
+    }
+}
+
+/** "Popular with listeners of <show>", as Spotify lays it out: the show it speaks of, then theirs. */
+@Composable
+internal fun ListenersRow(
+    shelf: ListenersShelf,
+    contentPadding: PaddingValues = PaddingValues(),
+    onOpen: (OpenPodcastShow) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        MoreLikeTitle(
+            overline = stringResource(Res.string.open_podcasts_listeners_of),
+            title = shelf.of.title,
+            picture = shelf.of.imageUrl,
+            modifier = Modifier.padding(contentPadding).clickable { onOpen(shelf.of) },
+        )
+        LazyRow(contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(shelf.shows, key = { it.show.feedUrl }) { info ->
+                ShowCard(show = info.show, subtitle = info.genres.take(2).joinToString(" • ").ifEmpty { info.show.author }, onClick = { onOpen(info.show) })
+            }
+        }
     }
 }
 

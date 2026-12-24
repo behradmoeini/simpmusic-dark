@@ -10,7 +10,7 @@ import kotlin.random.Random
  * The parts of "For you" that need no network: what the listener's plays are about, what they
  * have already been shown, and how one open of the page picks from the day's pool.
  *
- * The pool (PodcastRecommender) is gathered once a day from four sources. Every open then draws
+ * The pool (PodcastRecommender) is gathered once a day from five sources. Every open then draws
  * from it again: strong candidates stay likely, but nothing is fixed, and whatever was shown and
  * left alone sinks a little more each time, so the page keeps moving even when the listener's
  * shows do not.
@@ -19,6 +19,9 @@ import kotlin.random.Random
 /** Where a suggestion came from. The page names it under the card. */
 @Serializable
 enum class PodcastSource {
+    /** The people who listen to a show of the listener's listen to it too. */
+    AUDIENCE,
+
     /** Same genres and language as a show the listener follows or plays. */
     LIKE,
 

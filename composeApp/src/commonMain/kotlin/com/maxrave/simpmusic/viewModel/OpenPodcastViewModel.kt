@@ -7,6 +7,7 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.shareImage
 import com.maxrave.simpmusic.podcast.EpisodeSuggestion
+import com.maxrave.simpmusic.podcast.ListenersShelf
 import com.maxrave.simpmusic.podcast.NewEpisodes
 import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
 import com.maxrave.simpmusic.podcast.OpenPodcastFeed
@@ -112,6 +113,30 @@ class OpenPodcastViewModel(
 
     /** The latest episodes of the followed shows. */
     val newEpisodes: StateFlow<List<EpisodeSuggestion>> = _newEpisodes
+    private val _listeners = MutableStateFlow<List<ListenersShelf>>(emptyList())
+
+    /** "Popular with listeners of", one shelf for each show the listener keeps coming back to. */
+    val listeners: StateFlow<List<ListenersShelf>> = _listeners
+    private var listenersFor: String? = null
+
+    /** Made again when something new was played or followed; a visit without either costs nothing. */
+    fun loadListeners() {
+        viewModelScope.launch {
+            val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            val key = (history.plays.first().map { it.episodeId } + subscriptionStore.shows.first().map { it.feedUrl }).hashCode().toString() + now / DAY_MS
+            if (listenersFor == key) return@launch
+            listenersFor = key
+            try {
+                _listeners.value = recommender.listenersShelves(now)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                listenersFor = null
+                Logger.w(TAG, "Listeners' shelves failed: ${e.message}")
+            }
+        }
+    }
+
     private var forYouJob: Job? = null
     private var forYouFor: String? = null
     private var forYouAt = 0L
@@ -283,6 +308,7 @@ class OpenPodcastViewModel(
 
     private companion object {
         const val TAG = "OpenPodcast"
+        const val DAY_MS = 86_400_000L
         const val REDRAW_AFTER_MS = 60_000L
         const val MAX_CONTINUE = 20
     }

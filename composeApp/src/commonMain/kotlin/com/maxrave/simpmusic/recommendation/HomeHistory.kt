@@ -3,7 +3,9 @@ package com.maxrave.simpmusic.recommendation
 import com.maxrave.domain.data.entities.ArtistEntity
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.browse.album.Track
+import com.maxrave.domain.data.entities.analytics.PlaybackEventEntity
 import com.maxrave.domain.extension.now
+import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.AnalyticsRepository
 import com.maxrave.domain.repository.ArtistRepository
@@ -12,12 +14,19 @@ import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.toTrack
+import com.maxrave.simpmusic.library.link.LinkService
+import com.maxrave.simpmusic.podcast.OpenPodcastHistory
+import com.maxrave.simpmusic.podcast.OpenPodcastShow
+import com.maxrave.simpmusic.recommendation.picks.PlaylistVisits
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
 import java.util.concurrent.ConcurrentHashMap
 
 /** One tile of Home's "Jump back in" grid. */
@@ -48,6 +57,20 @@ sealed interface JumpTile {
         override val title: String,
         override val picture: String?,
     ) : JumpTile
+
+    /** A playlist of another service, not in the library. */
+    data class Linked(
+        val service: LinkService,
+        val id: String,
+        override val title: String,
+        override val picture: String?,
+    ) : JumpTile
+
+    data class Podcast(
+        val show: OpenPodcastShow,
+        override val title: String = show.title,
+        override val picture: String? = show.imageUrl,
+    ) : JumpTile
 }
 
 data class FavouriteArtist(
@@ -60,6 +83,8 @@ data class FavouriteArtist(
 /** What Home shows straight from the play history. All of it is on the device, so it is there offline too. */
 data class HomeHistory(
     val tiles: List<JumpTile> = emptyList(),
+    /** What was opened or played last besides the [tiles], for the "Jump back in" row. */
+    val jumpBack: List<JumpTile> = emptyList(),
     val recent: List<Track> = emptyList(),
     val onRepeat: List<Track> = emptyList(),
     val artists: List<FavouriteArtist> = emptyList(),
@@ -72,7 +97,11 @@ class HomeHistoryLoader(
     private val artists: ArtistRepository,
     private val playlists: LocalPlaylistRepository,
     private val search: SearchRepository,
+    private val visits: PlaylistVisits,
+    dataStore: DataStoreManager,
 ) {
+    private val podcasts = OpenPodcastHistory(dataStore)
+
     /** Pictures of artists known by name alone; null for one Deezer does not list. */
     private val pictures = ConcurrentHashMap<String, String>()
 
@@ -97,8 +126,10 @@ class HomeHistoryLoader(
                 FavouriteArtist(it.id, it.name, it.saved?.thumbnails ?: pictures[nameKey(it.name)]?.ifEmpty { null } ?: it.cover)
             }
 
+        val tiles = tiles(events.mapNotNull { it.albumBrowseId }.distinct(), favourites)
         return HomeHistory(
-            tiles = tiles(events.mapNotNull { it.albumBrowseId }.distinct(), favourites),
+            tiles = tiles,
+            jumpBack = jumpBack(events, known, favourites, tiles),
             recent = recent.take(ROW).map { it.toTrack() },
             onRepeat = repeated.mapNotNull { repeatedSongs[it]?.toTrack() },
             artists = favourites,
@@ -189,6 +220,30 @@ class HomeHistoryLoader(
     private suspend fun songsOf(ids: List<String>): Map<String, SongEntity> =
         ids.chunked(QUERY_IDS).flatMap { songs.getSongsByListVideoId(it).firstOrNull().orEmpty() }.associateBy { it.videoId }
 
+    /** Podcasts, playlists, albums and artists in the order they were last used, without those the grid above has. */
+    private suspend fun jumpBack(
+        events: List<PlaybackEventEntity>,
+        songs: Map<String, SongEntity>,
+        favourites: List<FavouriteArtist>,
+        tiles: List<JumpTile>,
+    ): List<JumpTile> {
+        fun LocalDateTime.millis() = toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        val shows = podcasts.plays.first().distinctBy { it.show.feedUrl }.take(ROW).map { it.at to JumpTile.Podcast(it.show) }
+        val lists = visits.all().take(ROW).map { it.at to JumpTile.Linked(it.service, it.id, it.name, it.image) }
+        val heard =
+            events.filter { !it.albumBrowseId.isNullOrBlank() }.distinctBy { it.albumBrowseId }.take(ROW).mapNotNull { event ->
+                val album = albums.getAlbum(event.albumBrowseId.orEmpty()).firstOrNull() ?: return@mapNotNull null
+                event.timestamp.millis() to JumpTile.Album(album.browseId, album.title, album.thumbnails)
+            }
+        val people =
+            favourites.mapNotNull { artist ->
+                val key = nameKey(artist.name)
+                val last = events.firstOrNull { songs[it.videoId]?.artistName.orEmpty().any { name -> nameKey(name) == key } } ?: return@mapNotNull null
+                last.timestamp.millis() to JumpTile.Artist(artist.channelId, artist.name, artist.picture)
+            }
+        return lastUsed(shows + lists + heard + people, tiles)
+    }
+
     /** Liked songs first, then the listener's own playlists, the albums played last and the artists played most, in turn. */
     private suspend fun tiles(
         albumIds: List<String>,
@@ -233,6 +288,12 @@ class HomeHistoryLoader(
         /** By [nameKey]: the name as written first and how many of the [plays] it is in. */
         fun countNames(plays: List<List<String>>): Map<String, Pair<String, Int>> =
             plays.flatMap { it.distinctBy(::nameKey) }.groupBy(::nameKey).mapValues { (_, names) -> names.first() to names.size }
+
+        /** The last used first, each once, without what [above] shows already. */
+        fun lastUsed(
+            used: List<Pair<Long, JumpTile>>,
+            above: List<JumpTile>,
+        ): List<JumpTile> = used.sortedByDescending { it.first }.map { it.second }.distinct().filter { it !in above }.take(ROW)
 
         /** [first], then one from each of [rest] in turn, up to [limit], cut to an even number so the grid has no hole. */
         fun <T> interleaved(

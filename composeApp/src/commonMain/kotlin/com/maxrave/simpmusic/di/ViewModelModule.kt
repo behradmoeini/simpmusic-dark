@@ -93,7 +93,9 @@ val viewModelModule =
         single { com.maxrave.simpmusic.library.link.LinkAdder(get(), get()) }
         single { com.maxrave.simpmusic.recommendation.engine.RecommendationEngine(get(), get(), get(), get()) }
         single { com.maxrave.simpmusic.recommendation.picks.PlaylistPicks(get(), get(), get(), get()) }
-        single { com.maxrave.simpmusic.recommendation.HomeHistoryLoader(get(), get(), get(), get(), get(), get()) }
+        single { com.maxrave.simpmusic.recommendation.picks.PlaylistVisits() }
+        single { com.maxrave.simpmusic.recommendation.picks.PlaylistShelves(get(), get(), get(), get(), get()) }
+        single { com.maxrave.simpmusic.recommendation.HomeHistoryLoader(get(), get(), get(), get(), get(), get(), get(), get()) }
         // Resolves the streams of songs about to be pressed, so they start sooner.
         single { com.maxrave.simpmusic.recommendation.StreamPrewarmer(get(), get()) }
         viewModel { SoundCloudPlayerViewModel(get()) }
