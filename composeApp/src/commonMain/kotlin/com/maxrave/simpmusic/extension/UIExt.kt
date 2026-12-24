@@ -571,7 +571,10 @@ suspend fun LazyListState.animateScrollAndAnchorItemTop(
     }
 }
 
-suspend fun LazyListState.animateScrollAndCentralizeItem(index: Int) {
+suspend fun LazyListState.animateScrollAndCentralizeItem(
+    index: Int,
+    durationMs: Int = 300,
+) {
     if (index < 0) return
     // If target item is not currently visible, jump close to it first so layoutInfo updates next frame.
     val initiallyVisible = this.layoutInfo.visibleItemsInfo.any { it.index == index }
@@ -588,7 +591,7 @@ suspend fun LazyListState.animateScrollAndCentralizeItem(index: Int) {
     val itemCenter = itemInfo.offset + itemInfo.size / 2
     this.animateScrollBy(
         value = (itemCenter - viewportCenter).toFloat(),
-        animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
+        animationSpec = tween(durationMillis = durationMs, easing = LinearOutSlowInEasing),
     )
 }
 

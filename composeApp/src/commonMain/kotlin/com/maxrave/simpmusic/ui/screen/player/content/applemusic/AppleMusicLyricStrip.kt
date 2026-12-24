@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.maxrave.domain.data.model.metadata.Line
 import com.maxrave.simpmusic.extension.ParsedRichSyncLine
 import com.maxrave.simpmusic.extension.parseRichSyncWords
+import com.maxrave.simpmusic.extension.stretchedTo
+import com.maxrave.simpmusic.extension.usualLineStretch
 import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.ui.component.rememberLyricLayoutDirection
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentState
@@ -84,6 +86,8 @@ internal fun AppleMusicLyricStrip(
     // The index is -1 only until the first line starts: once a line has been reached it is held
     // until the next one, and the last is held to the end of the track.
     val line = if (synced) lyrics.lines?.getOrNull(state.currentLyricLineIndex) else null
+
+    val usualStretch = remember(lyrics) { lyrics?.lines?.takeIf { richSynced }?.let(::usualLineStretch) ?: 1.0 }
 
     val playhead =
         rememberSweepPlayhead(
@@ -131,7 +135,19 @@ internal fun AppleMusicLyricStrip(
                     is StripContent.Sung -> {
                         val parsed =
                             remember(shown.line, richSynced) {
-                                if (richSynced) parseRichSyncWords(shown.line.words, shown.line.startTimeMs, shown.line.endTimeMs) else null
+                                if (richSynced) {
+                                    val at = lyrics.lines?.indexOf(shown.line) ?: -1
+                                    val nextStartMs =
+                                        lyrics.lines
+                                            ?.takeIf { at >= 0 }
+                                            ?.getOrNull(at + 1)
+                                            ?.startTimeMs
+                                            ?.toLongOrNull()
+                                    parseRichSyncWords(shown.line.words, shown.line.startTimeMs, shown.line.endTimeMs)
+                                        ?.stretchedTo(nextStartMs, usualStretch)
+                                } else {
+                                    null
+                                }
                             }
                         if (parsed != null) {
                             SweptLine(parsed = parsed, playhead = playhead, typography = typography)

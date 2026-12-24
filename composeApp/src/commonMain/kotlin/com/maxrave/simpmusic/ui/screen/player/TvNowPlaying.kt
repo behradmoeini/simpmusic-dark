@@ -330,6 +330,7 @@ fun TvNowPlaying(
                             onLineClick = { sharedViewModel.onUIEvent(UIEvent.UpdateProgress(it)) },
                             modifier = Modifier.fillMaxSize(),
                             backgroundColor = Color(0xFF0B0B0B),
+                            bigScreen = true,
                         )
                     } else {
                         // Nothing to read: the cover takes the half the lyrics would have had. In the

@@ -216,6 +216,43 @@ class Memory(unittest.TestCase):
         self.assertEqual((1, 1, ""), (len(books), len(memory["channels"]), memory["channels"][0]["read"]))
 
 
+class Shop(unittest.TestCase):
+    def product(self, **more):
+        return {"title": "Dune", "language": "english", "release_date": "2006-12-31", "authors": [{"name": "Frank Herbert"}], "runtime_length_min": 1262,
+                "content_delivery_type": "MultiPartBook", "product_images": {"500": "c.jpg"}, "rating": {"overall_distribution": {"num_ratings": 90000}}, **more}
+
+    def test_only_books_that_are_out(self):
+        self.assertEqual((90000, "c.jpg", 75720), tuple(finds.audible_row(self.product())[k] for k in ("ratings", "cover", "seconds")))
+        for other in ({"release_date": "2999-01-01"}, {"language": "german"}, {"content_delivery_type": "PodcastParent"}, {"runtime_length_min": 20}):
+            self.assertIsNone(finds.audible_row(self.product(**other)), other)
+
+    def test_a_sample_is_not_the_book(self):
+        memory = {"channels": [], "titles": [dict(finds.audible_row(self.product()), video="a", tried="2026-12-24", place=0)]}
+        books = {"yt:a": {"id": "yt:a", "lang": "en", "title": "Dune", "author": "Frank Herbert", "seconds": 3700, "popular": "audible"}}
+        finds.drop_wrong_lengths(memory, books)
+        self.assertEqual((None, "", None), (memory["titles"][0].get("video"), memory["titles"][0]["tried"], books["yt:a"].get("popular")))
+        self.assertEqual(([], []), finds.shop_shelves(memory, books.values()))
+
+    def test_a_series_is_not_one_book(self):
+        dune = finds.audible_row(self.product())
+        self.assertEqual([True, False, True], [finds.right_length(dune, s) for s in (75000, 140000, 0)])
+
+    def test_the_shop_names_the_book_in_full(self):
+        memory = {"channels": [], "titles": [dict(finds.audible_row(self.product(title="Dune Messiah")), video="a", place=0)]}
+        books = [{"id": "yt:a", "lang": "en", "title": "Dune", "author": "Frank Herbert", "seconds": 75000}]
+        finds.shop_shelves(memory, books)
+        self.assertEqual("Dune Messiah", books[0]["title"])
+
+    def test_rows_with_covers_the_most_listened_first(self):
+        new = finds.audible_row(self.product(title="Fresh", release_date=finds.today(), rating={"overall_distribution": {"num_ratings": 400}}))
+        less = finds.audible_row(self.product(title="Emma", authors=[{"name": "Jane Austen"}], rating={"overall_distribution": {"num_ratings": 9000}}))
+        memory = {"channels": [], "titles": [dict(less, place=0), dict(finds.audible_row(self.product()), video="a", place=1), dict(new, video="n", place=2)]}
+        books = [{"id": "yt:a", "lang": "en", "title": "Dune", "author": "", "seconds": 75000, "cover": "x"}, {"id": "yt:n", "lang": "en", "title": "Fresh", "author": "", "seconds": 75000},
+                 {"id": "ia:e", "lang": "en", "title": "Emma", "author": "Jane Austen", "seconds": 0}]
+        self.assertEqual((["yt:a", "ia:e"], ["yt:n"]), finds.shop_shelves(memory, books))
+        self.assertEqual("c.jpg", books[0]["cover"])
+
+
 class Spotify(unittest.TestCase):
     def test_answer(self):
         body = {"data": {"searchV2": {"audiobooks": {"items": [{"data": {"name": "Dune", "authorsV2": {"items": [{"data": {"name": "Frank Herbert"}}]}}}]},

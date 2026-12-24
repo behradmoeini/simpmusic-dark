@@ -11,6 +11,7 @@ YouTube translates titles: a search in Persian names an English audiobook in Per
 the page is asked in. So a new book is read again from the title its uploader gave it (own_title).
 """
 import datetime
+import itertools
 import json
 import os
 import re
@@ -46,7 +47,7 @@ LONG_VIDEO = 60 * 60
 # Per run. What is over its share waits for the next one.
 CHANNELS_READ = 60
 CHANNEL_PAGES = 6
-TITLES_TRIED = {"fa": 80, "en": 160}
+TITLES_TRIED = {"fa": 80, "en": 260}
 PARTS_READ = 200
 CHANNEL_NEEDS = 2
 
@@ -261,7 +262,7 @@ def is_it(wanted, video):
     """Whether the video is the book [wanted]: its name and a name of its writer in the title, and long enough."""
     title = words(video["title"])
     name = words(core(wanted["title"]))
-    if not name or video["seconds"] < max(MIN_BOOK, 0.6 * wanted.get("seconds", 0)):
+    if not name or video["seconds"] < MIN_BOOK or not right_length(wanted, video["seconds"]):
         return False
     if wanted["lang"] == "en" and (NOT_ENGLISH_BOOK.search(video["title"]) or ENGLISH_PART.search(video["title"]) or not ENGLISH_MARK.search(video["title"])):
         return False
@@ -304,6 +305,7 @@ def add_titles(memory, rows):
         old = known.get(title_key(row))
         if old:
             old["seen"] = today()
+            old.update({k: row[k] for k in ("seconds", "ratings", "cover", "released") if row.get(k)})
         else:
             old = known[title_key(row)] = dict(row, first=today(), seen=today())
         old["place"] = row.get("place", 99)
@@ -326,15 +328,118 @@ def get(url):
         return json.load(r)
 
 
+AUDIBLE = "https://api.audible.com/1.0/catalog/"
+AUDIBLE_SAYS = "contributors,product_desc,product_attrs,media,rating"
+AUDIBLE_PAGES = 2
+# Erotica stays out of the rows.
+AUDIBLE_LEFT_OUT = {"18573351011"}
+# The shop's own best-seller list is mostly this week's unknown books and next year's announcements. How many
+# listeners rated a book tells the ones people really know.
+WELL_KNOWN = 5000
+NEW_KNOWN = 300
+# What a title from the other shops needs: their lists are shorter, and a search result there is no best seller yet.
+KNOWN = 1000
+NEW_HEARD = 50
+NEW_BOOK_DAYS = 180
+
+
+def audible_row(p):
+    """An Audible product as a title to look for; None for a podcast, a book not out yet or one in another language."""
+    out = p.get("release_date") or "9999"
+    minutes = p.get("runtime_length_min") or 0
+    if (p.get("language") or "").lower() != "english" or out > today() or not p.get("authors") or not p.get("title"):
+        return None
+    if "Book" not in (p.get("content_delivery_type") or "") or minutes < 60 or re.search(r"dramatized|part \d|\d of \d", p["title"], re.I):
+        return None
+    ratings = ((p.get("rating") or {}).get("overall_distribution") or {}).get("num_ratings") or 0
+    return {
+        "title": p["title"], "author": p["authors"][0]["name"], "lang": "en", "from": "audible", "released": out, "seconds": 60 * minutes,
+        "ratings": ratings, "cover": (p.get("product_images") or {}).get("500", ""),
+    }
+
+
+def is_new(row):
+    return (row.get("released") or "") >= (datetime.date.today() - datetime.timedelta(days=NEW_BOOK_DAYS)).isoformat()
+
+
 def audible_titles():
-    """Amazon's audiobook shop: its best sellers, and of those the ones that came out lately."""
-    for page in (1, 2, 3, 4):
-        query = {"num_results": 50, "page": page, "products_sort_by": "BestSellers", "response_groups": "contributors,product_desc,product_attrs"}
-        for p in get("https://api.audible.com/1.0/catalog/products?" + urllib.parse.urlencode(query)).get("products", []):
-            out = p.get("release_date") or "9999"
-            if (p.get("language") or "").lower() == "english" and out <= today() and p.get("authors"):
-                yield {"title": p["title"], "author": p["authors"][0]["name"], "lang": "en", "from": "audible", "released": out, "seconds": 60 * (p.get("runtime_length_min") or 0)}
-        time.sleep(1)
+    """Amazon's audiobook shop: what sells best in every genre, the well-known books and the new ones by turns."""
+    genres = [c["id"] for c in get(AUDIBLE + "categories")["categories"] if c["id"] not in AUDIBLE_LEFT_OUT]
+    rows = {}
+    for genre in genres:
+        for page in range(1, AUDIBLE_PAGES + 1):
+            query = {"num_results": 50, "page": page, "products_sort_by": "BestSellers", "category_id": genre, "response_groups": AUDIBLE_SAYS}
+            for row in filter(None, map(audible_row, get(AUDIBLE + "products?" + urllib.parse.urlencode(query)).get("products", []))):
+                rows.setdefault(title_key(row), row)
+            time.sleep(0.5)
+    ranked = sorted(rows.values(), key=lambda r: -r["ratings"])
+    new = [r for r in ranked if is_new(r) and r["ratings"] >= NEW_KNOWN]
+    known = [r for r in ranked if not is_new(r) and r["ratings"] >= WELL_KNOWN]
+    return [r for pair in itertools.zip_longest(known, new) for r in pair if r]
+
+
+def complete(memory):
+    """Asks Audible for the length, the cover and the listeners of the English titles that came without them."""
+    for t in memory["titles"]:
+        if t["lang"] != "en" or t.get("cover") or t.get("looked") or not (t.get("video") or t["from"] != "audible"):
+            continue
+        query = {"num_results": 10, "title": core(t["title"]), "author": t["author"].split(",")[0], "response_groups": AUDIBLE_SAYS}
+        try:
+            found = [r for r in map(audible_row, get(AUDIBLE + "products?" + urllib.parse.urlencode(query)).get("products", [])) if r and title_key(r) == title_key(t)]
+        except Exception as e:  # noqa: BLE001
+            print(f"audible, {t['title']}: {e}", file=sys.stderr)
+            return
+        t["looked"] = today()
+        if found:
+            best = max(found, key=lambda r: r["ratings"])
+            t.update({k: best[k] for k in ("seconds", "ratings", "cover")})
+            t["released"] = t.get("released") or best["released"]
+        time.sleep(0.5)
+
+
+def right_length(wanted, seconds):
+    """Whether a recording of [seconds] can be the book: no sample or summary under its name, and no whole series."""
+    length = wanted.get("seconds", 0)
+    return not seconds or not length or 0.6 * length <= seconds <= 1.5 * length
+
+
+def drop_wrong_lengths(memory, books):
+    """Takes back what was matched before the length of the book was known; the title is looked for again."""
+    for t in memory["titles"]:
+        book = books.get("yt:" + (t.get("video") or ""))
+        if book and not right_length(t, book["seconds"]):
+            t.pop("video")
+            t["tried"] = ""
+            book.pop("popular", None)
+
+
+def shop_shelves(memory, books):
+    """(best sellers, new releases): the shops' English titles that can be played, the most listened first. Gives them their covers."""
+    by_id = {b["id"]: b for b in books}
+    by_name = {}
+    for b in books:
+        if b["lang"] == "en" and b.get("author"):
+            by_name.setdefault(title_key(b), b)
+    best, new = [], []
+    for t in sorted(memory["titles"], key=lambda t: (-t.get("ratings", 0), t.get("place", 99))):
+        if t["lang"] != "en":
+            continue
+        book = by_id.get("yt:" + (t.get("video") or "")) or by_name.get(title_key(t))
+        if not book or not right_length(t, book["seconds"]):
+            continue
+        ratings = t.get("ratings", 0)
+        if not (ratings >= NEW_HEARD if is_new(t) else ratings >= KNOWN or t["from"] == "apple"):
+            continue
+        if book["id"].startswith("yt:") and t.get("cover"):
+            book["cover"] = t["cover"]
+            # An upload's own title can be cut short: "Dune" for Dune Messiah.
+            if t["from"] == "audible":
+                book["title"] = core(t["title"])
+        if is_new(t):
+            new.append(book["id"])
+        else:
+            best.append(book["id"])
+    return list(dict.fromkeys(best)), list(dict.fromkeys(new))
 
 
 def apple_titles():

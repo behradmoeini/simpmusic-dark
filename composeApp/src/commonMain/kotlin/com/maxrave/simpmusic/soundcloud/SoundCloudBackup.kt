@@ -23,8 +23,11 @@ class SoundCloudBackup(
     private val folder: File = File(getFileDir().ifBlank { System.getProperty("user.home").orEmpty() + "/.simpmusic" }, "backup-audio"),
     private val now: () -> Long = System::currentTimeMillis,
 ) : BackupAudioSource {
-    /** One song at a time: whoever asks second mostly wants the same one. */
-    private val turn = Mutex()
+    /**
+     * Whoever asks second for a song waits for the first; different songs do not wait for each other.
+     * One lock for all of them kept a song somebody tapped waiting for the ones being got ready.
+     */
+    private val turns = ConcurrentHashMap<String, Mutex>()
 
     /** Songs SoundCloud does not have either, and when it was asked. */
     private val notThere = ConcurrentHashMap<String, Long>()
@@ -35,7 +38,7 @@ class SoundCloudBackup(
         if (DirectAudio.isDirect(videoId)) return null
         kept(videoId)?.let { return it.path }
         if (now() - (notThere[videoId] ?: 0L) < ASK_AGAIN_MS) return null
-        return turn.withLock {
+        return turns.getOrPut(videoId) { Mutex() }.withLock {
             kept(videoId)?.path ?: try {
                 fetch(videoId)?.path
             } catch (e: CancellationException) {

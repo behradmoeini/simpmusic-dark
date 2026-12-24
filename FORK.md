@@ -112,6 +112,14 @@ Android runs a debuggable app in its interpreter with nothing compiled, which ma
 about 150 ms on the Streamer. `BuildConfig.DEBUG` follows that flag, so the code reads
 `BuildConfig.DEV_BUILD` instead. To attach a debugger, flip the flag locally.
 
+- **Lyrics on the TV** (`ui/component/TvLyrics.kt`, `LyricsView(bigScreen = true)`): the sung line is large and
+  bright and the page moves with it. Lyrics that came without times stand still in every other view, since a phone
+  can be scrolled; on the TV they follow a guess made from the length of the lines, for drawing only. Guessed times
+  are never stored, and nothing marks a guessed line as exact.
+- **Word fill** (`extension/RichSyncPace.kt`, all devices): a source's word times often end well before the next
+  line starts, so a line filled up and then waited. The fill is stretched to the start of the next line, except
+  over a real pause.
+
 ## Icon and banner
 
 "Listen" in white Helvetica Bold on a navy gradient (`#041023` bottom-left to `#084367` top-right)
@@ -224,6 +232,12 @@ Latin letters) that are called a book and carry the words asked for.
     (`spotify_names.py`). Their sound is locked there, so only the names are used: each is looked for on YouTube
     until it is found. Audible's and Spotify's addresses are the ones their own apps use, not a public API; a shop
     that does not answer is left out of that run.
+- **"Best sellers" and "New releases"** are the first two rows (`shop_shelves` in `finds.py`): the shops' English
+  titles that can be played, the most listened first, with the shop's cover. They used to stand between other books
+  with nothing to tell them, and the owner never saw them. Audible's own best-seller list is mostly this week's
+  unknown books and next year's announcements, so every genre's list is read and the number of listeners' ratings
+  decides which are known (`WELL_KNOWN`, `NEW_KNOWN`). The shop's length tells the book from a sample or a whole
+  series under its name (`right_length`).
 - **What the search remembers** is `data/audiobook_finds.json`: the channels that publish audiobooks (read in
   full on the first visit, then only for what is new) and the shops' titles, found or not. Nothing is removed.
 - **Long videos in parts.** For a book in one video the job writes the chapters the uploader marked (YouTube's
@@ -381,6 +395,11 @@ are kept (`MatchStore`), so a name is searched for once.
 
 ## Downloads and unavailable songs (2026-12-24)
 
+- **Tried on a slow line and left out (2026-12-24).** Through a proxy that limits everything to 0.5 to 0.6 Mbit/s:
+  letting the next songs wait until the playing one is well ahead made skipping worse; not resting an extraction
+  tier for time-outs made every start slower, since the tier is asked again each time; reading only 20 s of a
+  waiting song made no difference that could be told from chance. At 1.5 Mbit/s the app skips without a wait as it
+  is. The emulator's own network throttle gives a few kbit/s whatever is asked, so it proves nothing.
 - `RangedDataSource` downloads from YouTube's media servers in 5 MB ranges, as playback does. Asked for a
   whole file at once they send it at little more than playing speed (over 20 s for one song, now about 5).
 - When a server turns an address down (403, 410), the stored address is dropped, so the next try resolves a

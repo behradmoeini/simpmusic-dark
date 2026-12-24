@@ -84,6 +84,8 @@ import com.maxrave.simpmusic.extension.animateScrollAndAnchorItemTop
 import com.maxrave.simpmusic.extension.animateScrollAndCentralizeItem
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.parseRichSyncWords
+import com.maxrave.simpmusic.extension.stretchedTo
+import com.maxrave.simpmusic.extension.usualLineStretch
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.NowPlayingScreenData
 import com.maxrave.simpmusic.viewModel.SharedViewModel
@@ -433,6 +435,8 @@ fun LyricsView(
     // the lyrics instead of sitting anchored below them. Null by default: every existing caller
     // renders exactly as before.
     footerContent: (@Composable () -> Unit)? = null,
+    // Fork: the TV player. The sung line grows, and lyrics without times move with the song too.
+    bigScreen: Boolean = false,
     dataStoreManager: DataStoreManager = koinInject(),
     romanizer: LyricsRomanizerRepository = koinInject(),
 ) {
@@ -544,6 +548,25 @@ fun LyricsView(
     // on its way and PRE_ROLL_LINE_ALPHA deliberately keeps the page dimmer than it.
     val allLinesCurrent = timedLineIndexes.isEmpty()
 
+    // Fork: a line's words are full when the next line starts, not a second before it.
+    val usualStretch =
+        remember(lyricsData) {
+            lyricsData.lyrics.lines
+                ?.takeIf { lyricsData.lyrics.syncType == "RICH_SYNCED" }
+                ?.let(::usualLineStretch) ?: 1.0
+        }
+
+    // Fork: nobody can scroll from the sofa, so lyrics without times follow a guess on a TV.
+    val totalMs = if (bigScreen && allLinesCurrent) current.total else 0L
+    val guessedStarts = remember(displayLines, totalMs) { guessedLineStarts(displayLines.lines.map { it.words }, totalMs) }
+    val guessedLineIndex by remember(guessedStarts) {
+        // Before the first line the page already stands at it.
+        derivedStateOf { if (guessedStarts.isEmpty()) -1 else guessedStarts.activeIndexAt(current.current).coerceAtLeast(guessedStarts.first().index) }
+    }
+    LaunchedEffect(guessedLineIndex) {
+        if (guessedLineIndex > -1) listState.animateScrollAndCentralizeItem(guessedLineIndex, TV_DRIFT_MS)
+    }
+
     val syncedTranslatedWordsByLineIndex =
         remember(
             displayLines,
@@ -572,7 +595,7 @@ fun LyricsView(
                 // one row's height is row-accurate no matter how the previous line wrapped.
                 listState.animateScrollAndAnchorItemTop(currentLineIndex, -exposedRowPx, stagger)
             } else {
-                listState.animateScrollAndCentralizeItem(currentLineIndex)
+                listState.animateScrollAndCentralizeItem(currentLineIndex, if (bigScreen) TV_STEP_MS else 300)
             }
         }
     }
@@ -582,11 +605,18 @@ fun LyricsView(
         // is only possible if there is empty space below it to scroll into. Without this tail the
         // list simply runs out of content and the closing lines pile up against the bottom edge,
         // so the final third of every song reads bottom-anchored instead of top-anchored.
-        val tailPadding = if (appleStyle) maxHeight * 0.72f else 0.dp
+        val tailPadding =
+            when {
+                appleStyle -> maxHeight * 0.72f
+                // Room for the last line to come to the middle as well.
+                bigScreen -> maxHeight * 0.45f
+                else -> 0.dp
+            }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = tailPadding),
+            modifier = Modifier.fillMaxSize().then(if (bigScreen) Modifier.fadedEdges(backgroundColor) else Modifier),
+            // On a TV the first line waits in the middle, where it will be sung.
+            contentPadding = PaddingValues(top = if (bigScreen) tailPadding else 0.dp, bottom = tailPadding),
         ) {
             items(displayLines.lines.size) { index ->
                 val line = displayLines.lines.getOrNull(index)
@@ -633,14 +663,31 @@ fun LyricsView(
                             }
                         }
 
+                    // Dots have no direction of their own: they stand under the line before them.
+                    val sideText = if (isInterlude) displayLines.lines.getOrNull(index - 1)?.words ?: words else words
+
+                    val tvFocus =
+                        when {
+                            guessedLineIndex > -1 -> guessedFocus(index - guessedLineIndex)
+                            index == currentLineIndex || allLinesCurrent -> 1f
+                            else -> 0f
+                        }
                     val renderLine: @Composable () -> Unit = {
                         when {
+                            bigScreen && !appleStyle && lyricsData.lyrics.syncType != "RICH_SYNCED" ->
+                                TvLyricLine(words, romanizedWords, translatedWords, tvFocus)
+
                             // Rich sync: parse and use RichSyncLyricsLineItem
                             lyricsData.lyrics.syncType == "RICH_SYNCED" -> {
+                                val nextStartMs =
+                                    displayLines.lines
+                                        .getOrNull(index + 1)
+                                        ?.startTimeMs
+                                        ?.toLongOrNull()
                                 val parsedLine =
-                                    remember(words, line.startTimeMs, line.endTimeMs) {
+                                    remember(words, line.startTimeMs, line.endTimeMs, nextStartMs, usualStretch) {
                                         val result = parseRichSyncWords(words, line.startTimeMs, line.endTimeMs)
-                                        result
+                                        if (isInterlude) result else result?.stretchedTo(nextStartMs, usualStretch)
                                     }
 
                                 if (parsedLine != null) {
@@ -650,13 +697,25 @@ fun LyricsView(
                                     // and that is applied by the wrapper below.
                                     RichSyncLyricsLineItem(
                                         parsedLine = parsedLine,
+                                        sideText = sideText,
                                         translatedWords = translatedWords,
                                         romanizedWords = romanizedWords,
                                         currentTimeMs = current.current - lyricsOffsetMs,
                                         isCurrent = index == currentLineIndex,
-                                        customFontSize = if (appleStyle) AppleMusicLyricFontSize else null,
+                                        customFontSize =
+                                            when {
+                                                appleStyle -> AppleMusicLyricFontSize
+                                                bigScreen -> TvLyricFontSize
+                                                else -> null
+                                            },
                                         glow = if (appleStyle && index == currentLineIndex) AppleMusicActiveLineGlow else null,
-                                        pendingColorOverride = if (appleStyle) AppleMusicPendingWordColor else null,
+                                        pendingColorOverride =
+                                            when {
+                                                appleStyle -> AppleMusicPendingWordColor
+                                                // At rest the whole line is dimmed by TvLyricFocus.
+                                                bigScreen && index != currentLineIndex -> Color.White
+                                                else -> null
+                                            },
                                         translatedColorOverride = if (appleStyle) AppleMusicTranslatedColor else null,
                                         translatedStyleOverride =
                                             if (appleStyle) {
@@ -667,7 +726,12 @@ fun LyricsView(
                                             } else {
                                                 null
                                             },
-                                        customPadding = if (appleStyle) AppleMusicLyricGap else 12.dp,
+                                        customPadding =
+                                            when {
+                                                appleStyle -> AppleMusicLyricGap
+                                                bigScreen -> 5.dp
+                                                else -> 12.dp
+                                            },
                                         wrappedLineSpacing = if (appleStyle) AppleMusicWrappedLineSpacing else 0.dp,
                                         // Apple takes its click from the wrapper Column below, which
                                         // covers the translation too; a click here as well would put
@@ -805,6 +869,8 @@ fun LyricsView(
                                 }
                             }
                         }
+                    } else if (bigScreen && lyricsData.lyrics.syncType == "RICH_SYNCED") {
+                        TvLyricFocus(sideText, tvFocus) { renderLine() }
                     } else {
                         renderLine()
                     }
@@ -942,6 +1008,8 @@ private fun rememberSmoothPlayhead(
 @Composable
 fun RichSyncLyricsLineItem(
     parsedLine: ParsedRichSyncLine,
+    // Whose side of the page the line stands on, when its own characters do not say (the dots).
+    sideText: String? = null,
     translatedWords: String?,
     // Static text under a line that lights up word by word. Keeping it out of the FlowRow above is
     // deliberate: the wipe is driven by per-word timings this row does not have and must not fake.
@@ -971,7 +1039,7 @@ fun RichSyncLyricsLineItem(
 ) {
     val playhead = rememberSmoothPlayhead(currentTimeMs, enabled = isCurrent)
     val originalWords = remember(parsedLine.words) { parsedLine.words.joinToString(" ") { it.text } }
-    val lineDirection = rememberLyricLayoutDirection(originalWords)
+    val lineDirection = rememberLyricLayoutDirection(sideText ?: originalWords)
 
     // Remembered on the LINE rather than on the clock. The previous `remember(currentTimeMs, …)`
     // rebuilt this derived state on every tick, which gave away the one thing derivedStateOf is

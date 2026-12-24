@@ -540,6 +540,8 @@ def natural(text):
 # What the app shows above each row. Listen speaks for itself: no row, book or description names the
 # site it was found on, and no two rows say the same thing (owner, 2026-12-24).
 SHELVES = [
+    ("best", "Best sellers"),
+    ("fresh", "New releases"),
     ("fa_popular", "کتاب‌های پرطرفدار"),
     ("fa_new", "تازه‌ترین کتاب‌ها"),
     ("fa_month", "این ماه بیشتر شنیده شده"),
@@ -648,6 +650,7 @@ def main():
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
         shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
     shelves = joined(shelves)
+    shelves["best"], shelves["fresh"] = finds.shop_shelves(memory, english + videos)
     books = [unnamed(b) for b in books]
     for b in books:
         b.pop("shelf", None)
@@ -684,8 +687,10 @@ def youtube_shelf(persian, english):
     found = {b["id"]: b for b in old}
     taken = {(b["lang"], youtube_key(finds.core(b["title"])).lower()) for b in persian + english}
     finds.shop_titles(memory)
+    finds.complete(memory)
+    finds.drop_wrong_lengths(memory, found)
     finds.check_titles(found, finds.YouTube(minutes=9), writers)
-    more = finds.find_videos(memory, found, taken, finds.YouTube(minutes=22), writers)
+    more = finds.find_videos(memory, found, taken, finds.YouTube(minutes=28), writers)
     lists = youtube_books(lists, [w for w in writers if is_persian(w)], more=more.values())
     in_lists = {youtube_key(b["title"]) for b in lists}
     videos = {i: b for i, b in found.items() if not b["ref"].startswith("VL") and (b["lang"] != "fa" or youtube_key(b["title"]) not in in_lists)}
