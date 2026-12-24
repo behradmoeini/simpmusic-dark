@@ -4,12 +4,13 @@ tapcontains t Allow          # the notification prompt: Don't Allow
 wait 2
 taptext Ebi
 taptext Moein
-taptext Googoosh
+taptext Drake
 wait 2
 shot 01-picked
 labels 01-picked
 tap 201 800                  # the button under the artists
 wait 25
+tapcontains t Allow
 shot 02-home
 labels 02-home
 swipe 200 700 200 250
