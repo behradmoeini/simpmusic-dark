@@ -540,9 +540,15 @@ upstream `dev` merged in, with Listen's own features on top.
   - `SharedMediaPlayerHandler` (iOS) got the same hooks as the Android and Desktop handlers: the place
     is remembered (`SpokenWord`), the episode starts where it was left, skips are 15 s back and 30 s on,
     and radio, SponsorBlock, play counts and analytics are skipped.
-- **Not run yet**: none of the iPhone app has been opened on a simulator or a phone from this fork. It
-  compiles, links and Xcode builds it. Still upstream's behaviour on iPhone, not Listen's: no
-  SoundCloud stand-in, no skip to the next song after one fails, AAC only (no Opus fallback).
+  - The same three rules the other players have: a song that cannot be played is skipped (three in a
+    row stop the queue), a song the usual place refuses twice comes from the backup source
+    (`BackupAudio`, handed to AVPlayer as one file), and an episode shows 15 s back and 30 s on on the
+    Lock Screen in place of Previous and Next (`SystemMediaBridge.ios.kt`).
+- **Running it** (`.github/workflows/ios-check.yml`, Listen's own, for the `listen-ios` branch): GitHub's
+  free Mac runner builds the simulator app, opens it in an iPhone simulator, follows
+  `.github/ios-check/steps.txt` (wait, shot, tap, text, url...) and keeps screenshots and logs as the
+  `ios-check` artifact. The built app is cached by the tree it came from, so a change to the steps
+  alone takes minutes. Still upstream's behaviour on iPhone, not Listen's: AAC only (no Opus fallback).
 
 ## Signing
 
