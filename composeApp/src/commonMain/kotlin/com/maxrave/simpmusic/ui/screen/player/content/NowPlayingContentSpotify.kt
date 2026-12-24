@@ -2,6 +2,7 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import com.maxrave.simpmusic.expect.shareUrl
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.Animatable
@@ -585,7 +586,7 @@ fun NowPlayingContentSpotify(
                                                         .diskCacheKey(artworkUrl + "BIGGER")
                                                         .crossfade(550)
                                                         .build(),
-                                                contentDescription = "",
+                                                contentDescription = null,
                                                 onSuccess = {
                                                     actions.onArtworkBitmap(
                                                         it.result.image.toImageBitmap(),
@@ -696,7 +697,7 @@ fun NowPlayingContentSpotify(
                                                                 ) {
                                                                     Icon(
                                                                         imageVector = SimpIcons.Fullscreen,
-                                                                        contentDescription = "",
+                                                                        contentDescription = SimpIcons.Fullscreen.spokenName(),
                                                                         tint = Color.White,
                                                                     )
                                                                 }
@@ -723,7 +724,7 @@ fun NowPlayingContentSpotify(
                                                                         Icon(
                                                                             imageVector = SimpIcons.Replay5,
                                                                             tint = Color.White,
-                                                                            contentDescription = "",
+                                                                            contentDescription = null,
                                                                             modifier =
                                                                                 Modifier
                                                                                     .size(36.dp)
@@ -747,7 +748,7 @@ fun NowPlayingContentSpotify(
                                                                         Icon(
                                                                             imageVector = SimpIcons.Forward5,
                                                                             tint = Color.White,
-                                                                            contentDescription = "",
+                                                                            contentDescription = null,
                                                                             modifier =
                                                                                 Modifier
                                                                                     .size(36.dp)
@@ -769,7 +770,7 @@ fun NowPlayingContentSpotify(
                                                                                 } else {
                                                                                     SimpIcons.Subtitles
                                                                                 },
-                                                                            contentDescription = "",
+                                                                            contentDescription = null,
                                                                             tint = Color.White,
                                                                         )
                                                                     }
@@ -889,6 +890,7 @@ fun NowPlayingContentSpotify(
                                 style = typo().bodyMedium,
                                 color = Color.White,
                             )
+                            if (state.screenData.playlistName.isNotBlank()) {
                             Text(
                                 text = state.screenData.playlistName,
                                 style = typo().labelMedium,
@@ -904,6 +906,7 @@ fun NowPlayingContentSpotify(
                                             animationMode = MarqueeAnimationMode.Immediately,
                                         ).focusableUnlessTv(),
                             )
+                            }
                         }
                     },
                     navigationIcon = {

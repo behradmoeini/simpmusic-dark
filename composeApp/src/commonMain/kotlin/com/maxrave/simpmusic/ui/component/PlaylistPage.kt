@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.expect.ui.isTelevision
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -332,6 +333,8 @@ fun DownloadListButton(
     onBusy: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    // A TV has little storage and is always online: nothing to start there, only to take away.
+    if (isTelevision() && state == DownloadState.STATE_NOT_DOWNLOADED) return
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Crossfade(state) {
             when (it) {

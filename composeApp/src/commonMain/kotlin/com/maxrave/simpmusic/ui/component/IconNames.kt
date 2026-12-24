@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import simpmusic.composeapp.generated.resources.icon_subtitles
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
@@ -82,6 +83,11 @@ private val spokenNames: Map<String, StringResource> =
         "SkipNext" to Res.string.icon_next,
         "SkipPrevious" to Res.string.icon_previous,
         "Sort" to Res.string.sort_by,
+        "Star" to Res.string.icon_liked,
+        "StarBorder" to Res.string.icon_like,
+        "Subtitles" to Res.string.icon_subtitles,
+        "SubtitlesOff" to Res.string.icon_subtitles,
+        "ThumbDown" to Res.string.hide_song,
         "Sync" to Res.string.icon_sync,
         "ThumbDownOutline" to Res.string.hide_song,
         "VolumeOff" to Res.string.icon_volume,

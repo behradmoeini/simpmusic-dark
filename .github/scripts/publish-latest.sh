@@ -14,7 +14,7 @@
 #   - later builds read listen-update.json, whose "build" only ever grows.
 #
 # Needs GH_TOKEN (contents: write), GITHUB_REPOSITORY, GITHUB_SHA and GITHUB_RUN_NUMBER. The folder
-# holds simpmusic-dark-{arm64-v8a,universal}-<short sha>.apk and simpmusic-mcp.zip.
+# holds simpmusic-dark-{arm64-v8a,armeabi-v7a,universal}-<short sha>.apk and simpmusic-mcp.zip.
 set -euo pipefail
 
 out="$1"
@@ -84,7 +84,7 @@ if [ "$minimum" -gt "$build" ]; then
 fi
 
 files='[]'
-for abi in arm64-v8a universal; do
+for abi in arm64-v8a armeabi-v7a universal; do
   name="simpmusic-dark-$abi-$short.apk"
   [ -s "$out/$name" ] || { echo "::error::$name is missing"; exit 1; }
   files="$(jq -c --arg abi "$abi" --arg name "$name" --argjson size "$(wc -c < "$out/$name")" \

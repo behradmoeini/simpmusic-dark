@@ -1,5 +1,10 @@
 package com.maxrave.simpmusic.ui.screen.library
 
+import simpmusic.composeapp.generated.resources.tv_move_hint
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import com.maxrave.simpmusic.ui.component.tvTake
+import com.maxrave.simpmusic.expect.ui.isTelevision
 import simpmusic.composeapp.generated.resources.playlist_change_order
 import simpmusic.composeapp.generated.resources.icon_done
 import com.maxrave.simpmusic.extension.getStringBlocking
@@ -297,6 +302,23 @@ fun LocalPlaylistScreen(
 
     var changingOrder by remember {
         mutableStateOf(false)
+    }
+    // A remote has no drag: OK picks a song up, OK on another row puts it there.
+    val onTv = isTelevision()
+    var pickedUp by remember(changingOrder) { mutableStateOf<Int?>(null) }
+    var droppedAt by remember { mutableStateOf<Int?>(null) }
+    val droppedFocus = remember { FocusRequester() }
+    LaunchedEffect(droppedAt) {
+        if (droppedAt == null) return@LaunchedEffect
+        // The list is read again after a move, so the row takes the remote once it is back.
+        repeat(8) {
+            delay(150)
+            if (droppedFocus.tvTake()) {
+                droppedAt = null
+                return@LaunchedEffect
+            }
+        }
+        droppedAt = null
     }
 
     val trackPagingItems: LazyPagingItems<Pair<SongEntity, PairSongLocalPlaylist>> = viewModel.tracksPagingState.collectAsLazyPagingItems()
@@ -668,6 +690,16 @@ fun LocalPlaylistScreen(
                 }
             }
         }
+        if (changingOrder && onTv) {
+            item {
+                Text(
+                    text = stringResource(Res.string.tv_move_hint),
+                    style = typo().bodySmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
         items(count = trackPagingItems.itemCount, key = { index ->
             val item = trackPagingItems[index]
             (item?.first?.videoId ?: "") + "item_$index" + item?.second?.inPlaylist + item?.second?.position
@@ -686,7 +718,23 @@ fun LocalPlaylistScreen(
                             onMoreClickListener = { onItemMoreClick(row) },
                             onClickListener = {
                                 Logger.w("PlaylistScreen", "index: $index")
-                                onPlaylistItemClick(it)
+                                val from = pickedUp
+                                when {
+                                    !changingOrder || !onTv -> onPlaylistItemClick(it)
+
+                                    from == null -> pickedUp = index
+
+                                    else -> {
+                                        pickedUp = null
+                                        if (from != index) {
+                                            droppedAt = index
+                                            coroutineScope.launch {
+                                                viewModel.changeLocalPlaylistItemPosition(from, index)
+                                                trackPagingItems.refresh()
+                                            }
+                                        }
+                                    }
+                                }
                             },
                             onAddToQueue = {
                                 sharedViewModel.addListToQueue(
@@ -694,7 +742,7 @@ fun LocalPlaylistScreen(
                                 )
                             },
                             selectionMode = selectionState.isActive,
-                            isSelected = selectionState.isSelected(rowKey),
+                            isSelected = selectionState.isSelected(rowKey) || pickedUp == index,
                             // No long press while reordering: that gesture already belongs to drag.
                             onLongClick = if (changingOrder) null else ({ selectionState.start(rowKey) }),
                             onSelectToggle = { selectionState.toggle(rowKey) },
@@ -709,7 +757,23 @@ fun LocalPlaylistScreen(
                             onMoreClickListener = { onItemMoreClick(row) },
                             onClickListener = {
                                 Logger.w("PlaylistScreen", "index: $index")
-                                onPlaylistItemClick(it)
+                                val from = pickedUp
+                                when {
+                                    !changingOrder || !onTv -> onPlaylistItemClick(it)
+
+                                    from == null -> pickedUp = index
+
+                                    else -> {
+                                        pickedUp = null
+                                        if (from != index) {
+                                            droppedAt = index
+                                            coroutineScope.launch {
+                                                viewModel.changeLocalPlaylistItemPosition(from, index)
+                                                trackPagingItems.refresh()
+                                            }
+                                        }
+                                    }
+                                }
                             },
                             onAddToQueue = {
                                 sharedViewModel.addListToQueue(
@@ -717,7 +781,7 @@ fun LocalPlaylistScreen(
                                 )
                             },
                             selectionMode = selectionState.isActive,
-                            isSelected = selectionState.isSelected(rowKey),
+                            isSelected = selectionState.isSelected(rowKey) || pickedUp == index,
                             // No long press while reordering: that gesture already belongs to drag.
                             onLongClick = if (changingOrder) null else ({ selectionState.start(rowKey) }),
                             onSelectToggle = { selectionState.toggle(rowKey) },
@@ -731,7 +795,7 @@ fun LocalPlaylistScreen(
                         index + 1,
                         Modifier.animateItem(),
                     ) {
-                        content(Modifier)
+                        content(if (droppedAt == index) Modifier.focusRequester(droppedFocus) else Modifier)
                     }
                 } else {
                     Column(modifier = Modifier.animateItem()) {

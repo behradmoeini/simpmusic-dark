@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.player.content.expressive
 
+import com.maxrave.simpmusic.ui.component.spokenName
+import com.maxrave.simpmusic.ui.component.SpokenSkipButton
+import com.maxrave.simpmusic.ui.component.isSpokenPlaying
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -120,7 +123,10 @@ fun ExpressiveTransportRow(
                 .fillMaxWidth()
                 .height(68.dp),
     ) {
-        if (showShuffleAndRepeat) {
+        val spoken = isSpokenPlaying()
+        if (spoken) {
+            SpokenSkipButton(forward = false, onClick = { onUIEvent(UIEvent.Backward) }, tint = colorScheme.onSurface)
+        } else if (showShuffleAndRepeat) {
             ExpressiveToggleButton(
                 icon = SimpIcons.Shuffle,
                 active = controllerState.isShuffle,
@@ -146,7 +152,7 @@ fun ExpressiveTransportRow(
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Icon(
                     imageVector = SimpIcons.SkipPrevious,
-                    contentDescription = "",
+                    contentDescription = SimpIcons.SkipPrevious.spokenName(),
                     tint =
                         colorScheme.onSecondaryContainer.copy(
                             alpha = if (controllerState.isPreviousAvailable) 1f else 0.4f,
@@ -198,7 +204,7 @@ fun ExpressiveTransportRow(
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Icon(
                                     imageVector = if (isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow,
-                                    contentDescription = "",
+                                    contentDescription = (if (isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow).spokenName(),
                                     tint = colorScheme.onPrimary,
                                     modifier = Modifier.size(36.dp),
                                 )
@@ -226,7 +232,7 @@ fun ExpressiveTransportRow(
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Icon(
                     imageVector = SimpIcons.SkipNext,
-                    contentDescription = "",
+                    contentDescription = SimpIcons.SkipNext.spokenName(),
                     tint =
                         colorScheme.onSecondaryContainer.copy(
                             alpha = if (controllerState.isNextAvailable) 1f else 0.4f,
@@ -235,7 +241,9 @@ fun ExpressiveTransportRow(
                 )
             }
         }
-        if (showShuffleAndRepeat) {
+        if (spoken) {
+            SpokenSkipButton(forward = true, onClick = { onUIEvent(UIEvent.Forward) }, tint = colorScheme.onSurface)
+        } else if (showShuffleAndRepeat) {
             Spacer(modifier = Modifier.width(TOGGLE_SEPARATION))
             val repeatState = controllerState.repeatState
             ExpressiveToggleButton(
@@ -270,7 +278,7 @@ private fun RowScope.ExpressiveToggleButton(
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(
                 imageVector = icon,
-                contentDescription = "",
+                contentDescription = icon.spokenName(),
                 tint = if (active) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )

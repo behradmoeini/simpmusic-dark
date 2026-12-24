@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -429,7 +430,7 @@ fun PodcastScreen(
                             Text(
                                 text = data.title,
                                 style = typo().titleMedium,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()

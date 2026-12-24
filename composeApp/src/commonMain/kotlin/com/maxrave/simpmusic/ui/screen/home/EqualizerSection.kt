@@ -1,5 +1,17 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import simpmusic.composeapp.generated.resources.eq_tv_hint
+import com.maxrave.simpmusic.expect.ui.isTelevision
+import com.maxrave.simpmusic.ui.component.isOk
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
+import com.maxrave.simpmusic.ui.component.tvSlider
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -223,7 +235,7 @@ fun EqualizerSection(viewModel: SettingsViewModel = koinViewModel()) {
                 // there in mpv, which drains and re-creates its whole audio filter graph to take it.
                 onValueChangeFinished = { draftPreamp?.let(viewModel::setEqualizerPreamp) },
                 valueRange = PREAMP_MIN_DB..0f,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).tvSlider(),
             )
             Text(
                 text = "${(draftPreamp ?: preamp).roundToInt()} dB",
@@ -285,6 +297,15 @@ fun EqualizerSection(viewModel: SettingsViewModel = koinViewModel()) {
                 }
             }
 
+            if (isTelevision()) {
+                Text(
+                    text = stringResource(Res.string.eq_tv_hint),
+                    style = typo().bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+
             // Bottom right, the way a dialog puts its action — it applies to the whole block above.
             Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -329,13 +350,71 @@ private fun EqualizerCurve(
     val currentBands by rememberUpdatedState(bands)
     val commit by rememberUpdatedState(onBandsChange)
 
+    // With a remote there is no finger to draw with: Left and Right choose a band, OK takes hold of it.
+    val onTv = isTelevision()
+    var focused by remember { mutableStateOf(false) }
+    var band by remember { mutableIntStateOf(0) }
+    var held by remember { mutableStateOf(false) }
+
     // Hands the curve back to the stored value once the commit has been through storage. Dropping
     // the draft at release instead would snap back to the pre-drag shape until that returns.
     LaunchedEffect(bands) { draft = null }
 
     Box(
         modifier =
-            modifier.pointerInput(count) {
+            modifier.then(
+                if (!onTv) {
+                    Modifier
+                } else {
+                    Modifier
+                        .onFocusChanged {
+                            focused = it.isFocused
+                            if (!it.isFocused) held = false
+                        }.onKeyEvent { event ->
+                            val up = event.key == Key.DirectionUp
+                            when {
+                                event.isOk() -> {
+                                    if (event.type == KeyEventType.KeyUp) held = !held
+                                    true
+                                }
+
+                                held && event.key == Key.Back -> {
+                                    if (event.type == KeyEventType.KeyUp) held = false
+                                    true
+                                }
+
+                                held && (up || event.key == Key.DirectionDown) -> {
+                                    if (event.type == KeyEventType.KeyDown) {
+                                        val from = draft ?: currentBands
+                                        draft =
+                                            List(count) { i ->
+                                                val gain = from.getOrElse(i) { 0f }
+                                                if (i == band) (gain + if (up) 1f else -1f).coerceIn(-BAND_RANGE_DB, BAND_RANGE_DB) else gain
+                                            }
+                                    } else {
+                                        // Stored once the key is let go, as a drag is on release.
+                                        draft?.let(commit)
+                                    }
+                                    true
+                                }
+
+                                event.key == Key.DirectionLeft && band > 0 -> {
+                                    if (event.type == KeyEventType.KeyDown) band--
+                                    true
+                                }
+
+                                event.key == Key.DirectionRight && band < count - 1 -> {
+                                    if (event.type == KeyEventType.KeyDown) band++
+                                    true
+                                }
+
+                                else -> {
+                                    false
+                                }
+                            }
+                        }.focusable()
+                },
+            ).pointerInput(count) {
                 // Raw event loop rather than detectDragGestures: that one waits for the pointer to
                 // travel past a slop threshold before it reports anything, so a plain click set no
                 // band at all and the first few pixels of every drag were swallowed. Here the
@@ -386,6 +465,10 @@ private fun EqualizerCurve(
                 )
                 drawPath(line, curveColor, style = Stroke(width = 3f))
                 points.forEach { drawCircle(curveColor, radius = 7f, center = it) }
+                // The band the remote is on; filled white while it is held.
+                points.getOrNull(band)?.takeIf { focused }?.let {
+                    drawCircle(if (held) Color.White else curveColor, radius = 16f, center = it)
+                }
             },
     )
 }

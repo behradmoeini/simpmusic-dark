@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.player.content.applemusic
 
+import com.maxrave.simpmusic.ui.component.spokenName
+import com.maxrave.simpmusic.ui.component.SpokenSkipButton
+import com.maxrave.simpmusic.ui.component.isSpokenPlaying
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -331,7 +334,7 @@ internal fun AppleMusicGlyphButton(
         onClick = onClick,
         modifier = modifier.appleMusicPressInflate().size(size).clip(CircleShape),
     ) {
-        Icon(imageVector = icon, contentDescription = "", tint = tint)
+        Icon(imageVector = icon, contentDescription = icon.spokenName(), tint = tint)
     }
 }
 
@@ -369,7 +372,7 @@ internal fun AppleMusicHeaderActions(
                 // 24dp like ⊕ and ⋮ beside it; the 32dp box stays, since the burst's reach scales with it.
                 Icon(
                     imageVector = if (liked) SimpIcons.Star else SimpIcons.StarBorder,
-                    contentDescription = "",
+                    contentDescription = (if (liked) SimpIcons.Star else SimpIcons.StarBorder).spokenName(),
                     tint = Color.White,
                     modifier = Modifier.size(24.dp),
                 )
@@ -676,11 +679,15 @@ internal fun AppleMusicTransportRow(
             if (showShuffleAndRepeat) {
                 Arrangement.SpaceBetween
             } else {
-                Arrangement.spacedBy(58.dp, Alignment.CenterHorizontally)
+                // The two extra buttons of an episode need part of that gap.
+                Arrangement.spacedBy(if (isSpokenPlaying()) 14.dp else 58.dp, Alignment.CenterHorizontally)
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showShuffleAndRepeat) {
+        val spoken = isSpokenPlaying()
+        if (spoken) {
+            SpokenSkipButton(forward = false, onClick = { onUIEvent(UIEvent.Backward) }, size = 30.dp)
+        } else if (showShuffleAndRepeat) {
             AppleMusicGlyphButton(
                 icon = SimpIcons.Shuffle,
                 onClick = { onUIEvent(UIEvent.Shuffle) },
@@ -694,7 +701,7 @@ internal fun AppleMusicTransportRow(
         ) {
             Icon(
                 imageVector = SimpIcons.FastRewind,
-                contentDescription = "",
+                contentDescription = SimpIcons.FastRewind.spokenName(),
                 tint = Color.White.copy(alpha = if (controllerState.isPreviousAvailable) 1f else 0.4f),
                 modifier = Modifier.size(46.dp),
             )
@@ -714,7 +721,7 @@ internal fun AppleMusicTransportRow(
             Crossfade(targetState = controllerState.isPlaying, label = "appleMusicPlayPauseIcon") { isPlaying ->
                 Icon(
                     imageVector = if (isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow,
-                    contentDescription = "",
+                    contentDescription = (if (isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow).spokenName(),
                     tint = Color.White,
                     modifier = Modifier.size(66.dp),
                 )
@@ -726,12 +733,14 @@ internal fun AppleMusicTransportRow(
         ) {
             Icon(
                 imageVector = SimpIcons.FastForward,
-                contentDescription = "",
+                contentDescription = SimpIcons.FastForward.spokenName(),
                 tint = Color.White.copy(alpha = if (controllerState.isNextAvailable) 1f else 0.4f),
                 modifier = Modifier.size(46.dp),
             )
         }
-        if (showShuffleAndRepeat) {
+        if (spoken) {
+            SpokenSkipButton(forward = true, onClick = { onUIEvent(UIEvent.Forward) }, size = 30.dp)
+        } else if (showShuffleAndRepeat) {
             val repeatState = controllerState.repeatState
             AppleMusicGlyphButton(
                 icon = if (repeatState is RepeatState.One) SimpIcons.RepeatOne else SimpIcons.Repeat,
@@ -751,7 +760,7 @@ internal fun AppleMusicVolumeRow(
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = SimpIcons.VolumeDown,
-            contentDescription = "",
+            contentDescription = SimpIcons.VolumeDown.spokenName(),
             tint = AppleMusicTextSecondary,
             modifier = Modifier.size(18.dp),
         )
@@ -767,7 +776,7 @@ internal fun AppleMusicVolumeRow(
         Spacer(modifier = Modifier.width(12.dp))
         Icon(
             imageVector = SimpIcons.VolumeUp,
-            contentDescription = "",
+            contentDescription = SimpIcons.VolumeUp.spokenName(),
             tint = AppleMusicTextSecondary,
             modifier = Modifier.size(18.dp),
         )
@@ -797,7 +806,7 @@ internal fun AppleMusicDockButton(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = "",
+            contentDescription = icon.spokenName(),
             tint =
                 when {
                     !enabled -> Color.White.copy(alpha = 0.4f)

@@ -1,5 +1,12 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import simpmusic.composeapp.generated.resources.voice_search_prompt
+import simpmusic.composeapp.generated.resources.voice_search
+import com.maxrave.simpmusic.ui.icon.Mic
+import com.maxrave.simpmusic.expect.ui.rememberVoiceSearch
+import com.maxrave.simpmusic.expect.ui.isTelevision
+import com.maxrave.simpmusic.ui.component.tvTake
+import com.maxrave.simpmusic.ui.component.TvTypeOnOk
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -222,13 +229,19 @@ fun SearchScreen(
 
     var isFocused by rememberSaveable { mutableStateOf(false) }
 
+    val onTv = isTelevision()
+    // On a TV focus has to go somewhere: cleared, it fell back to the first tab of the top bar.
+    val leaveField: () -> Unit = {
+        if (!onTv || !(pageFocus.tvTake() || TvPageFocus.header.tvTake())) focusManager.clearFocus()
+    }
+
     val isSearchPanelVisible =
         searchUIType == SearchUIType.SEARCH_HISTORY || searchUIType == SearchUIType.SEARCH_SUGGESTIONS
     val dismissSearchPanel: () -> Unit = {
         // Backing out of typing leaves the last search as it was, words and results together.
         searchText = searchScreenState.query
         isExpanded = false
-        focusManager.clearFocus()
+        leaveField()
         keyboardController?.hide()
     }
     PlatformBackHandler(enabled = isSearchPanelVisible, onBack = dismissSearchPanel)
@@ -319,11 +332,18 @@ fun SearchScreen(
 
     val submit: (String) -> Unit = { query ->
         searchText = query
-        focusManager.clearFocus()
+        leaveField()
         keyboardController?.hide()
         isSearchSubmitted = true
         searchViewModel.submit(query)
     }
+
+    // Typing with a remote is slow: a TV offers to listen instead.
+    val voiceSearch =
+        rememberVoiceSearch(stringResource(Res.string.voice_search_prompt)) { heard ->
+            searchText = heard
+            submit(heard.trim())
+        }.takeIf { onTv }
 
     LaunchedEffect(searchText) {
         if (isFocused) {
@@ -341,7 +361,7 @@ fun SearchScreen(
     }
 
     val play: (Track) -> Unit = { track ->
-        focusManager.clearFocus()
+        leaveField()
         searchViewModel.setQueueData(
             QueueData.Data(
                 listTracks = arrayListOf(track),
@@ -734,7 +754,7 @@ fun SearchScreen(
                             )
                         },
                     ) {
-                        SearchResults(searchScreenState, resultsState, searchBarHeight, currentVideoId, selectionState, actions)
+                        SearchResults(searchScreenState, resultsState, searchBarHeight, currentVideoId, selectionState, actions, navController)
                         VerticalScrollBar(
                             scrollState = resultsState,
                             modifier = Modifier.padding(top = searchBarHeight, bottom = DesktopMiniPlayerClearance),
@@ -810,6 +830,7 @@ fun SearchScreen(
         val searchFieldInk = Color.Black
         val searchFieldHint = Color(0xFF535353)
         // Search Bar with Animated Placeholder
+        TvTypeOnOk(Modifier.padding(horizontal = 16.dp)) { field ->
         SearchBar(
             colors = SearchBarDefaults.colors(containerColor = Color.White),
             inputField = {
@@ -827,7 +848,7 @@ fun SearchScreen(
                             // searched for as text. Anything else falls through to a normal search.
                             val deepLink = query.toAppDeepLinkOrNull()
                             if (deepLink != null) {
-                                focusManager.clearFocus()
+                                leaveField()
                                 sharedViewModel.setIntent(GenericIntent(data = deepLink))
                             } else if (query.isNotBlank()) {
                                 submit(query.trim())
@@ -916,7 +937,11 @@ fun SearchScreen(
                                         contentDescription = "Clear search",
                                     )
                                 }
-                            } else if (getPlatform() == Platform.Android) {
+                            } else if (voiceSearch != null) {
+                                IconButton(onClick = voiceSearch, modifier = Modifier.clip(CircleShape)) {
+                                    Icon(SimpIcons.Mic, contentDescription = stringResource(Res.string.voice_search))
+                                }
+                            } else if (getPlatform() == Platform.Android && !onTv) {
                                 // An empty field offers song recognition instead (Android only).
                                 IconButton(
                                     modifier = Modifier.clip(CircleShape),
@@ -935,17 +960,18 @@ fun SearchScreen(
             expanded = false,
             onExpandedChange = {},
             modifier =
-                Modifier
+                field
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged {
                         isFocused = it.isFocused
-                    }.padding(horizontal = 16.dp),
+                    },
             shape = RoundedCornerShape(8.dp),
             // See the note on SongSelectionTopAppBar above — the Column owns the status-bar inset.
             windowInsets = WindowInsets(0),
             content = {},
         )
+        }
                 // Filter chips ride along inside the blurred block instead of sitting in the
                 // results branch. That way searchBarHeight covers them too, results scroll
                 // underneath the whole thing, and the glass has something to blur.

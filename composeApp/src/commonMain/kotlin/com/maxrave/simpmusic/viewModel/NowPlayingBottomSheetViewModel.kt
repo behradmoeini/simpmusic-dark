@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.viewModel
 
+import com.maxrave.simpmusic.podcast.openPodcastPlayer
+import simpmusic.composeapp.generated.resources.playlist_already_has
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.Config
 import com.maxrave.domain.data.entities.DownloadState
@@ -283,6 +285,8 @@ class NowPlayingBottomSheetViewModel(
                     val targetPlaylist = uiState.value.listLocalPlaylist.find { it.id == ev.playlistId } ?: return@launch
                     val newList = (targetPlaylist.tracks ?: emptyList<String>()).toMutableList()
                     if (newList.contains(songUIState.videoId)) {
+                        // The sheet asked before sending this, so a second copy cannot be added here.
+                        makeToast(org.jetbrains.compose.resources.getString(Res.string.playlist_already_has, targetPlaylist.title))
                         return@launch
                     } else {
                         val songEntity = songRepository.getSongById(songUIState.videoId).singleOrNull() ?: return@launch
@@ -341,7 +345,8 @@ class NowPlayingBottomSheetViewModel(
                 is NowPlayingBottomSheetUIEvent.Share -> {
                     // Fork: a podcast episode is shared as its audio file, not as a YouTube link.
                     val url =
-                        com.maxrave.domain.data.player.DirectAudio.urlOf(songUIState.videoId)
+                        openPodcastPlayer().current.value?.takeIf { it.audioId == songUIState.videoId }?.shareLink
+                            ?: com.maxrave.domain.data.player.DirectAudio.urlOf(songUIState.videoId)
                             ?: "https://music.youtube.com/watch?v=${songUIState.videoId}"
                     shareUrl(
                         title = getString(Res.string.share_url),

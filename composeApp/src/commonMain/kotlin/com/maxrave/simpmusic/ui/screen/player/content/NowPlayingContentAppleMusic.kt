@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
@@ -998,7 +999,7 @@ private fun AppleMusicArtworkPage(
             ) {
                 AsyncImage(
                     model = coverRequest,
-                    contentDescription = "",
+                    contentDescription = null,
                     onSuccess = {
                         val bitmap = it.result.image.toImageBitmap()
                         actions.onArtworkBitmap(bitmap)
@@ -1120,7 +1121,7 @@ private fun AppleMusicArtworkPage(
                                             onClick = { actions.onEnterFullscreenVideo() },
                                             modifier = Modifier.align(Alignment.TopEnd),
                                         ) {
-                                            Icon(imageVector = SimpIcons.Fullscreen, contentDescription = "", tint = Color.White)
+                                            Icon(imageVector = SimpIcons.Fullscreen, contentDescription = SimpIcons.Fullscreen.spokenName(), tint = Color.White)
                                         }
                                         LeftToRight {
                                             Row(
@@ -1133,7 +1134,7 @@ private fun AppleMusicArtworkPage(
                                                 ) {
                                                     Icon(
                                                         imageVector = SimpIcons.Replay5,
-                                                        contentDescription = "",
+                                                        contentDescription = SimpIcons.Replay5.spokenName(),
                                                         tint = Color.White,
                                                         modifier = Modifier.size(36.dp).alpha(0.8f),
                                                     )
@@ -1144,7 +1145,7 @@ private fun AppleMusicArtworkPage(
                                                 ) {
                                                     Icon(
                                                         imageVector = SimpIcons.Forward5,
-                                                        contentDescription = "",
+                                                        contentDescription = SimpIcons.Forward5.spokenName(),
                                                         tint = Color.White,
                                                         modifier = Modifier.size(36.dp).alpha(0.8f),
                                                     )
@@ -1158,7 +1159,7 @@ private fun AppleMusicArtworkPage(
                                             ) {
                                                 Icon(
                                                     imageVector = if (showSubtitle) SimpIcons.SubtitlesOff else SimpIcons.Subtitles,
-                                                    contentDescription = "",
+                                                    contentDescription = (if (showSubtitle) SimpIcons.SubtitlesOff else SimpIcons.Subtitles).spokenName(),
                                                     tint = Color.White,
                                                 )
                                             }

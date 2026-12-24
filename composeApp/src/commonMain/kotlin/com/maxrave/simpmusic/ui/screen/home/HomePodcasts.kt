@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import com.maxrave.simpmusic.ui.component.TvTypeOnOk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,6 +143,7 @@ internal fun HomePodcastsView(
         contentPadding = PaddingValues(top = topPadding + 8.dp, bottom = 24.dp),
     ) {
         item {
+            TvTypeOnOk(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) { field ->
             TextField(
                 value = query,
                 onValueChange = {
@@ -160,17 +162,15 @@ internal fun HomePodcastsView(
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors =
                     TextFieldDefaults.colors(
                         focusedIndicatorColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
                         unfocusedIndicatorColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
                     ),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = field.fillMaxWidth(),
             )
+            }
         }
 
         if (query.isNotBlank()) {

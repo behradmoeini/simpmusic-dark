@@ -1465,4 +1465,14 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="ready_made_empty">This playlist is empty for now.</string>
     <string name="ready_made_save">Save to your library</string>
     <string name="playlist_change_order">Change order</string>
+    <string name="tv_exit_hint">Press Back again to close Listen</string>
+    <string name="tv_now_playing">Now playing</string>
+    <string name="login_sync_same_wifi">Your phone and this TV must be on the same Wi-Fi.</string>
+    <string name="login_sync_no_phone">No phone at hand? You can listen without signing in; your library stays on this TV.</string>
+    <string name="tv_move_hint">Press OK on a song to pick it up, go to where it belongs and press OK again.</string>
+    <string name="eq_tv_hint">Left and Right choose a band. Press OK to change it with Up and Down, and OK again when done.</string>
+    <string name="voice_search">Search by voice</string>
+    <string name="voice_search_prompt">Say a song, an artist or a playlist</string>
+    <string name="persian_chart_updated">Updated %1$s · from Spotify’s Persian charts</string>
+    <string name="icon_subtitles">Subtitles</string>
 </resources>

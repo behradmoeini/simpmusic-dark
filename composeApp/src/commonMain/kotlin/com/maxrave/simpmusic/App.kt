@@ -1,5 +1,16 @@
 package com.maxrave.simpmusic
 
+import simpmusic.composeapp.generated.resources.ok
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.KeyEventType
+import com.maxrave.simpmusic.ui.component.isOk
+import com.maxrave.simpmusic.ui.theme.TvReturn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import com.maxrave.simpmusic.ui.component.PlayLinkDialog
+import com.maxrave.simpmusic.podcast.openPodcastPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -237,9 +248,33 @@ fun App(
     val hazeState =
         rememberHazeState()
 
+    // A link can arrive before there is a page to open it on: the update screen and the first-launch
+    // artist picker stand in front of the navigation. It waits here until they are gone.
+    var navigationReady by remember { mutableStateOf(false) }
+    // The video a web page asked to play while something else was playing; see PlayLinkDialog.
+    var linkToConfirm by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { openPodcastPlayer() }
+
     LaunchedEffect(intent) {
         val intent = intent ?: return@LaunchedEffect
+        snapshotFlow { navigationReady }.first { it }
         val data = intent.data
+        // The launcher icon's shortcuts carry no link, only what they are for.
+        val shortcut: Any? =
+            when (intent.action?.substringAfter("com.maxrave.simpmusic.action.", "")) {
+                "HOME" -> HomeDestination
+                "SEARCH" -> SearchDestination
+                "LIBRARY" -> LibraryDestination
+                else -> null
+            }
+        if (data == null && shortcut != null) {
+            viewModel.setIntent(null)
+            navController.navigate(shortcut) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
         Logger.d("MainActivity", "onCreate: $data")
         if (data != null) {
             if (data.scheme == "simpmusic" && data.host == "notification") {
@@ -300,7 +335,7 @@ fun App(
                 when (appPath) {
                     "watch" -> {
                         data.getQueryParameter("v")?.let { videoId ->
-                            viewModel.loadSharedMediaItem(videoId)
+                            if (viewModel.controllerState.value.isPlaying) linkToConfirm = videoId else viewModel.loadSharedMediaItem(videoId)
                         }
                     }
 
@@ -518,11 +553,23 @@ fun App(
     // Home tab: after opening an artist the remote sat in the top bar (seen 2026-11-23). A page
     // chosen from the top bar leaves the remote on its tab, and any key press ends the wait.
     val tvEntryId = navBackStackEntry?.id
+    var tvStarted by remember { mutableStateOf(false) }
     LaunchedEffect(tvEntryId) {
         if (!TvDevice.isTv || tvEntryId == null) return@LaunchedEffect
         val startedAt = System.currentTimeMillis()
-        if (!TvPageFocus.inContent && startedAt - TvPageFocus.leftContentAt > 600) return@LaunchedEffect
-        repeat(14) {
+        // Coming back: the remote returns to the card this page was left from.
+        if (TvReturn.knows(tvEntryId)) {
+            repeat(20) {
+                kotlinx.coroutines.delay(100)
+                if (TvIdle.lastKeyAt > startedAt) return@LaunchedEffect
+                if (TvReturn.restore(tvEntryId)) return@LaunchedEffect
+            }
+        }
+        // At launch the remote starts on the first card, not on the Home tab above it.
+        val launch = !tvStarted
+        tvStarted = true
+        if (!launch && !TvPageFocus.inContent && startedAt - TvPageFocus.leftContentAt > 600) return@LaunchedEffect
+        repeat(if (launch) 40 else 14) {
             kotlinx.coroutines.delay(150)
             if (TvIdle.lastKeyAt > startedAt) return@LaunchedEffect
             if (!TvPageFocus.inContent) {
@@ -547,6 +594,16 @@ fun App(
         if (ForkUpdateScreenIfRequired()) return@AppTheme
         // A new install asks which artists the listener likes before the first Home.
         if (ArtistPickerIfNeeded()) return@AppTheme
+        LaunchedEffect(Unit) { navigationReady = true }
+        linkToConfirm?.let { videoId ->
+            PlayLinkDialog(
+                onPlay = {
+                    linkToConfirm = null
+                    viewModel.loadSharedMediaItem(videoId)
+                },
+                onDismiss = { linkToConfirm = null },
+            )
+        }
         // Read inside AppTheme so MaterialTheme reflects the resolved scheme.
         val isLightScheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
@@ -565,8 +622,11 @@ fun App(
             modifier =
                 Modifier
                     // Every remote key resets the TV's idle clock (see TvIdle); nothing is consumed.
-                    .onPreviewKeyEvent {
-                        TvIdle.lastKeyAt = System.currentTimeMillis()
+                    .onPreviewKeyEvent { event ->
+                        TvIdle.stamp(event)
+                        if (TvDevice.isTv && event.isOk() && event.type == KeyEventType.KeyDown && TvPageFocus.inContent) {
+                            TvReturn.remember(navController.currentBackStackEntry?.id)
+                        }
                         false
                     },
             containerColor =
@@ -656,8 +716,10 @@ fun App(
                             MiniPlayer(
                                 if (getPlatform() == Platform.Android) {
                                     Modifier
+                                        // Clear of what a TV may cut off at the bottom.
+                                        .padding(bottom = if (onTv) 12.dp else 0.dp)
                                         // Glass keeps its 52dp card; the flat one is 56dp.
-                                        .height(if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
+                                        .height(if (onTv) 76.dp else if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
                                         .fillMaxWidth(0.8f)
                                         .padding(
                                             horizontal = 12.dp,
@@ -770,7 +832,7 @@ fun App(
                                         Modifier
                                             .fillMaxSize()
                                             .ignorePressesJustAfter(lastNavigation)
-                                            .then(if (tvTopBar) Modifier.padding(top = TvTopBarHeight) else Modifier)
+                                            .then(if (tvTopBar) Modifier.padding(top = TvTopBarHeight, start = TV_PAGE_SIDE, end = TV_PAGE_SIDE) else Modifier)
                                             .then(if (onTv) Modifier.tvContent() else Modifier)
                                             .then(
                                                 // Tablets record the capsule's source here; Desktop records it on
@@ -812,6 +874,8 @@ fun App(
                                             showMixForYouTab = showMixForYouTab,
                                             topBar = true,
                                             modifier = Modifier.align(Alignment.TopCenter),
+                                            nowPlayingCover = nowPlayingData?.mediaItem?.metadata?.artworkUri?.toString()?.takeIf { isShowMiniPlayer },
+                                            onNowPlaying = { isShowNowPlaylistScreen = true },
                                         ) { klass ->
                                             viewModel.reloadDestination(klass)
                                         }
@@ -908,7 +972,7 @@ fun App(
 
                 if (onTv) {
                     if (isShowNowPlaylistScreen) {
-                        TvNowPlaying(sharedViewModel = viewModel) { isShowNowPlaylistScreen = false }
+                        TvNowPlaying(sharedViewModel = viewModel, navController = navController) { isShowNowPlaylistScreen = false }
                     }
                     // Left alone while music plays, a TV shows the player by itself: the cover and
                     // the lyrics instead of a page nobody is steering (and instead of the system
@@ -916,7 +980,7 @@ fun App(
                     // A song started from a page opens the player, the way TV music apps do: it
                     // was otherwise reached only through the mini player, which sits below the
                     // whole of a long list (20 rows of Down on a search, seen 2026-11-23). Only a
-                    // song the person just chose counts: a key within the last few seconds, with
+                    // song the person just chose counts: OK within the last few seconds, with
                     // the remote in the page, so neither the queue moving on by itself nor the
                     // mini player's own buttons open it. The song restored at launch is skipped.
                     val tvSongId = nowPlayingData?.mediaItem?.mediaId
@@ -928,13 +992,18 @@ fun App(
                         val changed = !tvSongId.isNullOrEmpty() && tvSongId != tvLastSongId
                         tvLastSongId = tvSongId
                         if (first || !changed || isInFullscreen) return@LaunchedEffect
-                        if (TvPageFocus.inContent && System.currentTimeMillis() - TvIdle.lastKeyAt < TV_PLAYER_AFTER_CHOICE_MS) {
+                        if (TvPageFocus.inContent && System.currentTimeMillis() - TvIdle.lastOkAt < TV_PLAYER_AFTER_CHOICE_MS) {
                             isShowNowPlaylistScreen = true
                         }
                     }
                     val playing by viewModel.controllerState.collectAsStateWithLifecycle()
-                    LaunchedEffect(playing.isPlaying, isShowNowPlaylistScreen, isInFullscreen) {
-                        if (!playing.isPlaying || isShowNowPlaylistScreen || isInFullscreen) return@LaunchedEffect
+                    // A dialog or a sheet is a window of its own, so this one losing its focus means one is
+                    // open; it, and the keyboard, are being used and must not be covered.
+                    val inFront = LocalWindowInfo.current.isWindowFocused
+                    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+                    LaunchedEffect(playing.isPlaying, isShowNowPlaylistScreen, isInFullscreen, inFront, keyboardOpen) {
+                        if (!playing.isPlaying || isShowNowPlaylistScreen || isInFullscreen || !inFront || keyboardOpen) return@LaunchedEffect
+                        TvIdle.lastKeyAt = System.currentTimeMillis()
                         while (true) {
                             kotlinx.coroutines.delay(5_000)
                             if (System.currentTimeMillis() - TvIdle.lastKeyAt >= TV_PLAYER_AFTER_IDLE_MS) {
@@ -966,7 +1035,7 @@ fun App(
                                 viewModel.stopSleepTimer()
                             }) {
                                 Text(
-                                    stringResource(Res.string.yes),
+                                    stringResource(Res.string.ok),
                                     style = typo().bodySmall,
                                 )
                             }
@@ -1053,6 +1122,9 @@ fun App(
         )
     }
 }
+
+/** With the 24dp the pages keep themselves, the 48dp a TV may cut off. */
+private val TV_PAGE_SIDE = 24.dp
 
 /** How long a TV is left alone, while music plays, before the player opens by itself. */
 private const val TV_PLAYER_AFTER_IDLE_MS = 90_000L

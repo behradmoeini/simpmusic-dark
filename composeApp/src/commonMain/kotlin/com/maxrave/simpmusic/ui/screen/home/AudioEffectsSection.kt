@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import com.maxrave.simpmusic.ui.component.tvSlider
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -491,7 +492,7 @@ private fun EffectSlider(
                 onValueChange = { draft = snap(it).coerceIn(valueRange.start, valueRange.endInclusive) },
                 onValueChangeFinished = { draft?.let(onCommit) },
                 valueRange = valueRange,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).tvSlider(),
             )
             Text(
                 text = readout(shown),

@@ -182,7 +182,8 @@ fun SongFullWidthItems(
                     .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                     .background(
                         if (isSelected) seed.copy(alpha = 0.18f) else Color.Transparent,
-                    ).combinedClickable(
+                    ).tvPrewarm(itemVideoId)
+                    .combinedClickable(
                         onClick = {
                             if (selectionMode) {
                                 onSelectToggle?.invoke(itemVideoId)
@@ -345,7 +346,7 @@ fun SongFullWidthItems(
                                 Icon(
                                     imageVector = SimpIcons.DownloadForOffline,
                                     tint = contentColor,
-                                    contentDescription = "",
+                                    contentDescription = null,
                                     modifier = Modifier.size(16.dp).padding(2.dp),
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))

@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.theme
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -252,7 +253,11 @@ fun AppTheme(
             val tvRipple = remember(colorScheme.primary) { tvRippleConfiguration(colorScheme.primary) }
             val tvPivot = with(LocalDensity.current) { 150.dp.toPx() }
             val tvBringIntoView = remember(tvPivot) { TvBringIntoViewSpec(tvPivot) }
+            // Text sized for a hand at 30 cm is too small from a sofa.
+            val density = LocalDensity.current
+            val readable = remember(density, onTv) { if (onTv) Density(density.density, density.fontScale * TV_TEXT_SCALE) else density }
             CompositionLocalProvider(
+                LocalDensity provides readable,
                 LocalBringIntoViewSpec provides if (onTv) tvBringIntoView else LocalBringIntoViewSpec.current,
                 LocalRippleConfiguration provides if (onTv) tvRipple else SoftRippleConfiguration,
                 LocalIndication provides if (onTv) TvFocusIndication else LocalIndication.current,
@@ -313,6 +318,8 @@ private val SoftRippleConfiguration =
                 pressedAlpha = 0.04f,
             ),
     )
+
+private const val TV_TEXT_SCALE = 1.2f
 
 private val TvNoBlurStyle = HazeBlurStyle { blurEnabled(false) }
 

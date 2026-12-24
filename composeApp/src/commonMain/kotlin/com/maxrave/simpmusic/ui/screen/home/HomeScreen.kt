@@ -1,5 +1,9 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import simpmusic.composeapp.generated.resources.tv_exit_hint
+import com.maxrave.simpmusic.ui.component.tvTake
+import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
+import com.maxrave.simpmusic.expect.ForkUpdateBanner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -388,6 +392,36 @@ fun HomeScreen(
     if (onTv && podcastMode != TvHomeMode.podcasts) podcastMode = TvHomeMode.podcasts
     if (onTv && audiobookMode != TvHomeMode.audiobooks) audiobookMode = TvHomeMode.audiobooks
     val shelvesFocus = remember { FocusRequester() }
+    // Back on a TV: from Podcasts or Audiobooks to music, from down the page to its top, and only then
+    // out, with a warning first. One press too many used to close the app.
+    var leaving by remember { mutableStateOf(false) }
+    LaunchedEffect(leaving) {
+        if (leaving) {
+            delay(3_000)
+            leaving = false
+        }
+    }
+    val exitHint = stringResource(Res.string.tv_exit_hint)
+    PlatformBackHandler(enabled = onTv && !leaving) {
+        when {
+            TvHomeMode.podcasts || TvHomeMode.audiobooks -> {
+                TvHomeMode.podcasts = false
+                TvHomeMode.audiobooks = false
+            }
+
+            !atTop -> {
+                coroutineScope.launch {
+                    scrollState.scrollToItem(0)
+                    shelvesFocus.tvTake()
+                }
+            }
+
+            else -> {
+                leaving = true
+                viewModel.makeToast(exitHint)
+            }
+        }
+    }
     // The TV hero (ui/component/TvHero.kt): cards report themselves to it as the remote reaches
     // them; until one has, it shows the first card on the page.
     val tvHero = remember { TvHeroState().also { it.onSong = { id -> viewModel.prewarmFocused(id) } } }
@@ -444,10 +478,6 @@ fun HomeScreen(
             if (scrollState.firstVisibleItemIndex > 1) {
                 Logger.w("HomeScreen", "scrollState.firstVisibleItemIndex: ${scrollState.firstVisibleItemIndex}")
                 scrollState.animateScrollToItem(0)
-                sharedViewModel.reloadDestinationDone()
-            } else if (onTv) {
-                // Pressing Home on a TV goes to the top of Home. It does not also deal a new set:
-                // that takes the better part of a minute and nobody asked for it.
                 sharedViewModel.reloadDestinationDone()
             } else {
                 Logger.w("HomeScreen", "scrollState.firstVisibleItemIndex: ${scrollState.firstVisibleItemIndex}")
@@ -573,6 +603,7 @@ fun HomeScreen(
                             item(key = "own-top") {
                                 Spacer(Modifier.height(with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 8.dp))
                             }
+                            item(key = "own-update") { ForkUpdateBanner(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                             if (ownLoading && ownTracks.isEmpty()) {
                                 item(key = "own-loading") {
                                     CenterLoadingBox(modifier = Modifier.fillMaxWidth().height(160.dp))

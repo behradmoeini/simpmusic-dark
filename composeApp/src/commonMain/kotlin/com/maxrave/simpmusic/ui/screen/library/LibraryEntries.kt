@@ -205,7 +205,7 @@ private fun LibraryArtwork(
     entry: LibraryEntry,
     modifier: Modifier = Modifier,
 ) {
-    val shape = if (entry.kind == LibraryKind.ARTIST && entry.special == null) CircleShape else RoundedCornerShape(6.dp)
+    val shape = if (entry.kind == LibraryKind.ARTIST && entry.special == null) CircleShape else RoundedCornerShape(8.dp)
     val colors = MaterialTheme.colorScheme
     when {
         entry.special != null ->

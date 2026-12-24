@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
@@ -334,7 +335,7 @@ internal fun ExpressiveArtworkCardPage(
                                 .diskCacheKey(artworkUrl + "BIGGER")
                                 .crossfade(550)
                                 .build(),
-                        contentDescription = "",
+                        contentDescription = null,
                         onSuccess = {
                             actions.onArtworkBitmap(
                                 it.result.image.toImageBitmap(),
@@ -431,7 +432,7 @@ internal fun ExpressiveArtworkCardPage(
                                             ) {
                                                 Icon(
                                                     imageVector = SimpIcons.Fullscreen,
-                                                    contentDescription = "",
+                                                    contentDescription = SimpIcons.Fullscreen.spokenName(),
                                                     // Over-video control, not a semantic surface
                                                     // foreground — stays white like Classic.
                                                     tint = Color.White,
@@ -461,7 +462,7 @@ internal fun ExpressiveArtworkCardPage(
                                                         Icon(
                                                             imageVector = SimpIcons.Replay5,
                                                             tint = Color.White,
-                                                            contentDescription = "",
+                                                            contentDescription = null,
                                                             modifier =
                                                                 Modifier
                                                                     .size(36.dp)
@@ -485,7 +486,7 @@ internal fun ExpressiveArtworkCardPage(
                                                         Icon(
                                                             imageVector = SimpIcons.Forward5,
                                                             tint = Color.White,
-                                                            contentDescription = "",
+                                                            contentDescription = null,
                                                             modifier =
                                                                 Modifier
                                                                     .size(36.dp)
@@ -508,7 +509,7 @@ internal fun ExpressiveArtworkCardPage(
                                                             } else {
                                                                 SimpIcons.Subtitles
                                                             },
-                                                        contentDescription = "",
+                                                        contentDescription = null,
                                                         tint = Color.White,
                                                     )
                                                 }

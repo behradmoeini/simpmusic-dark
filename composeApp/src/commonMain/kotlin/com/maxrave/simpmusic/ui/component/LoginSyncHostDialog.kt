@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.component
 
+import simpmusic.composeapp.generated.resources.login_sync_no_phone
+import simpmusic.composeapp.generated.resources.login_sync_same_wifi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -104,6 +106,10 @@ fun LoginSyncHostDialog(onDismiss: () -> Unit) {
                             style = typo().bodyMedium,
                             textAlign = TextAlign.Center,
                         )
+                        if (onTv) {
+                            Text(text = stringResource(Res.string.login_sync_same_wifi), style = typo().bodyMedium, textAlign = TextAlign.Center)
+                            Text(text = stringResource(Res.string.login_sync_no_phone), style = typo().bodySmall, textAlign = TextAlign.Center)
+                        }
                         // One address is the usual case on a TV: nothing to pick.
                         if (s.addresses.size > 1) {
                             Text(

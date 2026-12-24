@@ -1,5 +1,20 @@
 package com.maxrave.simpmusic.ui.component
 
+import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
+import com.maxrave.simpmusic.recommendation.StreamPrewarmer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
@@ -154,7 +169,82 @@ object TvHomeMode {
 /** When the remote was last used, for the TV's idle behaviour (the player opening by itself). */
 object TvIdle {
     @Volatile
-    var lastKeyAt: Long = System.currentTimeMillis()
+    var lastKeyAt: Long = 0L
+
+    /** When OK was last pressed: only that chooses a song, moving about does not. */
+    @Volatile
+    var lastOkAt: Long = 0L
+
+    /** Called for every key, from whichever window has it. */
+    fun stamp(event: KeyEvent) {
+        if (event.type != KeyEventType.KeyDown) return
+        lastKeyAt = System.currentTimeMillis()
+        if (event.isOk()) lastOkAt = lastKeyAt
+    }
+}
+
+/** The remote's OK, or a keyboard's Enter. */
+fun KeyEvent.isOk(): Boolean = key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter
+
+/**
+ * A text field the remote passes over like any other row: OK opens it for typing. Focus alone used
+ * to open the keyboard, over half the screen, on the way to what is under the field.
+ * Off a TV it is only a box around [field].
+ */
+@Composable
+fun TvTypeOnOk(
+    modifier: Modifier = Modifier,
+    field: @Composable (Modifier) -> Unit,
+) {
+    if (!isTelevision()) {
+        Box(modifier) { field(Modifier) }
+        return
+    }
+    var typing by remember { mutableStateOf(false) }
+    var wasFocused by remember { mutableStateOf(false) }
+    val requester = remember { FocusRequester() }
+    Box(modifier.clip(RoundedCornerShape(8.dp)).clickable { typing = true }) {
+        field(
+            Modifier
+                .focusRequester(requester)
+                .onFocusChanged {
+                    if (wasFocused && !it.hasFocus) typing = false
+                    wasFocused = it.hasFocus
+                }.focusProperties { canFocus = typing },
+        )
+    }
+    LaunchedEffect(typing) { if (typing) requester.tvTake() }
+}
+
+/** A Material slider takes Up and Down as well as Left and Right; on a TV those two leave it. */
+@Composable
+fun Modifier.tvSlider(): Modifier {
+    if (!isTelevision()) return this
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val direction =
+            when (event.key) {
+                Key.DirectionUp -> FocusDirection.Up
+                Key.DirectionDown -> FocusDirection.Down
+                else -> return@onPreviewKeyEvent false
+            }
+        if (event.type == KeyEventType.KeyDown) focus.moveFocus(direction)
+        true
+    }
+}
+
+/** Gets a song's stream ready once the remote has rested on its row for a moment. */
+@Composable
+fun Modifier.tvPrewarm(videoId: String?): Modifier {
+    if (!isTelevision() || videoId.isNullOrEmpty()) return this
+    val prewarmer: StreamPrewarmer = koinInject()
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(focused, videoId) {
+        if (!focused) return@LaunchedEffect
+        delay(500)
+        prewarmer.prewarm(listOf(videoId))
+    }
+    return onFocusChanged { focused = it.hasFocus }
 }
 
 /**

@@ -249,7 +249,7 @@ fun HomeSectionHeader(
                         .diskCacheKey(data.thumbnail?.lastOrNull()?.url)
                         .crossfade(550)
                         .build(),
-                contentDescription = "",
+                contentDescription = null,
                 placeholder = rememberHolderPainter(),
                 error = rememberHolderPainter(),
                 // The gap belongs to the picture: a shelf without one starts its title on the
@@ -488,9 +488,7 @@ internal fun rememberCardHover(
         targetValue = if (active) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f) else Color.Transparent,
         label = "cardHoverTint",
     )
-    // On a TV the 7% tint cannot be seen from the sofa, so the focused card also gets the white
-    // outline every other focused thing has there (ui/theme/TvFocus.kt).
-    val outlined = focused && isTelevision()
+    // On a TV the card's own clickable shows the focus (ui/theme/TvFocus.kt).
     val modifier =
         Modifier
             .onFocusChanged {
@@ -501,18 +499,6 @@ internal fun rememberCardHover(
             .drawBehind {
                 val corner = CornerRadius(8.dp.toPx())
                 drawRoundRect(color = tint, cornerRadius = corner)
-                if (outlined) {
-                    val stroke = 3.dp.toPx()
-                    val accent = com.maxrave.simpmusic.ui.theme.TvFocusColor.accent
-                    drawRoundRect(accent.copy(alpha = 0.22f), cornerRadius = corner)
-                    drawRoundRect(
-                        color = accent,
-                        topLeft = Offset(stroke / 2, stroke / 2),
-                        size = Size(size.width - stroke, size.height - stroke),
-                        cornerRadius = corner,
-                        style = Stroke(stroke),
-                    )
-                }
             }
     return modifier to active
 }

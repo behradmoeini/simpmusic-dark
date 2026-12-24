@@ -53,6 +53,7 @@ fun PlayerControlLayout(
     contentColor: Color = Color.White,
     onUIEvent: (UIEvent) -> Unit,
 ) = LeftToRight {
+    val spoken = isSpokenPlaying()
     val height = if (isSmallSize) 48.dp else 96.dp
     val smallIcon = if (isSmallSize) 20.dp to 28.dp else 32.dp to 42.dp
     val mediumIcon = if (isSmallSize) 28.dp to 38.dp else 42.dp to 52.dp
@@ -67,6 +68,9 @@ fun PlayerControlLayout(
                 .padding(horizontal = horizontalPadding),
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (spoken) {
+                SpokenSkipButton(forward = false, onClick = { onUIEvent(UIEvent.Backward) }, size = smallIcon.first, tint = contentColor)
+            } else {
             Box(
                 modifier =
                     Modifier
@@ -86,18 +90,19 @@ fun PlayerControlLayout(
                         Icon(
                             imageVector = SimpIcons.Shuffle,
                             tint = contentColor,
-                            contentDescription = "",
+                            contentDescription = null,
                             modifier = Modifier.size(smallIcon.first),
                         )
                     } else {
                         Icon(
                             imageVector = SimpIcons.Shuffle,
                             tint = activeColor,
-                            contentDescription = "",
+                            contentDescription = null,
                             modifier = Modifier.size(smallIcon.first),
                         )
                     }
                 }
+            }
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -120,7 +125,7 @@ fun PlayerControlLayout(
                 Icon(
                     imageVector = SimpIcons.SkipPrevious,
                     tint = if (controllerState.isPreviousAvailable) contentColor else contentColor.copy(alpha = 0.4f),
-                    contentDescription = "",
+                    contentDescription = null,
                     modifier = Modifier.size(mediumIcon.first),
                 )
             }
@@ -145,14 +150,14 @@ fun PlayerControlLayout(
                         Icon(
                             imageVector = if (plainPlayPause) SimpIcons.PlayArrow else SimpIcons.PlayCircle,
                             tint = contentColor,
-                            contentDescription = "",
+                            contentDescription = null,
                             modifier = Modifier.size(bigIcon.first),
                         )
                     } else {
                         Icon(
                             imageVector = if (plainPlayPause) SimpIcons.Pause else SimpIcons.PauseCircle,
                             tint = contentColor,
-                            contentDescription = "",
+                            contentDescription = null,
                             modifier = Modifier.size(bigIcon.first),
                         )
                     }
@@ -179,12 +184,15 @@ fun PlayerControlLayout(
                 Icon(
                     imageVector = SimpIcons.SkipNext,
                     tint = if (controllerState.isNextAvailable) contentColor else contentColor.copy(alpha = 0.4f),
-                    contentDescription = "",
+                    contentDescription = null,
                     modifier = Modifier.size(mediumIcon.first),
                 )
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (spoken) {
+                SpokenSkipButton(forward = true, onClick = { onUIEvent(UIEvent.Forward) }, size = smallIcon.first, tint = contentColor)
+            } else {
             Box(
                 modifier =
                     Modifier
@@ -204,7 +212,7 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.Repeat,
                                 tint = contentColor,
-                                contentDescription = "",
+                                contentDescription = null,
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }
@@ -213,7 +221,7 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.Repeat,
                                 tint = activeColor,
-                                contentDescription = "",
+                                contentDescription = null,
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }
@@ -222,12 +230,13 @@ fun PlayerControlLayout(
                             Icon(
                                 imageVector = SimpIcons.RepeatOne,
                                 tint = activeColor,
-                                contentDescription = "",
+                                contentDescription = null,
                                 modifier = Modifier.size(smallIcon.first),
                             )
                         }
                     }
                 }
+            }
             }
         }
     }

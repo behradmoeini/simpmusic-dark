@@ -161,7 +161,7 @@ private fun MosaicTile(
                     .diskCacheKey(image.imageUrl)
                     .crossfade(550)
                     .build(),
-            contentDescription = "",
+            contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier =
                 Modifier

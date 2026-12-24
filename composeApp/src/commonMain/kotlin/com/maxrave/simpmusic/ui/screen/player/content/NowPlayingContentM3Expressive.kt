@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedVisibility
@@ -367,7 +368,7 @@ private fun NowPlayingM3ExpressiveLayout(
                     ) {
                         Icon(
                             imageVector = state.dismissIcon,
-                            contentDescription = "",
+                            contentDescription = null,
                         )
                     }
                     Column(
@@ -386,6 +387,7 @@ private fun NowPlayingM3ExpressiveLayout(
                             style = typo().bodyMedium,
                             color = Color.White,
                         )
+                        if (state.screenData.playlistName.isNotBlank()) {
                         Text(
                             text = state.screenData.playlistName,
                             style = typo().labelMedium,
@@ -401,6 +403,7 @@ private fun NowPlayingM3ExpressiveLayout(
                                         animationMode = MarqueeAnimationMode.Immediately,
                                     ).focusableUnlessTv(),
                         )
+                        }
                     }
                     IconButton(
                         onClick = { actions.onShowMoreSheet() },
@@ -414,7 +417,7 @@ private fun NowPlayingM3ExpressiveLayout(
                     ) {
                         Icon(
                             imageVector = SimpIcons.MoreVert,
-                            contentDescription = "",
+                            contentDescription = SimpIcons.MoreVert.spokenName(),
                         )
                     }
                 }
@@ -799,7 +802,7 @@ internal fun ExpressiveTrackInfoRow(
             Crossfade(targetState = state.controllerState.isLiked) { liked ->
                 Icon(
                     imageVector = if (liked) SimpIcons.Favorite else SimpIcons.FavoriteBorder,
-                    contentDescription = "",
+                    contentDescription = (if (liked) SimpIcons.Favorite else SimpIcons.FavoriteBorder).spokenName(),
                 )
             }
         }
@@ -962,7 +965,7 @@ private fun ExpressiveConnectedGroup(
         ) {
             Icon(
                 imageVector = SimpIcons.Info,
-                contentDescription = "",
+                contentDescription = SimpIcons.Info.spokenName(),
                 tint = colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )
@@ -989,7 +992,7 @@ private fun ExpressiveConnectedGroup(
             Crossfade(targetState = state.controllerState.isShuffle, label = "expressiveShuffle") { isShuffle ->
                 Icon(
                     imageVector = SimpIcons.Shuffle,
-                    contentDescription = "",
+                    contentDescription = SimpIcons.Shuffle.spokenName(),
                     tint = if (isShuffle) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
                 )
@@ -1005,7 +1008,7 @@ private fun ExpressiveConnectedGroup(
                     is RepeatState.None -> {
                         Icon(
                             imageVector = SimpIcons.Repeat,
-                            contentDescription = "",
+                            contentDescription = SimpIcons.Repeat.spokenName(),
                             tint = colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(22.dp),
                         )
@@ -1014,7 +1017,7 @@ private fun ExpressiveConnectedGroup(
                     RepeatState.All -> {
                         Icon(
                             imageVector = SimpIcons.Repeat,
-                            contentDescription = "",
+                            contentDescription = SimpIcons.Repeat.spokenName(),
                             tint = colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(22.dp),
                         )
@@ -1023,7 +1026,7 @@ private fun ExpressiveConnectedGroup(
                     RepeatState.One -> {
                         Icon(
                             imageVector = SimpIcons.RepeatOne,
-                            contentDescription = "",
+                            contentDescription = SimpIcons.RepeatOne.spokenName(),
                             tint = colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(22.dp),
                         )
@@ -1048,7 +1051,7 @@ private fun ExpressiveConnectedGroup(
         ) {
             Icon(
                 imageVector = SimpIcons.QueueMusic,
-                contentDescription = "",
+                contentDescription = SimpIcons.QueueMusic.spokenName(),
                 tint = colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )

@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.component.SpokenSkipButton
+import com.maxrave.simpmusic.ui.component.isSpokenPlaying
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
@@ -563,7 +565,10 @@ private fun NowPlayingSoundCloudLayout(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // A video also gets the other styles' 5-second steps, on the outside.
-                        if (showVideo) {
+                        val spoken = isSpokenPlaying()
+                        if (spoken) {
+                            SpokenSkipButton(forward = false, onClick = { actions.onUIEvent(UIEvent.Backward) })
+                        } else if (showVideo) {
                             RoundButton(backdrop = backdrop, icon = SimpIcons.Replay5, size = 44.dp, iconSize = 26.dp) {
                                 actions.onUIEvent(UIEvent.Backward)
                             }
@@ -581,7 +586,9 @@ private fun NowPlayingSoundCloudLayout(
                         ) {
                             actions.onUIEvent(UIEvent.Next)
                         }
-                        if (showVideo) {
+                        if (spoken) {
+                            SpokenSkipButton(forward = true, onClick = { actions.onUIEvent(UIEvent.Forward) })
+                        } else if (showVideo) {
                             RoundButton(backdrop = backdrop, icon = SimpIcons.Forward5, size = 44.dp, iconSize = 26.dp) {
                                 actions.onUIEvent(UIEvent.Forward)
                             }

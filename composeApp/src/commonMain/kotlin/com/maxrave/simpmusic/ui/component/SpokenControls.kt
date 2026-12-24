@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.podcast.openPodcastPlayer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -21,6 +23,10 @@ import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.spoken_skip_back
 import simpmusic.composeapp.generated.resources.spoken_skip_forward
+
+/** Whether an episode or a book is what is playing: its players step 15 and 30 seconds. */
+@Composable
+fun isSpokenPlaying(): Boolean = openPodcastPlayer().current.collectAsStateWithLifecycle().value != null
 
 /**
  * "15 s back" or "30 s forward", for an episode or a book. Material has no arrow with a 15 in it,

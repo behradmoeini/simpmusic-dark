@@ -55,15 +55,22 @@ class StreamPrewarmer(
                         val stored = streamRepository.getNewFormat(id).lastOrNull()
                         if (stored?.audioUrl != null && stored.expiredTime > now()) return@withPermit
                         val url = streamRepository.getStream(dataStoreManager, id, isDownloading = false, isVideo = false).lastOrNull()
+                        if (url == null) forget(id)
                         Logger.i(TAG, "Resolved ahead: $id ${if (url == null) "failed" else "ready"}")
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
+                        forget(id)
                         Logger.w(TAG, "Could not resolve $id ahead: ${e.message}")
                     }
                 }
             }
         }
+    }
+
+    /** A song that failed may be asked for again the next time it is looked at. */
+    private fun forget(id: String) {
+        synchronized(asked) { asked -= id }
     }
 
     private companion object {

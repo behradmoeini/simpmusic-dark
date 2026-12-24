@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.component
 
+import simpmusic.composeapp.generated.resources.tv_now_playing
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -470,6 +473,9 @@ fun AppNavigationRail(
     // A TV shows the same tabs as a bar across the top, the way Spotify's TV app does.
     topBar: Boolean = false,
     modifier: Modifier = Modifier,
+    /** The playing song's cover, for the TV bar's way back to the player; null with nothing playing. */
+    nowPlayingCover: String? = null,
+    onNowPlaying: () -> Unit = {},
     reloadDestinationIfNeeded: (KClass<*>) -> Unit = { _ -> },
 ) {
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
@@ -515,6 +521,11 @@ fun AppNavigationRail(
             selectedIndex = BottomNavScreen.Home.ordinal
         }
     }
+    // The highlight follows the page, so Back moves it too and does not leave it on the tab just left.
+    LaunchedEffect(currentBackStackEntry) {
+        val page = currentBackStackEntry?.destination ?: return@LaunchedEffect
+        bottomNavScreens.firstOrNull { page.hasRoute(it.destination::class) }?.let { selectedIndex = it.ordinal }
+    }
     val open: (BottomNavScreen) -> Unit = { screen ->
         if (selectedIndex == screen.ordinal) {
             if (currentBackStackEntry?.destination?.hierarchy?.any {
@@ -524,7 +535,8 @@ fun AppNavigationRail(
                 reloadDestinationIfNeeded(
                     screen.destination::class,
                 )
-            } else {
+            } else if (!navController.popBackStack(screen.destination, inclusive = false)) {
+                // From a page opened inside the tab, the tab goes back to its own first page.
                 navController.navigate(screen.destination)
             }
         } else {
@@ -539,6 +551,8 @@ fun AppNavigationRail(
         }
     }
     if (topBar) {
+        // On Home itself, not on a page opened from it: from there the two tabs have to go back first.
+        val atHomePage = currentBackStackEntry?.destination?.hasRoute(HomeDestination::class) == true
         Row(
             modifier =
                 modifier
@@ -546,7 +560,7 @@ fun AppNavigationRail(
                     .height(TvTopBarHeight)
                     // Down from any tab leads into the page, not past it to the mini player.
                     .tvDownToScreen()
-                    .padding(horizontal = 24.dp),
+                    .padding(start = TvOverscanSide, end = TvOverscanSide, top = TvOverscanTop),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The name over a cyan bar: the mark the owner's TV apps share (Watch, شبکه نمایش خانگی).
@@ -558,8 +572,9 @@ fun AppNavigationRail(
             // The tabs share whatever the two ends leave. Measured after them (weight), so a long tab
             // list is what gives way, never Settings: with six tabs the bar is ~1010dp on a 960dp TV,
             // and Settings used to be squeezed into a 16dp sliver.
+            // In a language with long names the row scrolls to the tab the remote is on.
             Row(
-                Modifier.weight(1f).clipToBounds(),
+                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -574,11 +589,14 @@ fun AppNavigationRail(
                             .padding(horizontal = TvTabGap)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
-                                if (screen == BottomNavScreen.Home) {
+                                // Coming from Podcasts or Audiobooks, Home only turns back to music;
+                                // pressed while it is already there, it deals new shelves.
+                                val turned = screen == BottomNavScreen.Home && (TvHomeMode.podcasts || TvHomeMode.audiobooks)
+                                if (turned) {
                                     TvHomeMode.podcasts = false
                                     TvHomeMode.audiobooks = false
                                 }
-                                open(screen)
+                                if (!turned || !atHomePage) open(screen)
                             }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -587,11 +605,9 @@ fun AppNavigationRail(
                         LocalContentColor provides
                             MaterialTheme.colorScheme.onSurface.copy(alpha = if (selected) 1f else 0.6f),
                     ) {
-                        screen.icon()
-                        Spacer(Modifier.width(TvTabIconGap))
                         Text(
                             stringResource(screen.title),
-                            style = typo().labelMedium,
+                            style = typo().labelMedium.copy(fontSize = 15.sp),
                             color = LocalContentColor.current,
                         )
                     }
@@ -606,7 +622,7 @@ fun AppNavigationRail(
                                 .clickable {
                                     TvHomeMode.audiobooks = false
                                     TvHomeMode.podcasts = true
-                                    if (!onHome) open(BottomNavScreen.Home)
+                                    if (!atHomePage) open(BottomNavScreen.Home)
                                 }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -614,9 +630,7 @@ fun AppNavigationRail(
                             LocalContentColor provides
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = if (podcastsSelected) 1f else 0.6f),
                         ) {
-                            androidx.compose.material3.Icon(SimpIcons.RssFeed, contentDescription = null)
-                            Spacer(Modifier.width(TvTabIconGap))
-                            Text(stringResource(Res.string.podcasts), style = typo().labelMedium, color = LocalContentColor.current)
+                            Text(stringResource(Res.string.podcasts), style = typo().labelMedium.copy(fontSize = 15.sp), color = LocalContentColor.current)
                         }
                     }
                     val audiobooksSelected = onHome && TvHomeMode.audiobooks
@@ -628,7 +642,7 @@ fun AppNavigationRail(
                                 .clickable {
                                     TvHomeMode.podcasts = false
                                     TvHomeMode.audiobooks = true
-                                    if (!onHome) open(BottomNavScreen.Home)
+                                    if (!atHomePage) open(BottomNavScreen.Home)
                                 }.padding(horizontal = TvTabPadding, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -636,9 +650,7 @@ fun AppNavigationRail(
                             LocalContentColor provides
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = if (audiobooksSelected) 1f else 0.6f),
                         ) {
-                            androidx.compose.material3.Icon(SimpIcons.Headphones, contentDescription = null)
-                            Spacer(Modifier.width(TvTabIconGap))
-                            Text(stringResource(Res.string.audiobooks), style = typo().labelMedium, color = LocalContentColor.current)
+                            Text(stringResource(Res.string.audiobooks), style = typo().labelMedium.copy(fontSize = 15.sp), color = LocalContentColor.current)
                         }
                     }
                 }
@@ -650,7 +662,20 @@ fun AppNavigationRail(
                 currentBackStackEntry?.destination?.hierarchy?.any {
                     it.hasRoute(com.maxrave.simpmusic.ui.navigation.destination.home.SettingsDestination::class)
                 } == true
-            androidx.compose.foundation.layout.Box(Modifier.width(TvTopBarSide), contentAlignment = Alignment.CenterEnd) {
+            Row(Modifier.width(TvTopBarSide), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                if (nowPlayingCover != null) {
+                    // The way back to the player from any page.
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onNowPlaying).padding(6.dp),
+                    ) {
+                        coil3.compose.AsyncImage(
+                            model = nowPlayingCover,
+                            contentDescription = stringResource(Res.string.tv_now_playing),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.size(28.dp).clip(RoundedCornerShape(4.dp)),
+                        )
+                    }
+                }
                 androidx.compose.foundation.layout.Box(
                     Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -703,7 +728,11 @@ fun AppNavigationRail(
 }
 
 /** Where the TV's top bar ends and the page begins. */
-val TvTopBarHeight = 64.dp
+val TvTopBarHeight = 72.dp
+
+/** What a TV may cut off at its edges: nothing to read or press is drawn there. */
+val TvOverscanSide = 48.dp
+val TvOverscanTop = 14.dp
 
 /** Width kept at each end of the TV top bar (the name, Settings), so the tabs centre. */
 private val TvTopBarSide = 96.dp

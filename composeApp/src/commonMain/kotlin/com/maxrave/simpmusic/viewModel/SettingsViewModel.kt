@@ -877,7 +877,7 @@ class SettingsViewModel(
     }
 
     fun setCustomOpenAIBaseUrl(baseUrl: String) {
-        Logger.i("Settings", "setCustomOpenAIBaseUrl: baseUrl=${baseUrl}")
+        Logger.i("Settings", "setCustomOpenAIBaseUrl")
         viewModelScope.launch {
             dataStoreManager.setCustomOpenAIBaseUrl(baseUrl)
             getCustomOpenAIBaseUrl()
@@ -921,6 +921,16 @@ class SettingsViewModel(
                 _useAITranslation.value = useAITranslation == DataStoreManager.TRUE
             }
         }
+    }
+
+    /** Whether podcast names go to the AI provider for suggestions; off until the listener turns it on. */
+    val podcastAiEnabled: StateFlow<Boolean> =
+        dataStoreManager.podcastAiEnabled
+            .map { it == DataStoreManager.TRUE }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setPodcastAiEnabled(enabled: Boolean) {
+        viewModelScope.launch { dataStoreManager.setPodcastAiEnabled(enabled) }
     }
 
     fun setAITranslation(useAITranslation: Boolean) {
@@ -1611,7 +1621,7 @@ class SettingsViewModel(
                                             ),
                                         ).singleOrNull()
                                         ?.let { account ->
-                                            Logger.d("getAllGoogleAccount", "inserted: $account")
+                                            Logger.d("getAllGoogleAccount", "inserted")
                                         }
                                     getAllGoogleAccount()
                                 } else {
@@ -1654,7 +1664,7 @@ class SettingsViewModel(
                             .updateGoogleAccountUsed(it.email, false)
                             .singleOrNull()
                             ?.let {
-                                Logger.d("getAllGoogleAccount", "set used: $it")
+                                Logger.d("getAllGoogleAccount", "set used")
                             }
                     }
                     dataStoreManager.putString("AccountName", accountInfoList.first().name)
@@ -1671,7 +1681,7 @@ class SettingsViewModel(
                             .getCookiesFromInternalDatabase(Config.YOUTUBE_MUSIC_MAIN_URL, getPackageName())
                             .toNetScapeString()
                     commonRepository.writeTextToFile(cookieItem, (getFileDir() + "/ytdlp-cookie.txt")).let {
-                        Logger.d("getAllGoogleAccount", "addAccount: write cookie file: $it")
+                        Logger.d("getAllGoogleAccount", "addAccount: cookie file written")
                     }
                     accountInfoList.forEachIndexed { index, account ->
                         accountRepository
@@ -1721,7 +1731,7 @@ class SettingsViewModel(
     }
 
     fun setUsedAccount(acc: GoogleAccountEntity?) {
-        Logger.i("Settings", "setUsedAccount: acc=${acc}")
+        Logger.i("Settings", "setUsedAccount: ${if (acc == null) "none" else "switched"}")
         viewModelScope.launch {
             if (acc != null) {
                 googleAccounts.value.data?.forEach {
@@ -1729,7 +1739,7 @@ class SettingsViewModel(
                         .updateGoogleAccountUsed(it.email, false)
                         .singleOrNull()
                         ?.let {
-                            Logger.d("getAllGoogleAccount", "set used: $it")
+                            Logger.d("getAllGoogleAccount", "set used")
                         }
                 }
                 dataStoreManager.putString("AccountName", acc.name)
@@ -1738,10 +1748,10 @@ class SettingsViewModel(
                     .updateGoogleAccountUsed(acc.email, true)
                     .singleOrNull()
                     ?.let {
-                        Logger.d("getAllGoogleAccount", "set used: $it")
+                        Logger.d("getAllGoogleAccount", "set used")
                     }
                 acc.netscapeCookie?.let { commonRepository.writeTextToFile(it, (getFileDir() + "/ytdlp-cookie.txt")) }.let {
-                    Logger.d("getAllGoogleAccount", "addAccount: write cookie file: $it")
+                    Logger.d("getAllGoogleAccount", "addAccount: cookie file written")
                 }
                 dataStoreManager.setCookie(acc.cache ?: "", acc.pageId, acc.authUser)
                 dataStoreManager.setLoggedIn(true)
@@ -1755,7 +1765,7 @@ class SettingsViewModel(
                         .updateGoogleAccountUsed(it.email, false)
                         .singleOrNull()
                         ?.let {
-                            Logger.d("getAllGoogleAccount", "set used: $it")
+                            Logger.d("getAllGoogleAccount", "set used")
                         }
                 }
                 dataStoreManager.putString("AccountName", "")

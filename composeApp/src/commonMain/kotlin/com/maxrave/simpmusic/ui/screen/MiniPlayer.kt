@@ -1,5 +1,9 @@
 package com.maxrave.simpmusic.ui.screen
 
+import com.maxrave.simpmusic.ui.icon.SkipNext
+import com.maxrave.simpmusic.ui.icon.SkipPrevious
+import com.maxrave.simpmusic.ui.component.spokenName
+import com.maxrave.simpmusic.expect.ui.isTelevision
 import androidx.compose.runtime.rememberUpdatedState
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
 import androidx.compose.animation.AnimatedContent
@@ -281,6 +285,7 @@ fun MiniPlayer(
         // The flat (default) card: a slightly rounded rectangle tinted from the artwork, square cover,
         // plain icons and a thin progress line along the bottom. Glass keeps its own look.
         val isFlat = isLiquidGlassEnabled != DataStoreManager.TRUE
+        val onTv = isTelevision()
         val miniPlayerShape = if (isFlat) RoundedCornerShape(8.dp) else CircleShape
         val miniPaletteState = rememberPaletteState()
         var miniArtBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -396,7 +401,7 @@ fun MiniPlayer(
                             Box(
                                 modifier =
                                     Modifier
-                                        .size(40.dp)
+                                        .size(if (onTv) 52.dp else 40.dp)
                                         .align(Alignment.CenterVertically),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -417,7 +422,7 @@ fun MiniPlayer(
                                     },
                                     modifier =
                                         Modifier
-                                            .size(if (isFlat) 26.dp else 40.dp)
+                                            .size(if (onTv) 52.dp else if (isFlat) 26.dp else 40.dp)
                                             .clip(if (isFlat) CircleShape else RoundedCornerShape(4.dp)),
                                 )
                             }
@@ -507,6 +512,7 @@ fun MiniPlayer(
                             }
                         }
                     }
+                    // A remote has no swipe: on a TV previous and next are buttons.
                     // Flat: plain icons straight on the tinted card, no filled circles behind them.
                     val controlSize = 48.dp
                     val playColor = textColor
@@ -517,6 +523,11 @@ fun MiniPlayer(
                     ) {
                         HeartCheckBox(checked = liked, size = 48, iconPadding = 12, tint = textColor) {
                             sharedViewModel.onUIEvent(UIEvent.ToggleLike)
+                        }
+                    }
+                    if (onTv) {
+                        IconButton(onClick = { sharedViewModel.onUIEvent(UIEvent.Previous) }, modifier = Modifier.size(controlSize)) {
+                            Icon(SimpIcons.SkipPrevious, contentDescription = SimpIcons.SkipPrevious.spokenName(), tint = textColor, modifier = Modifier.size(28.dp))
                         }
                     }
                     Spacer(modifier = Modifier.width(if (isFlat) 0.dp else 4.dp))
@@ -541,6 +552,11 @@ fun MiniPlayer(
                         }
                     }
 
+                    if (onTv) {
+                        IconButton(onClick = { sharedViewModel.onUIEvent(UIEvent.Next) }, modifier = Modifier.size(controlSize)) {
+                            Icon(SimpIcons.SkipNext, contentDescription = SimpIcons.SkipNext.spokenName(), tint = textColor, modifier = Modifier.size(28.dp))
+                        }
+                    }
                     Spacer(modifier = Modifier.width(if (isFlat) 8.dp else 15.dp))
                 }
                 // Thin progress line along the bottom edge; on the flat card it has a faint track.
@@ -969,7 +985,7 @@ fun MiniPlayer(
                         Icon(
                             imageVector = SimpIcons.QueueMusic,
                             tint = textColor,
-                            contentDescription = "",
+                            contentDescription = null,
                         )
                     }
                     // Desktop mini player button (JVM only)

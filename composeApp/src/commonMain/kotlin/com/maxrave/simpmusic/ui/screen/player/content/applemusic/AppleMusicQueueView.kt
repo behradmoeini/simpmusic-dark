@@ -2,6 +2,7 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content.applemusic
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -383,7 +384,7 @@ private fun AppleMusicQueuePill(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = "",
+            contentDescription = icon.spokenName(),
             tint = if (active) activeContent else Color.White,
             modifier = Modifier.size(20.dp),
         )

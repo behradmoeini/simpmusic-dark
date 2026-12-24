@@ -859,7 +859,7 @@ private fun ArtworkImage(
                 .diskCacheKey(url ?: "")
                 .crossfade(550)
                 .build(),
-        contentDescription = "",
+        contentDescription = null,
         contentScale = ContentScale.Crop,
         onSuccess = { onBitmap(it.result.image.toImageBitmap()) },
         modifier = modifier,

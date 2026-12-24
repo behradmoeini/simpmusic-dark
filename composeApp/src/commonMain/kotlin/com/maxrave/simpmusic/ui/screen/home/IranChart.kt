@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import simpmusic.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import simpmusic.composeapp.generated.resources.persian_chart_updated
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
@@ -212,7 +215,7 @@ private fun IranBanner(chart: IranChart) {
             }
             if (chart.updated.isNotBlank()) {
                 Text(
-                    text = "Updated ${chart.updated} · from Spotify's Persian charts",
+                    text = stringResource(Res.string.persian_chart_updated, chart.updated),
                     style = typo().bodySmall,
                     color = Color.White.copy(alpha = 0.7f),
                     maxLines = 1,

@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content.applemusic
 
+import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -350,7 +351,7 @@ internal fun AppleMusicFloatingCircleButton(
                 .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(imageVector = icon, contentDescription = "", tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(imageVector = icon, contentDescription = icon.spokenName(), tint = Color.White, modifier = Modifier.size(18.dp))
     }
 }
 

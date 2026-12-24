@@ -204,6 +204,8 @@ jobs:
           mkdir -p out
           if [ "$APK" = true ]; then
             cp androidApp/build/outputs/apk/debug/androidApp-arm64-v8a-debug.apk "out/simpmusic-dark-arm64-v8a-$SHA.apk"
+            # 32-bit: most cheaper TVs, which otherwise fetched the universal file at three times the size.
+            cp androidApp/build/outputs/apk/debug/androidApp-armeabi-v7a-debug.apk "out/simpmusic-dark-armeabi-v7a-$SHA.apk"
             cp androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk "out/simpmusic-dark-universal-$SHA.apk"
           fi
           if [ "$MCP" = true ]; then

@@ -64,6 +64,11 @@
         </intent>
     </queries>
     <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+    <queries>
         <package android:name="com.maxrave.simpmusic" />
     </queries>
     <queries>
@@ -93,7 +98,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenSize|screenLayout|smallestScreenSize"
             android:exported="true"
             android:supportsPictureInPicture="true"
             android:enableOnBackInvokedCallback="true"
@@ -122,6 +127,12 @@
             <intent-filter>
                 <action android:name="androidx.car.app.media.action.SHOW_MEDIA_PLAYBACK" />
 
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- "Play … on Listen": the words come as an extra, with no link -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 

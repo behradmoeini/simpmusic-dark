@@ -1,10 +1,13 @@
 package com.maxrave.simpmusic
 
+import android.provider.MediaStore
+import android.app.SearchManager
+import com.maxrave.simpmusic.podcast.scheduleNewEpisodeChecks
+import android.content.pm.PackageManager
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -115,6 +118,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Logger.d("MainActivity", "onNewIntent: $intent")
+        if (playSpoken(intent)) return
         viewModel.setIntent(
             GenericIntent(
                 action = intent.action,
@@ -122,6 +126,15 @@ class MainActivity : AppCompatActivity() {
                 type = intent.type,
             ),
         )
+    }
+
+    /** "Play … on Listen": plays the best song for the words, then its radio. False for any other intent. */
+    private fun playSpoken(intent: Intent?): Boolean {
+        if (intent?.action != MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) return false
+        val query = intent.getStringExtra(SearchManager.QUERY)
+        if (query.isNullOrBlank()) return false
+        viewModel.playFromWords(query)
+        return true
     }
 
     @ExperimentalFoundationApi
@@ -147,7 +160,10 @@ class MainActivity : AppCompatActivity() {
         Logger.d("MainActivity", "onCreate: ")
         Logger.i("Startup", "activity created, version ${BuildConfig.VERSION_NAME}, build ${BuildConfig.FORK_UPDATE_COMMIT.take(7).ifEmpty { "local" }}")
         val data = (intent?.data ?: intent?.getStringExtra(Intent.EXTRA_TEXT)?.toUri())?.toKmpUriOrNull()
-        if (data != null) {
+        // savedInstanceState: a link already opened must not open again when the activity is rebuilt.
+        if (savedInstanceState == null) playSpoken(intent)
+        val shortcut = intent?.action?.startsWith("com.maxrave.simpmusic.action.") == true
+        if (savedInstanceState == null && (data != null || shortcut)) {
             viewModel.setIntent(
                 GenericIntent(
                     action = intent.action,
@@ -231,7 +247,12 @@ class MainActivity : AppCompatActivity() {
         // Scheduled by builds that still followed the SimpMusic blog.
         WorkManager.getInstance(this).cancelUniqueWork("Blog RSS Worker")
 
-        if (!EasyPermissions.hasPermissions(this, Manifest.permission.POST_NOTIFICATIONS)) {
+        scheduleNewEpisodeChecks(this)
+
+        // A TV shows no notifications, so there is nothing to ask for there.
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&
+            !EasyPermissions.hasPermissions(this, Manifest.permission.POST_NOTIFICATIONS)
+        ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 // Android asks once, and once is enough: music still plays without it, and the
                 // system's own app settings change the answer.
@@ -312,9 +333,4 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getString(key: String): String? = viewModel.getString(key)
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        viewModel.activityRecreate()
-    }
 }

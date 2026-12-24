@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.viewModel
 
+import com.maxrave.domain.repository.SearchRepository
+import simpmusic.composeapp.generated.resources.home_shelf_not_found
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.AppIdentity
@@ -29,7 +31,6 @@ import com.maxrave.domain.data.model.download.DownloadProgress
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.data.model.metadata.Lyrics
 import com.maxrave.domain.data.model.streams.TimeLine
-import com.maxrave.domain.data.model.update.UpdateData
 import com.maxrave.domain.data.player.GenericCastState
 import com.maxrave.domain.data.player.LiveStreamRegistry
 import com.maxrave.domain.extension.decodeHtmlEntities
@@ -1008,6 +1009,35 @@ class SharedViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /** The best song for [query], then its radio: what "Play … on Listen" asks for. */
+    fun playFromWords(query: String) {
+        viewModelScope.launch {
+            val track =
+                getKoin()
+                    .get<SearchRepository>()
+                    .getSearchDataSong(query)
+                    .firstOrNull { it.data != null || it is Resource.Error<*> }
+                    ?.data
+                    ?.firstOrNull()
+                    ?.toTrack()
+            if (track == null) {
+                makeToast(getString(Res.string.home_shelf_not_found))
+                return@launch
+            }
+            mediaPlayerHandler.setQueueData(
+                QueueData.Data(
+                    listTracks = arrayListOf(track),
+                    firstPlayedTrack = track,
+                    playlistId = "RDAMVM${track.videoId}",
+                    playlistName = track.title,
+                    playlistType = PlaylistType.RADIO,
+                    continuation = null,
+                ),
+            )
+            loadMediaItemFromTrack(track, SONG_CLICK)
         }
     }
 

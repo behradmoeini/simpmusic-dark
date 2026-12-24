@@ -476,7 +476,7 @@ fun FullscreenLyricsContent(
                         ) {
                             Icon(
                                 imageVector = SimpIcons.MoreVert,
-                                contentDescription = "",
+                                contentDescription = SimpIcons.MoreVert.spokenName(),
                                 tint = Color.White,
                             )
                         }
@@ -722,7 +722,7 @@ fun FullscreenLyricsContent(
                                                     showControlButtons = true
                                                 },
                                             ) {
-                                                Icon(imageVector = SimpIcons.Info, tint = Color.White, contentDescription = "")
+                                                Icon(imageVector = SimpIcons.Info, tint = Color.White, contentDescription = SimpIcons.Info.spokenName())
                                             }
                                             Row(
                                                 Modifier.align(Alignment.CenterEnd),
@@ -744,7 +744,7 @@ fun FullscreenLyricsContent(
                                                     Icon(
                                                         imageVector = SimpIcons.QueueMusic,
                                                         tint = Color.White,
-                                                        contentDescription = "",
+                                                        contentDescription = null,
                                                     )
                                                 }
                                             }
@@ -1042,7 +1042,7 @@ private fun FullscreenLyricsDesktopChrome(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onDismiss) {
-                Icon(imageVector = SimpIcons.Close, contentDescription = "", tint = Color.White)
+                Icon(imageVector = SimpIcons.Close, contentDescription = SimpIcons.Close.spokenName(), tint = Color.White)
             }
             IconButton(onClick = { toggleMiniPlayer() }) {
                 Icon(

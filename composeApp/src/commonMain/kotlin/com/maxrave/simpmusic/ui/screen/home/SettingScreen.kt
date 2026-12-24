@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import com.maxrave.simpmusic.expect.ui.isTelevision
+import simpmusic.composeapp.generated.resources.podcast_ai_description
+import simpmusic.composeapp.generated.resources.podcast_ai_title
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -646,6 +649,7 @@ fun SettingScreen(
             put(DataStoreManager.AI_PROVIDER_CUSTOM_OPENAI, stringResource(Res.string.openai_api_compatible))
         }
     val isHasApiKey by viewModel.isHasApiKey.collectAsStateWithLifecycle()
+    val podcastAiEnabled by viewModel.podcastAiEnabled.collectAsStateWithLifecycle()
     val useAITranslation by viewModel.useAITranslation.collectAsStateWithLifecycle()
     val translationLanguage by viewModel.translationLanguage.collectAsStateWithLifecycle()
     val customModelId by viewModel.customModelId.collectAsStateWithLifecycle()
@@ -697,6 +701,7 @@ fun SettingScreen(
     var showYouTubeAccountDialog by rememberSaveable {
         mutableStateOf(false)
     }
+    val signInByPhone = isTelevision()
     var showLoginSyncDialog by rememberSaveable {
         mutableStateOf(false)
     }
@@ -2264,6 +2269,12 @@ fun SettingScreen(
                         switch = (useAITranslation to { viewModel.setAITranslation(it) }),
                         isEnable = isHasApiKey,
                     )
+                    SettingItem(
+                        title = stringResource(Res.string.podcast_ai_title),
+                        subtitle = stringResource(Res.string.podcast_ai_description),
+                        switch = (podcastAiEnabled to { viewModel.setPodcastAiEnabled(it) }),
+                        isEnable = isHasApiKey,
+                    )
                 }
             }
             item(key = "spotify") {
@@ -2289,7 +2300,8 @@ fun SettingScreen(
                                     confirmLabel = runBlocking { getString(Res.string.log_out_from_spotify) },
                                 ) { viewModel.setSpotifyLogIn(false) }
                             } else {
-                                navController.navigate(SpotifyLoginDestination)
+                                // Their sign-in is a web page made for a finger and a keyboard; a TV gets the phone's sign-in.
+                                if (signInByPhone) showLoginSyncDialog = true else navController.navigate(SpotifyLoginDestination)
                             }
                         },
                     )
@@ -2338,7 +2350,8 @@ fun SettingScreen(
                                     confirmLabel = runBlocking { getString(Res.string.log_out_from_discord) },
                                 ) { viewModel.logOutDiscord() }
                             } else {
-                                navController.navigate(DiscordLoginDestination)
+                                // Their sign-in is a web page made for a finger and a keyboard; a TV gets the phone's sign-in.
+                                if (signInByPhone) showLoginSyncDialog = true else navController.navigate(DiscordLoginDestination)
                             }
                         },
                     )
@@ -2374,7 +2387,8 @@ fun SettingScreen(
                                         confirmLabel = runBlocking { getString(Res.string.log_out_from_lastfm) },
                                     ) { viewModel.logOutLastfm() }
                                 } else {
-                                    navController.navigate(LastfmLoginDestination)
+                                    // Their sign-in is a web page made for a finger and a keyboard; a TV gets the phone's sign-in.
+                                if (signInByPhone) showLoginSyncDialog = true else navController.navigate(LastfmLoginDestination)
                                 }
                             },
                         )
@@ -2705,7 +2719,7 @@ fun SettingScreen(
                                         .size(12.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            Color.Yellow,
+                                            MaterialTheme.colorScheme.tertiary,
                                         ),
                                 )
                                 Spacer(Modifier.width(8.dp))

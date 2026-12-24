@@ -1,5 +1,14 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.ui.component.SpokenSearchResults
+import com.maxrave.simpmusic.podcast.searchSpoken
+import com.maxrave.simpmusic.podcast.SpokenResults
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import kotlinx.coroutines.delay
+import androidx.navigation.NavController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,8 +123,16 @@ internal fun SearchResults(
     playingId: String,
     selection: SongSelectionState,
     actions: SearchActions,
+    navController: NavController,
 ) {
     val list = state.current
+    // Episodes and books come from other catalogues; they are asked for once the words have settled.
+    var spoken by remember { mutableStateOf(SpokenResults()) }
+    LaunchedEffect(state.query) {
+        spoken = SpokenResults()
+        delay(500)
+        spoken = searchSpoken(state.query)
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -141,12 +158,16 @@ internal fun SearchResults(
                     )
                 }
 
-            state.searchType == SearchType.ALL -> overview(state, playingId, selection, actions)
+            state.searchType == SearchType.ALL -> {
+                overview(state, spoken, playingId, selection, actions)
+                if (!spoken.isEmpty) item(key = "spoken") { SpokenSearchResults(spoken, navController) }
+            }
 
             state.searchType == SearchType.PODCASTS -> {
                 val shows = state.podcasts.orEmpty()
                 items(shows, key = { it.feedUrl }) { show -> OpenPodcastShowRow(show = show, onClick = { actions.openShow(show) }) }
-                if (shows.isEmpty()) item(key = "none") { Notice(stringResource(Res.string.open_podcasts_no_results)) }
+                if (!spoken.isEmpty) item(key = "spoken") { SpokenSearchResults(spoken, navController) }
+                if (shows.isEmpty() && spoken.isEmpty) item(key = "none") { Notice(stringResource(Res.string.open_podcasts_no_results)) }
             }
 
             else -> {
@@ -183,6 +204,7 @@ private fun LazyListScope.library(
 /** YouTube Music's own order inside each kind, a few of each; the rest is one tap away on its chip. */
 private fun LazyListScope.overview(
     state: SearchScreenState,
+    spoken: SpokenResults,
     playingId: String,
     selection: SongSelectionState,
     actions: SearchActions,
@@ -191,7 +213,7 @@ private fun LazyListScope.overview(
     val shows = state.podcasts.orEmpty().filter { searchRelevance(state.query, it.title) >= 2 }.take(3)
     if (overview == null || (overview.top == null && overview.items.isEmpty())) {
         if (shows.isEmpty()) {
-            if (state.library.isEmpty) item(key = "none") { NothingFound(state.query) }
+            if (state.library.isEmpty && spoken.isEmpty) item(key = "none") { NothingFound(state.query) }
             return
         }
     }

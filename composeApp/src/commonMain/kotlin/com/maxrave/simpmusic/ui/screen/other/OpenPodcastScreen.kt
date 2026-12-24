@@ -200,7 +200,7 @@ fun OpenPodcastScreen(
                     trailingIcon = {
                         if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(SimpIcons.Close, contentDescription = null) }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(8.dp),
                     colors =
                         TextFieldDefaults.colors(
                             focusedIndicatorColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),

@@ -79,7 +79,8 @@ fun Content.toTvHero(): TvHeroItem =
     TvHeroItem(
         title = title,
         subtitle = artists?.joinToString { it.name }?.takeIf { it.isNotBlank() } ?: description,
-        artwork = thumbnails.lastOrNull()?.url,
+        // Drawn at ~100dp: the largest file, loaded on every move of the remote, only cost time.
+        artwork = (thumbnails.filter { it.width in 200..600 }.maxByOrNull { it.width } ?: thumbnails.lastOrNull())?.url,
         videoId = videoId?.takeIf { it.isNotBlank() },
     )
 

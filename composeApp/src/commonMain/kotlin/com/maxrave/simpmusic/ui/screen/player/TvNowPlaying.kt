@@ -1,12 +1,34 @@
 package com.maxrave.simpmusic.ui.screen.player
 
+import com.maxrave.simpmusic.ui.icon.MoreVert
+import com.maxrave.simpmusic.ui.icon.Fullscreen
+import com.maxrave.simpmusic.ui.icon.QueueMusic
+import com.maxrave.simpmusic.ui.icon.PlaylistAdd
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import org.koin.compose.viewmodel.koinViewModel
+import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetUIEvent
+import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
+import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestination
+import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
+import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
+import com.maxrave.simpmusic.ui.component.QueueBottomSheet
+import com.maxrave.simpmusic.ui.component.spokenName
+import com.maxrave.simpmusic.ui.component.TvIdle
+import com.maxrave.simpmusic.ui.component.tvTake
+import com.maxrave.simpmusic.ui.component.SpokenSkipButton
+import com.maxrave.simpmusic.ui.component.isSpokenPlaying
+import androidx.navigation.NavController
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -109,7 +131,7 @@ import simpmusic.composeapp.generated.resources.hide_song
  *   (like, don't recommend). Every control is a large round button, and the one the remote is on
  *   is filled with the theme's accent, so there is never a question of where the focus is.
  * - Right: the lyrics, always, at reading size.
- * - It opens with the focus on Play/Pause. Left and Right on the seek bar skip back and forward.
+ * - It opens with the focus on Play/Pause. Left and Right on the seek bar move through the song.
  * - Left alone while music plays, the controls slide away and the cover and lyrics take the
  *   screen (an "ambient" view, the app's own screensaver); any key brings the controls back. The
  *   screen is kept on while it shows, so the system screensaver does not cover it.
@@ -124,6 +146,7 @@ private const val AMBIENT_AFTER_MS = 20_000L
 @Composable
 fun TvNowPlaying(
     sharedViewModel: SharedViewModel,
+    navController: NavController,
     onDismiss: () -> Unit,
 ) {
     val data by sharedViewModel.nowPlayingScreenData.collectAsStateWithLifecycle()
@@ -141,6 +164,12 @@ fun TvNowPlaying(
     var lastKeyAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var ambient by remember { mutableStateOf(false) }
     var hideMenu by remember { mutableStateOf(false) }
+    var showQueue by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
+    var showPlaylists by remember { mutableStateOf(false) }
+    // A sheet or a dialog over the player has the remote to itself.
+    val covered = hideMenu || showQueue || showMore || showPlaylists
+    val spoken = isSpokenPlaying()
 
     // The remote is always somewhere: on the view itself while it is ambient, on Play again once
     // the controls are back (they take a moment to return, hence the second try).
@@ -153,18 +182,24 @@ fun TvNowPlaying(
                 delay(200)
             }
         } else {
-            repeat(2) {
-                delay(250)
-                runCatching { playFocus.requestFocus() }
+            // Only until the first key: asked again after it, Play pulled the remote back from
+            // wherever the person had just moved it.
+            val woke = System.currentTimeMillis()
+            repeat(3) {
+                delay(120)
+                if (lastKeyAt > woke) return@LaunchedEffect
+                if (playFocus.tvTake()) return@LaunchedEffect
             }
         }
     }
 
-    LaunchedEffect(control.isPlaying) {
+    // The screen saver stays while the music goes on, and leaves when it stops: paused, the TV's own takes over.
+    LaunchedEffect(control.isPlaying, covered) {
+        if (!control.isPlaying) ambient = false
         while (true) {
             delay(2_000)
             val idle = System.currentTimeMillis() - lastKeyAt
-            if (control.isPlaying && idle >= AMBIENT_AFTER_MS && !hideMenu) ambient = true
+            if (control.isPlaying && idle >= AMBIENT_AFTER_MS && !covered) ambient = true
         }
     }
 
@@ -175,37 +210,41 @@ fun TvNowPlaying(
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, dismissOnBackPress = false),
     ) {
         ForceDarkContent {
-            KeepScreenOn()
+            if (control.isPlaying) KeepScreenOn()
             // Back, as the system reports it to this window. On the Google TV Streamer (Android 14)
             // it does not arrive as a key at all, so the key handler below never saw it and Back
             // did nothing here (seen 2026-11-24); that handler stays for a keyboard's Escape.
-            PlatformBackHandler(enabled = !hideMenu, onBack = onDismiss)
+            PlatformBackHandler(enabled = !covered, onBack = onDismiss)
             Row(
                 Modifier
                     .fillMaxSize()
                     .background(Color(0xFF0B0B0B))
                     .onPreviewKeyEvent { event ->
+                        // The page behind counts idle time too; without this it reopened the player
+                        // seconds after Back.
+                        TvIdle.stamp(event)
                         if (event.key == Key.Back || event.key == Key.Escape) {
-                            if (event.type == KeyEventType.KeyUp && !hideMenu) onDismiss()
+                            if (event.type == KeyEventType.KeyUp && !covered) onDismiss()
                             return@onPreviewKeyEvent true
                         }
                         if (event.type == KeyEventType.KeyDown) {
                             lastKeyAt = System.currentTimeMillis()
                             if (ambient) {
-                                // The first key only wakes the controls; it does not also press one.
+                                // The first key only wakes the controls; it does not also press one. The
+                                // media keys say what they want, so they go on to the player.
                                 ambient = false
-                                return@onPreviewKeyEvent true
+                                return@onPreviewKeyEvent event.key !in MEDIA_KEYS
                             }
                         }
                         false
                     }.focusRequester(viewFocus)
                     .focusable()
-                    .padding(horizontal = 40.dp, vertical = 32.dp),
+                    .padding(horizontal = 48.dp, vertical = 27.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // The cover stays in both views; in the ambient one it is all the left side holds.
                 Column(
-                    Modifier.fillMaxHeight().width(if (ambient) 300.dp else 380.dp),
+                    Modifier.fillMaxHeight().width(if (ambient) 340.dp else 400.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = if (ambient) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
@@ -223,7 +262,7 @@ fun TvNowPlaying(
                             error = rememberHolderPainter(),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(if (ambient) 260.dp else 132.dp).clip(RoundedCornerShape(8.dp)),
+                            modifier = Modifier.size(if (ambient) 300.dp else 132.dp).clip(RoundedCornerShape(8.dp)),
                         )
                         if (!ambient) {
                             Spacer(Modifier.width(20.dp))
@@ -241,12 +280,15 @@ fun TvNowPlaying(
                                 current = timeline.current,
                                 total = timeline.total,
                                 accent = accent,
-                                onBack = { sharedViewModel.onUIEvent(UIEvent.Backward) },
-                                onForward = { sharedViewModel.onUIEvent(UIEvent.Forward) },
+                                onSeek = { ms -> sharedViewModel.onUIEvent(UIEvent.UpdateProgress(ms * 100f / timeline.total)) },
                             )
                             Spacer(Modifier.height(20.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                PlayerButton(SimpIcons.Shuffle, accent, active = control.isShuffle) { sharedViewModel.onUIEvent(UIEvent.Shuffle) }
+                                if (spoken) {
+                                    SkipButton(forward = false, accent) { sharedViewModel.onUIEvent(UIEvent.Backward) }
+                                } else {
+                                    PlayerButton(SimpIcons.Shuffle, accent, active = control.isShuffle) { sharedViewModel.onUIEvent(UIEvent.Shuffle) }
+                                }
                                 PlayerButton(SimpIcons.SkipPrevious, accent) { sharedViewModel.onUIEvent(UIEvent.Previous) }
                                 PlayerButton(
                                     if (control.isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow,
@@ -256,20 +298,37 @@ fun TvNowPlaying(
                                     modifier = Modifier.focusRequester(playFocus),
                                 ) { sharedViewModel.onUIEvent(UIEvent.PlayPause) }
                                 PlayerButton(SimpIcons.SkipNext, accent) { sharedViewModel.onUIEvent(UIEvent.Next) }
-                                PlayerButton(
-                                    if (control.repeatState == RepeatState.One) SimpIcons.RepeatOne else SimpIcons.Repeat,
-                                    accent,
-                                    active = control.repeatState != RepeatState.None,
-                                ) { sharedViewModel.onUIEvent(UIEvent.Repeat) }
+                                if (spoken) {
+                                    SkipButton(forward = true, accent) { sharedViewModel.onUIEvent(UIEvent.Forward) }
+                                } else {
+                                    PlayerButton(
+                                        if (control.repeatState == RepeatState.One) SimpIcons.RepeatOne else SimpIcons.Repeat,
+                                        accent,
+                                        active = control.repeatState != RepeatState.None,
+                                    ) { sharedViewModel.onUIEvent(UIEvent.Repeat) }
+                                }
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                PlayerButton(
-                                    if (control.isLiked) SimpIcons.Favorite else SimpIcons.FavoriteBorder,
-                                    accent,
-                                    active = control.isLiked,
-                                ) { sharedViewModel.onUIEvent(UIEvent.ToggleLike) }
-                                PlayerButton(SimpIcons.ThumbDown, accent) { hideMenu = true }
+                                // An episode is not a song to like, hide or put in a playlist.
+                                if (!spoken) {
+                                    PlayerButton(
+                                        if (control.isLiked) SimpIcons.Favorite else SimpIcons.FavoriteBorder,
+                                        accent,
+                                        active = control.isLiked,
+                                    ) { sharedViewModel.onUIEvent(UIEvent.ToggleLike) }
+                                    PlayerButton(SimpIcons.PlaylistAdd, accent) { showPlaylists = true }
+                                }
+                                PlayerButton(SimpIcons.QueueMusic, accent) { showQueue = true }
+                                if (data.isVideo) {
+                                    PlayerButton(SimpIcons.Fullscreen, accent) {
+                                        onDismiss()
+                                        navController.navigate(FullscreenDestination)
+                                    }
+                                }
+                                if (!spoken) PlayerButton(SimpIcons.ThumbDown, accent) { hideMenu = true }
+                                // Artist, album, sleep timer, speed and the rest.
+                                PlayerButton(SimpIcons.MoreVert, accent) { showMore = true }
                             }
                         }
                     }
@@ -286,23 +345,39 @@ fun TvNowPlaying(
                             backgroundColor = Color(0xFF0B0B0B),
                         )
                     } else {
-                        Text(
-                            text = "♪",
-                            style = typo().titleLarge.copy(fontSize = 72.sp),
-                            color = Color.White.copy(alpha = 0.12f),
-                        )
+                        // Nothing to read: the cover takes the half the lyrics would have had. In the
+                        // ambient view it is already on the left, so what plays next stands here.
+                        if (!ambient) {
+                            AsyncImage(
+                                model = data.thumbnailURL,
+                                placeholder = rememberHolderPainter(),
+                                error = rememberHolderPainter(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(320.dp).clip(RoundedCornerShape(8.dp)),
+                            )
+                        } else {
+                            AmbientClock()
+                        }
                     }
                 }
             }
 
+            if (showQueue) {
+                QueueBottomSheet(onDismiss = { showQueue = false }, navController = navController, onNavigateToOtherScreen = onDismiss)
+            }
+            if (showMore) {
+                NowPlayingBottomSheet(
+                    song = nowPlaying?.songEntity,
+                    setSleepTimerEnable = true,
+                    onDismiss = { showMore = false },
+                    navController = navController,
+                    onNavigateToOtherScreen = onDismiss,
+                )
+            }
+            if (showPlaylists) AddPlayingToPlaylist(onDismiss = { showPlaylists = false })
             if (hideMenu) DislikeDialog(onDismiss = { hideMenu = false }, sharedViewModel = sharedViewModel, engine = engine)
         }
-    }
-
-    LaunchedEffect(Unit) {
-        // The dialog's content is placed a frame or two after it opens.
-        delay(250)
-        runCatching { playFocus.requestFocus() }
     }
 }
 
@@ -367,7 +442,7 @@ private fun PlayerButton(
     ) {
         Icon(
             icon,
-            contentDescription = null,
+            contentDescription = icon.spokenName(),
             tint =
                 when {
                     focused || primary -> Color.Black
@@ -379,49 +454,134 @@ private fun PlayerButton(
     }
 }
 
-/** The seek bar: a line and two times. Focused, it turns the accent and Left/Right skip. */
+/** Skips a few seconds back or forward in an episode or a book, in place of shuffle and repeat. */
+@Composable
+private fun SkipButton(
+    forward: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    SpokenSkipButton(
+        forward = forward,
+        onClick = onClick,
+        tint = if (focused) Color.Black else Color.White,
+        size = 28.dp,
+        modifier =
+            Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(if (focused) accent else Color.White.copy(alpha = 0.08f))
+                .onFocusChanged { focused = it.isFocused },
+    )
+}
+
+/** The time, moving a little every minute so nothing stays burnt into the screen. */
+@Composable
+private fun AmbientClock() {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000 - System.currentTimeMillis() % 60_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val time = remember(now) { Instant.fromEpochMilliseconds(now).toLocalDateTime(TimeZone.currentSystemDefault()).time }
+    val step = (now / 60_000 % 5).toInt() - 2
+    Text(
+        text = "${time.hour}:${time.minute.toString().padStart(2, '0')}",
+        style = typo().titleLarge.copy(fontSize = 64.sp, lineHeight = 72.sp),
+        color = Color.White.copy(alpha = 0.45f),
+        modifier = Modifier.offset(x = (step * 12).dp, y = (step * 20).dp),
+    )
+}
+
+@Composable
+private fun AddPlayingToPlaylist(onDismiss: () -> Unit) {
+    val viewModel: NowPlayingBottomSheetViewModel = koinViewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        viewModel.resetPlaylists()
+        viewModel.setSongEntity(null) // The song that is playing.
+    }
+    AddToPlaylistModalBottomSheet(
+        isBottomSheetVisible = true,
+        listLocalPlaylist = uiState.listLocalPlaylist,
+        listYouTubePlaylist = uiState.listYouTubePlaylist,
+        videoId = uiState.songUIState.videoId,
+        onClick = {
+            viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.AddToPlaylist(it.id))
+            onDismiss()
+        },
+        onYTPlaylistClick = {
+            viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.AddToYouTubePlaylist(it.browseId))
+            onDismiss()
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+/** The remote's own playback keys. */
+private val MEDIA_KEYS =
+    setOf(Key.MediaPlayPause, Key.MediaPlay, Key.MediaPause, Key.MediaNext, Key.MediaPrevious, Key.MediaFastForward, Key.MediaRewind, Key.MediaStop)
+
+/**
+ * The seek bar: a line and two times. With the remote on it, Left and Right move 10 seconds a press,
+ * and further the longer one is held, so an hour-long episode takes a few seconds to cross. The sound
+ * jumps once, when the key is let go.
+ */
 @Composable
 private fun SeekBar(
     current: Long,
     total: Long,
     accent: Color,
-    onBack: () -> Unit,
-    onForward: () -> Unit,
+    onSeek: (Long) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val share = if (total > 0 && current >= 0) (current.toFloat() / total).coerceIn(0f, 1f) else 0f
+    var target by remember { mutableStateOf<Long?>(null) }
+    var presses by remember { mutableIntStateOf(0) }
+    val latest by rememberUpdatedState(current)
+    // The position catches up a moment after the jump; until then the bar stays where it was put.
+    LaunchedEffect(target, presses) {
+        if (target != null && presses == 0) {
+            delay(1_200)
+            target = null
+        }
+    }
+    val shown = target ?: current
+    val share = if (total > 0 && shown >= 0) (shown.toFloat() / total).coerceIn(0f, 1f) else 0f
     Column(
         Modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                when (event.key) {
-                    Key.DirectionLeft -> {
-                        onBack()
-                        true
+                val direction =
+                    when (event.key) {
+                        Key.DirectionLeft -> -1
+                        Key.DirectionRight -> 1
+                        else -> return@onKeyEvent false
                     }
-
-                    Key.DirectionRight -> {
-                        onForward()
-                        true
-                    }
-
-                    else -> {
-                        false
-                    }
+                if (total <= 0) return@onKeyEvent true
+                if (event.type == KeyEventType.KeyDown) {
+                    presses++
+                    val step = if (presses < 5) 10_000L else if (presses < 15) 30_000L else 60_000L
+                    target = ((target ?: latest.coerceAtLeast(0)) + direction * step.coerceAtMost(total / 12)).coerceIn(0, (total - 1_000).coerceAtLeast(0))
+                } else {
+                    presses = 0
+                    target?.let(onSeek)
                 }
+                true
             }.focusable()
-            .then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(8.dp)) else Modifier)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(if (focused) 8.dp else 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))) {
+        Box(Modifier.fillMaxWidth().height(if (focused) 10.dp else 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(share).background(if (focused) accent else Color.White))
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatDuration(current), style = typo().bodySmall, color = Color.White.copy(alpha = 0.7f))
-            Text(formatDuration(total), style = typo().bodySmall, color = Color.White.copy(alpha = 0.7f))
+            val tint = Color.White.copy(alpha = if (focused) 1f else 0.7f)
+            Text(formatDuration(shown), style = typo().bodySmall, color = tint)
+            Text(formatDuration(total), style = typo().bodySmall, color = tint)
         }
     }
 }

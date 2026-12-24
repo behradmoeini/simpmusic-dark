@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.chart
 
+import com.maxrave.domain.utils.videoCredit
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.data.model.searchResult.songs.Thumbnail
@@ -98,13 +99,20 @@ object SnapshotStore {
             }
         }
 
+    /** A song from a YouTube playlist is named as its uploader named the video; shown as a song is. */
+    private fun SpotifySnapshotTrack.credited(): SpotifySnapshotTrack {
+        if (videoId.isNullOrBlank()) return this
+        val credit = videoCredit(title, artists.map { Artist(id = null, name = it) })
+        return copy(title = credit.title, artists = credit.artists.map { it.name })
+    }
+
     /** YouTube's "hqdefault" is a 4:3 picture with black bars over and under the video; "mqdefault" is the frame alone. */
     private fun SpotifySnapshot.cleaned(): SpotifySnapshot {
         fun String?.unbarred() = this?.replace("/hqdefault.jpg", "/mqdefault.jpg")
         return copy(
             playlists =
                 playlists.map { list ->
-                    list.copy(artwork = list.artwork.unbarred(), tracks = list.tracks.map { it.copy(artwork = it.artwork.unbarred()) })
+                    list.copy(artwork = list.artwork.unbarred(), tracks = list.tracks.map { it.copy(artwork = it.artwork.unbarred()).credited() })
                 },
         )
     }

@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,10 +28,11 @@ fun SearchTextField(
     shape: Shape = RoundedCornerShape(8.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
+    TvTypeOnOk(modifier) { field ->
     TextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier,
+        modifier = field.fillMaxWidth(),
         singleLine = true,
         shape = shape,
         textStyle = typo().labelMedium.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -54,4 +56,5 @@ fun SearchTextField(
                 unfocusedIndicatorColor = Color.Transparent,
             ),
     )
+    }
 }

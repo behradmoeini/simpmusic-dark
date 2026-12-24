@@ -1,5 +1,9 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.ui.screen.home.ignoreHeldOk
+import com.maxrave.domain.data.player.SpokenWord
+import com.maxrave.domain.data.player.DirectAudio
+import com.maxrave.simpmusic.library.matchesFolded
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -560,7 +564,7 @@ fun InfoPlayerBottomSheet(
                                             .titleMarquee(
                                                 iterations = Int.MAX_VALUE,
                                                 animationMode = MarqueeAnimationMode.Immediately,
-                                            ).focusable(),
+                                            ).focusableUnlessTv(),
                                 )
                             }
                         },
@@ -573,7 +577,7 @@ fun InfoPlayerBottomSheet(
                             }) {
                                 Icon(
                                     imageVector = SimpIcons.KeyboardArrowDown,
-                                    contentDescription = "",
+                                    contentDescription = SimpIcons.KeyboardArrowDown.spokenName(),
                                     tint = rememberSurfaceDarkColors().content,
                                 )
                             }
@@ -606,7 +610,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable()
+                                ).focusableUnlessTv()
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -631,7 +635,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable()
+                                ).focusableUnlessTv()
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -657,7 +661,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable()
+                                ).focusableUnlessTv()
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -698,7 +702,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable()
+                                ).focusableUnlessTv()
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -728,7 +732,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable()
+                                ).focusableUnlessTv()
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         textAlign = TextAlign.Center,
@@ -784,7 +788,7 @@ fun InfoPlayerBottomSheet(
                                 .titleMarquee(
                                     iterations = Int.MAX_VALUE,
                                     animationMode = MarqueeAnimationMode.Immediately,
-                                ).focusable(),
+                                ).focusableUnlessTv(),
                         style = typo().bodyMedium,
                         textAlign = TextAlign.Center,
                     )
@@ -961,7 +965,7 @@ fun QueueBottomSheet(
                                             .titleMarquee(
                                                 iterations = Int.MAX_VALUE,
                                                 animationMode = MarqueeAnimationMode.Immediately,
-                                            ).focusable(),
+                                            ).focusableUnlessTv(),
                                 )
                             }
                         },
@@ -974,7 +978,7 @@ fun QueueBottomSheet(
                             }) {
                                 Icon(
                                     imageVector = SimpIcons.KeyboardArrowDown,
-                                    contentDescription = "",
+                                    contentDescription = SimpIcons.KeyboardArrowDown.spokenName(),
                                     tint = rememberSurfaceDarkColors().content,
                                 )
                             }
@@ -1264,6 +1268,9 @@ fun NowPlayingBottomSheet(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
+    val onTv = isTelevision()
+    // An episode or a chapter: no artist page, album, radio or likes, and not a song YouTube knows.
+    val spoken = DirectAudio.isDirect(uiState.songUIState.videoId)
     val modelBottomSheetState =
         rememberModalBottomSheetState(
             skipPartiallyExpanded = true,
@@ -1285,6 +1292,8 @@ fun NowPlayingBottomSheet(
     var isBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
     var changePlaybackSpeedPitch by remember { mutableStateOf(false) }
     var askTurnOffFade by remember { mutableStateOf(false) }
+    // Speech is never faded, so its speed can change while fading is on for music.
+    val spokenIsPlaying by SpokenWord.isCurrent.collectAsState()
     val crossfadeEnabled by dataStoreManager.crossfadeEnabled.collectAsState(DataStoreManager.FALSE)
 
     LaunchedEffect(uiState) {
@@ -1449,7 +1458,7 @@ fun NowPlayingBottomSheet(
             SheetSurface {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier.then(if (onTv) Modifier.ignoreHeldOk() else Modifier).verticalScroll(rememberScrollState()),
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Card(
@@ -1522,6 +1531,7 @@ fun NowPlayingBottomSheet(
                             onHideArtist.second()
                         }
                     }
+                    if (!spoken) {
                     CheckBoxActionButton(
                         defaultChecked = uiState.songUIState.liked,
                         isHeartIcon = true,
@@ -1529,6 +1539,7 @@ fun NowPlayingBottomSheet(
                             viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.ToggleLike)
                         },
                     )
+                    }
                     if (youTubeDislike != null) {
                         ActionButton(
                             icon = SimpIcons.ThumbDownOutline,
@@ -1545,6 +1556,9 @@ fun NowPlayingBottomSheet(
                     }
                     // A live broadcast has no file to keep. The row stays visible, disabled, so the
                     // reason can be read — the same way Add to queue says why it is blocked.
+                    // An episode is kept from its own page, with the show it belongs to. A TV has little storage and is
+                    // always online: there only a download already made can be taken away.
+                    if (!spoken && (!onTv || uiState.songUIState.downloadState != DownloadState.STATE_NOT_DOWNLOADED)) {
                     val downloadBlockedAsLive =
                         uiState.songUIState.isLive &&
                             uiState.songUIState.downloadState == DownloadState.STATE_NOT_DOWNLOADED
@@ -1584,12 +1598,15 @@ fun NowPlayingBottomSheet(
                     ) {
                         viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.Download)
                     }
+                    }
+                    if (!spoken) {
                     ActionButton(
                         icon = SimpIcons.PlaylistAdd,
                         text = Res.string.add_to_a_playlist,
                     ) {
                         viewModel.resetPlaylists()
                         addToAPlaylist = true
+                    }
                     }
                     // A queue row is already in the queue: its own rows above move it instead.
                     if (queuePosition == null) {
@@ -1612,17 +1629,22 @@ fun NowPlayingBottomSheet(
                             onSelect(uiState.songUIState.videoId)
                         }
                     }
+                    // A TV has no apps to share to.
+                    if (!onTv) {
                     ActionButton(
                         icon = SimpIcons.Share,
                         text = Res.string.share,
                     ) {
                         viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.Share)
                     }
+                    }
+                    if (!spoken) {
                     ActionButton(
                         icon = SimpIcons.PeopleAlt,
                         text = Res.string.artists,
                     ) {
                         artist = true
+                    }
                     }
                     if (uiState.songUIState.album != null) {
                     ActionButton(
@@ -1652,6 +1674,7 @@ fun NowPlayingBottomSheet(
                         }
                     }
                     }
+                    if (!spoken) {
                     ActionButton(
                         icon = SimpIcons.Sensors,
                         text = Res.string.start_radio,
@@ -1663,6 +1686,7 @@ fun NowPlayingBottomSheet(
                             ),
                         )
                         hideModalBottomSheet()
+                    }
                     }
                     if (onAddLyrics != null) {
                         ActionButton(
@@ -1720,7 +1744,7 @@ fun NowPlayingBottomSheet(
                                 icon = SimpIcons.Speed,
                                 text = Res.string.playback_speed_pitch,
                             ) {
-                                if (crossfadeEnabled == DataStoreManager.TRUE) askTurnOffFade = true else changePlaybackSpeedPitch = true
+                                if (crossfadeEnabled == DataStoreManager.TRUE && !spokenIsPlaying) askTurnOffFade = true else changePlaybackSpeedPitch = true
                             }
                         }
                     }
@@ -1936,7 +1960,7 @@ fun SheetItemHeader(
                         Modifier
                             .wrapContentHeight(Alignment.CenterVertically)
                             .titleMarquee(animationMode = MarqueeAnimationMode.Immediately)
-                            .focusable(),
+                            .focusableUnlessTv(),
                 )
             }
         }
@@ -2672,11 +2696,14 @@ fun AddToPlaylistModalBottomSheet(
                         }
                     }
 
+                    if (!isYouTubePlaylistClicked) NewPlaylistRow(videoId = videoId, onDone = hideModalBottomSheet)
+                    // Asks first when the song, or another version of it, is already in the playlist.
+                    val addToPlaylist = rememberAddToPlaylist(videoId, onAdd = onClick, onDone = hideModalBottomSheet)
                     val keyword = query.trim()
                     val shownLocalPlaylist =
-                        remember(listLocalPlaylist, keyword) { listLocalPlaylist.filter { it.title.contains(keyword, ignoreCase = true) } }
+                        remember(listLocalPlaylist, keyword) { listLocalPlaylist.filter { matchesFolded(keyword, it.title) } }
                     val shownYouTubePlaylist =
-                        remember(listYouTubePlaylist, keyword) { listYouTubePlaylist.filter { it.title.contains(keyword, ignoreCase = true) } }
+                        remember(listYouTubePlaylist, keyword) { listYouTubePlaylist.filter { matchesFolded(keyword, it.title) } }
                     // While searching, the list takes the rest of the sheet. Otherwise the sheet resizes with every
                     // keystroke and drags the field along with it.
                     val listModifier = if (isSearchFocused || query.isNotEmpty()) Modifier.weight(1f) else Modifier
@@ -2712,7 +2739,7 @@ fun AddToPlaylistModalBottomSheet(
                                             ) {
                                                 Image(
                                                     imageVector = SimpIcons.PlaylistAdd,
-                                                    contentDescription = "",
+                                                    contentDescription = null,
                                                     colorFilter = ColorFilter.tint(rememberSurfaceDarkColors().content),
                                                 )
                                                 Spacer(modifier = Modifier.width(10.dp))
@@ -2734,11 +2761,7 @@ fun AddToPlaylistModalBottomSheet(
                                                     .fillMaxWidth()
                                                     .padding(vertical = 3.dp)
                                                     .clickable(
-                                                        enabled = playlist.tracks?.contains(videoId) != true,
-                                                        onClick = {
-                                                            onClick(playlist)
-                                                            hideModalBottomSheet()
-                                                        },
+                                                        onClick = { addToPlaylist(playlist) },
                                                     ),
                                         ) {
                                             Row(
@@ -2749,13 +2772,13 @@ fun AddToPlaylistModalBottomSheet(
                                                     if (it) {
                                                         Image(
                                                             imageVector = SimpIcons.Done,
-                                                            contentDescription = "",
+                                                            contentDescription = null,
                                                             colorFilter = ColorFilter.tint(rememberSurfaceDarkColors().content),
                                                         )
                                                     } else {
                                                         Image(
                                                             imageVector = SimpIcons.PlaylistAdd,
-                                                            contentDescription = "",
+                                                            contentDescription = null,
                                                             colorFilter = ColorFilter.tint(rememberSurfaceDarkColors().content),
                                                         )
                                                     }
@@ -2845,7 +2868,7 @@ fun ArtistModalBottomSheet(
                                 ) {
                                     Image(
                                         imageVector = SimpIcons.PeopleAlt,
-                                        contentDescription = "",
+                                        contentDescription = null,
                                         colorFilter = ColorFilter.tint(rememberSurfaceDarkColors().content),
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))

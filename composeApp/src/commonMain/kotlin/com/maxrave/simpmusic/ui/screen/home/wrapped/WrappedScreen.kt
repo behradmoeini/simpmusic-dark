@@ -1,5 +1,10 @@
 package com.maxrave.simpmusic.ui.screen.home.wrapped
 
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
@@ -298,7 +303,17 @@ private fun WrappedReel(
         modifier =
             Modifier
                 .fillMaxSize()
-                .pointerInput(cards) {
+                // The remote's Left and Right are the two halves of the screen a finger taps.
+                .onPreviewKeyEvent { event ->
+                    val step =
+                        when (event.key) {
+                            Key.DirectionLeft -> -1
+                            Key.DirectionRight -> 1
+                            else -> return@onPreviewKeyEvent false
+                        }
+                    if (event.type == KeyEventType.KeyDown) goTo(pagerState.targetPage + step)
+                    true
+                }.pointerInput(cards) {
                     detectTapGestures(
                         onPress = {
                             pressed = true

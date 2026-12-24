@@ -37,6 +37,7 @@ class PodcastAi(
         recentEpisodes: List<String>,
         count: Int = 8,
     ): List<String> {
+        if (dataStoreManager.podcastAiEnabled.first() != DataStoreManager.TRUE) return emptyList()
         val key = dataStoreManager.aiApiKey.first().trim()
         if (key.isEmpty() || shows.isEmpty()) return emptyList()
         val provider = dataStoreManager.aiProvider.first().lowercase()
