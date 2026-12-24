@@ -971,7 +971,8 @@ fun HomeScreen(
                                 // With the hero the header is a third of the screen: the page must
                                 // not show through it. Opaque, in the page's own colour.
                                 Modifier.background(pageBackground)
-                            } else if (target) {
+                            } else if (target && !audiobookMode && !podcastMode) {
+                                // Podcasts and Audiobooks scroll lists of their own, which atTop does not follow.
                                 Modifier.background(Color.Transparent)
                             } else {
                                 Modifier
