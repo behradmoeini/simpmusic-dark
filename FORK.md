@@ -396,6 +396,13 @@ workflow and its cards are gone. Playlists come from three places, all read when
   each row and in a row of its own, from FarsiChart's playlists. YouTube Music's charts stand in while Spotify's
   cannot be read. FarsiChart's playlists only take songs Spotify has, so opening one reads the chart it is filled
   from (`FarsiChartLists`) and puts the songs Spotify lacks where the chart has them.
+- A stream address is checked before every song (2026-12-24, `checkAudioAddress`): headers only, for the audio
+  that will play. About one address in six from YouTube served the first megabyte and answered 403 to the
+  rest, so the song sat silent for 4-5 s or failed. Such an address is replaced by a new one at once (3 tries
+  a tier, not counted against the tier), and the player no longer asks a refused address again.
+- A list played by name (`NamedSongsPlayer`: charts, mixes, picks) adds its songs only after the first song's own
+  queue load is done, and goes by the player's real position. Before, songs went in twice and the list ended
+  after 13. `NamedSongsPlayerTest` covers both.
   Iran's covers are drawn in the app the way Spotify draws a country's (`ChartCoverArt`). The page's id and query
   are in `data/spotify_web.json`.
 - **Playlists for you** (Home, `recommendation/picks/`): real playlists of Spotify and YouTube, not made here. The

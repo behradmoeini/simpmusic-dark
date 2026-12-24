@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.home_shelf_not_found
@@ -103,7 +104,7 @@ class NamedSongsPlayer(
     }
 
     /** Songs from the playing one to the end of the queue, both counted. */
-    private fun left(): Int = handler.queueData.value?.data?.listTracks.orEmpty().size - handler.currentSongIndex.value
+    private fun left(): Int = handler.queueData.value?.data?.listTracks.orEmpty().size - handler.currentOrderIndex().coerceAtLeast(0)
 
     private suspend fun fill(
         id: String,
@@ -113,11 +114,14 @@ class NamedSongsPlayer(
     ) {
         val queued = hashSetOf(first.videoId)
         try {
+            // Starting the first song also loads the queue, in a job of its own that reads the list and
+            // puts every song of it in the player. One added before it is done goes in twice.
+            withTimeoutOrNull(QUEUE_LOAD_MS) {
+                handler.queueData.first { it?.data?.playlistId != id || it.queueState == QueueData.StateSource.STATE_INITIALIZED }
+            }
             for (song in rest) {
                 // The next few songs are enough; the list may be a hundred long and never be heard out.
-                combine(handler.queueData, handler.currentSongIndex) { queue, index ->
-                    queue?.data?.playlistId != id || queue.data.listTracks.size - index <= AHEAD
-                }.first { it }
+                combine(handler.queueData, handler.currentSongIndex) { _, _ -> !isCurrent(id) || left() <= AHEAD }.first { it }
                 if (!isCurrent(id)) return
                 var match = matcher.findAnywhere(song)
                 // Refused or offline: the list goes on once that is over. Only when the last song is
@@ -155,6 +159,7 @@ class NamedSongsPlayer(
     private companion object {
         const val TAG = "NamedSongs"
         const val AHEAD = 12
+        const val QUEUE_LOAD_MS = 10_000L
 
         /** How long to leave YouTube alone before asking for the next song again. */
         private const val RETRY_MS = 60_000L

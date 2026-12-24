@@ -26,14 +26,14 @@ suspend fun SoundCloud.standIn(song: NamedSong): Track? {
 }
 
 /**
- * The song on YouTube, or on SoundCloud for as long as YouTube refuses to be searched. The answer from
- * SoundCloud is not remembered: next time YouTube is asked again.
+ * The song on YouTube, or on SoundCloud when YouTube does not have it or refuses to be searched. The
+ * answer from SoundCloud is not remembered.
  */
 suspend fun YouTubeMatcher.findAnywhere(
     song: NamedSong,
     priority: SearchPriority = SearchPriority.BACKGROUND,
 ): SongMatch {
     val match = find(song, priority)
-    if (match !is SongMatch.Unavailable || !match.refused) return match
+    if (match is SongMatch.Found || (match is SongMatch.Unavailable && !match.refused)) return match
     return SoundCloud.standIn(song)?.let { SongMatch.Found(it) } ?: match
 }
