@@ -113,7 +113,10 @@ import com.maxrave.simpmusic.restartIosApp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
+actual fun LibrarySyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+) {
     val viewModel: LibrarySyncPhoneViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val step by viewModel.step.collectAsStateWithLifecycle()
@@ -133,7 +136,7 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
 
-    LaunchedEffect(viewModel) { viewModel.open(hasPermissions()) }
+    LaunchedEffect(viewModel, code) { viewModel.open(hasPermissions() || viewModel.isCode(code), code) }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     LifecycleResumeEffect(step) {
         if (step is Step.NeedsPermission && hasPermissions()) viewModel.onPermission(granted = true, blocked = false)

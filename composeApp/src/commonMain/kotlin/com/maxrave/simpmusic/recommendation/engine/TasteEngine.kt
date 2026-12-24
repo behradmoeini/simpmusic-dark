@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation.engine
 
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.recommendation.SimilarMix
 import kotlinx.serialization.Serializable
 import kotlin.math.ln
@@ -225,119 +226,119 @@ class ArtistGraph(
     private val aliases = HashMap(data.aliases)
 
     /** The key an artist is kept under, whichever spelling [key] is. */
-    @Synchronized
-    fun canonical(key: String): String = aliases[key] ?: key
+    fun canonical(key: String): String = locked(this) { aliases[key] ?: key }
 
-    @Synchronized
     fun alias(
         spelling: String,
         key: String,
     ) {
-        if (spelling.isNotEmpty() && spelling != key && spelling !in edges) aliases[spelling] = key
+        locked(this) {
+            if (spelling.isNotEmpty() && spelling != key && spelling !in edges) aliases[spelling] = key
+        }
     }
 
-    val size: Int @Synchronized get() = nodes.size
+    val size: Int get() = locked(this) { nodes.size }
 
-    @Synchronized
-    fun node(key: String): GraphNode? = nodes[key]
+    fun node(key: String): GraphNode? = locked(this) { nodes[key] }
 
-    @Synchronized
     fun isExpanded(
         key: String,
         today: Long,
         maxAgeDays: Long = EDGE_TTL_DAYS,
-    ): Boolean = nodes[key]?.expandedDay?.let { it >= 0 && today - it <= maxAgeDays } == true
+    ): Boolean = locked(this) { nodes[key]?.expandedDay?.let { it >= 0 && today - it <= maxAgeDays } == true }
 
     /** Adds the node, or fills in what an earlier sighting of it lacked. */
-    @Synchronized
     fun upsert(node: GraphNode): GraphNode {
-        val old = nodes[node.key]
-        val merged =
-            if (old == null) {
-                node
-            } else {
-                old.copy(
-                    deezerId = old.deezerId ?: node.deezerId,
-                    mbid = old.mbid ?: node.mbid,
-                    picture = old.picture ?: node.picture,
-                    expandedDay = maxOf(old.expandedDay, node.expandedDay),
-                    listenBrainzDay = maxOf(old.listenBrainzDay, node.listenBrainzDay),
-                )
-            }
-        nodes[node.key] = merged
-        return merged
+        return locked(this) {
+            val old = nodes[node.key]
+            val merged =
+                if (old == null) {
+                    node
+                } else {
+                    old.copy(
+                        deezerId = old.deezerId ?: node.deezerId,
+                        mbid = old.mbid ?: node.mbid,
+                        picture = old.picture ?: node.picture,
+                        expandedDay = maxOf(old.expandedDay, node.expandedDay),
+                        listenBrainzDay = maxOf(old.listenBrainzDay, node.listenBrainzDay),
+                    )
+                }
+            nodes[node.key] = merged
+            return merged
+        }
     }
 
-    @Synchronized
     fun hasListenBrainz(
         key: String,
         today: Long,
-    ): Boolean = nodes[key]?.listenBrainzDay?.let { it >= 0 && today - it <= EDGE_TTL_DAYS } == true
+    ): Boolean = locked(this) { nodes[key]?.listenBrainzDay?.let { it >= 0 && today - it <= EDGE_TTL_DAYS } == true }
 
     /**
      * Sets [from]'s links from one or both sources (key to strength) and marks each given source
      * fetched on [today]. A source passed as null keeps the links it gave last time.
      */
-    @Synchronized
     fun setLinks(
         from: String,
         deezer: List<Pair<String, Float>>?,
         listenBrainz: List<Pair<String, Float>>?,
         today: Long,
     ) {
-        val node = nodes[from] ?: return
-        val old = edges[from].orEmpty()
-        val d = deezer ?: old.filter { it.deezer > 0f }.map { it.to to it.deezer }
-        val l = listenBrainz ?: old.filter { it.listenBrainz > 0f }.map { it.to to it.listenBrainz }
-        edges[from] = merge(d, l).filter { it.to != from }.sortedByDescending { weight(it) }.take(MAX_EDGES)
-        nodes[from] =
-            node.copy(
-                expandedDay = if (deezer != null) today else node.expandedDay,
-                listenBrainzDay = if (listenBrainz != null) today else node.listenBrainzDay,
-            )
+        locked(this) {
+            val node = nodes[from] ?: return
+            val old = edges[from].orEmpty()
+            val d = deezer ?: old.filter { it.deezer > 0f }.map { it.to to it.deezer }
+            val l = listenBrainz ?: old.filter { it.listenBrainz > 0f }.map { it.to to it.listenBrainz }
+            edges[from] = merge(d, l).filter { it.to != from }.sortedByDescending { weight(it) }.take(MAX_EDGES)
+            nodes[from] =
+                node.copy(
+                    expandedDay = if (deezer != null) today else node.expandedDay,
+                    listenBrainzDay = if (listenBrainz != null) today else node.listenBrainzDay,
+                )
+        }
     }
 
     /**
      * The walkable map: every fetched link, and its reverse at half strength where the other end
      * has not been fetched, so a walk can pass through an artist nobody has looked up yet.
      */
-    @Synchronized
     fun adjacency(): Map<String, List<Pair<String, Double>>> {
-        val out = HashMap<String, MutableList<Pair<String, Double>>>()
-        for ((from, links) in edges) {
-            for (link in links) {
-                val w = weight(link)
-                val to = canonical(link.to)
-                if (w <= 0 || to == from) continue
-                out.getOrPut(from) { ArrayList() } += to to w
-                if (edges[to].isNullOrEmpty()) out.getOrPut(to) { ArrayList() } += from to w * REVERSE_SHARE
+        return locked(this) {
+            val out = HashMap<String, MutableList<Pair<String, Double>>>()
+            for ((from, links) in edges) {
+                for (link in links) {
+                    val w = weight(link)
+                    val to = canonical(link.to)
+                    if (w <= 0 || to == from) continue
+                    out.getOrPut(from) { ArrayList() } += to to w
+                    if (edges[to].isNullOrEmpty()) out.getOrPut(to) { ArrayList() } += from to w * REVERSE_SHARE
+                }
             }
+            return out
         }
-        return out
     }
 
-    @Synchronized
-    fun snapshot(): ArtistGraphData = ArtistGraphData(HashMap(nodes), HashMap(edges), HashMap(aliases))
+    fun snapshot(): ArtistGraphData = locked(this) { ArtistGraphData(HashMap(nodes), HashMap(edges), HashMap(aliases)) }
 
     /** Drops the artists furthest from anything fetched when the map outgrows [maxNodes]. */
-    @Synchronized
     fun prune(maxNodes: Int = MAX_NODES) {
-        if (nodes.size <= maxNodes) return
-        // The links looked up longest ago go first: keeping every one of them would leave no room for
-        // an artist not looked up yet, and the map would stop growing.
-        edges.keys
-            .sortedByDescending { nodes[it]?.expandedDay ?: -1 }
-            .drop(maxNodes / 2)
-            .forEach { key ->
-                edges.remove(key)
-                nodes[key]?.let { nodes[key] = it.copy(expandedDay = -1, listenBrainzDay = -1) }
-            }
-        val keep = HashSet<String>(edges.keys)
-        val referenced = HashMap<String, Double>()
-        for (links in edges.values) for (link in links) referenced[link.to] = maxOf(referenced[link.to] ?: 0.0, weight(link))
-        referenced.entries.sortedByDescending { it.value }.take((maxNodes - keep.size).coerceAtLeast(0)).forEach { keep += it.key }
-        nodes.keys.retainAll(keep)
-        for ((from, links) in edges.toMap()) edges[from] = links.filter { it.to in keep }
+        locked(this) {
+            if (nodes.size <= maxNodes) return
+            // The links looked up longest ago go first: keeping every one of them would leave no room for
+            // an artist not looked up yet, and the map would stop growing.
+            edges.keys
+                .sortedByDescending { nodes[it]?.expandedDay ?: -1 }
+                .drop(maxNodes / 2)
+                .forEach { key ->
+                    edges.remove(key)
+                    nodes[key]?.let { nodes[key] = it.copy(expandedDay = -1, listenBrainzDay = -1) }
+                }
+            val keep = HashSet<String>(edges.keys)
+            val referenced = HashMap<String, Double>()
+            for (links in edges.values) for (link in links) referenced[link.to] = maxOf(referenced[link.to] ?: 0.0, weight(link))
+            referenced.entries.sortedByDescending { it.value }.take((maxNodes - keep.size).coerceAtLeast(0)).forEach { keep += it.key }
+            nodes.keys.retainAll(keep)
+            for ((from, links) in edges.toMap()) edges[from] = links.filter { it.to in keep }
+        }
     }
 
     companion object {

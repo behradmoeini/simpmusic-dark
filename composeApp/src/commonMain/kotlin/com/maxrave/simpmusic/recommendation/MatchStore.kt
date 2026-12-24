@@ -1,6 +1,8 @@
 package com.maxrave.simpmusic.recommendation
 
 import com.maxrave.domain.data.model.browse.album.Track
+import com.maxrave.simpmusic.compat.locked
+import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -16,7 +18,7 @@ import kotlinx.serialization.Serializable
  */
 class MatchStore(
     private val files: RecommenderFiles = RecommenderFiles(),
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = ::currentTimeMillisNow,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
     @Serializable
@@ -33,21 +35,29 @@ class MatchStore(
     )
 
     // Least recently used first, which is the end the oldest are dropped from.
-    private val songs = LinkedHashMap<String, Entry>(256, 0.75f, true)
+    private val songs = LinkedHashMap<String, Entry>(256)
+
+    /** The entry under [key], moved to the recently used end. */
+    private fun used(key: String): Entry? {
+        val entry = songs.remove(key) ?: return null
+        songs[key] = entry
+        return entry
+    }
     private var loaded = false
     private var saving: Job? = null
 
     fun get(key: String): Entry? =
-        synchronized(songs) {
+        locked(songs) {
             load()
-            songs[key]?.takeIf { it.track != null || now() - it.at < NOT_FOUND_MS }
+            used(key)?.takeIf { it.track != null || now() - it.at < NOT_FOUND_MS }
         }
 
     fun put(
         key: String,
         track: Track?,
-    ) = synchronized(songs) {
+    ) = locked(songs) {
         load()
+        songs.remove(key)
         songs[key] = Entry(track, now())
         while (songs.size > MAX_SONGS) songs.remove(songs.keys.first())
         saveSoon()
@@ -55,14 +65,14 @@ class MatchStore(
 
     /** The song kept under [videoId], for a song that was offered but has never played. */
     fun trackOf(videoId: String): Track? =
-        synchronized(songs) {
+        locked(songs) {
             load()
             songs.values.firstOrNull { it.track?.videoId == videoId }?.track
         }
 
     /** Drops an answer that turned out wrong (its video is gone, or it was another song). */
     fun forget(videoId: String) =
-        synchronized(songs) {
+        locked(songs) {
             load()
             if (songs.values.removeAll { it.track?.videoId == videoId }) saveSoon()
         }
@@ -82,7 +92,7 @@ class MatchStore(
             scope.launch {
                 delay(SAVE_DELAY_MS)
                 val copy =
-                    synchronized(songs) {
+                    locked(songs) {
                         saving = null
                         LinkedHashMap(songs)
                     }

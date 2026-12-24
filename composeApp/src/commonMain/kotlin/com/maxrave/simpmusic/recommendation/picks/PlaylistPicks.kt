@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation.picks
 
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.extension.isoInstantMillis
 import com.maxrave.simpmusic.extension.todayEpochDay
@@ -234,7 +235,7 @@ class PlaylistPicks(
             id: String,
             name: String,
             image: String?,
-        ) = synchronized(found) {
+        ) = locked(found) {
             found.getOrPut(PlaylistPick.keyOf(service, id)) { Candidate(service, id, name, image) }.from[seed.key] = seed.weight
         }
         val limit = Semaphore(AT_ONCE)

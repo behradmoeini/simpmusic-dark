@@ -19,6 +19,7 @@
 
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.extension.formatGroupedNumber
 import com.maxrave.simpmusic.utils.withoutServiceLines
 import com.maxrave.simpmusic.utils.withoutService
 import com.maxrave.simpmusic.ui.screen.home.ignoreHeldOk
@@ -799,7 +800,7 @@ fun InfoPlayerBottomSheet(
                         color = rememberSurfaceDarkColors().content,
                     )
                     Text(
-                        text = screenDataState.songInfoData?.viewCount?.let { "%,d".format(it) } ?: stringResource(Res.string.unknown),
+                        text = screenDataState.songInfoData?.viewCount?.let { formatGroupedNumber(it) } ?: stringResource(Res.string.unknown),
                         modifier =
                             Modifier
                                 .fillMaxWidth()

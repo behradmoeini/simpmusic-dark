@@ -10,6 +10,7 @@ import com.maxrave.domain.data.model.searchResult.videos.VideosResult
 import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.locked
 import kotlinx.serialization.Serializable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -67,7 +68,7 @@ class YouTubeMatcher(
         song.track?.let { return SongMatch.Found(it) }
         val key = SimilarMix.matchKey(song.artists.firstOrNull().orEmpty(), song.title)
         remembered(key)?.takeUnless { again && it is SongMatch.NotThere }?.let { return it }
-        val turn = synchronized(turns) { turns.getOrPut(key) { Mutex() } }
+        val turn = locked(turns) { turns.getOrPut(key) { Mutex() } }
         try {
             return turn.withLock {
                 remembered(key)?.takeUnless { again && it is SongMatch.NotThere } ?: look(song, priority).also { answer ->
@@ -79,7 +80,7 @@ class YouTubeMatcher(
                 }
             }
         } finally {
-            synchronized(turns) { if (!turn.isLocked) turns.remove(key) }
+            locked(turns) { if (!turn.isLocked) turns.remove(key) }
         }
     }
 

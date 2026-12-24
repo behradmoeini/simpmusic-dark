@@ -6,6 +6,7 @@ import com.maxrave.domain.utils.Resource
 import com.maxrave.simpmusic.chart.FarsiChart
 import com.maxrave.simpmusic.chart.FarsiChartFull
 import com.maxrave.simpmusic.chart.cover
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.recommendation.CatalogueUnavailable
 import com.maxrave.simpmusic.recommendation.DeezerCatalog
@@ -55,9 +56,9 @@ class SourceReader(
         id: String,
     ): SourcePlaylist? {
         val now = currentTimeMillisNow()
-        synchronized(seen) { seen[service to id]?.takeIf { now - it.first < SEEN_MS } }?.let { return it.second }
+        locked(seen) { seen[service to id]?.takeIf { now - it.first < SEEN_MS } }?.let { return it.second }
         return playlist(service, id)?.also { read ->
-            synchronized(seen) {
+            locked(seen) {
                 seen.remove(service to id)
                 seen[service to id] = now to read
                 while (seen.size > SEEN) seen.remove(seen.keys.first())

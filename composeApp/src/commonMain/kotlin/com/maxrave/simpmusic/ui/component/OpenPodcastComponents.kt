@@ -94,9 +94,6 @@ import simpmusic.composeapp.generated.resources.spoken_no_notes
 import simpmusic.composeapp.generated.resources.spoken_played
 import simpmusic.composeapp.generated.resources.spoken_remove_continue
 import simpmusic.composeapp.generated.resources.spoken_time_left
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun OpenPodcastCover(
@@ -198,13 +195,16 @@ fun spokenLength(seconds: Long): String {
     }
 }
 
+/** "12 Mar 2026" where the listener is, the month named in the app's language. kotlinx-datetime has no month names but English. */
+internal expect fun episodeDateText(millis: Long): String
+
 /** "12 Mar 2026 · 1 h 5 min" */
 @Composable
 fun formatEpisodeMeta(
     pubDateMillis: Long?,
     durationSeconds: Long?,
 ): String {
-    val date = pubDateMillis?.let { SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(it)) }
+    val date = pubDateMillis?.let { episodeDateText(it) }
     val duration = durationSeconds?.takeIf { it > 0 }?.let { spokenLength(it) }
     return listOfNotNull(date, duration).joinToString(" · ")
 }

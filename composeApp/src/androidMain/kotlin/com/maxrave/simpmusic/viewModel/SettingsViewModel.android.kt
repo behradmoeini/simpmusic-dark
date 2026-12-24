@@ -179,7 +179,7 @@ actual suspend fun restoreNative(
                         restoreFolder(entry.name, inputStream, "download")
                     }
 
-                    RecommenderFiles.owns(entry.name) -> RecommenderFiles.restore(entry.name, inputStream)
+                    RecommenderFiles.owns(entry.name) -> RecommenderFiles.restore(entry.name, inputStream.readBytes())
 
                     else -> {
                         Logger.d("BackupRestore", "Unhandled entry: ${entry.name}")
@@ -329,7 +329,11 @@ actual suspend fun backupNative(
                 inputStream.copyTo(outputStream)
             }
             // What was learned about the listener's taste, and which songs were matched.
-            RecommenderFiles.addTo(outputStream)
+            RecommenderFiles.backupEntries().forEach { (name, bytes) ->
+                outputStream.putNextEntry(ZipEntry(name))
+                outputStream.write(bytes)
+                outputStream.closeEntry()
+            }
             if (backupDownloaded) {
                 (application.getDatabasePath(EXOPLAYER_DB_NAME))
                     .inputStream()

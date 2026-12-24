@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation.picks
 
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.extension.todayEpochDay
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
@@ -14,6 +15,7 @@ import com.maxrave.simpmusic.recommendation.SimilarMix
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
 import com.maxrave.simpmusic.recommendation.SpotifyListing
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
+import kotlin.math.pow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -164,7 +166,7 @@ class PlaylistShelves(
         val mine = sources.mapTo(HashSet()) { it.key }
         val out = ArrayList<MoreLikePlaylist>()
         // Another draw every day, those used most drawn most.
-        val order = sources.sortedByDescending { Math.pow(random.nextDouble(), 1 / it.weight.coerceAtLeast(0.05)) }
+        val order = sources.sortedByDescending { random.nextDouble().pow(1 / it.weight.coerceAtLeast(0.05)) }
         for (source in order.take(TRIED)) {
             if (out.size == MORE_LIKE) break
             val songs = quietly("songs of a playlist") { source.read() }?.filter { it.artist.isNotBlank() }.orEmpty()
@@ -191,7 +193,7 @@ class PlaylistShelves(
         fun add(
             service: LinkService,
             listing: SpotifyListing,
-        ) = synchronized(leads) {
+        ) = locked(leads) {
             val key = PlaylistPick.keyOf(service, listing.id)
             if (wanted(key) && !listing.id.startsWith(ONE_ARTIST_LISTS)) leads[key]?.let { it.led++ } ?: leads.put(key, Lead(service, listing))
         }
@@ -244,7 +246,7 @@ class PlaylistShelves(
         val order =
             MEANINGS.sortedByDescending { meaning ->
                 val weight = (1.0 + (used[meaning] ?: 0).coerceAtMost(4)) * if (meaning in yesterday) 0.2 else 1.0
-                Math.pow(random.nextDouble(), 1 / weight)
+                random.nextDouble().pow(1 / weight)
             }
         val scenes = scenes(taste)
         val out = ArrayList<MeaningShelf>()

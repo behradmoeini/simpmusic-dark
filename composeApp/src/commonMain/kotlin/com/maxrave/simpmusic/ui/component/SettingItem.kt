@@ -270,6 +270,9 @@ val LocalAdvancedSettings = compositionLocalOf { false }
 /** Canonical decomposition (NFD): java.text.Normalizer on Android and Desktop, Foundation on iOS. */
 internal expect fun normalizeNfd(text: String): String
 
+/** Compatibility decomposition (NFKD), which also opens ligatures and full-width letters: the same two sources. */
+internal expect fun normalizeNfkd(text: String): String
+
 fun searchKey(text: String): String =
     normalizeNfd(text.lowercase())
         .replace(CombiningMarks, "")

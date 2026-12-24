@@ -872,6 +872,17 @@ buildkonfig {
                 .toInt()
         buildConfigField(STRING, "versionName", versionName)
         buildConfigField(INT, "versionCode", "$versionCode")
+        // Fork: this update's list of changes (.github/whats-new.md), for a build that cannot ask a
+        // server for it: the iPhone app shows it once after an update.
+        val whatsNew =
+            rootProject
+                .file(".github/whats-new.md")
+                .takeIf { it.isFile }
+                ?.readLines()
+                .orEmpty()
+                .filter { it.startsWith("- ") }
+                .joinToString("\n") { it.removePrefix("- ").trim() }
+        buildConfigField(STRING, "whatsNew", whatsNew)
 
         if (isFullBuild) {
             try {

@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.recommendation
 
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.hmacSha1
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -28,8 +29,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 
 /** An artist as Spotify's profile shows them. */
 data class SpotifyArtist(
@@ -833,8 +832,7 @@ object SpotifyCatalog {
     ): String {
         val counter = unixSeconds / 30
         val message = ByteArray(8) { i -> (counter ushr (56 - 8 * i)).toByte() }
-        val mac = Mac.getInstance("HmacSHA1").apply { init(SecretKeySpec(key, "HmacSHA1")) }
-        val digest = mac.doFinal(message)
+        val digest = hmacSha1(key, message)
         val offset = digest.last().toInt() and 0x0F
         val code =
             ((digest[offset].toInt() and 0x7F) shl 24) or

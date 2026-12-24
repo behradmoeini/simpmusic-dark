@@ -7,7 +7,7 @@ import com.maxrave.domain.data.model.searchResult.songs.SongsResult
 import com.maxrave.domain.data.model.searchResult.videos.VideosResult
 import com.maxrave.domain.data.type.SearchResultType
 import com.maxrave.simpmusic.recommendation.SimilarMix
-import java.text.Normalizer
+import com.maxrave.simpmusic.ui.component.normalizeNfkd
 
 /**
  * How closely something answers the query: 4 its title is the query, 3 the title starts with it, 2 the
@@ -44,15 +44,15 @@ fun searchRelevance(
  * everything that is not a letter or a digit, the half space of "بازنده‌ها" included.
  */
 fun foldForSearch(text: String): String {
-    val plain = Normalizer.normalize(text, Normalizer.Form.NFKD)
+    val plain = normalizeNfkd(text)
     val out = StringBuilder(plain.length)
     for (ch in plain.lowercase()) {
         when {
-            Character.getType(ch) == Character.NON_SPACING_MARK.toInt() || ch in DROPPED -> Unit
+            ch.category == CharCategory.NON_SPACING_MARK || ch in DROPPED -> Unit
             ch == 'ي' || ch == 'ى' -> out.append('ی')
             ch == 'ك' -> out.append('ک')
             ch == 'ة' || ch == '\u06D5' -> out.append('ه')
-            ch.isDigit() -> out.append(Character.getNumericValue(ch))
+            ch.isDigit() -> out.append(ch.digitToInt())
             ch.isLetter() -> out.append(ch)
             else -> out.append(' ')
         }

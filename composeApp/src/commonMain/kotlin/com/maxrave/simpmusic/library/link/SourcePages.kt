@@ -5,6 +5,7 @@ import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.data.model.searchResult.songs.Thumbnail
 import com.maxrave.domain.data.player.BackupAudio
 import com.maxrave.domain.utils.videoCredit
+import com.maxrave.simpmusic.compat.codePointText
 import com.maxrave.simpmusic.recommendation.NamedSong
 import com.maxrave.simpmusic.recommendation.SimilarMix
 import kotlinx.serialization.Serializable
@@ -259,8 +260,8 @@ internal object SourcePages {
     fun plain(html: String): String =
         html
             .replace(Regex("<[^>]*>"), "")
-            .replace(Regex("&#x([0-9a-fA-F]+);")) { String(Character.toChars(it.groupValues[1].toInt(16))) }
-            .replace(Regex("&#(\\d+);")) { String(Character.toChars(it.groupValues[1].toInt())) }
+            .replace(Regex("&#x([0-9a-fA-F]+);")) { codePointText(it.groupValues[1].toInt(16)) }
+            .replace(Regex("&#(\\d+);")) { codePointText(it.groupValues[1].toInt()) }
             .replace("&quot;", "\"")
             .replace("&lt;", "<")
             .replace("&gt;", ">")

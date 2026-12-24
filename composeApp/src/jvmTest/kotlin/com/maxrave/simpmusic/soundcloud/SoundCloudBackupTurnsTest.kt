@@ -33,7 +33,7 @@ class SoundCloudBackupTurnsTest {
                         flowOf<SongEntity?>(null)
                     }
                 } as SongRepository
-            val backup = SoundCloudBackup(songs, File(System.getProperty("java.io.tmpdir"), "listen-backup-turns"))
+            val backup = SoundCloudBackup(songs, File(System.getProperty("java.io.tmpdir"), "listen-backup-turns").path)
             val slow = launch { backup.fileFor("slowslowslo") }
             started.await()
             assertNull(withTimeout(3_000) { backup.fileFor("tappedtappe") })

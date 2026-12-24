@@ -14,6 +14,7 @@ import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.domain.utils.toTrack
+import com.maxrave.simpmusic.compat.SyncMap
 import com.maxrave.simpmusic.library.link.LinkService
 import com.maxrave.simpmusic.podcast.OpenPodcastHistory
 import com.maxrave.simpmusic.podcast.OpenPodcastShow
@@ -27,7 +28,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
-import java.util.concurrent.ConcurrentHashMap
 
 /** One tile of Home's "Jump back in" grid. */
 sealed interface JumpTile {
@@ -103,7 +103,7 @@ class HomeHistoryLoader(
     private val podcasts = OpenPodcastHistory(dataStore)
 
     /** Pictures of artists known by name alone; null for one Deezer does not list. */
-    private val pictures = ConcurrentHashMap<String, String>()
+    private val pictures = SyncMap<String, String>()
 
     suspend fun load(): HomeHistory {
         val events = analytics.getPlaybackEventsByOffset(0, EVENTS).firstOrNull().orEmpty()

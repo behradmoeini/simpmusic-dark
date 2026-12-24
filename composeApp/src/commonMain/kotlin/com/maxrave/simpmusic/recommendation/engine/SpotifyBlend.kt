@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation.engine
 
+import com.maxrave.simpmusic.compat.putIfMissing
 import com.maxrave.simpmusic.recommendation.SimilarMix
 import com.maxrave.simpmusic.recommendation.SpotifySong
 
@@ -47,7 +48,7 @@ object SpotifyBlend {
                 if (key in seeds || !seen.add(key)) return@forEachIndexed
                 scores[key] = (scores[key] ?: 0.0) + weight * positionWeight(index)
                 counts[key] = (counts[key] ?: 0) + 1
-                songs.putIfAbsent(key, song)
+                songs.putIfMissing(key, song)
             }
         }
         return songs.entries
@@ -66,6 +67,6 @@ object SpotifyBlend {
         perArtist: Int,
     ): List<BlendedSong> {
         val taken = HashMap<String, Int>()
-        return ranked.filter { (taken.merge(it.artistKey, 1, Int::plus) ?: 1) <= perArtist }
+        return ranked.filter { ((taken[it.artistKey] ?: 0) + 1).also { n -> taken[it.artistKey] = n } <= perArtist }
     }
 }

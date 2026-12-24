@@ -1,7 +1,7 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.ktorext.getEngine
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.compression.ContentEncoding
 
@@ -10,7 +10,7 @@ import io.ktor.client.plugins.compression.ContentEncoding
  * connections are reused, and compressed: the daily playlists are 558 KB plain and 90 KB so.
  */
 internal val recommenderHttp: HttpClient by lazy {
-    HttpClient(CIO) {
+    HttpClient(getEngine()) {
         install(ContentEncoding) {
             gzip()
             deflate()

@@ -9,6 +9,7 @@ import com.maxrave.simpmusic.compat.XmlElement
 import com.maxrave.simpmusic.compat.codePointText
 import com.maxrave.simpmusic.compat.latin1
 import com.maxrave.simpmusic.compat.latin1Bytes
+import com.maxrave.simpmusic.compat.putIfMissing
 import com.maxrave.simpmusic.compat.resolveUrl
 import com.maxrave.simpmusic.compat.urlEncode
 import com.maxrave.simpmusic.extension.parseFeedDate
@@ -350,7 +351,7 @@ object OpenPodcastDirectory {
             val feed = o.str("feedUrl")?.takeIf { it.startsWith("http") } ?: continue
             val id = o.str("collectionId") ?: o.str("trackId") ?: continue
             val title = o.str("collectionName") ?: o.str("trackName") ?: continue
-            out.putIfAbsent(
+            out.putIfMissing(
                 id,
                 OpenPodcastShow(
                     feedUrl = feed,

@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.recommendation
 
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.extension.now
@@ -42,7 +43,7 @@ class StreamPrewarmer(
         if (!isOnUnmeteredNetwork()) return
         val nowMs = currentTimeMillisNow()
         val wanted =
-            synchronized(asked) {
+            locked(asked) {
                 videoIds
                     .filter { it.isNotBlank() && !DirectAudio.isDirect(it) }
                     .distinct()
@@ -72,7 +73,7 @@ class StreamPrewarmer(
 
     /** A song that failed may be asked for again the next time it is looked at. */
     private fun forget(id: String) {
-        synchronized(asked) { asked -= id }
+        locked(asked) { asked -= id }
     }
 
     private companion object {

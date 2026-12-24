@@ -8,8 +8,10 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.io.ByteArrayInputStream
-import java.util.zip.ZipInputStream
+import okio.Buffer
+import okio.Inflater
+import okio.inflate
+import okio.use
 import kotlin.time.Instant
 
 /** A song to bring across, by name: Spotify's own ids mean nothing to YouTube Music. */
@@ -60,31 +62,107 @@ object SpotifyExport {
     private fun readZip(bytes: ByteArray): List<ImportedList> {
         val lists = mutableListOf<ImportedList>()
         var left = MAX_BYTES
-        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                val name = entry.name.substringAfterLast('/')
-                val wanted = name.endsWith(".csv", true) || (name.endsWith(".json", true) && (name.startsWith("YourLibrary", true) || name.startsWith("Playlist", true)))
-                if (entry.isDirectory || !wanted) continue
-                val text = zip.readNBytesUpTo(left) ?: break
-                left -= text.size
-                lists += readText(text.decodeToString(), name)
-            }
+        for (entry in zipEntries(bytes)) {
+            val name = entry.name.substringAfterLast('/')
+            val wanted = name.endsWith(".csv", true) || (name.endsWith(".json", true) && (name.startsWith("YourLibrary", true) || name.startsWith("Playlist", true)))
+            if (entry.name.endsWith('/') || !wanted) continue
+            val text = unpacked(bytes, entry, left) ?: break
+            left -= text.size
+            lists += readText(text.decodeToString(), name)
         }
         return lists
     }
 
-    /** The entry's bytes, or null when it is larger than [limit]: a zip can unpack to anything. */
-    private fun ZipInputStream.readNBytesUpTo(limit: Long): ByteArray? {
-        val out = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        while (true) {
-            val count = read(buffer)
-            if (count < 0) return out.toByteArray()
-            if (out.size() + count > limit) return null
-            out.write(buffer, 0, count)
+    private class ZipEntry(
+        val name: String,
+        /** 0 is stored as it is, 8 is deflated. */
+        val method: Int,
+        val packedSize: Long,
+        /** Where the entry's own header starts in the zip. */
+        val headerAt: Long,
+    )
+
+    /**
+     * The files of a zip in the order they were written, read from the directory at its end.
+     * Empty when the directory is missing; a broken one throws, as a broken zip always did.
+     */
+    private fun zipEntries(zip: ByteArray): List<ZipEntry> {
+        // The directory's closing record is the last "PK\5\6"; only a comment of at most 65535 bytes follows it.
+        var end = zip.size - 22
+        val first = maxOf(0, end - 0xFFFF)
+        while (end >= first && zip.u32(end) != 0x06054b50L) end--
+        if (end < first) return emptyList()
+        var count = zip.u16(end + 10).toLong()
+        var at = zip.u32(end + 16)
+        if (count == 0xFFFFL || at == 0xFFFFFFFFL) {
+            // Zip64: the real numbers are in a longer record, pointed to from just before this one.
+            val pointer = end - 20
+            if (pointer < 0 || zip.u32(pointer) != 0x07064b50L) return emptyList()
+            val record = zip.u64(pointer + 8).toInt()
+            if (zip.u32(record) != 0x06064b50L) return emptyList()
+            count = zip.u64(record + 32)
+            at = zip.u64(record + 48)
         }
+        val entries = mutableListOf<ZipEntry>()
+        var p = at.toInt()
+        while (entries.size < count && zip.u32(p) == 0x02014b50L) {
+            val flags = zip.u16(p + 8)
+            var packedSize = zip.u32(p + 20)
+            val size = zip.u32(p + 24)
+            val nameLength = zip.u16(p + 28)
+            val extraLength = zip.u16(p + 30)
+            var headerAt = zip.u32(p + 42)
+            val name = zip.decodeToString(p + 46, p + 46 + nameLength)
+            // Zip64 again: a number that did not fit is in the extra field 1, in this order.
+            var extra = p + 46 + nameLength
+            val extraEnd = extra + extraLength
+            while (extra + 4 <= extraEnd) {
+                val id = zip.u16(extra)
+                val length = zip.u16(extra + 2)
+                if (id == 1) {
+                    var q = extra + 4
+                    if (size == 0xFFFFFFFFL) q += 8
+                    if (packedSize == 0xFFFFFFFFL) {
+                        packedSize = zip.u64(q)
+                        q += 8
+                    }
+                    if (headerAt == 0xFFFFFFFFL) headerAt = zip.u64(q)
+                }
+                extra += 4 + length
+            }
+            // Bit 0 marks an encrypted entry, which was never readable.
+            if (flags and 1 == 0) entries += ZipEntry(name, zip.u16(p + 10), packedSize, headerAt)
+            p = extraEnd + zip.u16(p + 32)
+        }
+        return entries.sortedBy { it.headerAt }
     }
+
+    /** The entry's bytes, or null when it is larger than [limit]: a zip can unpack to anything. */
+    private fun unpacked(
+        zip: ByteArray,
+        entry: ZipEntry,
+        limit: Long,
+    ): ByteArray? {
+        val header = entry.headerAt.toInt()
+        if (zip.u32(header) != 0x04034b50L) error("not a zip entry")
+        val start = header + 30 + zip.u16(header + 26) + zip.u16(header + 28)
+        val packed = Buffer().write(zip, start, entry.packedSize.toInt())
+        if (entry.method == 0) return if (packed.size > limit) null else packed.readByteArray()
+        if (entry.method != 8) error("zip method ${entry.method}")
+        val out = Buffer()
+        packed.inflate(Inflater(true)).use { source ->
+            while (source.read(out, 16L * 1024) != -1L) {
+                if (out.size > limit) return null
+            }
+        }
+        return out.readByteArray()
+    }
+
+    private fun ByteArray.u16(at: Int): Int = (this[at].toInt() and 0xFF) or ((this[at + 1].toInt() and 0xFF) shl 8)
+
+    private fun ByteArray.u32(at: Int): Long = u16(at).toLong() or (u16(at + 2).toLong() shl 16)
+
+    private fun ByteArray.u64(at: Int): Long = u32(at) or (u32(at + 4) shl 32)
 
     private fun readText(
         text: String,

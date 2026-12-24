@@ -6,6 +6,7 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.link.LinkService
 import com.maxrave.simpmusic.recommendation.SpotifyCatalog
@@ -107,7 +108,7 @@ class ChartShelves(
     private fun show(playlists: List<FarsiChartPlaylist>) {
         if (playlists.isEmpty()) return
         val groups = playlists.groupBy { it.group }
-        synchronized(this) {
+        locked(this) {
             iran = playlists
             _state.value =
                 _state.value.copy(
@@ -131,7 +132,7 @@ class ChartShelves(
             }
         if (shelves.isEmpty()) return readYouTube()
         worldReadAt = currentTimeMillisNow()
-        synchronized(this) {
+        locked(this) {
             spotify = shelves
             _state.value = _state.value.copy(shelves = shelvesWith(spotify, iran), world = emptyList())
         }
@@ -158,7 +159,7 @@ class ChartShelves(
                 }
             }.distinctBy { it.id }
         // Not marked as read: Spotify is asked again the next time the page opens.
-        if (cards.isNotEmpty()) synchronized(this) { if (spotify.isEmpty()) _state.value = _state.value.copy(world = cards) }
+        if (cards.isNotEmpty()) locked(this) { if (spotify.isEmpty()) _state.value = _state.value.copy(world = cards) }
     }
 
     private fun ResultPlaylist.asCard(place: String) = ChartCard(id, title, place, thumbnails.maxByOrNull { it.width }?.url)

@@ -46,6 +46,7 @@ import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.maxrave.simpmusic.recommendation.RecommenderFiles
 import okio.*
 import okio.Path.Companion.toPath
 import platform.Foundation.*
@@ -154,6 +155,19 @@ actual suspend fun restoreNative(commonRepository: CommonRepository, uri: Uri, g
                 }
             }
         }
+        // Fork: what was learned about the listener's taste. Written straight back, as on Android: the
+        // app restarts right after, and nothing reads these files until then.
+        runCatching {
+            fs.openZip(path(uri)).use { zip ->
+                val folder = "/".toPath() / RecommenderFiles.FOLDER
+                if (zip.exists(folder)) {
+                    zip.list(folder).filter { zip.metadata(it).isRegularFile }.forEach { source ->
+                        val bytes = zip.source(source).buffer().use { it.readByteArray() }
+                        RecommenderFiles.restore("${RecommenderFiles.FOLDER}/${source.name}", bytes)
+                    }
+                }
+            }
+        }
         fs.write(root / "ready") { writeUtf8("ready") }
     } catch (error: Throwable) {
         fs.deleteRecursively(root, mustExist = false)
@@ -202,6 +216,10 @@ internal suspend fun writeBackupZip(commonRepository: CommonRepository, uri: Uri
     val entries = mutableListOf(DB_NAME to requireNotNull(commonRepository.getDatabasePath()).toPath(), settingsName to (appDataDirectory().toPath() / settingsName))
     val downloadRoot = (fileDir() + "/downloads").toPath()
     if (backupDownloaded) fs.listOrNull(downloadRoot).orEmpty().filter { it.name.endsWith(".m4a") }.forEach { entries += "downloads/${it.name}" to it }
+    // Fork: what was learned about the listener's taste, under the same names Android and Desktop use.
+    val taste = RecommenderFiles().dir.toPath()
+    fs.listOrNull(taste).orEmpty().filter { !it.name.endsWith(".tmp") && fs.metadataOrNull(it)?.isRegularFile == true }
+        .forEach { entries += "${RecommenderFiles.FOLDER}/${it.name}" to it }
     // The layout java.util.zip.ZipOutputStream writes on Android and the Desktop: deflated entries, with
     // the checksum and both sizes after the data (flag bit 3). Each file is read once, so the checksum
     // always matches the bytes written even while the app keeps writing to the database.

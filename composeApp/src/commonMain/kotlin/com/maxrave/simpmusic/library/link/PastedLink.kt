@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.library.link
 
+import com.maxrave.simpmusic.compat.urlDecode
 import kotlinx.serialization.Serializable
 
 /** Where a pasted playlist can come from. [label] is the service's own name, the same in every language. */
@@ -120,7 +121,12 @@ sealed interface PastedLink {
         }
 
         /** "%D8%A7" back to its letter; a text that is not encoded properly stays as it is. */
-        private fun decoded(part: String): String = runCatching { java.net.URLDecoder.decode(part.replace("+", "%2B"), "UTF-8") }.getOrDefault(part)
+        private fun decoded(part: String): String {
+            // A "+" is a plus here, not a space.
+            val kept = part.replace("+", "%2B")
+            // urlDecode hands a text that is not encoded properly back unchanged.
+            return urlDecode(kept).takeIf { it != kept } ?: part
+        }
 
         private val ADDRESS =
             Regex(

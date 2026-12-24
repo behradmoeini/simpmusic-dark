@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.recommendation.engine
 
+import com.maxrave.simpmusic.compat.locked
+import com.maxrave.simpmusic.compat.putIfMissing
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.extension.mondayOfEpochDay
 import com.maxrave.simpmusic.extension.todayEpochDay
@@ -206,7 +208,7 @@ class RecommendationEngine(
 
     /** Everything the listener asked not to be recommended, newest first. */
     fun hidden(): List<HiddenItem> =
-        synchronized(hiddenLock) {
+        locked(hiddenLock) {
             hiddenItems ?: (read(HIDDEN_FILE, ListSerializer(HiddenItem.serializer())) ?: emptyList()).also { hiddenItems = it }
         }
 
@@ -232,7 +234,7 @@ class RecommendationEngine(
 
     suspend fun showAgain(item: HiddenItem) =
         withContext(Dispatchers.IO) {
-            synchronized(hiddenLock) {
+            locked(hiddenLock) {
                 val next = hidden().filterNot { it.key == item.key && it.artist == item.artist }
                 hiddenItems = next
                 write(HIDDEN_FILE, ListSerializer(HiddenItem.serializer()), next)
@@ -241,7 +243,7 @@ class RecommendationEngine(
 
     private suspend fun hide(item: HiddenItem) =
         withContext(Dispatchers.IO) {
-            synchronized(hiddenLock) {
+            locked(hiddenLock) {
                 val next = listOf(item) + hidden().filterNot { it.key == item.key && it.artist == item.artist }
                 hiddenItems = next
                 write(HIDDEN_FILE, ListSerializer(HiddenItem.serializer()), next)
@@ -484,7 +486,7 @@ class RecommendationEngine(
                     val drift = session.lastArtists.takeLast(6)
                     drift.forEach { key -> restart[key] = (restart[key] ?: 0.0) + DRIFT_SHARE / drift.size }
                 }
-                build(restart, snap, session, Random(System.nanoTime()), freshArtists = RADIO_ARTISTS, knownSongs = RADIO_KNOWN, allowHome = true)
+                build(restart, snap, session, Random(Random.nextLong()), freshArtists = RADIO_ARTISTS, knownSongs = RADIO_KNOWN, allowHome = true)
                     .takeIf { it.isNotEmpty() }
             }
         }
@@ -606,10 +608,10 @@ class RecommendationEngine(
     private var spotifyCache: SpotifyCache? = null
 
     /** Spotify's radios are asked from here; their songs are judged by the listener's own record. */
-    private fun cache(): SpotifyCache = synchronized(spotifyLock) { spotifyCache ?: (read(SPOTIFY_FILE, SpotifyCache.serializer()) ?: SpotifyCache()).also { spotifyCache = it } }
+    private fun cache(): SpotifyCache = locked(spotifyLock) { spotifyCache ?: (read(SPOTIFY_FILE, SpotifyCache.serializer()) ?: SpotifyCache()).also { spotifyCache = it } }
 
     private fun saveSpotify(today: Long) =
-        synchronized(spotifyLock) {
+        locked(spotifyLock) {
             val c = cache()
             val pruned =
                 SpotifyCache(
@@ -650,7 +652,7 @@ class RecommendationEngine(
                     }
                 // Only the song itself: the radio of another song by the same artist is another radio.
                 val id = found?.id
-                synchronized(spotifyLock) { spotifyCache = cache().copy(ids = cache().ids + (track.videoId to SpotifyIdEntry(id, today))) }
+                locked(spotifyLock) { spotifyCache = cache().copy(ids = cache().ids + (track.videoId to SpotifyIdEntry(id, today))) }
                 id
             }
             ) ?: return null
@@ -664,7 +666,7 @@ class RecommendationEngine(
                 Logger.w(TAG, "Spotify radio failed for ${track.title}: ${e.message}")
                 null
             } ?: return null
-        synchronized(spotifyLock) { spotifyCache = cache().copy(radios = cache().radios + (spotifyId to SpotifyRadioEntry(today, songs))) }
+        locked(spotifyLock) { spotifyCache = cache().copy(radios = cache().radios + (spotifyId to SpotifyRadioEntry(today, songs))) }
         return songs
     }
 
@@ -871,7 +873,7 @@ class RecommendationEngine(
 
     /** The artists chosen on the first screen. */
     fun picked(): List<PickedArtist> =
-        synchronized(hiddenLock) {
+        locked(hiddenLock) {
             pickedArtists ?: (read(PICKED_FILE, ListSerializer(PickedArtist.serializer())) ?: emptyList()).also { pickedArtists = it }
         }
 
@@ -880,7 +882,7 @@ class RecommendationEngine(
 
     suspend fun pick(artists: List<PickedArtist>) {
         withContext(Dispatchers.IO) {
-            synchronized(hiddenLock) {
+            locked(hiddenLock) {
                 pickedArtists = artists
                 write(PICKED_FILE, ListSerializer(PickedArtist.serializer()), artists)
             }
@@ -942,7 +944,7 @@ class RecommendationEngine(
                     val recent = recentlyPlayedKeys(snap, RECENT_DAYS)
                     val cooling = Feedback.cooling(served(), snap.plays.keys, today)
                     val pending = session.spotifyPending.map { it.trackKey }.toSet()
-                    val base = artistFactor(snap, hide, Feedback.records(served(), snap.plays, today), Random(System.nanoTime()))
+                    val base = artistFactor(snap, hide, Feedback.records(served(), snap.plays, today), Random(Random.nextLong()))
                     session.spotifyPending +=
                         SpotifyBlend.rank(
                             listOf(1.0 to radio),
@@ -1004,7 +1006,7 @@ class RecommendationEngine(
         g: ArtistGraph,
         key: String,
     ): List<DeezerTrack> {
-        synchronized(topTracks) { topTracks[key] }?.let { return it }
+        locked(topTracks) { topTracks[key] }?.let { return it }
         val node = g.node(key) ?: return emptyList()
         val tracks =
             network.withPermit {
@@ -1013,7 +1015,7 @@ class RecommendationEngine(
                     DeezerCatalog.topTracks(id, TOP_PER_ARTIST)
                 }
             } ?: return emptyList()
-        synchronized(topTracks) { topTracks[key] = tracks }
+        locked(topTracks) { topTracks[key] = tracks }
         return tracks
     }
 
@@ -1117,8 +1119,8 @@ class RecommendationEngine(
                     val key = SimilarMix.key(name)
                     if (key.isEmpty()) return@forEachIndexed
                     count[key] = (count[key] ?: 0.0) + if (index == 0) 1.0 else 0.3
-                    names.putIfAbsent(key, name)
-                    if (index == 0) song.putIfAbsent(key, title)
+                    names.putIfMissing(key, name)
+                    if (index == 0) song.putIfMissing(key, title)
                 }
             }
             val best = count.entries.sortedByDescending { it.value }.take(TASTE_ARTISTS)
@@ -1220,13 +1222,13 @@ class RecommendationEngine(
         return fetched
     }
 
-    @Synchronized
-    private fun graph(): ArtistGraph = graph ?: ArtistGraph(read(GRAPH_FILE, ArtistGraphData.serializer()) ?: ArtistGraphData()).also { graph = it }
+    private fun graph(): ArtistGraph = locked(this) { graph ?: ArtistGraph(read(GRAPH_FILE, ArtistGraphData.serializer()) ?: ArtistGraphData()).also { graph = it } }
 
-    @Synchronized
     private fun saveGraph(g: ArtistGraph) {
-        g.prune()
-        write(GRAPH_FILE, ArtistGraphData.serializer(), g.snapshot())
+        locked(this) {
+            g.prune()
+            write(GRAPH_FILE, ArtistGraphData.serializer(), g.snapshot())
+        }
     }
 
     /* ------------------------------------------------------- history, log */
@@ -1311,7 +1313,7 @@ class RecommendationEngine(
 
     private val servedLock = Any()
 
-    private fun served(): List<Served> = synchronized(servedLock) { served ?: (read(SERVED_FILE, ListSerializer(Served.serializer())) ?: emptyList()).also { served = it } }
+    private fun served(): List<Served> = locked(servedLock) { served ?: (read(SERVED_FILE, ListSerializer(Served.serializer())) ?: emptyList()).also { served = it } }
 
     private fun remember(
         offered: List<Pair<Track, String>>,
@@ -1320,7 +1322,7 @@ class RecommendationEngine(
     ) {
         if (offered.isEmpty()) return
         val added = offered.map { (track, artistKey) -> Served(track.videoId, artistKey, today, SimilarMix.trackKey(track.artists?.firstOrNull()?.name.orEmpty(), track.title), queued) }
-        synchronized(servedLock) {
+        locked(servedLock) {
             val log = Feedback.append(served(), added)
             served = log
             write(SERVED_FILE, ListSerializer(Served.serializer()), log)

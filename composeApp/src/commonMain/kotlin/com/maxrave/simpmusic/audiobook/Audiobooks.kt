@@ -3,6 +3,7 @@ package com.maxrave.simpmusic.audiobook
 import com.maxrave.domain.data.player.DirectAudio
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.urlEncode
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
 import com.maxrave.simpmusic.podcast.SpokenLanguage
@@ -26,7 +27,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import java.net.URLEncoder
 
 /*
  * Audiobooks from open sources. None of this talks to YouTube.
@@ -167,7 +167,7 @@ object AudiobookLibrary {
         return withContext(Dispatchers.Default) {
             val body = bytes.contentHashCode()
             current.value?.takeIf { body == readBody }?.let { return@withContext it }
-            val catalog = json.decodeFromString(AudiobookCatalog.serializer(), String(bytes, Charsets.UTF_8))
+            val catalog = json.decodeFromString(AudiobookCatalog.serializer(), bytes.decodeToString())
             Logger.i(TAG, "Catalogue ${catalog.updated}: ${catalog.books.size} books, ${catalog.shelves.size} shelves")
             readBody = body
             _current.value = catalog
@@ -191,7 +191,7 @@ object AudiobookLibrary {
     suspend fun chapters(book: Audiobook): List<AudiobookChapter> =
         when (book.source) {
             Audiobook.SOURCE_FEED -> feedChapters(book)
-            Audiobook.SOURCE_LIST -> parseChapterList(String(OpenPodcastDirectory.getStored(book.ref, CHAPTERS_FRESH_MS), Charsets.UTF_8))
+            Audiobook.SOURCE_LIST -> parseChapterList(OpenPodcastDirectory.getStored(book.ref, CHAPTERS_FRESH_MS).decodeToString())
             else -> archiveChapters(book.ref, persian = book.lang == "fa")
         }
 
@@ -200,7 +200,7 @@ object AudiobookLibrary {
         try {
             // A book opened from a card, a shelf of saved ones or "Continue listening" comes without them: the catalogue knows.
             val parts = book.parts.ifEmpty { catalog().books.firstOrNull { it.id == book.id }?.parts.orEmpty() }
-            if (parts.isEmpty()) emptyList() else parseChapterList(String(OpenPodcastDirectory.getStored(parts, CHAPTERS_FRESH_MS), Charsets.UTF_8))
+            if (parts.isEmpty()) emptyList() else parseChapterList(OpenPodcastDirectory.getStored(parts, CHAPTERS_FRESH_MS).decodeToString())
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -237,7 +237,7 @@ object AudiobookLibrary {
         identifier: String,
         persian: Boolean,
     ): List<AudiobookChapter> {
-        val text = String(OpenPodcastDirectory.getStored("https://archive.org/metadata/${encode(identifier)}", CHAPTERS_FRESH_MS), Charsets.UTF_8)
+        val text = OpenPodcastDirectory.getStored("https://archive.org/metadata/${encode(identifier)}", CHAPTERS_FRESH_MS).decodeToString()
         return parseArchiveChapters(identifier, json.parseToJsonElement(text).jsonObject, persian)
     }
 
@@ -322,10 +322,10 @@ object AudiobookLibrary {
                 "(collection:(librivoxaudio OR audio_bookspoetry) OR subject:(audiobook OR \"audio book\" OR \"کتاب صوتی\") " +
                 "OR language:(per OR fas OR Persian OR Farsi))"
         val url =
-            "https://archive.org/advancedsearch.php?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "https://archive.org/advancedsearch.php?q=${formEncode(q)}" +
                 "&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&fl[]=month&fl[]=language&fl[]=description" +
-                "&sort[]=${URLEncoder.encode("downloads desc", "UTF-8")}&rows=40&output=json"
-        val text = String(OpenPodcastDirectory.get(url), Charsets.UTF_8)
+                "&sort[]=${formEncode("downloads desc")}&rows=40&output=json"
+        val text = OpenPodcastDirectory.get(url).decodeToString()
         val docs =
             ((json.parseToJsonElement(text).jsonObject["response"] as? JsonObject)?.get("docs") as? JsonArray).orEmpty()
         return docs.mapNotNull { element ->
@@ -371,7 +371,10 @@ object AudiobookLibrary {
             .replace(Regex("\\s+"), " ")
             .trim()
 
-    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+    private fun encode(value: String): String = formEncode(value).replace("+", "%20")
+
+    /** A query value as these addresses have always been written: a space is "+", "*" stays, "~" is encoded. */
+    private fun formEncode(value: String): String = urlEncode(value).replace("%2A", "*").replace("~", "%7E")
 
     // A field is a string, or a list of strings when the uploader gave several: the first is taken.
     private fun JsonObject.str(key: String): String? =

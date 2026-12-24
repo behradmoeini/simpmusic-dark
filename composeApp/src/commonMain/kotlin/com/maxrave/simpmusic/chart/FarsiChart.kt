@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.chart
 
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.link.SourcePages
 import com.maxrave.simpmusic.library.link.at
@@ -128,7 +129,7 @@ object FarsiChart {
     /** The songs of one of the site's charts, the ones read last while it cannot be reached; null when it never was. */
     private suspend fun rowsOf(chart: FarsiChartLists.Chart): List<FarsiChartSong>? {
         val now = currentTimeMillisNow()
-        val kept = synchronized(rows) { rows[chart.address] }
+        val kept = locked(rows) { rows[chart.address] }
         if (kept != null && now - kept.first < FRESH_MS) return kept.second
         return try {
             val response = withContext(Dispatchers.IO) { recommenderHttp.get(chart.address) { header("User-Agent", AGENT) } }
@@ -137,7 +138,7 @@ object FarsiChart {
                 Logger.w(TAG, "The chart ${chart.address} answered ${response.status.value} with nothing to show")
                 kept?.second
             } else {
-                fresh.also { synchronized(rows) { rows[chart.address] = now to it } }
+                fresh.also { locked(rows) { rows[chart.address] = now to it } }
             }
         } catch (e: CancellationException) {
             throw e

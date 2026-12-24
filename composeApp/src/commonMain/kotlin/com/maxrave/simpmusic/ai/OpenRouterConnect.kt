@@ -2,6 +2,12 @@ package com.maxrave.simpmusic.ai
 
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.ListenHttp
+import com.maxrave.simpmusic.compat.base64Url
+import com.maxrave.simpmusic.compat.secureRandomBytes
+import com.maxrave.simpmusic.compat.sha256
+import com.maxrave.simpmusic.compat.urlDecode
+import com.maxrave.simpmusic.compat.urlEncode
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -12,13 +18,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import java.net.HttpURLConnection
-import java.net.URI
-import java.net.URLDecoder
-import java.net.URLEncoder
-import java.security.MessageDigest
-import java.security.SecureRandom
-import java.util.Base64
 
 /**
  * "Connect OpenRouter account": the listener signs in to OpenRouter in their browser and the app
@@ -46,26 +45,23 @@ object OpenRouterConnect {
 
     /** Starts a sign-in and returns the page to open in the browser. */
     fun begin(): String {
-        val bytes = ByteArray(48).also { SecureRandom().nextBytes(it) }
-        val fresh = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        val fresh = base64Url(secureRandomBytes(48))
         verifier = fresh
         return AUTH_URL +
-            "?callback_url=" + URLEncoder.encode(CALLBACK_URL, "UTF-8") +
+            "?callback_url=" + urlEncode(CALLBACK_URL) +
             "&code_challenge=" + challengeOf(fresh) +
             "&code_challenge_method=S256"
     }
 
-    internal fun challengeOf(verifier: String): String =
-        Base64.getUrlEncoder().withoutPadding().encodeToString(
-            MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)),
-        )
+    // The verifier is base64url text, so its UTF-8 bytes are its ASCII bytes.
+    internal fun challengeOf(verifier: String): String = base64Url(sha256(verifier.encodeToByteArray()))
 
     /** The code out of what came back: the whole callback link, a `code=…` fragment, or the bare code. */
     internal fun codeFrom(input: String): String? {
         val text = input.trim()
         if (text.isEmpty()) return null
         val marker = Regex("(?:^|[?&#])code=([^&#\\s]+)").find(text)
-        if (marker != null) return URLDecoder.decode(marker.groupValues[1], "UTF-8").ifBlank { null }
+        if (marker != null) return urlDecode(marker.groupValues[1]).ifBlank { null }
         return text.takeIf { !it.contains("://") && !it.contains(' ') && !it.contains('=') }
     }
 
@@ -117,39 +113,28 @@ object OpenRouterConnect {
         verifier: String,
     ): String =
         withContext(Dispatchers.IO) {
-            val conn = URI(KEYS_URL).toURL().openConnection() as HttpURLConnection
-            try {
-                conn.requestMethod = "POST"
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 30_000
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Type", "application/json")
-                val body =
-                    """{"code":${quote(code)},"code_verifier":${quote(verifier)},"code_challenge_method":"S256"}"""
-                conn.outputStream.use { it.write(body.toByteArray()) }
-                val status = conn.responseCode
-                if (status !in 200..299) error("HTTP $status")
-                val text = conn.inputStream.use { it.readBytes().decodeToString() }
-                Json.parseToJsonElement(text).jsonObject["key"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
-                    ?: error("no key in the answer")
-            } finally {
-                conn.disconnect()
-            }
+            val body =
+                """{"code":${quote(code)},"code_verifier":${quote(verifier)},"code_challenge_method":"S256"}"""
+            val answer =
+                ListenHttp.request(
+                    KEYS_URL,
+                    method = "POST",
+                    body = body.encodeToByteArray(),
+                    contentType = "application/json",
+                    connectTimeoutMs = 15_000,
+                    readTimeoutMs = 30_000,
+                )
+            if (!answer.ok) error("HTTP ${answer.status}")
+            Json.parseToJsonElement(answer.text).jsonObject["key"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+                ?: error("no key in the answer")
         }
 
     private suspend fun modelIds(): List<String> =
         withContext(Dispatchers.IO) {
-            val conn = URI(MODELS_URL).toURL().openConnection() as HttpURLConnection
-            try {
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 30_000
-                if (conn.responseCode != HttpURLConnection.HTTP_OK) error("HTTP ${conn.responseCode}")
-                val text = conn.inputStream.use { it.readBytes().decodeToString() }
-                Json.parseToJsonElement(text).jsonObject["data"]?.jsonArray.orEmpty().mapNotNull {
-                    it.jsonObject["id"]?.jsonPrimitive?.content
-                }
-            } finally {
-                conn.disconnect()
+            val answer = ListenHttp.request(MODELS_URL, connectTimeoutMs = 15_000, readTimeoutMs = 30_000)
+            if (answer.status != 200) error("HTTP ${answer.status}")
+            Json.parseToJsonElement(answer.text).jsonObject["data"]?.jsonArray.orEmpty().mapNotNull {
+                it.jsonObject["id"]?.jsonPrimitive?.content
             }
         }
 

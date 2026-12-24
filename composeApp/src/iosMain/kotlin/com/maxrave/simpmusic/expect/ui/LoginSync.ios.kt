@@ -102,6 +102,7 @@ import simpmusic.composeapp.generated.resources.login_sync_send
 import simpmusic.composeapp.generated.resources.login_sync_sending
 import simpmusic.composeapp.generated.resources.login_sync_sent
 import simpmusic.composeapp.generated.resources.login_sync_trust
+import simpmusic.composeapp.generated.resources.log_in
 import simpmusic.composeapp.generated.resources.login_sync_trust_message
 import simpmusic.composeapp.generated.resources.login_sync_trust_title
 import simpmusic.composeapp.generated.resources.login_sync_unreachable
@@ -110,7 +111,11 @@ import simpmusic.composeapp.generated.resources.retry
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-actual fun LoginSyncDialog(onDismiss: () -> Unit) {
+actual fun LoginSyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+    onSignIn: (() -> Unit)?,
+) {
     val viewModel: LoginSyncSenderViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val step = uiState.step
@@ -128,7 +133,8 @@ actual fun LoginSyncDialog(onDismiss: () -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
 
-    LaunchedEffect(viewModel) { viewModel.open(hasCamera = hasPermissions()) }
+    // Fork: a code that came as a link needs no camera, only the connection.
+    LaunchedEffect(viewModel, code) { viewModel.open(canScan = hasPermissions(), canConnect = true, link = code) }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     // Back from the system settings page with the camera now allowed.
     LifecycleResumeEffect(step) {
@@ -264,6 +270,8 @@ actual fun LoginSyncDialog(onDismiss: () -> Unit) {
 
                         Step.NothingSignedIn -> {
                             Status(stringResource(Res.string.login_sync_nothing_signed_in), progress = false)
+                            // Fork: a phone with nothing to send yet can sign in from here.
+                            onSignIn?.let { signIn -> TextButton(onClick = signIn) { Text(stringResource(Res.string.log_in)) } }
                         }
 
                         is Step.Done -> {
@@ -416,3 +424,7 @@ internal fun ViewfinderCorners(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** An iPhone sends its sign-ins; it never shows the code for another device to scan. */
+@Composable
+actual fun isLoginSyncHost(): Boolean = false

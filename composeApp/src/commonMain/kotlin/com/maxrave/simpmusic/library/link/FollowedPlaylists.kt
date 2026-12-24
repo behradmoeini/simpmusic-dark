@@ -8,6 +8,8 @@ import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.SyncSet
+import com.maxrave.simpmusic.compat.locked
 import com.maxrave.simpmusic.extension.currentTimeMillisNow
 import com.maxrave.simpmusic.library.SpotifyImporter
 import com.maxrave.simpmusic.recommendation.RecommenderFiles
@@ -128,7 +130,7 @@ class FollowedPlaylists(
     private var worker: Job? = null
 
     /** Songs SoundCloud has no stand-in for, since the app started. */
-    private val noStandIn = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val noStandIn = SyncSet<String>()
 
     private val restored =
         scope.launch {
@@ -309,7 +311,7 @@ class FollowedPlaylists(
     private suspend fun lookUp(localId: Long) {
         if (toFind(localId, songsOf(localId)).isEmpty()) return
         waiting.update { if (localId in it) it else it + localId }
-        synchronized(this) {
+        locked(this) {
             if (worker?.isActive != true) worker = scope.launch { work() }
         }
     }
@@ -460,7 +462,7 @@ class FollowedPlaylists(
         _all.update { it - localId }
         _progress.update { it - localId }
         waiting.update { it - localId }
-        java.io.File(files.dir, fileOf(localId)).delete()
+        files.delete(fileOf(localId))
         saveIndex()
     }
 

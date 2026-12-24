@@ -1785,13 +1785,7 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     </plurals>
     <string name="share_as_image">Share as image</string>
     <string name="share_link">Share link</string>
-    <string name="help_and_feedback">Help &amp; feedback</string>
-    <string name="help_discord">Discord</string>
-    <string name="help_discord_description">Ask the community</string>
-    <string name="help_report_bug">Report a bug</string>
-    <string name="help_report_bug_description">GitHub issues</string>
-    <string name="help_reddit">Reddit</string>
-    <string name="help_reddit_description">r/simpmusic_app</string>
+    <string name="tips_title">Tips</string>
     <string name="tips_turn_off">Show tips</string>
     <string name="tips_turn_off_info">Short tips next to features you have not tried yet</string>
     <string name="tips_show_again">Show tips again</string>

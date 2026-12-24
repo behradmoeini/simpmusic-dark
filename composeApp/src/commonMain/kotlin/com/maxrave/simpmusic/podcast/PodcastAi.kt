@@ -2,6 +2,7 @@ package com.maxrave.simpmusic.podcast
 
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.ListenHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.first
@@ -15,8 +16,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import java.net.HttpURLConnection
-import java.net.URI
 
 /*
  * The AI source of "For you": the provider set in Settings › AI reads what the listener follows
@@ -80,23 +79,19 @@ class PodcastAi(
                         },
                     )
                 }.toString()
-            val conn = URI(base.trimEnd('/') + "/chat/completions").toURL().openConnection() as HttpURLConnection
-            try {
-                conn.requestMethod = "POST"
-                conn.doOutput = true
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 60_000
-                conn.setRequestProperty("Content-Type", "application/json")
-                conn.setRequestProperty("Authorization", "Bearer $key")
-                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-                val code = conn.responseCode
-                if (code != HttpURLConnection.HTTP_OK) error("HTTP $code")
-                val text = conn.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
-                val choice = (json.parseToJsonElement(text).jsonObject["choices"] as? JsonArray)?.firstOrNull() as? JsonObject
-                ((choice?.get("message") as? JsonObject)?.get("content") as? JsonPrimitive)?.contentOrNull.orEmpty()
-            } finally {
-                conn.disconnect()
-            }
+            val answer =
+                ListenHttp.request(
+                    base.trimEnd('/') + "/chat/completions",
+                    method = "POST",
+                    headers = mapOf("Authorization" to "Bearer $key"),
+                    body = body.encodeToByteArray(),
+                    contentType = "application/json",
+                    connectTimeoutMs = 15_000,
+                    readTimeoutMs = 60_000,
+                )
+            if (answer.status != 200) error("HTTP ${answer.status}")
+            val choice = (json.parseToJsonElement(answer.text).jsonObject["choices"] as? JsonArray)?.firstOrNull() as? JsonObject
+            ((choice?.get("message") as? JsonObject)?.get("content") as? JsonPrimitive)?.contentOrNull.orEmpty()
         }
 
     companion object {

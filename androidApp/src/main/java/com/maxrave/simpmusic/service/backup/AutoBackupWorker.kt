@@ -125,7 +125,11 @@ class AutoBackupWorker(
                 }
 
                 // What was learned about the listener's taste, and which songs were matched
-                RecommenderFiles.addTo(zipOutputStream)
+                RecommenderFiles.backupEntries().forEach { (name, bytes) ->
+                    zipOutputStream.putNextEntry(ZipEntry(name))
+                    zipOutputStream.write(bytes)
+                    zipOutputStream.closeEntry()
+                }
 
                 // Backup downloaded data if enabled
                 if (backupDownloaded) {

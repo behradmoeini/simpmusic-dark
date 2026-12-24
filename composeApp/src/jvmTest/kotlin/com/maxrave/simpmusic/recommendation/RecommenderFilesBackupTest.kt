@@ -21,13 +21,17 @@ class RecommenderFilesBackupTest {
             File(from, "offered.json.tmp").writeText("half")
             val zipped = ByteArrayOutputStream()
             ZipOutputStream(zipped).use { zip ->
-                RecommenderFiles.addTo(zip, from)
+                RecommenderFiles.backupEntries(from.path).forEach { (name, bytes) ->
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(bytes)
+                    zip.closeEntry()
+                }
                 zip.putNextEntry(ZipEntry("recommender/../outside.json"))
                 zip.write("no".toByteArray())
                 zip.closeEntry()
             }
             ZipInputStream(ByteArrayInputStream(zipped.toByteArray())).use { zip ->
-                generateSequence { zip.nextEntry }.forEach { if (RecommenderFiles.owns(it.name)) RecommenderFiles.restore(it.name, zip, to) }
+                generateSequence { zip.nextEntry }.forEach { if (RecommenderFiles.owns(it.name)) RecommenderFiles.restore(it.name, zip.readBytes(), to.path) }
             }
             assertEquals(listOf("hidden.json"), to.list().orEmpty().toList())
             assertEquals("[1]", File(to, "hidden.json").readText())

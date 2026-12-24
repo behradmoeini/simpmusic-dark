@@ -100,9 +100,7 @@ object IosBackgroundWork {
     private const val TAG = "IosBackgroundWork"
     private const val REFRESH_TASK = "com.maxrave.simpmusic.refresh"
     private const val RELEASES_KEY = "simpmusic.lastReleaseCheck"
-    private const val BLOG_KEY = "simpmusic.lastBlogCheck"
     private const val RELEASES_EVERY_MS = 12L * 60 * 60 * 1000
-    private const val BLOG_EVERY_MS = 24L * 60 * 60 * 1000
     private const val FEED_URL = "https://www.simpmusic.org/rss.xml"
     private const val LEGACY_POST_URL = "https://maxrave.dev/articles/"
     private const val WINDOW_MS = 48L * 60L * 60L * 1000L
@@ -175,14 +173,7 @@ object IosBackgroundWork {
                 .onSuccess { defaults.setDouble(now.toDouble(), RELEASES_KEY) }
                 .onFailure { Logger.e(TAG, "Release check failed: ${it.message}") }
         }
-        val dataStore = getKoin().get<DataStoreManager>()
-        if (dataStore.blogNotificationEnabled.first() == DataStoreManager.TRUE &&
-            now - defaults.doubleForKey(BLOG_KEY).toLong() >= BLOG_EVERY_MS
-        ) {
-            runCatching { checkBlog() }
-                .onSuccess { defaults.setDouble(now.toDouble(), BLOG_KEY) }
-                .onFailure { Logger.e(TAG, "Blog check failed: ${it.message}") }
-        }
+        // Fork: no blog check here: Listen has no blog, and upstream's is not shown.
     }
 
     /** Never throws: a round reports its own problems in the repository's state. */
@@ -291,39 +282,6 @@ object IosBackgroundWork {
         val description: String,
         val pubMillis: Long,
     )
-
-    private suspend fun checkBlog() {
-        // Record nothing while notifications are off, so posts still inside the window are shown
-        // once the user allows them, as Android does.
-        if (!notificationsAllowed()) return
-        val commonRepository = getKoin().get<CommonRepository>()
-        val xml =
-            HttpClient(getEngine()).use { client ->
-                client.get(FEED_URL) { header("User-Agent", "SimpMusic") }.bodyAsText()
-            }
-        val nowMillis = nowMs()
-        val seenSlugs = HashSet<String>()
-        parseRss(xml).sortedBy { it.pubMillis }.forEach { item ->
-            val withinWindow = item.pubMillis > 0L && (nowMillis - item.pubMillis) <= WINDOW_MS
-            val slug = item.link.slug()
-            if (withinWindow && seenSlugs.add(slug) &&
-                !commonRepository.isNotificationExists(item.link) &&
-                !commonRepository.isNotificationExists(LEGACY_POST_URL + slug)
-            ) {
-                commonRepository.insertNotification(
-                    NotificationEntity(
-                        channelId = "",
-                        name = item.title,
-                        type = NotificationEntity.TYPE_BLOG,
-                        link = item.link,
-                        description = item.description,
-                        time = if (item.pubMillis > 0L) epochMillisToLocalDateTime(item.pubMillis) else now(),
-                    ),
-                )
-                post("blog-$slug", item.title, item.description, item.link)
-            }
-        }
-    }
 
     private fun parseRss(xml: String): List<RssItem> {
         fun tag(

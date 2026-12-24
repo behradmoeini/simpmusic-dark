@@ -2,6 +2,7 @@ package com.maxrave.simpmusic.podcast
 
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.compat.putIfMissing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -220,7 +221,7 @@ class PodcastRecommender(
             weights[show.feedUrl] = 1.0
         }
         for (play in plays) {
-            shows.putIfAbsent(play.show.feedUrl, play.show)
+            shows.putIfMissing(play.show.feedUrl, play.show)
             val ageDays = ((now - play.at).coerceAtLeast(0) / DAY).toDouble()
             weights[play.show.feedUrl] = (weights[play.show.feedUrl] ?: 0.0) + 0.5.pow(ageDays / 30.0)
         }

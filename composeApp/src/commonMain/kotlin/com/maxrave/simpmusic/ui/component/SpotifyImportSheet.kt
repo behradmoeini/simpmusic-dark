@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.toKmpUri
+import com.maxrave.simpmusic.compat.urlDecode
 import com.maxrave.simpmusic.expect.ui.filePickerResult
 import com.maxrave.simpmusic.library.SpotifyImportState
 import com.maxrave.simpmusic.library.SpotifyImportState.Failure
@@ -73,7 +74,6 @@ import simpmusic.composeapp.generated.resources.spotify_import_stopped_error
 import simpmusic.composeapp.generated.resources.spotify_import_unreachable
 import simpmusic.composeapp.generated.resources.spotify_import_wait_network
 import simpmusic.composeapp.generated.resources.spotify_import_wait_youtube
-import java.net.URLDecoder
 
 /**
  * Bringing a Spotify playlist, or Liked Songs, across. The work is [SpotifyImporter]'s: this sheet only
@@ -262,7 +262,7 @@ private fun TwoLines(
 
 /** The file's own name, from a path (Desktop) or a content address that carries one (Android); else null. */
 private fun nameOf(file: String): String? =
-    (if (file.startsWith("content:")) runCatching { URLDecoder.decode(file, "UTF-8") }.getOrDefault(file) else file)
+    (if (file.startsWith("content:")) urlDecode(file) else file)
         .substringAfterLast('/')
         .substringAfterLast('\\')
         .takeIf { '.' in it }

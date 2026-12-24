@@ -1,13 +1,12 @@
 package com.maxrave.simpmusic.soundcloud
 
+import com.maxrave.simpmusic.compat.resolveUrl
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import java.io.ByteArrayOutputStream
-import java.net.URI
-import java.nio.ByteBuffer
+import kotlin.math.roundToLong
 
 /** An HLS playlist of fragmented MP4: one opening piece and the pieces of the song. */
 data class HlsList(
@@ -42,7 +41,7 @@ data class HlsList(
         private fun resolved(
             address: String,
             uri: String,
-        ): String = if (uri.startsWith("http")) uri else URI(address).resolve(uri).toString()
+        ): String = if (uri.startsWith("http")) uri else resolveUrl(address, uri) ?: uri
     }
 }
 
@@ -75,23 +74,70 @@ object FragmentedAudio {
         val timescale = timescaleOf(opening) ?: return null
         val sound = pieces.map { keepSound(it) }
         if (sound.any { it.isEmpty() }) return null
-        val out = ByteArrayOutputStream(opening.size + sound.sumOf { it.size } + 12 * sound.size + 64)
-        out.write(opening)
         val size = 32 + 12 * sound.size
-        val index = ByteBuffer.allocate(size)
-        index.putInt(size).put("sidx".encodeToByteArray()).putInt(0)
+        val out = ByteArray(opening.size + size + sound.sumOf { it.size })
+        opening.copyInto(out)
+        // Every number is written with its highest byte first, as MP4 has them.
+        var at = opening.size
+        at = putInt(out, at, size)
+        "sidx".encodeToByteArray().copyInto(out, at)
+        at += 4
+        at = putInt(out, at, 0)
         // Which track, its clock, where it begins, and that the first piece follows right here.
-        index.putInt(1).putInt(timescale).putInt(0).putInt(0)
-        index.putShort(0).putShort(sound.size.toShort())
+        at = putInt(out, at, 1)
+        at = putInt(out, at, timescale)
+        at = putInt(out, at, 0)
+        at = putInt(out, at, 0)
+        at = putShort(out, at, 0)
+        at = putShort(out, at, sound.size)
         sound.forEachIndexed { i, piece ->
-            index.putInt(piece.size).putInt(Math.round(seconds[i] * timescale).toInt())
+            at = putInt(out, at, piece.size)
+            at = putInt(out, at, ticks(seconds[i] * timescale))
             // Every piece starts with a point the player can begin at.
-            index.putInt(0x90000000.toInt())
+            at = putInt(out, at, 0x90000000.toInt())
         }
-        out.write(index.array())
-        sound.forEach { out.write(it) }
-        return out.toByteArray()
+        sound.forEach { piece ->
+            piece.copyInto(out, at)
+            at += piece.size
+        }
+        return out
     }
+
+    /** To the nearest whole number, a half going up; what is not a number counts as nothing. */
+    private fun ticks(value: Double): Int = if (value.isNaN()) 0 else value.roundToLong().toInt()
+
+    /** Writes [value] at [at] in four bytes and answers where the next thing goes. */
+    private fun putInt(
+        out: ByteArray,
+        at: Int,
+        value: Int,
+    ): Int {
+        out[at] = (value ushr 24).toByte()
+        out[at + 1] = (value ushr 16).toByte()
+        out[at + 2] = (value ushr 8).toByte()
+        out[at + 3] = value.toByte()
+        return at + 4
+    }
+
+    /** The lower two bytes of [value]. */
+    private fun putShort(
+        out: ByteArray,
+        at: Int,
+        value: Int,
+    ): Int {
+        out[at] = (value ushr 8).toByte()
+        out[at + 1] = value.toByte()
+        return at + 2
+    }
+
+    private fun intAt(
+        bytes: ByteArray,
+        at: Int,
+    ): Int =
+        ((bytes[at].toInt() and 0xFF) shl 24) or
+            ((bytes[at + 1].toInt() and 0xFF) shl 16) or
+            ((bytes[at + 2].toInt() and 0xFF) shl 8) or
+            (bytes[at + 3].toInt() and 0xFF)
 
     /** The boxes of [bytes] as (type, start, end); stops at one that does not fit. */
     private fun boxes(
@@ -102,7 +148,7 @@ object FragmentedAudio {
         val found = mutableListOf<Triple<String, Int, Int>>()
         var at = from
         while (at + 8 <= to) {
-            val size = ByteBuffer.wrap(bytes, at, 4).int
+            val size = intAt(bytes, at)
             if (size < 8 || at + size > to) break
             found += Triple(bytes.decodeToString(at + 4, at + 8), at, at + size)
             at += size
@@ -111,9 +157,14 @@ object FragmentedAudio {
     }
 
     private fun keepSound(piece: ByteArray): ByteArray {
-        val out = ByteArrayOutputStream(piece.size)
-        boxes(piece).forEach { (type, start, end) -> if (type == "moof" || type == "mdat") out.write(piece, start, end - start) }
-        return out.toByteArray()
+        val kept = boxes(piece).filter { it.first == "moof" || it.first == "mdat" }
+        val out = ByteArray(kept.sumOf { it.third - it.second })
+        var at = 0
+        kept.forEach { (_, start, end) ->
+            piece.copyInto(out, at, start, end)
+            at += end - start
+        }
+        return out
     }
 
     /** Ticks per second of the sound track, from `moov/trak/mdia/mdhd`. */
@@ -126,6 +177,6 @@ object FragmentedAudio {
         val at = inside.first
         // Version 1 writes the two dates before it in eight bytes each.
         val clock = at + 4 + if (opening[at].toInt() == 1) 16 else 8
-        return if (clock + 4 <= inside.second) ByteBuffer.wrap(opening, clock, 4).int.takeIf { it > 0 } else null
+        return if (clock + 4 <= inside.second) intAt(opening, clock).takeIf { it > 0 } else null
     }
 }
