@@ -1,0 +1,36 @@
+# The small Xcode project that drives the app in the simulator (see ../run.sh). It is generated on the
+# runner with xcodegen, so no project file is kept here.
+name: Driver
+options:
+  bundleIdPrefix: io.github.behradmoeini.listen.check
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.behradmoeini.listen.check.host
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  Driver:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Driver]
+    dependencies:
+      - target: Host
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.behradmoeini.listen.check.driver
+        TEST_TARGET_NAME: Host
+schemes:
+  Driver:
+    build:
+      targets:
+        Host: all
+        Driver: [test]
+    test:
+      targets: [Driver]

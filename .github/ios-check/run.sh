@@ -2,19 +2,22 @@
 # Opens the built app in an iPhone simulator and follows a steps file.
 # usage: run.sh <path to SimpMusic.app> <steps file> <output folder>
 #
-# Steps, one per line (# starts a comment). Positions are in points, as the element lists give them.
+# Steps, one per line (# starts a comment). Positions are in points, as "labels" gives them.
 #   wait <seconds>
 #   shot <name>                 a screenshot, <name>.png
-#   tree <name>                 the screen's elements, <name>.json (needs idb)
-#   tap <x> <y>                 (needs idb)
-#   hold <x> <y> <seconds>      (needs idb)
-#   swipe <x1> <y1> <x2> <y2>   (needs idb)
-#   text <words>                types into the focused field (needs idb)
-#   url <address>               opens a link in the simulator
-#   launch | stop               starts or ends the app
+#   labels <name>               every label on screen with the middle of its frame, <name>.txt
+#   tree <name>                 the whole element tree, <name>.txt
+#   tap <x> <y>
+#   taptext <label>             taps the element with exactly this label (also in a system prompt)
+#   tapcontains <words>         the same, for a label that contains the words
+#   hold <x> <y> <seconds>
+#   swipe <x1> <y1> <x2> <y2>
+#   text <words> | enter        types into the focused field
+#   home | activate | launch | stop
 #   alive                       notes whether the app is still running
-# A step that fails is noted in steps.log and the run goes on; the run fails only when the app cannot
-# be installed or started, or is found dead at the end.
+# The steps are carried out by Apple's own UI test runner (driver/), which needs no outside tool.
+# A step that fails is noted in driver.log and the run goes on; the run fails only when the app cannot
+# be installed, the driver cannot be built, or the app is found dead at the end.
 set -u
 app="$1"; steps="$2"; out="$3"
 bundle="io.github.behradmoeini.listen"
@@ -27,7 +30,7 @@ test -d "$app" || { note "no app at $app"; exit 1; }
 
 # The newest iPhone the runner has.
 udid=$(xcrun simctl list devices available -j | python3 -c '
-import json, sys
+import json, re, sys
 data = json.load(sys.stdin)["devices"]
 best = None
 for runtime, devices in data.items():
@@ -36,9 +39,11 @@ for runtime, devices in data.items():
     version = tuple(int(p) for p in runtime.rsplit("iOS-", 1)[-1].split("-") if p.isdigit())
     for device in devices:
         name = device["name"]
-        if not name.startswith("iPhone") or "SE" in name:
+        # An ordinary one-screen phone: "iPhone 17" or "iPhone 17 Pro".
+        match = re.fullmatch(r"iPhone (\d+)( Pro)?", name)
+        if not match:
             continue
-        rank = (version, "Pro Max" not in name, "Pro" in name, name)
+        rank = (version, int(match.group(1)), match.group(2) is None)
         if best is None or rank > best[0]:
             best = (rank, device["udid"], name, runtime)
 if best:
@@ -61,49 +66,20 @@ codesign --force --sign - "$app" >>"$log" 2>&1 || note "ad-hoc signing failed (t
 xcrun simctl install "$udid" "$app" >>"$log" 2>&1 || { note "install failed"; exit 1; }
 note "installed"
 
-idb="$HOME/idb-venv/bin/idb"
-if [ -x "$idb" ] && "$idb" connect "$udid" >>"$log" 2>&1; then
-  note "idb ready"
-else
-  idb=""
-  note "idb not available: taps and element lists are skipped"
-fi
+project=".github/ios-check/driver/Driver.xcodeproj"
+test -d "$project" || { note "no driver project (xcodegen did not run)"; exit 1; }
+note "driving the app"
+TEST_RUNNER_STEPS_FILE="$(cd "$(dirname "$steps")" && pwd)/$(basename "$steps")" TEST_RUNNER_OUT_DIR="$out" \
+  xcodebuild test -project "$project" -scheme Driver -destination "id=$udid" \
+    -derivedDataPath build/ios-driver > "$out/driver-build.log" 2>&1
+note "driver finished with $?"
+tail -n 15 "$out/driver-build.log" >> "$log"
+test -f "$out/driver.log" || { note "the driver never started"; tail -n 60 "$out/driver-build.log"; exit 1; }
+cat "$out/driver.log"
 
-running() { xcrun simctl spawn "$udid" launchctl list 2>/dev/null | grep -q "$bundle"; }
-start() { xcrun simctl launch "$udid" "$bundle" >>"$log" 2>&1; }
-
-start || { note "launch failed"; exit 1; }
-note "launched"
-
-need_idb() { [ -n "$idb" ] || { note "  skipped (no idb)"; return 1; }; }
-
-# The steps come in on their own channel, so a tool that reads its input cannot swallow them.
-set -f
-while IFS= read -r line <&3 || [ -n "$line" ]; do
-  line="${line%%#*}"
-  set -- $line
-  [ $# -eq 0 ] && continue
-  command="$1"; shift
-  note "> $command $*"
-  case "$command" in
-    wait) sleep "$1" ;;
-    shot) xcrun simctl io "$udid" screenshot "$out/$1.png" >>"$log" 2>&1 || note "  screenshot failed" ;;
-    tree) need_idb && { "$idb" ui describe-all --udid "$udid" > "$out/$1.json" 2>>"$log" || note "  element list failed"; } ;;
-    tap) need_idb && { "$idb" ui tap --udid "$udid" "$1" "$2" >>"$log" 2>&1 || note "  tap failed"; } ;;
-    hold) need_idb && { "$idb" ui tap --udid "$udid" --duration "$3" "$1" "$2" >>"$log" 2>&1 || note "  hold failed"; } ;;
-    swipe) need_idb && { "$idb" ui swipe --udid "$udid" --duration 0.4 "$1" "$2" "$3" "$4" >>"$log" 2>&1 || note "  swipe failed"; } ;;
-    text) need_idb && { "$idb" ui text --udid "$udid" "$*" >>"$log" 2>&1 || note "  typing failed"; } ;;
-    url) xcrun simctl openurl "$udid" "$1" >>"$log" 2>&1 || note "  link failed" ;;
-    launch) start || note "  launch failed" ;;
-    stop) xcrun simctl terminate "$udid" "$bundle" >>"$log" 2>&1 || true ;;
-    alive) if running; then note "  app is running"; else note "  APP IS NOT RUNNING"; fi ;;
-    *) note "  unknown step" ;;
-  esac
-done 3< "$steps"
-set +f
-
+# The driver's own last line says whether the app was still there after the last step.
 status=0
-if running; then note "end: app is running"; else note "end: APP IS NOT RUNNING"; status=1; fi
+grep -q "end: app is running" "$out/driver.log" || { note "THE APP DID NOT SURVIVE THE STEPS"; status=1; }
 
 # What the system and the app wrote, for reading afterwards.
 xcrun simctl spawn "$udid" log show --last 30m --style compact \
@@ -113,7 +89,7 @@ if [ -n "$data" ]; then
   (cd "$data" && find . -type f -size -3000k \( -name '*.log' -o -name '*.txt' \) | head -40) > "$out/app-files.txt"
   mkdir -p "$out/app-logs"
   (cd "$data" && find . -type f -size -3000k \( -name '*.log' -o -name '*.txt' \) | head -40 | while read -r file; do
-    cp "$file" "$out/app-logs/$(echo "$file" | tr '/' '_')" 2>/dev/null
+    cp "$file" "$out/app-logs/$(echo "${file#./}" | tr '/ ' '__')" 2>/dev/null
   done)
   (cd "$data" && find . -maxdepth 4 | head -300) > "$out/app-container.txt"
 fi

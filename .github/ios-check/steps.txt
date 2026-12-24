@@ -1,12 +1,29 @@
-# First look: does the app open, and what is on its first screens.
-wait 8
-shot 01-after-8s
-tree 01-after-8s
+# First look: what the first screen shows, then the tabs.
+wait 12
+shot 01-start
+labels 01-start
+tree 01-start
 wait 20
-shot 02-after-28s
-tree 02-after-28s
+shot 02-after-30s
+labels 02-after-30s
 alive
-wait 30
-shot 03-after-58s
-tree 03-after-58s
+taptext Podcasts
+wait 8
+shot 03-podcasts
+labels 03-podcasts
+taptext Audiobooks
+wait 8
+shot 04-audiobooks
+labels 04-audiobooks
+taptext Search
+wait 5
+shot 05-search
+labels 05-search
+taptext Library
+wait 5
+shot 06-library
+labels 06-library
+taptext Home
+wait 3
+shot 07-home
 alive

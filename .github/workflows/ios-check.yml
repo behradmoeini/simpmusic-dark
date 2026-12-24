@@ -96,16 +96,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             SKIP_KOTLIN_BUILD=YES | tail -40
 
-      # Taps and the screen's element list come from idb. Without it the run still opens the app and
-      # takes its screenshots.
-      - name: Install the tap tool
-        continue-on-error: true
+      # The steps are carried out by Apple's UI test runner; its small project is generated here.
+      - name: Generate the driver project
         run: |
-          brew tap facebook/fb
-          brew install idb-companion
-          python3 -m venv "$HOME/idb-venv"
-          "$HOME/idb-venv/bin/pip" install --quiet fb-idb
-          "$HOME/idb-venv/bin/idb" --help | head -3
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec .github/ios-check/driver/project.yml
 
       - name: Open the app and follow the steps
         run: bash .github/ios-check/run.sh build/ios-sim/Build/Products/Debug-iphonesimulator/SimpMusic.app .github/ios-check/steps.txt ios-check-out
