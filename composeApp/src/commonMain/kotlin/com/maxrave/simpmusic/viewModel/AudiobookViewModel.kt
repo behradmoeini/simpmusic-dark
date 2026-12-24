@@ -18,6 +18,7 @@ import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.audiobook.AudiobookStore
 import com.maxrave.simpmusic.audiobook.cutLongVideos
 import com.maxrave.simpmusic.audiobook.isTheBook
+import com.maxrave.simpmusic.audiobook.namedAs
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayer
 import com.maxrave.simpmusic.podcast.OpenPodcastPlayerState
 import com.maxrave.simpmusic.podcast.SpokenDownload
@@ -34,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.map
@@ -77,11 +79,15 @@ class AudiobookViewModel(
     val downloadedBooks: StateFlow<List<Audiobook>> =
         spokenDownloads()
             .items
-            .map { items: List<SpokenDownload> -> items.mapNotNull { it.book }.distinctBy { it.id } }
+            .combine(AudiobookLibrary.current) { items: List<SpokenDownload>, _ ->
+                items.mapNotNull { it.book }.distinctBy { it.id }.map { it.namedAs(AudiobookLibrary.listed(it.id)) }
+            }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _catalog = MutableStateFlow<OpenPodcastLoad<AudiobookCatalog>>(OpenPodcastLoad.Idle)
     val catalog: StateFlow<OpenPodcastLoad<AudiobookCatalog>> = _catalog
+
+    private var catalogJob: Job? = null
 
     private val _search = MutableStateFlow<OpenPodcastLoad<AudiobookSearch>>(OpenPodcastLoad.Idle)
     val search: StateFlow<OpenPodcastLoad<AudiobookSearch>> = _search
@@ -90,20 +96,22 @@ class AudiobookViewModel(
     private val _chapters = MutableStateFlow<OpenPodcastLoad<List<AudiobookChapter>>>(OpenPodcastLoad.Idle)
     val chapters: StateFlow<OpenPodcastLoad<List<AudiobookChapter>>> = _chapters
 
+    /** The copy on the device at once, then the list as it is now. Asked on every opening: a list once read is not kept for good. */
     fun loadCatalog(force: Boolean = false) {
-        if (!force && (_catalog.value is OpenPodcastLoad.Ready || _catalog.value is OpenPodcastLoad.Loading)) return
-        _catalog.value = OpenPodcastLoad.Loading
-        viewModelScope.launch {
-            _catalog.value =
+        if (catalogJob?.isActive == true) return
+        if (_catalog.value !is OpenPodcastLoad.Ready) _catalog.value = OpenPodcastLoad.Loading
+        catalogJob =
+            viewModelScope.launch {
                 try {
-                    OpenPodcastLoad.Ready(AudiobookLibrary.catalog(force).also { store.refreshFrom(it) })
+                    if (!force) _catalog.value = OpenPodcastLoad.Ready(AudiobookLibrary.held())
+                    _catalog.value = OpenPodcastLoad.Ready(AudiobookLibrary.catalog(force))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Logger.w(TAG, "Catalogue failed: ${e.message}")
-                    OpenPodcastLoad.Failed
+                    if (_catalog.value !is OpenPodcastLoad.Ready) _catalog.value = OpenPodcastLoad.Failed
                 }
-        }
+            }
     }
 
     /** Debounced. The catalogue answers at once; archive.org and YouTube are asked alongside. */
@@ -162,12 +170,12 @@ class AudiobookViewModel(
         }
 
     /** A playlist's videos as the parts of a book, so it keeps the listener's place like any other. */
-    private suspend fun youtubeChapters(book: Audiobook): List<AudiobookChapter> {
+    private suspend fun youtubeChapters(opened: Audiobook): List<AudiobookChapter> {
+        // Opened from a copy with an old name, a book would get its parts named in the wrong language.
+        runCatching { AudiobookLibrary.catalog() }.onFailure { if (it is CancellationException) throw it }
+        val book = opened.namedAs(AudiobookLibrary.listed(opened.id))
+        book.singleVideo?.let { return AudiobookLibrary.partsOfVideo(book, it) }
         AudiobookLibrary.listedParts(book).takeIf { it.isNotEmpty() }?.let { return cutLongVideos(it, persian = book.lang == "fa") }
-        book.singleVideo?.let { video ->
-            val whole = AudiobookChapter(title = book.title, audioUrl = "", durationSeconds = book.seconds.takeIf { it > 0 }, videoId = video)
-            return cutLongVideos(listOf(whole), persian = book.lang == "fa")
-        }
         val playlist = (playlists.getFullPlaylistData(book.ref, "").lastOrNull() as? Resource.Success)?.data ?: error("No playlist ${book.ref}")
         return playlist.tracks
             .map { AudiobookChapter(title = it.title, audioUrl = "", durationSeconds = it.durationSeconds?.toLong()?.takeIf { s -> s > 0 }, videoId = it.videoId) }

@@ -38,6 +38,22 @@ class LongVideosTest {
     }
 
     @Test
+    fun `a book whose parts are cut anew goes on at the same minute`() {
+        val before = cutLongVideos(listOf(video("aaaaaaaaaaa", 120)), persian = true)
+        // Ten minutes into the third half hour: minute 70.
+        val mine = AudiobookProgress(Audiobook(id = "yt:aaaaaaaaaaa"), 2, 4, "بخش 3", chapterId = before[2].audioId, positionMs = 10 * 60_000L)
+        assertEquals(2, mine.indexIn(before))
+        assertEquals(10 * 60_000L, mine.placeIn(before[2], before))
+        assertNull(mine.placeIn(before[1], before))
+        val named = listOf(0L, 5L, 65L, 100L).map { AudiobookChapter("At $it", "", 60, videoId = "aaaaaaaaaaa", startSeconds = it * 60) }
+        assertEquals("At 65", named[mine.indexIn(named)!!].title)
+        assertEquals(5 * 60_000L, mine.placeIn(named[2], named))
+        assertNull(mine.placeIn(named[3], named))
+        assertNull(mine.copy(finished = true).placeIn(named[2], named))
+        assertNull(mine.placeIn(video("bbbbbbbbbbb", 20), named))
+    }
+
+    @Test
     fun `a chapter list names parts of a video`() {
         val list = AudiobookLibrary.parseChapterList("""{"chapters":[{"t":"One","v":"aaaaaaaaaaa","at":0,"s":60},{"t":"Two","v":"aaaaaaaaaaa","at":60,"s":90},{"t":"No link"}]}""")
         assertEquals(listOf("aaaaaaaaaaa#0", "aaaaaaaaaaa#60"), list.map { it.audioId })

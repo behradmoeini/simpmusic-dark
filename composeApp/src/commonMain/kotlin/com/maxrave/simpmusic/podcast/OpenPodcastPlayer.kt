@@ -12,10 +12,14 @@ import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.PlayerEvent
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
+import com.maxrave.domain.repository.SongRepository
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.audiobook.Audiobook
+import com.maxrave.simpmusic.audiobook.AudiobookCatalog
 import com.maxrave.simpmusic.audiobook.AudiobookChapter
+import com.maxrave.simpmusic.audiobook.AudiobookLibrary
 import com.maxrave.simpmusic.audiobook.AudiobookStore
+import com.maxrave.simpmusic.audiobook.namedAs
 import com.maxrave.simpmusic.audiobook.partAt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -199,6 +204,7 @@ internal fun spokenTrack(
 private class MusicQueuePodcastPlayer(
     private val handler: MediaPlayerHandler,
     private val dataStore: DataStoreManager,
+    private val songs: SongRepository,
 ) : OpenPodcastPlayer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val bookStore = AudiobookStore(dataStore)
@@ -236,7 +242,10 @@ private class MusicQueuePodcastPlayer(
             // Restored after a restart along with the player's own queue, unless something was played meanwhile.
             val stored = queueFile.read() ?: return@launch
             queue.compareAndSet(SpokenQueue(), stored)
+            // The book left on may have been renamed since; asked for here, as its page may not be opened today.
+            if (stored.book != null) runCatching { takeOverNames(AudiobookLibrary.catalog()) }.onFailure { Logger.w(TAG, "Catalogue: ${it.message}") }
         }
+        scope.launch { AudiobookLibrary.current.filterNotNull().collectLatest { takeOverNames(it) } }
         scope.launch {
             combine(handler.nowPlaying, queue) { item, queued -> item?.mediaId to queued }.collectLatest { (id, queued) ->
                 if (id == null || queued.chapters.none { it.videoId == id && it.startSeconds != null }) {
@@ -302,11 +311,35 @@ private class MusicQueuePodcastPlayer(
         }
     }
 
+    /**
+     * The names [catalog] has now, for every copy of a book: the started ones, the track the small player
+     * and the full one show, and the book and parts in the queue.
+     */
+    private suspend fun takeOverNames(catalog: AudiobookCatalog) {
+        bookStore.refreshFrom(catalog).forEach { book -> book.singleVideo?.let { songs.updateTitleSongEntity(book.title, it) } }
+        val held = queue.value
+        val old = held.book ?: return
+        val book = old.namedAs(catalog.books.firstOrNull { it.id == old.id })
+        if (book == old) return
+        // The parts by their names now, and cut as the book's page cuts them.
+        val video = book.singleVideo
+        val chapters = video?.let { AudiobookLibrary.partsOfVideo(book, it).map { part -> part.toQueued() } } ?: held.chapters
+        val renamed = held.copy(book = book, chapters = chapters)
+        // Something else was started meanwhile.
+        if (!queue.compareAndSet(held, renamed)) return
+        queueFile.write(renamed)
+        if (video == null) return
+        songs.updateTitleSongEntity(book.title, video)
+        val listed = handler.queueData.value?.data ?: return
+        if (listed.listTracks.none { it.videoId == video && it.title != book.title }) return
+        handler.setQueueData(listed.copy(listTracks = ArrayList(listed.listTracks.map { if (it.videoId == video) it.copy(title = book.title) else it })))
+    }
+
     /** The stored place in a YouTube chapter, kept when it starts so that starting it does not lose it. */
     private suspend fun youtubePosition(chapter: AudiobookChapter): Long {
         if (chapter.videoId == null) return 0L
         val stored = queue.value.book?.let { bookStore.progressOf(it.id) } ?: return 0L
-        return if (stored.chapterId == chapter.audioId && !stored.finished) stored.positionMs else 0L
+        return stored.placeIn(chapter, queue.value.chapters.map { it.toChapter() }) ?: 0L
     }
 
     override fun play(
@@ -359,6 +392,8 @@ private class MusicQueuePodcastPlayer(
             // Another part of the video that is on already.
             playJob?.cancel()
             jumpingTo = null
+            // The page may know the parts better than the queue does: they are written down after a book is listed.
+            queue.value = SpokenQueue(book = known, chapters = chapters.map { it.toQueued() })
             part.value = chosen.audioId
             handler.player.seekTo(chosen.startMs + (positionMs ?: 0L))
             if (!handler.controlState.value.isPlaying) togglePlayPause()
@@ -376,13 +411,13 @@ private class MusicQueuePodcastPlayer(
                 }
             }
         // All the chapters are remembered, though not all are queued: their number and lengths are the book's.
-        val all = chapters.map { QueuedChapter(it.title, it.audioUrl, it.durationSeconds, it.key, it.videoId, it.startSeconds) }
+        val all = chapters.map { it.toQueued() }
         val place = positionMs?.let { DirectAudioPlace(chosen.audioId, it, (chosen.durationSeconds ?: 0L) * 1000) }
         jumpingTo = chosen.audioId.takeIf { inPart != null }
         start(SpokenQueue(book = known, chapters = all), tracks, shown.indexOfFirst { (it.videoId ?: it.audioId) == (chosen.videoId ?: chosen.audioId) }, book.title, place) {
             if (chosen.videoId == null) return@start
-            val stored = bookStore.progressOf(book.id)?.takeIf { it.chapterId == chosen.audioId && !it.finished }
-            seekWhenReady(chosen.videoId, chosen.startMs + (positionMs ?: stored?.positionMs ?: 0L))
+            val stored = bookStore.progressOf(book.id)?.placeIn(chosen, chapters)
+            seekWhenReady(chosen.videoId, chosen.startMs + (positionMs ?: stored ?: 0L))
             jumpingTo = null
         }
         Logger.i(TAG, "Playing ${book.id} chapter ${index + 1}/${chapters.size}")
@@ -407,6 +442,8 @@ private class MusicQueuePodcastPlayer(
                 handler.player.shuffleModeEnabled = false
                 handler.player.repeatMode = PlayerConstants.REPEAT_MODE_OFF
                 queue.value = queued
+                // A track keeps the name it was first stored with, and a book's may have been corrected since.
+                if (queued.book != null) tracks.forEach { songs.updateTitleSongEntity(it.title, it.videoId) }
                 handler.reset()
                 handler.setQueueData(
                     QueueData.Data(
@@ -491,6 +528,8 @@ private class MusicQueuePodcastPlayer(
         return SpokenItem(audioId, book = queued.book.takeIf { chapter != null }, chapterTitle = chapter?.title)
     }
 
+    private fun AudiobookChapter.toQueued() = QueuedChapter(title, audioUrl, durationSeconds, key, videoId, startSeconds)
+
     private fun QueuedChapter.toChapter() = AudiobookChapter(title, audioUrl, durationSeconds, key, videoId, startSeconds)
 
     private companion object {
@@ -503,7 +542,7 @@ private class MusicQueuePodcastPlayer(
 }
 
 private val podcastPlayerInstance: OpenPodcastPlayer by lazy {
-    MusicQueuePodcastPlayer(getKoin().get(), getKoin().get())
+    MusicQueuePodcastPlayer(getKoin().get(), getKoin().get(), getKoin().get())
 }
 
 /** One player per process. */

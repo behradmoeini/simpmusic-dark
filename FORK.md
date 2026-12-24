@@ -209,8 +209,11 @@ Latin letters) that are called a book and carry the words asked for.
 
 - **A title is the uploader's own.** YouTube translates titles in its search answers, so a Persian
   search named "The Empty Tent" «چادر خالی» and it was listed as a Persian book. Each new video is asked
-  for its own title (YouTube's embed address, never translated) and is judged by that. Started and
-  saved books take over a name the catalogue corrects (`AudiobookStore.refreshFrom`).
+  for its own title (YouTube's embed address, never translated) and is judged by that; books listed
+  before that are looked at once (`check_titles`, marked `own`). The app takes a corrected name over
+  everywhere a copy was kept (`takeOverNames` in `OpenPodcastPlayer.kt`): saved and started books, the
+  queue and its parts, and the stored track the small player shows. It asks for the list again when its
+  copy is five minutes old, and shows the copy it has meanwhile.
 - **YouTube, in Persian and English.** Three kinds of search, once a week, with everything found kept:
   - `youtube_books.py`: Persian books uploaded as a playlist. The title must name one book, the videos must carry
     that name, and the parts must run forwards. A book stays until its playlist is gone.

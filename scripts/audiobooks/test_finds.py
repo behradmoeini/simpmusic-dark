@@ -143,6 +143,32 @@ class Translated(unittest.TestCase):
         self.assertNotIn("video", wanted)
 
 
+    def test_books_listed_before_the_check_are_looked_at_once(self):
+        titles = {"aaaaaaaaaaa": self.OWN, "bbbbbbbbbbb": "کتاب صوتی بوف کور - صادق هدایت", "ccccccccccc": "La tienda vacía | Audiolibro", "ddddddddddd": None}
+        asked = []
+
+        class Answers:
+            open = True
+
+            def own(self, video):
+                asked.append(video["id"])
+                return titles[video["id"]] and dict(video, title=titles[video["id"]])
+
+        books = {}
+        for i in titles:
+            book = finds.made({"id": i, "title": self.SAID, "seconds": 28397, "views": 7}, ("چادر خالی", "ناتاشا استون"), "fa")
+            books[book["id"]] = dict(book, added="2026-01-01", parts="p", chapters=28)
+        self.assertEqual(2, finds.check_titles(books, Answers(), ["Natasha Stone"]))
+        tent = books["yt:aaaaaaaaaaa"]
+        self.assertEqual(("The Empty Tent", "Natasha Stone", "en", "2026-01-01", "p", 28), tuple(tent[k] for k in ("title", "author", "lang", "added", "parts", "chapters")))
+        self.assertEqual("fa", books["yt:bbbbbbbbbbb"]["lang"])
+        self.assertNotIn("yt:ccccccccccc", books)
+        self.assertNotIn("own", books["yt:ddddddddddd"])
+        finds.check_titles(books, Answers(), [])
+        self.assertEqual("ddddddddddd", asked[-1])
+        self.assertEqual(5, len(asked))
+
+
 class Chapters(unittest.TestCase):
     def test_times_in_the_description(self):
         page = {"attributedDescription": {"content": "Hello\n0:00 Opening\n12:30 - Chapter 1\n1:02:03 Chapter 2\nsee you"}}

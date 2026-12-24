@@ -382,6 +382,18 @@ class SharedViewModel(
                 isFirstLiked = it != STATUS_DONE
             }
         }
+        // The same track under a corrected name (an audiobook's): only the name changes, nothing is looked up again.
+        viewModelScope.launch {
+            mediaPlayerHandler.nowPlayingState
+                .distinctUntilChangedBy { it.songEntity?.title }
+                .collect { state ->
+                    val song = state.songEntity ?: return@collect
+                    val shown = _nowPlayingState.value?.songEntity ?: return@collect
+                    if (shown.videoId != song.videoId || shown.title == song.title) return@collect
+                    _nowPlayingState.update { it?.copy(songEntity = song) }
+                    _nowPlayingScreenData.update { it.copy(nowPlayingTitle = song.title) }
+                }
+        }
         viewModelScope.launch {
             mediaPlayerHandler.nowPlayingState
                 .distinctUntilChangedBy {

@@ -7,6 +7,9 @@ import com.maxrave.simpmusic.podcast.OpenPodcastDirectory
 import com.maxrave.simpmusic.podcast.SpokenLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -128,25 +131,58 @@ object AudiobookLibrary {
 
     // Best for speech first: 64 kbit/s is half the data of the usual upload, and MP3 seeks cleanly.
     private val AUDIO_TYPES = listOf("mp3", "m4b", "m4a", "aac", "opus", "ogg", "oga", "flac", "wav")
-    private const val CATALOG_FRESH_MS = 60 * 60_000L
+    private const val CATALOG_FRESH_MS = 5 * 60_000L
     private const val CHAPTERS_FRESH_MS = 24 * 60 * 60_000L
 
+    private val _current = MutableStateFlow<AudiobookCatalog?>(null)
+
+    /** The catalogue as last read, for whatever keeps copies of its books: the player, the downloads. */
+    val current: StateFlow<AudiobookCatalog?> = _current.asStateFlow()
+
+    /** One reader at a time: the page of books and the page of a book ask at once. */
+    private val reading = Mutex()
+
     @Volatile
-    private var cached: AudiobookCatalog? = null
-    private var cachedAt = 0L
+    private var askedAt = 0L
+    private var readBody = 0
 
     /**
-     * The catalogue. New books show within the hour: twelve, as it was, hid a new list for half a day.
-     * Asking costs next to nothing while it has not changed (300 kB when it has).
+     * The catalogue, asked about again when the last answer is five minutes old. An hour, as it was, kept a
+     * corrected title («چادر خالی» for The Empty Tent) on screen that long after the correction. Asking costs
+     * next to nothing while it has not changed (300 kB when it has).
      */
-    suspend fun catalog(force: Boolean = false): AudiobookCatalog {
-        cached?.takeIf { !force && System.currentTimeMillis() - cachedAt in 0 until CATALOG_FRESH_MS }?.let { return it }
-        val text = String(OpenPodcastDirectory.getStored(AUDIOBOOK_CATALOG_URL, if (force) 0L else CATALOG_FRESH_MS), Charsets.UTF_8)
-        val catalog = withContext(Dispatchers.Default) { json.decodeFromString(AudiobookCatalog.serializer(), text) }
-        Logger.i(TAG, "Catalogue ${catalog.updated}: ${catalog.books.size} books, ${catalog.shelves.size} shelves")
-        cached = catalog
-        cachedAt = System.currentTimeMillis()
-        return catalog
+    suspend fun catalog(force: Boolean = false): AudiobookCatalog =
+        reading.withLock {
+            current.value?.takeIf { !force && System.currentTimeMillis() - askedAt in 0 until CATALOG_FRESH_MS }
+                ?: read(if (force) 0L else CATALOG_FRESH_MS).also { askedAt = System.currentTimeMillis() }
+        }
+
+    /** The copy on this device, whatever its age, to have something on screen at once; the server's when there is none. */
+    suspend fun held(): AudiobookCatalog = current.value ?: reading.withLock { current.value ?: read(Long.MAX_VALUE) }
+
+    private suspend fun read(maxAgeMs: Long): AudiobookCatalog {
+        val bytes = OpenPodcastDirectory.getStored(AUDIOBOOK_CATALOG_URL, maxAgeMs)
+        return withContext(Dispatchers.Default) {
+            val body = bytes.contentHashCode()
+            current.value?.takeIf { body == readBody }?.let { return@withContext it }
+            val catalog = json.decodeFromString(AudiobookCatalog.serializer(), String(bytes, Charsets.UTF_8))
+            Logger.i(TAG, "Catalogue ${catalog.updated}: ${catalog.books.size} books, ${catalog.shelves.size} shelves")
+            readBody = body
+            _current.value = catalog
+            catalog
+        }
+    }
+
+    /** The catalogue's copy of a book, as last read. */
+    fun listed(bookId: String): Audiobook? = current.value?.books?.firstOrNull { it.id == bookId }
+
+    /** The parts of a book that is one YouTube video: the ones written down for it, else equal pieces. */
+    suspend fun partsOfVideo(
+        book: Audiobook,
+        video: String,
+    ): List<AudiobookChapter> {
+        val whole = AudiobookChapter(title = book.title, audioUrl = "", durationSeconds = book.seconds.takeIf { it > 0 }, videoId = video)
+        return cutLongVideos(listedParts(book).ifEmpty { listOf(whole) }, persian = book.lang == "fa")
     }
 
     /** A book's chapters in reading order: the feed's oldest episode first, a list file's own order, archive.org by file name. */
@@ -436,10 +472,30 @@ data class AudiobookProgress(
     /** Taken off "Continue listening". The place is kept; listening on brings the book back. */
     val dropped: Boolean = false,
 ) {
+    /** The place in the video for a book whose parts are places in one; its parts may be cut anew. */
+    private val inVideoMs: Long get() = (chapterId.substringAfter('#', "0").toLongOrNull() ?: 0L) * 1000 + positionMs
+
+    /** The place in [chapter] that was reached, or null when it was not reached there. */
+    fun placeIn(
+        chapter: AudiobookChapter,
+        chapters: List<AudiobookChapter>,
+    ): Long? {
+        if (finished) return null
+        if (chapterId == chapter.audioId) return positionMs
+        if (chapter.videoId == null || chapter.videoId != chapterId.substringBefore('#')) return null
+        return if (partAt(chapters, chapter.videoId, inVideoMs)?.audioId == chapter.audioId) inVideoMs - chapter.startMs else null
+    }
+
     /** The reached chapter's place in [chapters] as they are now, or null when it is gone. */
     fun indexIn(chapters: List<AudiobookChapter>): Int? {
         val key = DirectAudio.progressKeyOf(chapterId)
-        val same = if (chapterId.isEmpty()) -1 else chapters.indexOfFirst { DirectAudio.progressKeyOf(it.audioId) == key }
+        val same =
+            if (chapterId.isEmpty()) {
+                -1
+            } else {
+                chapters.indexOfFirst { DirectAudio.progressKeyOf(it.audioId) == key }.takeIf { it >= 0 }
+                    ?: partAt(chapters, chapterId.substringBefore('#'), inVideoMs).let { chapters.indexOf(it) }
+            }
         return (if (same >= 0) same else chapterIndex).takeIf { it in chapters.indices }
     }
 
@@ -505,7 +561,8 @@ class AudiobookStore(
         val known = lengths.all { it > 0L }
         val entry =
             AudiobookProgress(
-                book = book.copy(description = ""),
+                // The player may still hold the name the book had when it was started.
+                book = book.namedAs(AudiobookLibrary.listed(book.id)).copy(description = ""),
                 chapterIndex = index,
                 chapterCount = chapters.size,
                 chapterTitle = chapter.title,
@@ -520,11 +577,12 @@ class AudiobookStore(
         (listOf(entry) + list.filterNot { it.book.id == book.id }).take(MAX_PROGRESS)
     }
 
-    /** Saved and started books are copies: a name the catalogue has corrected since is taken over, the listener's place stays. */
-    suspend fun refreshFrom(catalog: AudiobookCatalog) {
+    /** Saved and started books are copies: a name the catalogue has corrected since is taken over, the listener's place stays. The started ones it lists. */
+    suspend fun refreshFrom(catalog: AudiobookCatalog): List<Audiobook> {
         val listed = catalog.books.associateBy { it.id }
         change(SAVED_KEY, SAVED) { list -> list.map { it.namedAs(listed[it.id]) } }
         change(PROGRESS_KEY, PROGRESS) { list -> list.map { it.copy(book = it.book.namedAs(listed[it.book.id])) } }
+        return progress.first().mapNotNull { listed[it.book.id] }
     }
 
     suspend fun forget(bookId: String) = change(PROGRESS_KEY, PROGRESS) { list -> list.filterNot { it.book.id == bookId } }

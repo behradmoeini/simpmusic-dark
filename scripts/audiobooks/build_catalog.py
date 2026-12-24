@@ -684,6 +684,7 @@ def youtube_shelf(persian, english):
     found = {b["id"]: b for b in old}
     taken = {(b["lang"], youtube_key(finds.core(b["title"])).lower()) for b in persian + english}
     finds.shop_titles(memory)
+    finds.check_titles(found, finds.YouTube(minutes=9), writers)
     more = finds.find_videos(memory, found, taken, finds.YouTube(minutes=22), writers)
     lists = youtube_books(lists, [w for w in writers if is_persian(w)], more=more.values())
     in_lists = {youtube_key(b["title"]) for b in lists}

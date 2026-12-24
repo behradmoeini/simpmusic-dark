@@ -397,8 +397,8 @@ def find_videos(memory, books, taken, youtube, writers=()):
             return book
         own = youtube.own(video)
         if own and own["title"] != video["title"]:
-            return next(filter(None, (book_of_video(own, each, by_lang[each]) for each in SEARCHES)), None)
-        return book if own else None
+            book = next(filter(None, (book_of_video(own, each, by_lang[each]) for each in SEARCHES)), None)
+        return dict(book, own=True) if own and book else None
 
     owners = {}
     playlists = {}
@@ -466,6 +466,32 @@ def find_videos(memory, books, taken, youtube, writers=()):
             c["read"] = today()
             c["books"] = max(c["books"], found)
     return playlists
+
+
+def check_titles(books, youtube, writers=()):
+    """Gives the books listed before titles were checked (no "own") their uploader's title: one listed under a
+    translation becomes a book of its own language, or goes when that is neither of ours. Persian ones first."""
+    changed = 0
+    for book in sorted(books.values(), key=lambda b: b["lang"] != "fa"):
+        if book["ref"].startswith("VL") or book.get("own"):
+            continue
+        if not youtube.open:
+            break
+        video = {"id": book["ref"], "title": book["description"], "seconds": book["seconds"], "views": book.get("views", 0), "released": book.get("released", "")}
+        own = youtube.own(video)
+        if not own:
+            continue
+        if yt.is_persian(own["title"]) == (book["lang"] == "fa"):
+            book["own"] = True
+            continue
+        changed += 1
+        said = next(filter(None, (book_of_video(own, each, [w for w in writers if yt.is_persian(w) == (each == "fa")]) for each in SEARCHES)), None)
+        print(f"translated title: {book['title']} -> {said['title'] if said else 'left out'} ({own['title']})", file=sys.stderr)
+        if said:
+            books[book["id"]] = dict(said, own=True, **{k: book[k] for k in ("added", "asked", "parts", "chapters") if k in book})
+        else:
+            del books[book["id"]]
+    return changed
 
 
 # ---- chapters of long videos ----------------------------------------------------------------------
