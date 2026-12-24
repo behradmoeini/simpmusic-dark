@@ -236,7 +236,6 @@
     <string name="synced">ซิงค์กับ YouTube Music แล้ว</string>
     <string name="song">เพลง</string>
     <string name="radio">วิทยุ</string>
-    <string name="auto_created_by_youtube_music">สร้างอัตโนมัติโดย YouTube Music</string>
     <string name="start_radio">เริ่มวิทยุ</string>
     <string name="saved_to_local_playlist">บันทึกเพลย์ลิสต์ลงในอุปกรณ์แล้ว</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">หากคุณต้องการยกเลิกการซิงค์เพลย์ลิสต์นี้ โปรดไปที่เพลย์ลิสต์ลงในอุปกรณ์</string>
@@ -260,7 +259,6 @@
     <string name="please_enter_your_email_and_password">กรุณากรอกอีเมล์และรหัสผ่านของคุณ</string>
     <string name="translation_language_message">พิมพ์ภาษา (เช่น en) (2 ตัวอักษร) หากต้องการตั้งค่าให้ตรงกับภาษาของ Listen โปรดเว้นช่องแก้ไขให้ว่างไว้</string>
     <string name="invalid_language_code">ภาษาไม่ถูกต้อง</string>
-    <string name="lyrics_provider_youtube">เนื้อเพลงโดย YouTube</string>
     <string name="lyrics_provider_betterlyrics">เนื้อเพลงจัดทำโดย BetterLyrics</string>
     <string name="limit_player_cache">จำกัดแคชของเครื่องเล่น</string>
     <string name="unlimited">ไม่จำกัด</string>
@@ -277,7 +275,6 @@
     <string name="older_first">เรียงจากเก่าไปใหม่</string>
     <string name="newer_first">เรียงจากใหม่ไปเก่า</string>
     <string name="added_date">เพิ่มวันที่</string>
-    <string name="credit_app">แอปเพลงง่ายๆ ที่ใช้ YouTube Music สำหรับแบ็กเอนด์ \n\nListen เป็นโครงการโอเพ่นซอร์สสำหรับสตรีมเพลงจาก YouTube และ YouTube Music โดยไม่มีโฆษณาและการติดตาม Listen มีคุณสมบัติมากมาย:\n\n - สตรีมเพลง \n - เนื้อเพลงที่ซิงค์กัน\n - ปรับแต่งข้อมูล\n - ฯลฯ…\n\nListen ฟรีเสมอและไม่มีโฆษณา\n\nสร้างด้วย ❤️ จาก Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">ติดตามปัญหา</string>
     <string name="featured_playlists">เพลย์ลิสต์ที่โดดเด่น</string>
     <string name="featured_inArtist">โดดเด่นบน</string>
@@ -335,7 +332,6 @@
     <string name="enable_canvas">เปิดใช้งาน Canvas</string>
     <string name="canvas_info">แสดง Spotify Canvas ใน Listen</string>
     <string name="enable_animated_artwork">ปกภาพเคลื่อนไหว</string>
-    <string name="spotify_lyrics_provider">เนื้อเพลงโดย Spotify</string>
     <string name="offline_mode">โหมดออฟไลน์</string>
     <string name="added_to_youtube_liked">เพิ่มถูกใจไปยัง YouTube แล้ว</string>
     <string name="removed_from_youtube_liked">ลบถูกใจออกจาก YouTube</string>

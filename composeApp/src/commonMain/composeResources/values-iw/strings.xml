@@ -225,7 +225,6 @@
     <string name="synced">מסונכרן עם יוטיוב מיוזיק</string>
     <string name="song">שיר</string>
     <string name="radio">רדיו</string>
-    <string name="auto_created_by_youtube_music">נוצר אוטומטית על ידי יוטיוב מיוזיק</string>
     <string name="start_radio">הפעל רדיו</string>
     <string name="saved_to_local_playlist">נשמר ברשימת השמעה מקומית</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">אם ברצונך לבטל את הסנכרון של רשימת השמעה זו, אנא עבור לרשימת השמעה המקומי</string>
@@ -247,7 +246,6 @@
     <string name="please_enter_your_email_and_password">נא להזין דוא״ל וסיסמא</string>
     <string name="translation_language_message">הקלד קוד שפה (למשל: en) (2 אותיות). אם אתה רוצה להגדיר אותו דבר עם השפה של Listen, אנא הפוך את תיבת העריכה לריקה.</string>
     <string name="invalid_language_code">קוד שפה לא חוקי</string>
-    <string name="lyrics_provider_youtube">מילים מסופקות על ידי יוטיוב</string>
     <string name="limit_player_cache">הגבל את מטמון הנגן</string>
     <string name="unlimited">ללא הגבלה</string>
     <string name="third_party_libraries">ספריות צד שלישי</string>
@@ -259,8 +257,6 @@
     <string name="suggest">הצעה</string>
     <string name="reload">טען מחדש</string>
     <string name="added_date">נוסף תאריך</string>
-    <string name="credit_app">אפליקציית מוזיקה פשוטה באמצעות YouTube Music עבור backend \n\nListen הוא פרויקט קוד פתוח להזרמת מוזיקה מ-YouTube ו-YouTube Music ללא מודעות ומעקב. Listen מספקת תכונות רבות:\n\n - הזרמת מוזיקה \n - מילים מסונכרנות\n - התאמה אישית של נתונים\n - אקו… \n\n
-Listen תמיד בחינם וללא פרסומות\n\nבונה מ ❤️מ-Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">מעקב סוגיות</string>
     <string name="featured_playlists">רשימות השמעה נבחרות</string>
     <string name="featured_inArtist">מצורף ב</string>
@@ -304,7 +300,6 @@ Listen תמיד בחינם וללא פרסומות\n\nבונה מ ❤️מ-Tuan 
     <string name="spotify_lyrícs_info">עוד מילים ללא תרגום</string>
     <string name="enable_canvas">הפעל את קנבס</string>
     <string name="canvas_info">הצג את ספוטיפיי קנבס ב-Listen</string>
-    <string name="spotify_lyrics_provider">מילים מסופקות על ידי ספוטיפיי</string>
     <string name="offline_mode">מצב לא מקוון</string>
     <string name="added_to_youtube_liked">נוסף ליוטיוב 'אהבתי'</string>
     <string name="removed_from_youtube_liked">הוסר מיוטיוב 'אהבתי'</string>

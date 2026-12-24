@@ -195,7 +195,7 @@ fun SourcePlaylistScreen(
                     }
                 },
                 onBack = { navController.navigateUp() },
-                details = (playlist?.from ?: service.label) + " • " + songListLength(tracks.size, tracks.sumOf { (it.seconds ?: 0).toLong() }),
+                details = songListLength(tracks.size, tracks.sumOf { (it.seconds ?: 0).toLong() }),
                 isPlaying = listIsPlaying,
                 onPlay = {
                     if (listIsPlaying) {

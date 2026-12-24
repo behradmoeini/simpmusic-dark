@@ -234,7 +234,6 @@
     <string name="synced">YouTube Müzik ile eşitlendi</string>
     <string name="song">Şarkı</string>
     <string name="radio">Radyo</string>
-    <string name="auto_created_by_youtube_music">YouTube Music tarafından otomatik olarak oluşturuldu</string>
     <string name="start_radio">Radyoyu başlat</string>
     <string name="saved_to_local_playlist">Yerel oynatma listesine kaydedildi</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">bu çalma listesinin senkronizasyonunu kaldırmak istiyorsanız, lütfen yerel çalma listesine gidin</string>
@@ -258,7 +257,6 @@
     <string name="please_enter_your_email_and_password">Lütfen e-posta ve şifrenizi girin</string>
     <string name="translation_language_message">Dil kodunu yazın (Örn: en) (2 harf). Listen'in dili ile aynı şekilde ayarlamak istiyorsanız, lütfen düzenleme kutusunu boş bırakın.</string>
     <string name="invalid_language_code">Geçersiz dil kodu</string>
-    <string name="lyrics_provider_youtube">Şarkı sözleri YouTube tarafından sağlanmıştır</string>
     <string name="limit_player_cache">Oynatıcı Önbelleğini Sınırla</string>
     <string name="unlimited">Sınırsız</string>
     <string name="third_party_libraries">Üçüncü taraf kütüphaneleri</string>
@@ -274,7 +272,6 @@
     <string name="older_first">Eskiden Yeniye</string>
     <string name="newer_first">Yeniden Eskiye</string>
     <string name="added_date">Tarih eklendi</string>
-    <string name="credit_app">Arka uç olarak YouTube Music'i kullanan basit bir müzik uygulaması \n\nListen, reklamlar ve izleme olmadan YouTube ve YouTube Music'ten müzik akışı sağlayan açık kaynaklı bir projedir. Listen birçok özellik sunar:\n\n - Müzik akışı \n - Senkronize şarkı sözleri\n - Verileri kişiselleştirin\n - vb… \n\nListen her zaman ücretsizdir ve reklam içermez\n\nTuan Minh Nguyen Duc'tan ❤️ ile oluşturun (maxrave-dev)</string>
     <string name="issue_tracker">Sorun Takibi</string>
     <string name="featured_playlists">Öne Çıkan Oynatma Listeleri</string>
     <string name="featured_inArtist">Bulunduğu listeler</string>
@@ -331,7 +328,6 @@
     <string name="spotify_lyrícs_info">Çeviri olmadan daha fazla şarkı sözü</string>
     <string name="enable_canvas">Canvas Etkinleştir</string>
     <string name="canvas_info">Listen'te Spotify Canvas'ı Göster</string>
-    <string name="spotify_lyrics_provider">Şarkı sözleri Spotify tarafından sağlanmıştır</string>
     <string name="offline_mode">Çevrimdışı mod</string>
     <string name="added_to_youtube_liked">YouTube Beğenilenler'e eklendi</string>
     <string name="removed_from_youtube_liked">YouTube Beğenilenler'den kaldırıldı</string>

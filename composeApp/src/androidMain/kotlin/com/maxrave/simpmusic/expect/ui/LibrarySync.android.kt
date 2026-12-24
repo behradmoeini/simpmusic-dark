@@ -103,7 +103,10 @@ private const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWOR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
+actual fun LibrarySyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+) {
     val context = LocalContext.current
     val viewModel: LibrarySyncPhoneViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -115,14 +118,15 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
     var confirmUnpair by remember { mutableStateOf(false) }
 
     // Camera, plus Nearby devices on Android 17+, asked together as Login Sync does.
-    val permissions = remember { loginSyncPermissions() }
+    val byLink = remember(viewModel, code) { viewModel.isCode(code) }
+    val permissions = remember(byLink) { loginSyncPermissions(camera = !byLink) }
 
     fun hasPermissions() = permissions.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val granted = result.isNotEmpty() && result.values.all { it }
-            val blocked = !granted && !context.findActivity().shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+            val blocked = !granted && !context.findActivity().shouldShowRequestPermissionRationale(permissions.first())
             viewModel.onPermission(granted, blocked)
         }
     // Paired and only Nearby devices missing: ask for it alone, then run the round it was blocking.
@@ -135,7 +139,10 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
 
-    LaunchedEffect(viewModel) { viewModel.open(hasPermissions()) }
+    // A code that came as a link leaves no camera to go back to.
+    fun cancelPairing() = if (byLink) close() else viewModel.cancelConfirm(hasPermissions())
+
+    LaunchedEffect(viewModel, code) { viewModel.open(hasPermissions(), code) }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     LifecycleResumeEffect(step) {
         if (step is Step.NeedsPermission && hasPermissions()) viewModel.onPermission(granted = true, blocked = false)
@@ -205,12 +212,14 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
                         }
                     }
                 } else {
-                    Text(
-                        text = stringResource(Res.string.library_sync_scan_hint),
-                        style = typo().bodySmall,
-                        color = colors.subtitle,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    )
+                    if (!byLink) {
+                        Text(
+                            text = stringResource(Res.string.library_sync_scan_hint),
+                            style = typo().bodySmall,
+                            color = colors.subtitle,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                        )
+                    }
                     Spacer(Modifier.height(20.dp))
                     Box(
                         modifier =
@@ -247,12 +256,12 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
 
                             is Step.NeedsPermission -> {
                                 if (s.blocked) {
-                                    Status(stringResource(Res.string.login_sync_camera_blocked), progress = false) {
+                                    Status(stringResource(if (byLink) Res.string.library_sync_needs_nearby else Res.string.login_sync_camera_blocked), progress = false) {
                                         SheetButton(stringResource(Res.string.login_sync_open_settings)) { context.openAppSettings() }
                                     }
                                 } else {
-                                    Status(stringResource(Res.string.login_sync_camera_needed), progress = false) {
-                                        SheetButton(stringResource(Res.string.login_sync_allow_camera)) {
+                                    Status(stringResource(if (byLink) Res.string.library_sync_needs_nearby else Res.string.login_sync_camera_needed), progress = false) {
+                                        SheetButton(stringResource(if (byLink) Res.string.library_sync_allow else Res.string.login_sync_allow_camera)) {
                                             permissionLauncher.launch(permissions.toTypedArray())
                                         }
                                     }
@@ -284,7 +293,7 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
     (step as? Step.Confirm)?.let { confirm ->
         if (!state.isPaired) {
             AlertDialog(
-                onDismissRequest = { viewModel.cancelConfirm(hasPermissions()) },
+                onDismissRequest = ::cancelPairing,
                 title = { Text(text = stringResource(Res.string.library_sync_pair_title), style = typo().titleSmall) },
                 text = { Text(text = stringResource(Res.string.library_sync_pair_message, confirm.desktop.name, confirm.desktop.os)) },
                 confirmButton = {
@@ -293,7 +302,7 @@ actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { viewModel.cancelConfirm(hasPermissions()) }) {
+                    TextButton(onClick = ::cancelPairing) {
                         Text(text = stringResource(Res.string.cancel), color = LocalContentColor.current)
                     }
                 },

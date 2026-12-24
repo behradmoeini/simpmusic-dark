@@ -8,7 +8,11 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.maxrave.simpmusic.ui.component.LoginSyncHostDialog
 
 @Composable
-actual fun LoginSyncDialog(onDismiss: () -> Unit) = LoginSyncHostDialog(onDismiss)
+actual fun LoginSyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+    onSignIn: (() -> Unit)?,
+) = LoginSyncHostDialog(onDismiss)
 
 @Composable
 actual fun isLoginSyncHost(): Boolean = true

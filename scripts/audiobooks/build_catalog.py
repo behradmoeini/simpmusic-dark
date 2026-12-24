@@ -17,6 +17,7 @@ catalogue.
 """
 import concurrent.futures as cf
 import datetime
+import itertools
 import json
 import os
 import re
@@ -536,31 +537,66 @@ def natural(text):
     return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", text)]
 
 
+# What the app shows above each row. Listen speaks for itself: no row, book or description names the
+# site it was found on, and no two rows say the same thing (owner, 2026-12-24).
 SHELVES = [
     ("fa_popular", "کتاب‌های پرطرفدار"),
-    ("fa_new", "تازه‌های یوتیوب"),
-    ("fa_top", "پرشنونده‌ترین کتاب‌های فارسی"),
+    ("fa_new", "تازه‌ترین کتاب‌ها"),
     ("fa_month", "این ماه بیشتر شنیده شده"),
     ("novel", "رمان و داستان"),
     ("mind", "اندیشه، تاریخ و توسعه فردی"),
     ("classic", "ادبیات کلاسیک و شعر"),
-    ("poetry", "شعر و نثر کهن با خوانش‌های گنجور"),
+    ("feeds_classic", "شاهنامه، مثنوی، حافظ و سعدی"),
     ("tales", "قصه و افسانه"),
-    ("feeds", "کتاب، داستان و نمایش در قالب پادکست"),
-    ("feeds_classic", "شاهنامه، مثنوی، حافظ و سعدی در پادکست"),
+    ("feeds", "داستان و نمایش"),
     ("feeds_kids", "قصه برای کودکان"),
-    ("youtube", "کتاب صوتی در یوتیوب"),
-    ("en_popular", "English: popular and new books"),
-    ("en_new", "English: new on YouTube"),
-    ("en_youtube", "English audiobooks on YouTube"),
-    ("en_top", "English: most downloaded"),
+    ("youtube", "کتاب‌های بیشتر"),
+    ("en_popular", "English: popular"),
+    ("en_new", "English: new"),
     ("en_month", "English: trending this month"),
-    ("en_classic", "English classics"),
-    ("en_mystery", "Mystery and detective"),
-    ("en_scifi", "Science fiction, fantasy and horror"),
-    ("en_ideas", "Ideas, history and philosophy"),
-    ("en_children", "For children"),
+    ("en_classic", "English: classics"),
+    ("en_mystery", "English: mystery and detective"),
+    ("en_scifi", "English: science fiction, fantasy and horror"),
+    ("en_ideas", "English: ideas, history and philosophy"),
+    ("en_children", "English: for children"),
+    ("en_youtube", "English: more audiobooks"),
 ]
+
+# Rows that came out the same once they no longer named a site: the first takes the second one in.
+MERGED = {"fa_popular": "fa_top", "en_popular": "en_top", "classic": "poetry"}
+
+
+def joined(shelves):
+    """[shelves] with each [MERGED] pair as one row, taking turns, a book once."""
+    out = dict(shelves)
+    for into, other in MERGED.items():
+        first_row, second_row = out.pop(into, None) or [], out.pop(other, None) or []
+        turns = [i for pair in itertools.zip_longest(first_row, second_row) for i in pair if i]
+        out[into] = list(dict.fromkeys(turns))
+    return out
+
+
+READERS = {"en": "Volunteer readers", "fa": "گروه خوانندگان"}
+SITES = ("librivox", "youtube", "یوتیوب", "ganjoor", "گنجور", "archive.org")
+
+
+def unnamed(book):
+    """[book] without the site it was found on, which its texts name as often as not."""
+    book = dict(book)
+    if any(site in (book.get("narrator") or "").lower() for site in SITES):
+        book["narrator"] = READERS.get(book["lang"], "")
+    book["title"] = re.sub(r"\s*\(librivox[^)]*\)", "", book.get("title") or "", flags=re.I)
+    text = book.get("description") or ""
+    text = re.sub(r"\s*خوانش از گنجور \(ganjoor\.net\)", " خوانش", text)
+    text = re.sub(r"\s*\bدر یوتیوب\b", "", text)
+    text = re.sub(r"\bLibrivox recording of\b", "Recording of", text, flags=re.I)
+    text = re.sub(r"\b(by|of) (the )?Librivox (volunteers|community)\b", r"\1 volunteers", text, flags=re.I)
+    if any(site in text.lower() for site in SITES):
+        # "For more free audio books, visit LibriVox.org": the sentence is about the site, not the book.
+        kept = [part for part in re.split(r"(?<=[.!?؟])\s+|\n+", text) if not any(site in part.lower() for site in SITES)]
+        text = " ".join(kept)
+    book["description"] = text.strip()
+    return book
 
 
 def main():
@@ -611,6 +647,8 @@ def main():
     # Whole shelves: a book on none can only be found by searching for it.
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
         shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
+    shelves = joined(shelves)
+    books = [unnamed(b) for b in books]
     for b in books:
         b.pop("shelf", None)
         b.pop("poet", None)

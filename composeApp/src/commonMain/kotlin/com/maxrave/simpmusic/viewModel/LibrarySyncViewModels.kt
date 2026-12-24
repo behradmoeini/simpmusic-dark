@@ -107,20 +107,38 @@ class LibrarySyncPhoneViewModel(
     private val _step = MutableStateFlow<Step>(Step.Scanning)
     val step: StateFlow<Step> = _step.asStateFlow()
 
-    /** [hasPermissions]: camera (and Nearby devices on Android 17+) already granted. */
-    fun open(hasPermissions: Boolean) {
+    /** The code the phone's own camera read, if that is what opened the sheet. */
+    private var code: String? = null
+
+    /** Whether the sheet was opened by such a code: the camera is not needed then. */
+    val byLink: Boolean get() = code != null
+
+    fun isCode(link: String?): Boolean = link != null && repository.isPairingCode(link)
+
+    /** [hasPermissions]: camera (unless [link] is a code) and Nearby devices on Android 17+ already granted. */
+    fun open(
+        hasPermissions: Boolean,
+        link: String? = null,
+    ) {
+        code = link?.takeIf(::isCode)
         val current = repository.state.value
         _step.value =
             when {
                 current.isPaired -> Step.Scanning
-                current.problem == LibrarySyncProblem.REVOKED -> Step.Revoked
+                current.problem == LibrarySyncProblem.REVOKED && !byLink -> Step.Revoked
                 else -> scanOrAsk(hasPermissions)
             }
-        if (current.isPaired) syncNow()
+        if (current.isPaired) syncNow() else useCode()
     }
 
     fun scan(hasPermissions: Boolean) {
         _step.value = scanOrAsk(hasPermissions)
+        useCode()
+    }
+
+    /** Takes the code that came as a link as if the camera had just read it. */
+    private fun useCode() {
+        code?.let(::onScanned)
     }
 
     fun onPermission(
@@ -128,6 +146,7 @@ class LibrarySyncPhoneViewModel(
         blocked: Boolean,
     ) {
         _step.value = if (granted) Step.Scanning else Step.NeedsPermission(blocked)
+        useCode()
     }
 
     fun onCameraUnavailable() {

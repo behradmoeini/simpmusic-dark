@@ -231,7 +231,6 @@
     <string name="synced">Синхронизирано с YouTube Music</string>
     <string name="song">Песен</string>
     <string name="radio">Радио</string>
-    <string name="auto_created_by_youtube_music">Автоматично създадено от YouTube Music</string>
     <string name="start_radio">Стартирай радио</string>
     <string name="saved_to_local_playlist">Запазено в локален плейлист</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">ако искате да разсинхронизирате този плейлист, моля, отидете в локален плейлист</string>
@@ -255,7 +254,6 @@
     <string name="please_enter_your_email_and_password">Моля, въведете вашият имейл и парола</string>
     <string name="translation_language_message">Въведете код на език (Напр: bg) (2 букви). Оставете празно ако искате да използвате езика на Listen.</string>
     <string name="invalid_language_code">Невалиден код на език</string>
-    <string name="lyrics_provider_youtube">Текст предоставен от YouTube</string>
     <string name="lyrics_provider_betterlyrics">Лирики придоставени от BetterLyrics</string>
     <string name="limit_player_cache">Ограничи кеша на плейъра</string>
     <string name="unlimited">Неограничен</string>
@@ -272,7 +270,6 @@
     <string name="older_first">Най-стари</string>
     <string name="newer_first">Най-нови</string>
     <string name="added_date">Дата на добавяне</string>
-    <string name="credit_app">Опростено приложение за музика, което използва YouTube Music за бекенд \n\nListen е проект с отворен код, който стриймва музика от YouTube и YouTube Music без реклами и проследяване. Listen идва с много функции:\n\n - Стрийминг \n - Текстове\n - Персонализиране на данните\n - и т. н… \n\nListen е безплатен и без реклами\n\nBuild с ❤️ от Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Тракър на задачи</string>
     <string name="featured_playlists">Избрани плейлисти</string>
     <string name="featured_inArtist">Участва в</string>
@@ -313,7 +310,6 @@
     <string name="spotify_lyrícs_info">Повече текстове без превод</string>
     <string name="enable_canvas">Включване на Canvas</string>
     <string name="canvas_info">Покажи Spotify Canvas в Listen</string>
-    <string name="spotify_lyrics_provider">Текст предоставен от Spotify</string>
     <string name="offline_mode">Режим офлайн</string>
     <string name="added_to_youtube_liked">Добавено в YouTube харесани</string>
     <string name="removed_from_youtube_liked">Премахнато от YouTube харесани</string>

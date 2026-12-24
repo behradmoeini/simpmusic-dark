@@ -237,7 +237,6 @@
     <string name="synced">با یوتیوب موزیک همگام‌سازی شد</string>
     <string name="song">آهنگ</string>
     <string name="radio">رادیو</string>
-    <string name="auto_created_by_youtube_music">به‌طور خودکار توسط یوتیوب موزیک ایجاد شده</string>
     <string name="start_radio">رادیو را شروع کنید</string>
     <string name="saved_to_local_playlist">به فهرست پخش محلی نگه‌داری شد</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">اگر می‌خواهید این
@@ -265,7 +264,6 @@
     <string name="translation_language_message">کد زبان را وارد کنید (مثلاً: en) (2 حرف). اگر
     می‌خواهید همان زبان Listen باشد، لطفاً کادر ویرایش را خالی بگذارید.</string>
     <string name="invalid_language_code">کد زبان نامعتبر است</string>
-    <string name="lyrics_provider_youtube">متن ترانه ارائه شده توسط یوتیوب</string>
     <string name="limit_player_cache">محدود کردن نهان‌گاه(Cache) پخش‌کننده</string>
     <string name="unlimited">نامحدود</string>
     <string name="third_party_libraries">کتابخانه‌های شخص ثالث</string>
@@ -281,7 +279,6 @@
     <string name="older_first">ابتدا قدیمی تر</string>
     <string name="newer_first">ابتدا جدیدتر</string>
     <string name="added_date">تاریخ افزوده شدن</string>
-    <string name="credit_app">یک برنامه موسیقی ساده که از هسته یوتیوب موزیک بهره میبرد\n\nListen یک پروژه متن‌باز برای پخش موسیقی از یوتیوب و یوتیوب موزیک بدون آگهی و ردیابی است. Listen ویژگی‌های زیادی ارائه می‌دهد:\n\n - پخش موسیقی \n - متن ترانه همگام‌سازی شده\n - داده‌های شخصی‌سازی شده\n - و غیره… \n\nListen همیشه رایگان و بدون آگهی است\n\nساخته شده با ❤️ از Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">ردیاب مشکلات</string>
     <string name="featured_playlists">فهرست‌های پخش ویژه</string>
     <string name="featured_inArtist">ویژه در</string>
@@ -324,7 +321,6 @@
     <string name="spotify_lyrícs_info">متن‌های بیشتری بدون ترجمه</string>
     <string name="enable_canvas">به‌کارگیری بوم</string>
     <string name="canvas_info">نمایش بوم اسپاتیفای در Listen</string>
-    <string name="spotify_lyrics_provider">متن ترانه ارائه شده توسط اسپاتیفای</string>
     <string name="offline_mode">حالت آفلاین</string>
     <string name="added_to_youtube_liked">به فهرست پسندیده‌های یوتیوب افزوده شد</string>
     <string name="removed_from_youtube_liked">از فهرست پسندیده‌های یوتیوب پاک شد</string>
@@ -459,9 +455,7 @@
     <string name="audiobooks_search_hint">جست‌وجوی کتاب صوتی</string>
     <string name="audiobooks_continue">ادامه‌ی گوش دادن</string>
     <string name="audiobooks_saved">کتاب‌های ذخیره‌شده</string>
-    <string name="audiobooks_from_youtube">کتاب‌های صوتی در یوتیوب</string>
     <string name="audiobooks_no_results">کتابی پیدا نشد.</string>
-    <string name="audiobooks_source">کتاب‌ها از archive.org، LibriVox و فیدهای پادکست می‌آیند. آمار دانلود از archive.org است.</string>
     <string name="audiobooks_downloads">%1$s دانلود</string>
     <string name="audiobooks_downloads_month">%1$s در این ماه</string>
     <string name="audiobooks_heard">%1$s بخش را تمام کرده‌ای</string>

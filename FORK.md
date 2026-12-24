@@ -33,6 +33,11 @@ What is different on a TV (`isTelevision()`, the `leanback` system feature):
   its sign-ins over the local network. For that the host side of login sync also runs on Android
   (core: `LoginSyncServer` in loginSync's `commonMain`, `LoginSyncHostRepositoryImpl` in
   `data/src/jvmAndroidMain`, compiled by both the Android and JVM source sets).
+  The code is a link of Listen's own (`listen://sign-in`, library sync `listen://sync-pair`), so the
+  phone's camera app opens it too: `App.kt` hands it to the sheet through `utils/DeviceLink.kt`. The code
+  held `simpmusic://login-sync` before, which opened the phone app and got "link is not supported"
+  (owner, 2026-12-24); that form is still read. A link is followed only to an address on the home
+  network, and "Trust this device?" and the choice of accounts stay.
 - **Focus is a fill, not a frame** (`ui/theme/TvFocus.kt`): the item the remote is on is washed with the
   accent. It does not grow: rows cut what reaches past their first card's edge. The owner finds outlines crude. It is provided as
   `LocalIndication`; Material components with their own ripple get a strong focus tint.
@@ -65,6 +70,11 @@ What is different on a TV (`isTelevision()`, the `leanback` system feature):
   "did not throw" must not be read as "took focus" (`tvTake`). A page opened from inside another
   takes the remote with it, and so do search results once they arrive; otherwise focus falls back
   to the Home tab when the pressed card goes away.
+- **Covers are shown whole** (`ui/component/WholeCover.kt`): in their own shape, never cut to a square.
+  Books and videos have wide covers with the title at the edges. Without lyrics the large cover on the
+  right is the only one.
+- **15 and 30** (`ui/component/SpokenControls.kt`) are drawn: a ring with an arrowhead and the number in
+  its centre. Text laid over an icon sat in a corner on the TV.
 - **The player.** A song started from a page opens `TvNowPlaying` at once; it also opens by itself
   after 90 seconds without a key while music plays. Twenty seconds idle there leaves the cover
   and the lyrics only; any key brings the buttons back with Play selected. Back closes it through
@@ -226,6 +236,11 @@ kept, and listening on brings it back. Saved books are in `audiobook_saved`.
 Looked at and left out: a wider archive.org search (what it adds is Russian audiobooks with
 machine-translated Persian titles, music and sermons). Not there: books that only
 exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source.
+
+- **Rows speak for Listen** (owner, 2026-12-24): no row, title or description says which site a book, playlist
+  or show is from. `build_catalog.py` names the rows (`SHELVES`), joins the ones that came out the same (`MERGED`)
+  and cleans the books' texts (`unnamed`); in the app `utils/OwnWords.kt` does it for what the services write
+  themselves. A service is named only where the user deals with it: pasting a link, signing in.
 
 ## The own recommender
 
@@ -503,7 +518,7 @@ Setup and tools: `mcpServer/README.md`.
 
 The list used to be the same for weeks: one fixed pipeline, one fixed sort, a daily cache, and no
 memory of what had already been shown. Now `PodcastRecommender` gathers a daily pool
-(`podcast_for_you_pool`) from four sources, each naming itself under its cards:
+(`podcast_for_you_pool`) from four sources, each giving its reason under its cards:
 
 - **LIKE**: the genre match above, but only a rotating few of the searches and charts each day.
 - **TOPIC**: words and two-word phrases from the titles of played episodes (`PodcastSignals.topics`:

@@ -251,7 +251,6 @@
     <string name="synced">已同步到YouTube Music</string>
     <string name="song">歌曲</string>
     <string name="radio">電台</string>
-    <string name="auto_created_by_youtube_music">由YouTube Music自動建立</string>
     <string name="start_radio">收聽電台</string>
     <string name="saved_to_local_playlist">已儲存到裝置播放清單</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">如果您想取消同步此播放列表，請前往裝置播放列表</string>
@@ -275,7 +274,6 @@
     <string name="please_enter_your_email_and_password">請輸入您的電子信箱和密碼</string>
     <string name="translation_language_message">輸入語言代碼（例如：en）（2 個字母）。 如果您想設定與Listen的語言相同，請留空。</string>
     <string name="invalid_language_code">無效的語言代碼</string>
-    <string name="lyrics_provider_youtube">歌詞由Youtube提供</string>
     <string name="lyrics_provider_betterlyrics">歌詞由 BetterLyrics 提供</string>
     <string name="limit_player_cache">限制播放器快取大小</string>
     <string name="unlimited">無限制</string>
@@ -292,7 +290,6 @@
     <string name="older_first">由舊至新</string>
     <string name="newer_first">最新作品</string>
     <string name="added_date">已添加日期</string>
-    <string name="credit_app">Listen是一個開放原始碼、零廣告、使用YouTube Music作為後端的簡單音樂應用程式 \n\n用於從YouTube和YouTube Music串流音樂。Listen提供許多功能：\n\n - 串流音樂\n - 同步歌詞\n - 個人化資料\n - 等等... \n\nListen總是免費，無廣告\n\n由Tuan Minh Nguyen Duc (maxrave) 開發 ❤️</string>
     <string name="issue_tracker">回報問題</string>
     <string name="featured_playlists">精選播放清單</string>
     <string name="featured_inArtist">已發布</string>
@@ -383,7 +380,6 @@
     <string name="canvas_info">在Listen中顯示Spotify Canvas</string>
     <string name="enable_animated_artwork">動態專輯封面</string>
     <string name="animated_artwork_info">播放專輯的動態封面，而非Canvas封面。無需註冊帳號。沒有動態封面的專輯將保留靜態封面。</string>
-    <string name="spotify_lyrics_provider">歌詞由Spotify提供</string>
     <string name="offline_mode">離線模式</string>
     <string name="added_to_youtube_liked">已新增到YouTube「喜歡的影片」</string>
     <string name="removed_from_youtube_liked">已從YouTube「喜歡的影片」中移除</string>

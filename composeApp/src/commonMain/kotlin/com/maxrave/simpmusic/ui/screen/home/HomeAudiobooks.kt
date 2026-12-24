@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import com.maxrave.simpmusic.utils.withoutService
 import com.maxrave.simpmusic.ui.component.TvTypeOnOk
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -68,12 +69,10 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.audiobooks_continue
 import simpmusic.composeapp.generated.resources.audiobooks_downloads
 import simpmusic.composeapp.generated.resources.audiobooks_finished
-import simpmusic.composeapp.generated.resources.audiobooks_from_youtube
 import simpmusic.composeapp.generated.resources.audiobooks_no_results
 import simpmusic.composeapp.generated.resources.audiobooks_part_of
 import simpmusic.composeapp.generated.resources.audiobooks_saved
 import simpmusic.composeapp.generated.resources.audiobooks_search_hint
-import simpmusic.composeapp.generated.resources.audiobooks_source
 import simpmusic.composeapp.generated.resources.spoken_downloaded
 import simpmusic.composeapp.generated.resources.spoken_remove_continue
 import simpmusic.composeapp.generated.resources.spoken_time_left
@@ -170,11 +169,8 @@ internal fun HomeAudiobooksView(
                     items(r.value.books, key = { "b" + it.id }) { book ->
                         AudiobookRow(book) { navController.openAudiobook(book) }
                     }
-                    if (r.value.youtube.isNotEmpty()) {
-                        item { AudiobookSectionTitle(stringResource(Res.string.audiobooks_from_youtube)) }
-                        items(r.value.youtube, key = { "y" + it.browseId }) { playlist ->
-                            YouTubePlaylistRow(playlist) { navController.openAudiobook(AudiobookViewModel.bookOf(playlist)) }
-                        }
+                    items(r.value.youtube, key = { "y" + it.browseId }) { playlist ->
+                        YouTubePlaylistRow(playlist) { navController.openAudiobook(AudiobookViewModel.bookOf(playlist)) }
                     }
                 }
 
@@ -219,14 +215,6 @@ internal fun HomeAudiobooksView(
 
             OpenPodcastLoad.Failed -> item { ErrorRow { viewModel.loadCatalog(force = true) } }
             else -> item { AudiobookLoading() }
-        }
-        item {
-            Text(
-                text = stringResource(Res.string.audiobooks_source),
-                style = typo().bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-            )
         }
         item { EndOfPage() }
     }
@@ -408,7 +396,7 @@ private fun YouTubePlaylistRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = listOf(playlist.author, playlist.itemCount).filter { it.isNotBlank() }.joinToString(" · "),
+                text = listOf(playlist.author.withoutService(), playlist.itemCount).filter { it.isNotBlank() }.joinToString(" · "),
                 style = typo().bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

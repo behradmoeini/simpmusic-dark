@@ -264,7 +264,6 @@
     <string name="synced">מסונכרן עם YouTube Music</string>
     <string name="song">שיר</string>
     <string name="radio">רדיו</string>
-    <string name="auto_created_by_youtube_music">נוצר אוטומטית על ידי YouTube Music</string>
     <string name="start_radio">הפעל רדיו</string>
     <string name="saved_to_local_playlist">נשמר בפלייליסט המקומי</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">אם ברצונך לבטל את הסנכרון של פלייליסט זה, אנא עבור לפלייליסט מקומי</string>
@@ -288,7 +287,6 @@
     <string name="please_enter_your_email_and_password">נא להזין דוא״ל וסיסמא</string>
     <string name="translation_language_message">הקלד קוד שפה (למשל: en) (2 אותיות). אם אתה רוצה להגדיר את אותה השפה כמו של Listen, אנא הפוך את תיבת העריכה לריקה.</string>
     <string name="invalid_language_code">קוד שפה לא חוקי</string>
-    <string name="lyrics_provider_youtube">מילים מסופקות על ידי YouTube</string>
     <string name="lyrics_provider_betterlyrics">מילים מסופקות על ידי BetterLyrics</string>
     <string name="limit_player_cache">הגבל את מטמון הנגן</string>
     <string name="unlimited">ללא הגבלה</string>
@@ -305,8 +303,6 @@
     <string name="older_first">הישן ביותר תחילה</string>
     <string name="newer_first">החדש ביותר תחילה</string>
     <string name="added_date">תאריך הוספה</string>
-    <string name="credit_app">אפליקציית מוזיקה פשוטה המשתמשת ב-YouTube Music כבסיס. \n\nListen הוא פרויקט קוד פתוח להזרמת מוזיקה מ-YouTube ו-YouTube Music ללא פרסומות ומעקבים. Listen מספקת תכונות רבות:\n\n - הזרמת מוזיקה \n - מילים מסונכרנות\n - התאמה אישית של נתונים\n - ועוד… \n\n
-Listen תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מאת Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">מעקב אחר בעיות</string>
     <string name="featured_playlists">פלייליסטים נבחרים</string>
     <string name="featured_inArtist">נבחר לככב</string>
@@ -402,7 +398,6 @@ Listen תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מאת
     <string name="canvas_info">הצג קנבסים מ-Spotify ב-Listen</string>
     <string name="enable_animated_artwork">גרפיקה מונפשת</string>
     <string name="animated_artwork_info">הפעל את קאבר האלבום המונפש במקום קנבסים. אין צורך בחשבון. אלבומים ללא חשבון ישמרו על הקאבר הדומם.</string>
-    <string name="spotify_lyrics_provider">מילים מסופקות על ידי Spotify</string>
     <string name="offline_mode">מצב לא מקוון</string>
     <string name="added_to_youtube_liked">נוסף לרשימת התכנים שאהבת ב-YouTube</string>
     <string name="removed_from_youtube_liked">הוסר מרשימת התכנים שאהבת ב-YouTube</string>

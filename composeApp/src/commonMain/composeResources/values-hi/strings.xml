@@ -237,7 +237,6 @@
     <string name="synced">यूट्यूब म्यूजिक के साथ सिंक किया गया</string>
     <string name="song">गाना</string>
     <string name="radio">रेडियो</string>
-    <string name="auto_created_by_youtube_music">यूट्यूब म्यूजिक द्वारा स्वचालित रूप से बनाया गया</string>
     <string name="start_radio">रेडियो शुरू करें</string>
     <string name="saved_to_local_playlist">स्थानीय प्लेलिस्ट में सहेजा गया</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">यदि आप इस प्लेलिस्ट को असिंक करना चाहते हैं, कृपया स्थानीय प्लेलिस्ट पर जाएं</string>
@@ -261,7 +260,6 @@
     <string name="please_enter_your_email_and_password">कृपया अपना ईमेल और पासवर्ड दर्ज करें</string>
     <string name="translation_language_message">भाषा कोड टाइप करें (उदा: hi) (2 अक्षर)। यदि आप सिम्पम्यूजिक की भाषा के समान सेट करना चाहते हैं, कृपया एडिट बॉक्स खाली छोड़ दें।</string>
     <string name="invalid_language_code">अमान्य भाषा कोड</string>
-    <string name="lyrics_provider_youtube">गीत यूट्यूब द्वारा प्रदान किए गए</string>
     <string name="lyrics_provider_betterlyrics">Lyrics उपलब्ध कराने के लिए BetterLyrics का धन्यवाद</string>
     <string name="limit_player_cache">प्लेयर कैश सीमित करें</string>
     <string name="unlimited">असीमित</string>
@@ -278,7 +276,6 @@
     <string name="older_first">पुराने पहले</string>
     <string name="newer_first">नए पहले</string>
     <string name="added_date">जोड़ने की तिथि</string>
-    <string name="credit_app">बैकएंड के लिए YouTube Music का उपयोग करने वाला एक सरल संगीत ऐप \n\nListen YouTube और YouTube Music से बिना विज्ञापनों और ट्रैकिंग के संगीत स्ट्रीम करने के लिए एक ओपन सोर्स प्रोजेक्ट है। Listen कई सुविधाएं प्रदान करता है:\n\n - संगीत स्ट्रीमिंग \n - सिंक किए गए गाने के बोल\n - व्यक्तिगत डेटा\n - और बहुत कुछ… \n\nListen हमेशा मुफ्त और बिना विज्ञापनों के है\n\nतुआन मिन्ह न्गुयेन डक (maxrave-dev) द्वारा ❤️ से बनाया गया</string>
     <string name="issue_tracker">समस्या ट्रैकर</string>
     <string name="featured_playlists">विशेष प्लेलिस्ट</string>
     <string name="featured_inArtist">पर प्रदर्शित</string>
@@ -318,7 +315,6 @@
     <string name="spotify_lyrícs_info">बिना अनुवाद के अधिक गीत</string>
     <string name="enable_canvas">कैनवास सक्षम करें</string>
     <string name="canvas_info">Listen में Spotify कैनवास दिखाएं</string>
-    <string name="spotify_lyrics_provider">गीत Spotify द्वारा प्रदान किए गए</string>
     <string name="offline_mode">ऑफ़लाइन मोड</string>
     <string name="added_to_youtube_liked">YouTube पसंदीदा में जोड़ा गया</string>
     <string name="removed_from_youtube_liked">YouTube पसंदीदा से हटाया गया</string>

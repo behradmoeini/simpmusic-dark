@@ -33,7 +33,11 @@ import kotlin.time.ExperimentalTime
 
 /** Desktop: the pairing QR and the paired phones. Android: scan, pair, then the pairing's status (#2663). */
 @Composable
-expect fun LibrarySyncDialog(onDismiss: () -> Unit)
+expect fun LibrarySyncDialog(
+    onDismiss: () -> Unit,
+    /** Phone: the code the phone's own camera already read, so there is nothing left to scan. */
+    code: String? = null,
+)
 
 /** Restarts the app after synced settings were written, the same way a restored backup does. */
 expect fun restartAfterSyncedSettings()

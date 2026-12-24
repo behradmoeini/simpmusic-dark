@@ -273,7 +273,6 @@
     <string name="synced">Synced with YouTube Music</string>
     <string name="song">Song</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Auto created by YouTube Music</string>
     <string name="start_radio">Start radio</string>
     <string name="saved_to_local_playlist">Saved to local playlist</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">if you want to unsync this playlist, please go to local playlist</string>
@@ -297,7 +296,6 @@
     <string name="please_enter_your_email_and_password">Please enter your email and password</string>
     <string name="translation_language_message">Type language code (Eg: en) (2 letters). If you want to set same with Listen's language, please make edit box empty.</string>
     <string name="invalid_language_code">Invalid language code</string>
-    <string name="lyrics_provider_youtube">Lyrics provided by YouTube</string>
     <string name="lyrics_provider_betterlyrics">Lyrics provided by BetterLyrics</string>
     <string name="limit_player_cache">Limit Player Cache</string>
     <string name="unlimited">Unlimited</string>
@@ -314,7 +312,6 @@
     <string name="older_first">Older First</string>
     <string name="newer_first">Newer First</string>
     <string name="added_date">Added date</string>
-    <string name="credit_app">Music from YouTube and YouTube Music, without ads and without an account. Synced lyrics, downloads, podcasts and audiobooks.</string>
     <string name="issue_tracker">Issue Tracker</string>
     <string name="copyright" translatable="false">Listen is built on SimpMusic, ©2023-%1$s Tuan Minh Nguyen Duc (maxrave-dev), free software under the GPL-3.0 licence.</string>
     <string name="featured_playlists">Featured Playlists</string>
@@ -420,7 +417,6 @@
     <string name="canvas_info">Show Spotify Canvas in Listen</string>
     <string name="enable_animated_artwork">Animated artwork</string>
     <string name="animated_artwork_info">Play the album's animated cover instead of a Canvas. No account needed. Albums without one keep the still cover.</string>
-    <string name="spotify_lyrics_provider">Lyrics provided by Spotify</string>
     <string name="offline_mode">Offline mode</string>
     <string name="added_to_youtube_liked">Added to YouTube Liked</string>
     <string name="removed_from_youtube_liked">Removed from YouTube Liked</string>
@@ -953,13 +949,13 @@
     <string name="month_full_dec">December</string>
     <string name="login_sync_section">Devices</string>
     <string name="login_sync_desktop_title">Sign in from your phone</string>
-    <string name="login_sync_desktop_description">Scan a QR code with Listen on Android to bring your sign-ins here</string>
+    <string name="login_sync_desktop_description">Scan a QR code with your Android phone to bring your sign-ins here</string>
     <string name="login_sync_android_title">Send sign-ins to a TV or computer</string>
     <string name="login_sync_android_description">Scan the QR code shown by the app on your TV or computer</string>
     <string name="login_sync_tv_title">Sign in with your phone</string>
-    <string name="login_sync_tv_description">Scan a QR code with the app on your phone to bring your sign-ins to this TV</string>
+    <string name="login_sync_tv_description">Scan a QR code with your phone's camera to bring your sign-ins to this TV</string>
     <string name="login_sync_tv_no_network">This TV is not connected to a network.</string>
-    <string name="login_sync_desktop_instructions">On your phone, open the app → Settings → %1$s, then scan this code.</string>
+    <string name="login_sync_desktop_instructions">Point your phone's camera at this code and open the link. Or, in Listen on your phone: Settings → %1$s.</string>
     <string name="login_sync_pick_address">Pick an address your phone can reach — on the same network, or over Tailscale.</string>
     <string name="login_sync_phone_connected">Phone connected. Confirm on your phone to continue.</string>
     <string name="login_sync_received">Signed in to %1$s</string>
@@ -968,23 +964,23 @@
     <string name="login_sync_no_network">No network address found on this computer.</string>
     <string name="login_sync_start_failed">Couldn't start: %1$s</string>
     <string name="login_sync_receive_failed">Couldn't receive the sign-ins: %1$s</string>
-    <string name="login_sync_scan_hint">Point the camera at the QR code on your computer</string>
-    <string name="login_sync_connecting">Connecting to your computer…</string>
-    <string name="login_sync_trust_title">Trust this computer?</string>
-    <string name="login_sync_trust_message">%1$s (%2$s) is asking for your sign-ins. Only continue if this is the computer in front of you.</string>
+    <string name="login_sync_scan_hint">Point the camera at the QR code on your TV or computer</string>
+    <string name="login_sync_connecting">Connecting…</string>
+    <string name="login_sync_trust_title">Trust this device?</string>
+    <string name="login_sync_trust_message">%1$s (%2$s) is asking for your sign-ins. Only continue if this is the TV or computer in front of you.</string>
     <string name="login_sync_trust">Trust</string>
     <string name="login_sync_choose_title">Choose what to send</string>
     <string name="login_sync_send">Send</string>
     <string name="login_sync_sending">Sending…</string>
     <string name="login_sync_sent">Signed in on %1$s: %2$s</string>
-    <string name="login_sync_nothing_signed_in">You're not signed in to any service yet.</string>
-    <string name="login_sync_camera_needed">Listen uses the camera only to scan the code shown on your computer.</string>
+    <string name="login_sync_nothing_signed_in">Listen on this phone isn't signed in yet. Log in here first, then scan the code again.</string>
+    <string name="login_sync_camera_needed">Listen uses the camera only to scan the code shown on your TV or computer.</string>
     <string name="login_sync_allow_camera">Allow camera</string>
     <string name="login_sync_camera_blocked">Camera access is turned off for Listen. Turn it on in Settings to scan the code.</string>
     <string name="login_sync_open_settings">Open settings</string>
     <string name="login_sync_no_camera">No camera is available to scan the code.</string>
-    <string name="login_sync_unreachable">Couldn't reach the computer. Make sure your phone is on the same network or tailnet, then try again.</string>
-    <string name="login_sync_code_expired">The code on your computer has expired. Show a new one and scan again.</string>
+    <string name="login_sync_unreachable">Couldn't reach the TV or computer. Make sure both are on the same Wi-Fi, then try again.</string>
+    <string name="login_sync_code_expired">This code has expired. Show a new one on your TV or computer and scan again.</string>
     <string name="login_sync_failed">Something went wrong. Please try again.</string>
     <string name="library_sync_title">Library sync</string>
     <string name="library_sync_not_paired_desktop">Not paired · Share likes, artists, albums, podcasts, playlists and history with your phone</string>
@@ -993,7 +989,7 @@
     <string name="library_sync_peer_not_synced">%1$s · not synced yet</string>
     <string name="library_sync_just_now">just now</string>
     <string name="library_sync_minutes_ago">%1$d min ago</string>
-    <string name="library_sync_desktop_instructions">On your phone, open Listen → Settings → Library sync, then scan this code.</string>
+    <string name="library_sync_desktop_instructions">Point your phone's camera at this code and open the link. Or, in Listen on your phone: Settings → Library sync.</string>
     <string name="library_sync_windows_public">Windows is blocking your phones. This network is set to Public, so Windows refuses connections from other devices. Set it to Private.</string>
     <string name="library_sync_open_network_settings">Open network settings</string>
     <string name="library_sync_port_in_use">Another app is using port 48517. Close it and try again.</string>
@@ -1032,7 +1028,7 @@
     <string name="library_sync_unpair_title">Unpair from %1$s?</string>
     <string name="library_sync_unpair_message">This phone stops syncing with %1$s. Changes made here since the last sync stay on this phone only. Nothing is deleted on either device.</string>
     <string name="library_sync_unreachable">Couldn't find %1$s. Make sure Listen is open on it and both devices are on the same Wi-Fi or Tailscale.</string>
-    <string name="library_sync_needs_nearby">Nearby devices is off, so this phone can't reach your computer.</string>
+    <string name="library_sync_needs_nearby">Nearby devices is off, so this phone can't reach your TV or computer.</string>
     <string name="library_sync_allow">Allow</string>
     <string name="library_sync_revoked">Your computer removed this phone.</string>
     <string name="library_sync_pair_again">Pair again</string>
@@ -1194,7 +1190,6 @@
     <string name="open_podcasts_trending">Trending podcasts</string>
     <string name="open_podcasts_no_results">No shows found.</string>
     <string name="open_podcasts_error">Couldn't load podcasts. Check your connection.</string>
-    <string name="open_podcasts_source">Podcasts come from Apple's podcast catalogue, fyyd.de and each show's own RSS feed, not from YouTube.</string>
     <string name="open_podcasts_for_you">Podcasts for you</string>
     <string name="open_podcasts_episodes_for_you">Episodes for you</string>
     <string name="open_podcasts_new_episodes">New from your shows</string>
@@ -1263,13 +1258,13 @@
     <string name="search_forget">Remove %1$s from recent searches</string>
     <string name="search_nothing_for">Nothing found for “%1$s”</string>
     <string name="search_nothing_hint">Check the spelling, or try fewer words.</string>
-    <string name="search_refused">YouTube is not answering searches right now. Try again in a few minutes.</string>
+    <string name="search_refused">Search is not answering right now. Try again in a few minutes.</string>
     <string name="waiting_for_network">You’re offline and this song isn’t downloaded. It plays once you’re back online.</string>
     <string name="you_are_offline">No connection. Check your internet and try again.</string>
     <string name="home_because">Because you play %1$s</string>
     <string name="home_weekly_name">New this week</string>
     <string name="home_weekly_subtitle">Songs you haven’t played, new every Monday</string>
-    <string name="home_shelf_not_found">Couldn't find it on YouTube Music</string>
+    <string name="home_shelf_not_found">Couldn't find this one</string>
     <string name="discover_mix_title">Same vibe, new artists</string>
     <string name="discover_mix_subtitle">Artists you haven't played yet, close to what you listen to</string>
     <string name="discover_mix_play">Play mix</string>
@@ -1287,9 +1282,7 @@
     <string name="audiobooks_search_hint">Search audiobooks</string>
     <string name="audiobooks_continue">Continue listening</string>
     <string name="audiobooks_saved">Saved books</string>
-    <string name="audiobooks_from_youtube">Audiobooks on YouTube</string>
     <string name="audiobooks_no_results">No books found.</string>
-    <string name="audiobooks_source">Books come from archive.org, LibriVox and podcast feeds. Download counts come from archive.org.</string>
     <string name="audiobooks_downloads">%1$s downloads</string>
     <string name="audiobooks_downloads_month">%1$s this month</string>
     <string name="audiobooks_heard">you finished %1$s parts</string>
@@ -1485,7 +1478,7 @@
     <!-- Import from Spotify -->
     <string name="spotify_import">Spotify Liked Songs or a file</string>
     <string name="spotify_import_description">Bring your playlists and Liked Songs here. No Spotify sign-in.</string>
-    <string name="spotify_import_intro">Listen reads the song names and finds each one on YouTube Music.</string>
+    <string name="spotify_import_intro">Listen reads the song names and finds each one here.</string>
     <string name="spotify_import_link">Link to the playlist with your Liked Songs</string>
     <string name="spotify_import_as_liked">These are my Liked Songs</string>
     <string name="spotify_import_as_liked_hint">Likes the songs here instead of making a playlist</string>
@@ -1503,9 +1496,9 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="spotify_import_unnamed">Spotify playlist</string>
     <string name="spotify_import_running">Importing from Spotify</string>
     <string name="spotify_import_reading">Reading the song names…</string>
-    <string name="spotify_import_matching">Finding the songs on YouTube Music</string>
+    <string name="spotify_import_matching">Finding the songs</string>
     <string name="spotify_import_leave">You can leave this page. Keep Listen open until it is done.</string>
-    <string name="spotify_import_wait_youtube">YouTube asked us to slow down. The import carries on by itself in a while.</string>
+    <string name="spotify_import_wait_youtube">Search is busy. The import carries on by itself in a while.</string>
     <string name="spotify_import_wait_network">No connection. The import carries on when you are back online.</string>
     <string name="spotify_import_stop">Stop</string>
     <string name="spotify_import_stopped">The import is paused. What was found so far is in your library.</string>
@@ -1541,6 +1534,6 @@ Or use a file: Exportify can save Liked Songs as a .csv, and Spotify’s “Down
     <string name="eq_tv_hint">Left and Right choose a band. Press OK to change it with Up and Down, and OK again when done.</string>
     <string name="voice_search">Search by voice</string>
     <string name="voice_search_prompt">Say a song, an artist or a playlist</string>
-    <string name="persian_chart_updated">Updated %1$s · from Spotify’s Persian charts</string>
     <string name="icon_subtitles">Subtitles</string>
+    <string name="about_listen">Music without ads and without an account. Synced lyrics, downloads, podcasts and audiobooks.</string>
 </resources>

@@ -96,6 +96,9 @@ import com.maxrave.simpmusic.expect.ForkUpdateScreenIfRequired
 import com.maxrave.simpmusic.expect.Orientation
 import com.maxrave.simpmusic.expect.currentOrientation
 import com.maxrave.simpmusic.expect.openUrl
+import com.maxrave.simpmusic.expect.ui.LibrarySyncDialog
+import com.maxrave.simpmusic.expect.ui.LoginSyncDialog
+import com.maxrave.simpmusic.expect.ui.isLoginSyncHost
 import com.maxrave.simpmusic.expect.ui.isTelevision
 import com.maxrave.simpmusic.expect.ui.LocalAppWindowHeight
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
@@ -142,6 +145,8 @@ import com.maxrave.simpmusic.ui.theme.desktopWindowLight
 import com.maxrave.simpmusic.ui.theme.fontFamily
 import com.maxrave.simpmusic.ui.theme.parseThemeColorHex
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
+import com.maxrave.simpmusic.utils.DeviceLink
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.utils.isAppLinkAvailable
 import com.maxrave.simpmusic.utils.libraryTabOf
@@ -276,6 +281,9 @@ fun App(
     var navigationReady by remember { mutableStateOf(false) }
     // The video a web page asked to play while something else was playing; see PlayLinkDialog.
     var linkToConfirm by rememberSaveable { mutableStateOf<String?>(null) }
+    // The code a TV or computer shows, read by the phone's own camera and opened as a link.
+    var deviceLink by remember { mutableStateOf<DeviceLink?>(null) }
+    val showsCodesItself = isLoginSyncHost()
     LaunchedEffect(Unit) { openPodcastPlayer() }
 
     LaunchedEffect(intent) {
@@ -298,8 +306,14 @@ fun App(
                 restoreState = true
             }
         }
-        Logger.d("MainActivity", "onCreate: $data")
-        if (data != null) {
+        // Without what follows the "?": a sign-in code or a login token has no place in a log.
+        Logger.d("MainActivity", "onCreate: ${data?.toString()?.substringBefore('?')}")
+        val scanned = data?.let(DeviceLink::of)
+        if (scanned != null) {
+            viewModel.setIntent(null)
+            // On a TV or computer there is nothing to do with another one's code.
+            if (showsCodesItself) viewModel.makeToast(getString(Res.string.this_link_is_not_supported)) else deviceLink = scanned
+        } else if (data != null) {
             // A playlist or a profile on another service (or a YouTube @name, which has no page of its own
             // here) shared to the app. Shared text may have words around the link.
             val pasted = PastedLink.of(data.toString())
@@ -637,6 +651,24 @@ fun App(
                 },
                 onDismiss = { linkToConfirm = null },
             )
+        }
+        deviceLink?.let { link ->
+            when (link.kind) {
+                DeviceLink.Kind.SIGN_IN -> {
+                    LoginSyncDialog(
+                        onDismiss = { deviceLink = null },
+                        code = link.code,
+                        onSignIn = {
+                            deviceLink = null
+                            navController.navigate(LoginDestination)
+                        },
+                    )
+                }
+
+                DeviceLink.Kind.LIBRARY -> {
+                    LibrarySyncDialog(onDismiss = { deviceLink = null }, code = link.code)
+                }
+            }
         }
         linkToAdd?.let { link ->
             AddFromLinkSheet(

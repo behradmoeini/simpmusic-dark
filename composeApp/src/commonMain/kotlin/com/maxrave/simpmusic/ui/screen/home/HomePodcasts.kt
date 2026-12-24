@@ -97,7 +97,6 @@ import simpmusic.composeapp.generated.resources.open_podcasts_new_picks
 import simpmusic.composeapp.generated.resources.open_podcasts_no_results
 import simpmusic.composeapp.generated.resources.open_podcasts_notify
 import simpmusic.composeapp.generated.resources.open_podcasts_search_hint
-import simpmusic.composeapp.generated.resources.open_podcasts_source
 import simpmusic.composeapp.generated.resources.open_podcasts_trending
 import simpmusic.composeapp.generated.resources.open_podcasts_trending_sub
 import simpmusic.composeapp.generated.resources.open_podcasts_your_shows
@@ -304,7 +303,6 @@ internal fun HomePodcastsView(
                 else -> item { Loading() }
             }
             item { PodcastTools(viewModel, hasShows = false) }
-            item { SourceNote() }
             item { EndOfPage() }
             return@LazyColumn
         }
@@ -391,19 +389,8 @@ internal fun HomePodcastsView(
             }
         }
         item { PodcastTools(viewModel, hasShows = shows.isNotEmpty()) }
-        item { SourceNote() }
         item { EndOfPage() }
     }
-}
-
-@Composable
-private fun SourceNote() {
-    Text(
-        text = stringResource(Res.string.open_podcasts_source),
-        style = typo().bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-    )
 }
 
 /** Notifications, and the followed shows in and out as a file. */

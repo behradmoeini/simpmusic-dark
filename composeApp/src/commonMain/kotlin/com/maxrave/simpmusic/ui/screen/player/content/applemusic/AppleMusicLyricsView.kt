@@ -73,10 +73,8 @@ import simpmusic.composeapp.generated.resources.line_synced
 import simpmusic.composeapp.generated.resources.lyrics_provider_betterlyrics
 import simpmusic.composeapp.generated.resources.lyrics_provider_lrc
 import simpmusic.composeapp.generated.resources.lyrics_provider_simpmusic
-import simpmusic.composeapp.generated.resources.lyrics_provider_youtube
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.rich_synced
-import simpmusic.composeapp.generated.resources.spotify_lyrics_provider
 import simpmusic.composeapp.generated.resources.unsynced
 
 /**
@@ -373,8 +371,7 @@ private fun appleMusicLyricsProviderText(lyricsData: NowPlayingScreenData.Lyrics
     when (lyricsData.lyricsProvider) {
         LyricsProvider.SIMPMUSIC -> stringResource(Res.string.lyrics_provider_simpmusic)
         LyricsProvider.LRCLIB -> stringResource(Res.string.lyrics_provider_lrc)
-        LyricsProvider.YOUTUBE -> stringResource(Res.string.lyrics_provider_youtube)
-        LyricsProvider.SPOTIFY -> stringResource(Res.string.spotify_lyrics_provider)
+        LyricsProvider.YOUTUBE, LyricsProvider.SPOTIFY -> ""
         LyricsProvider.OFFLINE -> stringResource(Res.string.offline_mode)
         LyricsProvider.BETTER_LYRICS -> stringResource(Res.string.lyrics_provider_betterlyrics)
         LyricsProvider.AI -> ""

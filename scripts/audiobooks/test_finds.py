@@ -48,6 +48,27 @@ class Titles(unittest.TestCase):
         self.assertEqual(["yt:سینوهه", "yt:کیمیاگر", "yt:بادبادک"], shelves["fa_popular"])
         self.assertEqual(["yt:بادبادک", "yt:سینوهه"], shelves["fa_new"])
 
+    def test_no_row_names_a_site_and_none_repeats(self):
+        titles = [title for _, title in build_catalog.SHELVES]
+        self.assertEqual(len(titles), len(set(titles)))
+        for title in titles:
+            for site in build_catalog.SITES + ("پادکست", "spotify", "podcast"):
+                self.assertNotIn(site, title.lower())
+
+    def test_rows_that_became_the_same_are_one(self):
+        rows = build_catalog.joined({"fa_popular": ["a", "b"], "fa_top": ["b", "c", "d"], "poetry": ["p"], "tales": ["t"]})
+        self.assertEqual({"fa_popular": ["a", "b", "c", "d"], "en_popular": [], "classic": ["p"], "tales": ["t"]}, rows)
+
+    def test_a_book_does_not_name_its_site(self):
+        text = build_catalog.unnamed({
+            "lang": "en", "narrator": "LibriVox",
+            "description": "LibriVox recording of The Time Machine, by H. G. Wells. Read by LibriVox volunteers. For more free audio books, visit LibriVox.org",
+        })
+        self.assertEqual("Volunteer readers", text["narrator"])
+        self.assertEqual("Recording of The Time Machine, by H. G. Wells. Read by volunteers.", text["description"])
+        poems = build_catalog.unnamed({"lang": "fa", "narrator": "خوانش‌های گنجور", "description": "قاآنی » قصاید · 8 خوانش از گنجور (ganjoor.net)"})
+        self.assertEqual(("گروه خوانندگان", "قاآنی » قصاید · 8 خوانش"), (poems["narrator"], poems["description"]))
+
     def test_a_shop_title_is_found_only_as_itself(self):
         wanted = {"title": "The Silent Patient: A Novel", "author": "Alex Michaelides", "lang": "en", "seconds": 30000}
         self.assertTrue(finds.is_it(wanted, video("The Silent Patient Full Audiobook by Alex Michaelides", 31000)))

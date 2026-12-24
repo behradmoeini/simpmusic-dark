@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.utils.withoutService
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -824,7 +825,7 @@ fun HomeItemContentPlaylist(
                         }
 
                         is PlaylistsResult -> {
-                            data.author
+                            data.author.withoutService()
                         }
 
                         is AlbumEntity -> {
@@ -832,7 +833,7 @@ fun HomeItemContentPlaylist(
                         }
 
                         is PlaylistEntity -> {
-                            data.author ?: stringResource(Res.string.playlist)
+                            data.author.withoutService().ifBlank { stringResource(Res.string.playlist) }
                         }
 
                         is ResultSingle -> {
@@ -844,7 +845,7 @@ fun HomeItemContentPlaylist(
                         }
 
                         is ResultPlaylist -> {
-                            data.author
+                            data.author.withoutService()
                         }
 
                         is PodcastsEntity -> {

@@ -152,7 +152,6 @@ class SourceReader(
                     )
                 },
             complete = chart.complete,
-            from = "FarsiChart",
         )
     }
 

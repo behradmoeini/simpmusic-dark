@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.utils.withoutService
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -594,7 +595,7 @@ fun PlaylistFullWidthItems(
             is PlaylistEntity -> {
                 title = data.title
                 thumb = data.thumbnails
-                secondSubtitle = data.author ?: ""
+                secondSubtitle = data.author.withoutService()
                 if (data.description == "PIN") { // LIKED MUSIC
                     shouldPin = true
                 }
@@ -609,7 +610,7 @@ fun PlaylistFullWidthItems(
             is PlaylistsResult -> {
                 title = data.title
                 thumb = data.thumbnails.lastOrNull()?.url ?: ""
-                secondSubtitle = data.author
+                secondSubtitle = data.author.withoutService()
             }
 
             is AlbumsResult -> {

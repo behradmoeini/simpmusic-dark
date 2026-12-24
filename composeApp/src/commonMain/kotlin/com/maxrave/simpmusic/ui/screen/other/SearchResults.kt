@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.utils.withoutService
 import com.maxrave.simpmusic.ui.component.SpokenSearchResults
 import com.maxrave.simpmusic.podcast.searchSpoken
 import com.maxrave.simpmusic.podcast.SpokenResults
@@ -400,7 +401,7 @@ private fun TopResult(
         is PlaylistsResult -> {
             kind = Res.string.playlist
             title = result.title
-            by = result.author
+            by = result.author.withoutService()
             picture = result.thumbnails.lastOrNull()?.url
         }
 

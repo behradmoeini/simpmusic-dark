@@ -236,7 +236,6 @@
     <string name="synced">Sincronizado com o YouTube Music</string>
     <string name="song">Música</string>
     <string name="radio">Rádio</string>
-    <string name="auto_created_by_youtube_music">Criada automaticamente pelo Youtube Music</string>
     <string name="start_radio">Iniciar rádio</string>
     <string name="saved_to_local_playlist">Salvo na playlist local</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">se você quiser dessincronizar esta lista de reprodução, vá para a lista de reprodução local</string>
@@ -260,7 +259,6 @@
     <string name="please_enter_your_email_and_password">Por favor entre com seu e-mail e senha</string>
     <string name="translation_language_message">Type language code (Eg: pt) (2 letters). If you want to set same with Listen's language, please make edit box empty.</string>
     <string name="invalid_language_code">Código de idioma inválido</string>
-    <string name="lyrics_provider_youtube">Letras fornecidas pelo YouTube</string>
     <string name="lyrics_provider_betterlyrics">Letra fornecida por BetterLyrics</string>
     <string name="limit_player_cache">Limitar cache do jogador</string>
     <string name="unlimited">Ilimitado</string>
@@ -277,7 +275,6 @@
     <string name="older_first">Mais Antigas Primeiro</string>
     <string name="newer_first">Mais Recentes Primeiro</string>
     <string name="added_date">Data adicionada</string>
-    <string name="credit_app">A simple music app using YouTube Music for backend \n\nListen is an open source project to stream music from YouTube and YouTube Music without ads and tracking. Listen provides many features:\n\n - Streaming music \n - Synced lyrics\n - Personalize data\n - etc… \n\nListen is always free and no ads\n\nBuild with ❤️ from Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Rastreador de problemas</string>
     <string name="featured_playlists">Listas de reprodução em destaque</string>
     <string name="featured_inArtist">Destacado</string>
@@ -320,7 +317,6 @@
     <string name="spotify_lyrícs_info">More lyrics without translation</string>
     <string name="enable_canvas">Ativar Canvas</string>
     <string name="canvas_info">Mostrar Canvas do Spotify no Listen</string>
-    <string name="spotify_lyrics_provider">Letras fornecidas pela Lrclib</string>
     <string name="offline_mode">Modo offline</string>
     <string name="added_to_youtube_liked">Adicionado aos "Curtidos" do YouTube</string>
     <string name="removed_from_youtube_liked">Removido dos "Curtidos" do YouTube</string>

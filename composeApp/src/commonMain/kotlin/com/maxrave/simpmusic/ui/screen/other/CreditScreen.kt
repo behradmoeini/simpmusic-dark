@@ -114,7 +114,7 @@ fun CreditScreen(
 
         // App description
         Text(
-            text = stringResource(Res.string.credit_app),
+            text = stringResource(Res.string.about_listen),
             style = typo().bodyMedium,
             modifier =
                 Modifier

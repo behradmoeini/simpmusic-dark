@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.viewModel
 
+import com.maxrave.simpmusic.utils.withoutService
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.LibraryChipType
 import com.maxrave.domain.data.entities.DownloadState
@@ -216,7 +217,7 @@ class LibraryViewModel(
                         key = "playlist_${it.id}",
                         kind = LibraryKind.PLAYLIST,
                         title = it.title,
-                        creator = it.author.orEmpty(),
+                        creator = it.author.withoutService(),
                         image = it.thumbnails,
                         addedAt = ((if (it.liked) it.favoriteAt else it.downloadedAt) ?: it.inLibrary).millis(),
                         openedAt = it.inLibrary.millis(),
@@ -343,7 +344,7 @@ class LibraryViewModel(
                             key = "playlist_$YOUTUBE_LIKED_ID",
                             kind = LibraryKind.PLAYLIST,
                             title = name(Res.string.youtube_liked_music),
-                            creator = "YouTube Music",
+                            creator = "",
                             image = YOUTUBE_LIKED_IMAGE,
                             destination = PlaylistDestination(YOUTUBE_LIKED_ID),
                         ),

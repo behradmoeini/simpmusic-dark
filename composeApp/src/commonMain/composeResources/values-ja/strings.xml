@@ -259,7 +259,6 @@
     <string name="synced">YouTube ミュージックと同期済み</string>
     <string name="song">曲</string>
     <string name="radio">ラジオ</string>
-    <string name="auto_created_by_youtube_music">YouTube Music により自動作成</string>
     <string name="start_radio">ラジオを再生</string>
     <string name="saved_to_local_playlist">端末内の再生リストに保存しました</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">この再生リストの同期を解除したい場合、端末内の再生リストに移動してください</string>
@@ -283,7 +282,6 @@
     <string name="please_enter_your_email_and_password">メールアドレスとパスワードを入力してください。</string>
     <string name="translation_language_message">言語コードを入力してください (2文字、例: en)。Listen の言語と同じに設定にするには、編集欄を空にしてください。</string>
     <string name="invalid_language_code">無効な言語コードです</string>
-    <string name="lyrics_provider_youtube">歌詞の提供元 YouTube</string>
     <string name="lyrics_provider_betterlyrics">BetterLyricsが提供する歌詞</string>
     <string name="limit_player_cache">プレイヤーのキャッシュを制限</string>
     <string name="unlimited">無制限</string>
@@ -300,7 +298,6 @@
     <string name="older_first">古い順</string>
     <string name="newer_first">新しい順</string>
     <string name="added_date">追加日</string>
-    <string name="credit_app">バックエンドに YouTube ミュージックを使用するシンプルな音楽アプリ \n\nListen は、広告や追跡なしで YouTube や YouTube ミュージックから音楽をストリーミングするオープンソースのプロジェクトです。Listen の豊富な機能:\n\n - 音楽のストリーミング \n - 歌詞の同期\n - あなたに最適化されたデータ\n - など... \n\nListen は常に無料、そして広告もなしです。\n\nTuan Minh Nguyen Duc (maxrave) が❤️を込めて開発しました</string>
     <string name="issue_tracker">既知の問題一覧</string>
     <string name="featured_playlists">注目の再生リスト</string>
     <string name="featured_inArtist">おすすめ</string>
@@ -394,7 +391,6 @@
     <string name="canvas_info">SpotifyのCanvasをListenで表示</string>
     <string name="enable_animated_artwork">アニメーションアートワーク</string>
     <string name="animated_artwork_info">Canvasの代わりにアルバムのアニメーションカバーを再生します。アカウントは必要ありません。アルバムを持たない状態でもアルバムを保持できます。</string>
-    <string name="spotify_lyrics_provider">歌詞の提供元 Spotify</string>
     <string name="offline_mode">オフラインモード</string>
     <string name="added_to_youtube_liked">YouTubeの高評価に追加しました</string>
     <string name="removed_from_youtube_liked">YouTubeの高評価から削除しました</string>

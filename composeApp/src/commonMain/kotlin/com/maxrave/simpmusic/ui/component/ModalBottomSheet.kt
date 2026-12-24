@@ -1,5 +1,7 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.utils.withoutServiceLines
+import com.maxrave.simpmusic.utils.withoutService
 import com.maxrave.simpmusic.ui.screen.home.ignoreHeldOk
 import com.maxrave.domain.data.player.SpokenWord
 import com.maxrave.domain.data.player.DirectAudio
@@ -737,7 +739,7 @@ fun InfoPlayerBottomSheet(
                         style = typo().bodyMedium,
                         textAlign = TextAlign.Center,
                     )
-                    if (!screenDataState.songInfoData?.description.isNullOrBlank()) {
+                    if (screenDataState.songInfoData?.description.withoutServiceLines().isNotBlank()) {
                     Text(
                         text = stringResource(Res.string.description),
                         modifier =
@@ -749,7 +751,7 @@ fun InfoPlayerBottomSheet(
                         color = rememberSurfaceDarkColors().content,
                     )
                     Text(
-                        text = screenDataState.songInfoData?.description .orEmpty(),
+                        text = screenDataState.songInfoData?.description.withoutServiceLines(),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -2995,7 +2997,7 @@ fun PlaylistBottomSheet(
                 Spacer(modifier = Modifier.height(5.dp))
                 if (saveAs != null) {
                     // Opened away from the page, so the sheet names what it acts on.
-                    SheetItemHeader(thumbnail = saveAs.thumbnails, title = saveAs.title, subtitle = saveAs.author)
+                    SheetItemHeader(thumbnail = saveAs.thumbnails, title = saveAs.title, subtitle = saveAs.author.withoutService())
                     // The song sheet's own Like row, writing the playlist heart: the same `playlist` row
                     // and liked flag, so it lists in Favorite Playlists and rides Library sync like a
                     // heart tapped on the page. Drawn once the stored state is read, because the row

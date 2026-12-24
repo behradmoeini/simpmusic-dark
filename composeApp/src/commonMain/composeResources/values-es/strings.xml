@@ -248,7 +248,6 @@
     <string name="synced">Sincronizado con YouTube Music</string>
     <string name="song">Canción</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Creado automáticamente por YouTube Music</string>
     <string name="start_radio">Iniciar radio</string>
     <string name="saved_to_local_playlist">Guardado en la lista de reproducción local</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">si quieres desincronizar esta lista, por favor ve a la lista de reproducción local</string>
@@ -272,7 +271,6 @@
     <string name="please_enter_your_email_and_password">Por favor, introduce tu correo electrónico y contraseña</string>
     <string name="translation_language_message">Escribe el código de idioma (p. ej.: en) (2 letras). Si deseas usar el idioma de Listen, deja el cuadro de edición vacío.</string>
     <string name="invalid_language_code">Código de idioma no válido</string>
-    <string name="lyrics_provider_youtube">Letra proporcionada por YouTube</string>
     <string name="lyrics_provider_betterlyrics">Letras proporcionadas por BetterLyrics</string>
     <string name="limit_player_cache">Limitar caché del reproductor</string>
     <string name="unlimited">Ilimitado</string>
@@ -289,7 +287,6 @@
     <string name="older_first">Primero antiguo</string>
     <string name="newer_first">Primero nuevo</string>
     <string name="added_date">Fecha añadida</string>
-    <string name="credit_app">Una aplicación de música sencilla que utiliza YouTube Music como backend \n\nListen es un proyecto de código abierto para transmitir música desde YouTube y YouTube Music sin anuncios ni seguimiento. Listen ofrece muchas funciones:\n\n - Transmisión de música \n - Letras sincronizadas\n - Personalizar datos\n - etc... \n\nListen es siempre gratuito y sin anuncios\n\nCompilado con ❤️ de Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Rastreador de errores</string>
     <string name="featured_playlists">Listas de reproducción destacadas</string>
     <string name="featured_inArtist">Destacado en</string>
@@ -381,7 +378,6 @@
     <string name="canvas_info">Mostrar Spotify Canvas en Listen</string>
     <string name="enable_animated_artwork">Arte animado</string>
     <string name="animated_artwork_info">Reproduce la portada animada del álbum en lugar del Canvas. No se necesita una cuenta. Los álbumes sin una portada animada mantendrán la portada estática.</string>
-    <string name="spotify_lyrics_provider">Letras proporcionadas por Spotify</string>
     <string name="offline_mode">Modo sin conexión</string>
     <string name="added_to_youtube_liked">Añadido a YouTube me gustó</string>
     <string name="removed_from_youtube_liked">Eliminado de la lista de reproducción de YouTube Liked</string>

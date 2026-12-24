@@ -225,7 +225,6 @@
     <string name="synced">Disinkronisasi dengan YouTube Music</string>
     <string name="song">Lagu</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Otomatis dibuat oleh YouTube Music</string>
     <string name="start_radio">Putar radio</string>
     <string name="saved_to_local_playlist">Disimpan ke lokal playlist</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">jika Anda ingin membatalkan sinkronisasi playlist ini, silakan buka lokal playlist</string>
@@ -247,7 +246,6 @@
     <string name="please_enter_your_email_and_password">Masukkan email dan kata sandi anda</string>
     <string name="translation_language_message">Ketik kode bahasa (Misalnya: en) (2 huruf). Jika Anda ingin mengatur bahasa yang sama dengan bahasa Listen, silakan kosongkan kotak edit.</string>
     <string name="invalid_language_code">Kode bahasa tidak valid</string>
-    <string name="lyrics_provider_youtube">Lirik yang disediakan oleh YouTube</string>
     <string name="limit_player_cache">Batasi Cache Pemutar</string>
     <string name="unlimited">Tanpa Batas</string>
     <string name="third_party_libraries">Pustaka pihak ketiga</string>
@@ -259,7 +257,6 @@
     <string name="suggest">Saran</string>
     <string name="reload">Memuat ulang</string>
     <string name="added_date">Tanggal ditambahkan</string>
-    <string name="credit_app">Aplikasi musik sederhana yang menggunakan YouTube Music untuk backend \n\nListen adalah proyek sumber terbuka untuk streaming musik dari YouTube dan YouTube Music tanpa iklan dan pelacakan. Listen menyediakan banyak fitur:\n\n - Streaming musik\n - Lirik yang disinkronkan\n - Personalisasi data\n - dll... \n\nListen selalu gratis dan tidak ada iklan\n\nDibangun dengan ❤️ oleh Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Pelacak Masalah</string>
     <string name="featured_playlists">Rekomendasi Playlist</string>
     <string name="featured_inArtist">Termasuk di</string>
@@ -299,7 +296,6 @@
     <string name="spotify_lyrícs_info">Lirik lainnya tanpa terjemahan</string>
     <string name="enable_canvas">Aktifkan Kanvas</string>
     <string name="canvas_info">Tampilkan Kanvas Spotify di Listen</string>
-    <string name="spotify_lyrics_provider">Lirik yang disediakan oleh Spotify</string>
     <string name="offline_mode">Mode Offline</string>
     <string name="added_to_youtube_liked">Ditambahkan ke YouTube Disukai</string>
     <string name="removed_from_youtube_liked">Dihapus dari YouTube Disukai</string>

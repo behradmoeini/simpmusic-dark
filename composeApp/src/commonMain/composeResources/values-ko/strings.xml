@@ -236,7 +236,6 @@
     <string name="synced">YouTube Music에 동기화 완료</string>
     <string name="song">음악</string>
     <string name="radio">라디오</string>
-    <string name="auto_created_by_youtube_music">YouTube Music이 자동 생성함</string>
     <string name="start_radio">라디오 시작</string>
     <string name="saved_to_local_playlist">로컬 재생목록에 저장 완료</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">이 재생목록의 동기화를 해제하려면, 로컬 재생목록으로 이동해 주십시오</string>
@@ -260,7 +259,6 @@
     <string name="please_enter_your_email_and_password">이메일과 비밀번호를 입력해 주십시오</string>
     <string name="translation_language_message">언어 코드 2글자(예: ko)를 입력합니다. Listen 앱의 언어와 동일하게 설정하려면, 입력란을 비워 둡니다.</string>
     <string name="invalid_language_code">잘못된 언어 코드</string>
-    <string name="lyrics_provider_youtube">YouTube에서 제공된 가사</string>
     <string name="lyrics_provider_betterlyrics">BetterLyrics 에서 제공하는 가사</string>
     <string name="limit_player_cache">플레이어 캐시 제한</string>
     <string name="unlimited">무제한</string>
@@ -277,7 +275,6 @@
     <string name="older_first">날짜순</string>
     <string name="newer_first">최신순</string>
     <string name="added_date">추가한 날짜</string>
-    <string name="credit_app">YouTube Music을 백엔드로 사용하는 간단한 음악 앱 \n\nListen은 광고나 추적 없이 YouTube나 YouTube Music에서 음악을 스트리밍하는 오픈 소스 프로젝트입니다. Listen에서는 다양한 기능들을 이용할 수 있습니다.\n\n - 음악 스트리밍 \n - 가사 싱크\n - 데이터 개인화\n - 기타… \n\nListen은 항상 무료이며 광고도 없습니다\n\nTuan Minh Nguyen Duc (maxrave-dev)가 ❤️을 담아 만듦</string>
     <string name="issue_tracker">이슈 트래커</string>
     <string name="featured_playlists">추천 재생목록</string>
     <string name="featured_inArtist">추천</string>
@@ -322,7 +319,6 @@
     <string name="spotify_lyrícs_info">번역 없이 더 많은 가사 제공</string>
     <string name="enable_canvas">캔버스 켜기</string>
     <string name="canvas_info">Listen에 Spotify 캔버스 표시</string>
-    <string name="spotify_lyrics_provider">Spotify에서 제공된 가사</string>
     <string name="offline_mode">오프라인 모드</string>
     <string name="added_to_youtube_liked">YouTube 좋아요 표시한 항목에 추가 완료</string>
     <string name="removed_from_youtube_liked">YouTube 좋아요 표시한 항목에서 제거 완료</string>

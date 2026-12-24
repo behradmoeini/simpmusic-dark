@@ -253,7 +253,6 @@
     <string name="synced">Zsynchronizowano z YouTube Music</string>
     <string name="song">Utwór</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Automatycznie utworzone przez muzykę YouTube</string>
     <string name="start_radio">Włącz radio</string>
     <string name="saved_to_local_playlist">Zapisz do lokalnej playlisty</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">jeśli chcesz odsynchronizować tę playlistę, przejdź do lokalnej playlisty</string>
@@ -277,7 +276,6 @@
     <string name="please_enter_your_email_and_password">Wprowadź swój e-mail i hasło</string>
     <string name="translation_language_message">Wpisz kod języka (Eg: en) (2 litery). Jeśli chcesz ustawić ten sam język Listen, proszę ustawić pole edycji puste.</string>
     <string name="invalid_language_code">Niepoprawny kod języka</string>
-    <string name="lyrics_provider_youtube">Teksty piosenek dostarczone przez YouTube</string>
     <string name="lyrics_provider_betterlyrics">Tekst dostarczony przez BetterLyrics</string>
     <string name="limit_player_cache">Limit pamięci podręcznej odtwarzacza</string>
     <string name="unlimited">Nieograniczone</string>
@@ -294,7 +292,6 @@
     <string name="older_first">Najpierw starsze</string>
     <string name="newer_first">Najpierw nowsze</string>
     <string name="added_date">Dodana data</string>
-    <string name="credit_app">Prosta aplikacja muzyczna wykorzystująca YouTube Music jako backend\n\nListen to projekt open source służący do strumieniowego przesyłania muzyki z serwisów YouTube i YouTube Music bez reklam i śledzenia. Listen oferuje wiele funkcji:\n\n - Strumieniowe przesyłanie muzyki \n - Zsynchronizowane teksty piosenek\n - Personalizację danych\n - itp. \n\nListen jest zawsze bezpłatny i nie zawiera reklam\n\nStworzony z ❤️ przez Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Lista problemow</string>
     <string name="featured_playlists">Polecane playlisty</string>
     <string name="featured_inArtist">Polecane</string>
@@ -367,7 +364,6 @@
     <string name="spotify_lyrícs_info">Więcej tekstu bez tłumaczenia</string>
     <string name="enable_canvas">Włącz Canvas</string>
     <string name="canvas_info">Pokaż Spotify Canvas w Listen</string>
-    <string name="spotify_lyrics_provider">Tekst piosenki dostarczony przez Spotify</string>
     <string name="offline_mode">Tryb offline</string>
     <string name="added_to_youtube_liked">Dodano do polubień YouTube</string>
     <string name="removed_from_youtube_liked">Usunięto z polubionych YouTube</string>

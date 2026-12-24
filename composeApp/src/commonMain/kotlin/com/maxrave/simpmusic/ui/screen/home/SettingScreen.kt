@@ -3175,7 +3175,13 @@ fun SettingScreen(
         )
     }
     if (showLoginSyncDialog) {
-        LoginSyncDialog(onDismiss = { showLoginSyncDialog = false })
+        LoginSyncDialog(
+            onDismiss = { showLoginSyncDialog = false },
+            onSignIn = {
+                showLoginSyncDialog = false
+                navController.navigate(LoginDestination)
+            },
+        )
     }
     if (showLibrarySyncDialog) {
         LibrarySyncDialog(onDismiss = { showLibrarySyncDialog = false })

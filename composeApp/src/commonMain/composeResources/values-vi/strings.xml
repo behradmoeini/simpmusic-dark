@@ -259,7 +259,6 @@
     <string name="synced">Đã đồng bộ với YouTube Music</string>
     <string name="song">Bài hát</string>
     <string name="radio">Đài phát</string>
-    <string name="auto_created_by_youtube_music">Tự động tạo bởi YouTube Music</string>
     <string name="start_radio">Bắt đầu đài phát</string>
     <string name="saved_to_local_playlist">Đã lưu vào danh sách phát nội bộ</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">Nếu bạn muốn huỷ đồng bộ danh sách phát này, xin hãy truy cập đến phần danh sách phát nội bộ</string>
@@ -283,7 +282,6 @@
     <string name="please_enter_your_email_and_password">Hãy nhập email và mật khẩu của bạn</string>
     <string name="translation_language_message">Nhập mã ngôn ngữ (Ví dụ: vi) (2 kí tự). Nếu bạn muốn để theo ngôn ngữ chính của Listen, hãy để trống</string>
     <string name="invalid_language_code">Mã ngôn ngữ không hợp lệ</string>
-    <string name="lyrics_provider_youtube">Lời bài hát được cung cấp bởi YouTube</string>
     <string name="lyrics_provider_betterlyrics">Lời bài hát được cung cấp bởi BetterLyrics</string>
     <string name="limit_player_cache">Giới hạn cache của trình phát nhạc</string>
     <string name="unlimited">Không giới hạn</string>
@@ -300,7 +298,6 @@
     <string name="older_first">Cũ trước</string>
     <string name="newer_first">Mới trước</string>
     <string name="added_date">Ngày thêm vào</string>
-    <string name="credit_app">Một ứng dụng âm nhạc đơn giản sử dụng dữ liệu từ YouTube Music \n\nListen là một dự án nguồn mở để phát nhạc từ YouTube và YouTube Music mà không bị quảng cáo và theo dõi. Listen cung cấp nhiều tính năng:\n\n - Phát nhạc \n - Lời bài hát được đồng bộ hóa\n - Cá nhân hóa dữ liệu\n - v.v… \n\nListen luôn miễn phí và không có quảng cáo\n\nXây dựng với ❤️ bởi Nguyên Đức Tuấn Minh (maxrave-dev)</string>
     <string name="issue_tracker">Theo dõi lỗi</string>
     <string name="featured_playlists">Danh sách phát nổi bật</string>
     <string name="featured_inArtist">Nổi bật</string>
@@ -394,7 +391,6 @@
     <string name="canvas_info">Hiện thỉ Spotify Canvas trong Listen</string>
     <string name="enable_animated_artwork">Ảnh cover động cho bài hát</string>
     <string name="animated_artwork_info">Phát ảnh bìa động của album thay vì Canvas. Không cần tài khoản. Album không có bìa giữ nguyên bìa.</string>
-    <string name="spotify_lyrics_provider">Lời bài hát được cung cấp bởi Spotify</string>
     <string name="offline_mode">Chế độ ngoại tuyến</string>
     <string name="added_to_youtube_liked">Thêm vào danh sách phát YouTube Yêu Thích</string>
     <string name="removed_from_youtube_liked">Đã xoá khỏi danh sách phát YouTube Yêu Thích</string>

@@ -76,6 +76,8 @@ class LoginSyncSenderViewModel(
         val selected: Set<LoginSyncService> = emptySet(),
         /** The computer this phone is paired with for library sync, if any. */
         val pairedTo: DesktopInfo? = null,
+        /** Opened by a code the phone's own camera read: the camera is not needed here at all. */
+        val byLink: Boolean = false,
     )
 
     private val _uiState = MutableStateFlow(UiState())
@@ -83,32 +85,57 @@ class LoginSyncSenderViewModel(
 
     private fun step(step: Step) = _uiState.update { it.copy(step = step) }
 
-    /** The sheet opened. [hasCamera]: the camera permission is already granted. */
-    fun open(hasCamera: Boolean) {
-        val pairedTo = librarySync.state.value.peers.firstOrNull()?.let { DesktopInfo(it.name, it.os) }
-        _uiState.value = UiState(pairedTo = pairedTo)
+    /** The code the phone's own camera read, if that is what opened the sheet. */
+    private var code: String? = null
+
+    /**
+     * The sheet opened. [canScan]: the camera permission is already granted; [canConnect]: the rest is.
+     * With a [link] that is a sign-in code the sheet goes straight to that device, also on a phone
+     * paired with a computer: the code says which device is meant.
+     */
+    fun open(
+        canScan: Boolean,
+        canConnect: Boolean = canScan,
+        link: String? = null,
+    ) {
+        repository.disconnect()
+        code = link?.takeIf(repository::isInvite)
+        val byLink = code != null
+        val ready = if (byLink) canConnect else canScan
+        val pairedTo = if (byLink) null else librarySync.state.value.peers.firstOrNull()?.let { DesktopInfo(it.name, it.os) }
+        _uiState.value = UiState(pairedTo = pairedTo, byLink = byLink)
         viewModelScope.launch {
             val signedIn = repository.signedInServices()
             _uiState.value =
                 UiState(
                     pairedTo = pairedTo,
+                    byLink = byLink,
                     step =
                         when {
                             signedIn.isEmpty() -> Step.NothingSignedIn
                             pairedTo != null -> Step.Choose(pairedTo)
-                            hasCamera -> Step.Scanning
+                            ready -> Step.Scanning
                             else -> Step.NeedsCamera(blocked = false)
                         },
                     signedIn = signedIn,
                     selected = signedIn.toSet(),
                 )
+            useCode()
         }
+    }
+
+    /** Takes the code that came as a link as if the camera had just read it. */
+    private fun useCode() {
+        code?.let(::onScanned)
     }
 
     fun onCameraPermission(
         granted: Boolean,
         blocked: Boolean,
-    ) = step(if (granted) Step.Scanning else Step.NeedsCamera(blocked))
+    ) {
+        step(if (granted) Step.Scanning else Step.NeedsCamera(blocked))
+        useCode()
+    }
 
     fun onCameraUnavailable() = step(Step.NoCamera)
 
@@ -180,6 +207,7 @@ class LoginSyncSenderViewModel(
                 else -> Step.NeedsCamera(blocked = false)
             },
         )
+        useCode()
     }
 
     /** The sheet is gone. A computer still waiting on this phone is put back on its QR. */

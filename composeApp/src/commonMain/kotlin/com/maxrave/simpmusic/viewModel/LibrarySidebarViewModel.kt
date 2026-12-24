@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.viewModel
 
+import com.maxrave.simpmusic.utils.withoutService
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.LOCAL_PLAYLIST_ID
 import com.maxrave.domain.data.model.library.LibraryOverview
@@ -79,7 +80,7 @@ class LibrarySidebarViewModel(
                                 key = "playlist_${it.id}",
                                 kind = LibrarySidebarKind.PLAYLIST,
                                 title = it.title,
-                                subtitle = it.author,
+                                subtitle = it.author.withoutService(),
                                 thumbnail = it.thumbnails,
                                 addedAt = it.favoriteAt ?: it.inLibrary,
                                 destination = PlaylistDestination(it.id),

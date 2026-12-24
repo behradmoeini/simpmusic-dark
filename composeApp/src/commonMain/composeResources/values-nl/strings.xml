@@ -201,7 +201,6 @@
     <string name="synced">Gesynchroniseerd met YouTube Music</string>
     <string name="song">Nummer</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Automatisch gemaakt door YouTube Muziek</string>
     <string name="start_radio">Radio starten</string>
     <string name="saved_to_local_playlist">Opgeslagen in lokale afspeellijst</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">als je deze afspeellijst wilt de-synchroniseren, ga dan naar de lokale afspeellijst</string>

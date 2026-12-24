@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.utils.withoutServiceLines
 import com.maxrave.simpmusic.ui.component.spokenName
 import androidx.compose.ui.text.style.TextOverflow
 import com.maxrave.simpmusic.ui.component.focusableUnlessTv
@@ -127,14 +128,12 @@ import simpmusic.composeapp.generated.resources.lyrics_offset
 import simpmusic.composeapp.generated.resources.lyrics_provider_betterlyrics
 import simpmusic.composeapp.generated.resources.lyrics_provider_lrc
 import simpmusic.composeapp.generated.resources.lyrics_provider_simpmusic
-import simpmusic.composeapp.generated.resources.lyrics_provider_youtube
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.published_at
 import simpmusic.composeapp.generated.resources.rate_lyrics
 import simpmusic.composeapp.generated.resources.rich_synced
 import simpmusic.composeapp.generated.resources.share_lyrics
 import simpmusic.composeapp.generated.resources.show
-import simpmusic.composeapp.generated.resources.spotify_lyrics_provider
 import simpmusic.composeapp.generated.resources.unsynced
 import simpmusic.composeapp.generated.resources.view_count
 
@@ -719,14 +718,6 @@ internal fun ExpressiveBelowTheFold(
                                         stringResource(Res.string.lyrics_provider_lrc)
                                     }
 
-                                    LyricsProvider.YOUTUBE -> {
-                                        stringResource(Res.string.lyrics_provider_youtube)
-                                    }
-
-                                    LyricsProvider.SPOTIFY -> {
-                                        stringResource(Res.string.spotify_lyrics_provider)
-                                    }
-
                                     LyricsProvider.OFFLINE -> {
                                         stringResource(Res.string.offline_mode)
                                     }
@@ -825,8 +816,8 @@ internal fun ExpressiveBelowTheFold(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text =
-                                spotifyArtist?.let { a ->
-                                    a.monthlyListeners?.let { stringResource(Res.string.monthly_listeners, "%,d".format(it)) } ?: "Spotify"
+                                spotifyArtist?.monthlyListeners?.let {
+                                    stringResource(Res.string.monthly_listeners, "%,d".format(it))
                                 } ?: state.screenData.songInfoData?.subscribers ?: "",
                             style = typo().bodySmall,
                             color = Color.White.copy(alpha = 0.7f),
@@ -881,7 +872,7 @@ internal fun ExpressiveBelowTheFold(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     DescriptionView(
-                        text = state.screenData.songInfoData?.description ?: "",
+                        text = state.screenData.songInfoData?.description.withoutServiceLines(),
                         onTimeClicked = { raw ->
                             val timestamp = parseTimestampToMilliseconds(raw)
                             if (timestamp != 0.0 && timestamp < state.timelineState.total) {

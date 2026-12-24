@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.auto_created_by_youtube_music
 import simpmusic.composeapp.generated.resources.downloading
 import simpmusic.composeapp.generated.resources.error
 import simpmusic.composeapp.generated.resources.playlist
@@ -194,7 +193,7 @@ class PlaylistViewModel(
                     .getRadio(
                         id,
                         radioString = getString(Res.string.radio),
-                        defaultDescription = getString(Res.string.auto_created_by_youtube_music),
+                        defaultDescription = "",
                         viewString = getString(Res.string.view_count),
                     ).collect { res ->
                         val data = res.data

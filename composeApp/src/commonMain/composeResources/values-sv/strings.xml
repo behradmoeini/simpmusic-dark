@@ -261,7 +261,6 @@
     <string name="synced">Synkroniserad med YouTube Music</string>
     <string name="song">Låt</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Skapad automatiskt av YouTube Music</string>
     <string name="start_radio">Starta radio</string>
     <string name="saved_to_local_playlist">Sparad i lokal spellista</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">Om du vill ta bort synkroniseringen av den här spellistan går du till den lokala spellistan</string>
@@ -285,7 +284,6 @@
     <string name="please_enter_your_email_and_password">Ange din e-postadress och ditt lösenord</string>
     <string name="translation_language_message">Ange språkkoden (t.ex. en) med två bokstäver. Lämna fältet tomt om du vill använda samma språk som i Listen.</string>
     <string name="invalid_language_code">Ogiltig språkkod</string>
-    <string name="lyrics_provider_youtube">Låttexter tillhandahålls av YouTube</string>
     <string name="lyrics_provider_betterlyrics">Låttexter tillhandahålls av BetterLyrics</string>
     <string name="limit_player_cache">Begränsa spelarens cache</string>
     <string name="unlimited">Obegränsat</string>
@@ -302,7 +300,6 @@
     <string name="older_first">Äldre först</string>
     <string name="newer_first">Nyare först</string>
     <string name="added_date">Datum då den lades till</string>
-    <string name="credit_app">En enkel musikapp som använder YouTube Music som datakälla \n\nListen är ett projekt med öppen källkod för att strömma musik från YouTube och YouTube Music utan annonser och spårning. Listen har många funktioner:\n\n - Strömma musik \n - Synkroniserade låttexter\n - Personanpassade data\n - med mera … \n\nListen är alltid gratis och utan annonser\n\nSkapad med ❤️ av Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Ärendehantering</string>
     <string name="featured_playlists">Utvalda spellistor</string>
     <string name="featured_inArtist">Medverkar på</string>
@@ -397,7 +394,6 @@
     <string name="canvas_info">Visa Spotify Canvas i Listen</string>
     <string name="enable_animated_artwork">Animerat omslag</string>
     <string name="animated_artwork_info">Spela upp albumets animerade omslag i stället för en Canvas. Inget konto behövs. Album utan animerat omslag behåller den stilla omslagsbilden.</string>
-    <string name="spotify_lyrics_provider">Låttexter tillhandahålls av Spotify</string>
     <string name="offline_mode">Offlineläge</string>
     <string name="added_to_youtube_liked">Har lagts till bland gillade låtar på YouTube</string>
     <string name="removed_from_youtube_liked">Har tagits bort från gillade låtar på YouTube</string>

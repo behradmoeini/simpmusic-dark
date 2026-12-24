@@ -219,7 +219,6 @@
     <string name="synced">Synkronoitu YouTube Musicin kanssa</string>
     <string name="song">Kappale</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">YouTube Musicin automaattisesti luoma</string>
     <string name="start_radio">Käynnistä radio</string>
     <string name="saved_to_local_playlist">Tallennettu paikalliseen soittolistaan</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">jos haluat poistaa tämän soittolistan synkronoinnin, avaa paikallinen soittolista</string>
@@ -241,7 +240,6 @@
     <string name="please_enter_your_email_and_password">Syötä sähköpostiosoitteesi ja salasanasi</string>
     <string name="translation_language_message">Kirjoita kielikoodi (esim: en) (2 kirjainta). Jos haluat asettaa kielen samaksi kuin Listenissa, jätä kenttä tyhjäksi.</string>
     <string name="invalid_language_code">Virheellinen kielikoodi</string>
-    <string name="lyrics_provider_youtube">YouTuben tarjoamat sanoitukset</string>
     <string name="limit_player_cache">Rajoita soittimen välimuistia</string>
     <string name="unlimited">Rajoittamaton</string>
     <string name="third_party_libraries">Kolmansien osapuolten kirjastot</string>
@@ -254,7 +252,6 @@
     <string name="reload">Lataa uudelleen</string>
     <string name="newer_first">Uusimmat ensin</string>
     <string name="added_date">Lisäyspäivämäärä</string>
-    <string name="credit_app">Yksinkertainen musiikkisovellus, joka käyttää YouTube Musicin taustajärjestelmää \n\nListen on avoimen lähdekoodin projekti musiikin suoratoistoon YouTubesta ja YouTube Musicista ilman mainoksia ja seurantaa. Listen tarjoaa monia ominaisuuksia:\n\n - Musiikin suoratoisto \n - Synkronoidut sanoitukset\n - Tietojen mukauttaminen\n - jne… \n\nListen on aina ilmainen ja vailla mainoksia\n\nTehty ❤️:llä, Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Tikettijärjestelmä</string>
     <string name="featured_playlists">Suositellut soittolistat</string>
     <string name="featured_inArtist">Mukana näissä</string>

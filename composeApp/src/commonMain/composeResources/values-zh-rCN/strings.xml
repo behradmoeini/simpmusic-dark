@@ -236,7 +236,6 @@
     <string name="synced">已同步到 YouTube Music</string>
     <string name="song">曲目</string>
     <string name="radio">电台</string>
-    <string name="auto_created_by_youtube_music">由 YouTube Music 自动创建</string>
     <string name="start_radio">收听电台</string>
     <string name="saved_to_local_playlist">已保存到本地歌单</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">如果您想要取消同步此歌单，请转到本地歌单</string>
@@ -260,7 +259,6 @@
     <string name="please_enter_your_email_and_password">请输入你的电子邮箱和密码</string>
     <string name="translation_language_message">输入语言代码 (例如: en) (2 字符)。如果您想使用 Listen 相同的语言设置，请将编辑框置空。</string>
     <string name="invalid_language_code">无效的语言代码</string>
-    <string name="lyrics_provider_youtube">歌词 by YouTube</string>
     <string name="lyrics_provider_betterlyrics">歌词由 BetterLyrics 提供</string>
     <string name="limit_player_cache">限制播放器缓存</string>
     <string name="unlimited">无限制</string>
@@ -277,7 +275,6 @@
     <string name="older_first">较早的优先</string>
     <string name="newer_first">较新的在前</string>
     <string name="added_date">已添加日期</string>
-    <string name="credit_app">使用 YouTube Music 作为后端的简单音乐应用 \n\nListen 是一个开源项目，可以在没有广告和跟踪的情况下从 YouTube 和 YouTube Music 中流式播放音乐。Listen 提供许多功能：\n\n - 流媒体音乐 \n - 同步歌词 \n - 个性化数据 \n -等等… \n\nListen始终是免费的，没有广告\n\n Tuan Minh Nguyen Duc(Maxrave-dev) 用 ❤️ 构建</string>
     <string name="issue_tracker">问题跟踪</string>
     <string name="featured_playlists">精选歌单</string>
     <string name="featured_inArtist">精选开启</string>
@@ -317,7 +314,6 @@
     <string name="spotify_lyrícs_info">更多没有翻译的歌词</string>
     <string name="enable_canvas">启用 Canvas</string>
     <string name="canvas_info">在 Listen 中显示 Spotify Canvas</string>
-    <string name="spotify_lyrics_provider">由 Spotify 提供的歌词</string>
     <string name="offline_mode">离线模式</string>
     <string name="added_to_youtube_liked">添加到 YouTube 赞过</string>
     <string name="removed_from_youtube_liked">已从 YouTube 赞过中移除</string>

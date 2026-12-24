@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.ui.component.WholeCover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -148,7 +149,11 @@ fun AudiobookScreen(
         }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                OpenPodcastCover(book.cover, 200.dp, corner = 12.dp, title = book.title)
+                if (book.cover.isNullOrBlank()) {
+                    OpenPodcastCover(null, 200.dp, corner = 12.dp, title = book.title)
+                } else {
+                    WholeCover(book.cover, maxWidth = 320.dp, maxHeight = 200.dp, corner = 12.dp)
+                }
                 Spacer(Modifier.height(16.dp))
                 Text(
                     text = book.title,

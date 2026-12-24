@@ -260,7 +260,6 @@
     <string name="synced">Sincronizzato con YouTube Music</string>
     <string name="song">Brano</string>
     <string name="radio">Radio</string>
-    <string name="auto_created_by_youtube_music">Creato automaticamente da YouTube Music</string>
     <string name="start_radio">Avvia la radio</string>
     <string name="saved_to_local_playlist">Salvato nella playlist locale</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">se desideri annullare la sincronizzazione di questa playlist, vai alla playlist locale</string>
@@ -284,7 +283,6 @@
     <string name="please_enter_your_email_and_password">Per favore inserisci le tue credenziali</string>
     <string name="translation_language_message">Digitare il codice della lingua (Es: it) (2 lettere). Se vuoi impostare lo stesso con la lingua di Listen, lascia vuota la casella di modifica.</string>
     <string name="invalid_language_code">Codice lingua non valido</string>
-    <string name="lyrics_provider_youtube">Testi forniti da YouTube</string>
     <string name="lyrics_provider_betterlyrics">Testi forniti da BetterLyrics</string>
     <string name="limit_player_cache">Limita la cache del lettore</string>
     <string name="unlimited">Illimitato</string>
@@ -301,7 +299,6 @@
     <string name="older_first">Prima i più datati</string>
     <string name="newer_first">Prima i più recenti</string>
     <string name="added_date">Data aggiunta</string>
-    <string name="credit_app">Una semplice app musicale che utilizza YouTube Music come backend \n\nListen è un progetto open source per lo streaming di musica da YouTube e YouTube Music senza pubblicità e tracciamento. Listen offre molte funzionalità:\n\n - Musica in streaming\n - Testi sincronizzati\n - Personalizza dati\n - ecc... \n\nListen è sempre gratuito e senza pubblicità\n\nCrea con ❤️ di Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Rilevatore di problemi</string>
     <string name="featured_playlists">Playlist in primo piano</string>
     <string name="featured_inArtist">In primo piano</string>
@@ -385,7 +382,6 @@
     <string name="enable_canvas">Abilita Canvas</string>
     <string name="canvas_info">Mostra i Canvas di Spotify in Listen</string>
     <string name="enable_animated_artwork">Illustrazione animata</string>
-    <string name="spotify_lyrics_provider">Testi forniti da Spotify</string>
     <string name="offline_mode">Modalità disconnessa</string>
     <string name="added_to_youtube_liked">Aggiunto ai mi piace di YouTube</string>
     <string name="removed_from_youtube_liked">Rimosso dai mi piace di YouTube</string>

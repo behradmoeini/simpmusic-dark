@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.utils.withoutService
 import androidx.compose.material3.MaterialTheme
 import com.maxrave.simpmusic.ui.component.songListLength
 import com.maxrave.simpmusic.ui.component.MoreListButton
@@ -406,7 +407,7 @@ fun PlaylistScreen(
                                     color = mutedPaletteBg,
                                     cover = { modifier -> PlaylistCover(data.thumbnail, rememberHolderPainter(), modifier) { bitmap = it } },
                                     onBack = { navController.navigateUp() },
-                                    owner = data.author.name,
+                                    owner = data.author.name.withoutService().ifBlank { null },
                                     onOwnerClick =
                                         if (data.author.id.isEmpty()) {
                                             null

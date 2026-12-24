@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.other
 
+import com.maxrave.simpmusic.utils.withoutService
 import simpmusic.composeapp.generated.resources.voice_search_prompt
 import simpmusic.composeapp.generated.resources.voice_search
 import com.maxrave.simpmusic.ui.icon.Mic
@@ -1177,7 +1178,7 @@ fun SuggestItemRow(
                 when (searchResult) {
                     is SongsResult -> searchResult.artists?.map { it.name }?.connectArtists()
                     is AlbumsResult -> searchResult.artists.map { it.name }.connectArtists()
-                    is PlaylistsResult -> searchResult.author.ifEmpty { "YouTube Music" }
+                    is PlaylistsResult -> searchResult.author.withoutService()
                     is ArtistsResult -> stringResource(Res.string.artists)
                     is VideosResult -> searchResult.artists?.map { it.name }?.connectArtists()
                     else -> null

@@ -193,7 +193,6 @@ import simpmusic.composeapp.generated.resources.lyrics_offset
 import simpmusic.composeapp.generated.resources.lyrics_provider_betterlyrics
 import simpmusic.composeapp.generated.resources.lyrics_provider_lrc
 import simpmusic.composeapp.generated.resources.lyrics_provider_simpmusic
-import simpmusic.composeapp.generated.resources.lyrics_provider_youtube
 import simpmusic.composeapp.generated.resources.now_playing_upper
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.playing_on_device
@@ -205,7 +204,6 @@ import simpmusic.composeapp.generated.resources.rich_synced
 import simpmusic.composeapp.generated.resources.share
 import simpmusic.composeapp.generated.resources.share_lyrics
 import simpmusic.composeapp.generated.resources.show
-import simpmusic.composeapp.generated.resources.spotify_lyrics_provider
 import simpmusic.composeapp.generated.resources.unsynced
 import simpmusic.composeapp.generated.resources.view_count
 
@@ -1440,14 +1438,6 @@ fun NowPlayingContentSpotify(
                                                         stringResource(Res.string.lyrics_provider_lrc)
                                                     }
 
-                                                    LyricsProvider.YOUTUBE -> {
-                                                        stringResource(Res.string.lyrics_provider_youtube)
-                                                    }
-
-                                                    LyricsProvider.SPOTIFY -> {
-                                                        stringResource(Res.string.spotify_lyrics_provider)
-                                                    }
-
                                                     LyricsProvider.OFFLINE -> {
                                                         stringResource(Res.string.offline_mode)
                                                     }
@@ -1553,8 +1543,8 @@ fun NowPlayingContentSpotify(
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text =
-                                spotifyArtist?.let { a ->
-                                    a.monthlyListeners?.let { stringResource(Res.string.monthly_listeners, "%,d".format(it)) } ?: "Spotify"
+                                spotifyArtist?.monthlyListeners?.let {
+                                    stringResource(Res.string.monthly_listeners, "%,d".format(it))
                                 } ?: state.screenData.songInfoData?.subscribers ?: "",
                                             style = typo().bodySmall,
                                             color = Color.White.copy(alpha = 0.7f),

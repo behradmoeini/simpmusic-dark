@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player
 
+import com.maxrave.simpmusic.ui.component.WholeCover
 import com.maxrave.simpmusic.ui.icon.MoreVert
 import com.maxrave.simpmusic.ui.icon.Fullscreen
 import com.maxrave.simpmusic.ui.icon.QueueMusic
@@ -45,7 +46,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +73,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,18 +82,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.maxrave.simpmusic.extension.KeepScreenOn
 import com.maxrave.simpmusic.extension.formatDuration
 import com.maxrave.simpmusic.recommendation.engine.RecommendationEngine
 import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
 import com.maxrave.simpmusic.ui.component.LyricsView
-import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.icon.Favorite
 import com.maxrave.simpmusic.ui.icon.FavoriteBorder
 import com.maxrave.simpmusic.ui.icon.Pause
@@ -249,23 +242,17 @@ fun TvNowPlaying(
                     horizontalAlignment = if (ambient) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AsyncImage(
-                            model =
-                                ImageRequest
-                                    .Builder(LocalPlatformContext.current)
-                                    .data(data.thumbnailURL)
-                                    .diskCachePolicy(CachePolicy.ENABLED)
-                                    .diskCacheKey(data.thumbnailURL)
-                                    .crossfade(300)
-                                    .build(),
-                            placeholder = rememberHolderPainter(),
-                            error = rememberHolderPainter(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(if (ambient) 300.dp else 132.dp).clip(RoundedCornerShape(8.dp)),
-                        )
+                        // Without lyrics the large cover stands on the right: not the same picture twice.
+                        val coverHere = ambient || data.lyricsData != null
+                        if (coverHere) {
+                            WholeCover(
+                                url = data.thumbnailURL,
+                                maxWidth = if (ambient) 340.dp else 176.dp,
+                                maxHeight = if (ambient) 300.dp else 132.dp,
+                            )
+                        }
                         if (!ambient) {
-                            Spacer(Modifier.width(20.dp))
+                            if (coverHere) Spacer(Modifier.width(20.dp))
                             TrackNames(data.nowPlayingTitle, data.artistName, TextAlign.Start)
                         }
                     }
@@ -348,14 +335,7 @@ fun TvNowPlaying(
                         // Nothing to read: the cover takes the half the lyrics would have had. In the
                         // ambient view it is already on the left, so what plays next stands here.
                         if (!ambient) {
-                            AsyncImage(
-                                model = data.thumbnailURL,
-                                placeholder = rememberHolderPainter(),
-                                error = rememberHolderPainter(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(320.dp).clip(RoundedCornerShape(8.dp)),
-                            )
+                            WholeCover(url = data.thumbnailURL, maxWidth = 440.dp, maxHeight = 320.dp)
                         } else {
                             AmbientClock()
                         }
@@ -466,7 +446,7 @@ private fun SkipButton(
         forward = forward,
         onClick = onClick,
         tint = if (focused) Color.Black else Color.White,
-        size = 28.dp,
+        size = 34.dp,
         modifier =
             Modifier
                 .size(52.dp)

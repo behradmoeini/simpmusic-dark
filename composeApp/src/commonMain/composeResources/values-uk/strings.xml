@@ -254,7 +254,6 @@
     <string name="synced">Синхронізовано з YouTube Music</string>
     <string name="song">Композиція</string>
     <string name="radio">Радіо</string>
-    <string name="auto_created_by_youtube_music">Автоматично створено YouTube Music</string>
     <string name="start_radio">Почати радіо</string>
     <string name="saved_to_local_playlist">Збережено в локальному плейлисті</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">якщо ви хочете скасувати синхронізацію цього плейлиста, перейдіть до локального плейлиста</string>
@@ -278,7 +277,6 @@
     <string name="please_enter_your_email_and_password">Будь ласка, введіть адресу електронної пошти та пароль</string>
     <string name="translation_language_message">Введіть код мови (наприклад: en) (2 літери). Якщо ви хочете встановити ту саму мову, що й у Listen, залиште поле для редагування порожнім.</string>
     <string name="invalid_language_code">Невірний код мови</string>
-    <string name="lyrics_provider_youtube">Тексти пісень надані YouTube</string>
     <string name="lyrics_provider_betterlyrics">Текст пісні надано BetterLyrics</string>
     <string name="limit_player_cache">Обмежити кеш плеєра</string>
     <string name="unlimited">Необмежено</string>
@@ -295,7 +293,6 @@
     <string name="older_first">Спочатку старіші</string>
     <string name="newer_first">Спочатку новіші</string>
     <string name="added_date">Дата додавання</string>
-    <string name="credit_app">Простий музичний застосунок з використанням YouTube Music для бекенду \n\nListen - це проєкт з відкритим вихідним кодом для потокової передачі музики з YouTube та YouTube Music без реклами та відстеження. Listen надає багато можливостей:\n\n - Потокова музика\n - Синхронізовані тексти\n - Персоналізація даних\n - тощо... \n\nListen завжди безкоштовний і без реклами\n\nСтворено з ❤️ від Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">Відстежувач випусків</string>
     <string name="featured_playlists">Рекомендовані плейлисти</string>
     <string name="featured_inArtist">Рекомендовано</string>
@@ -391,7 +388,6 @@
     <string name="canvas_info">Показувати Spotify Canvas у Listen</string>
     <string name="enable_animated_artwork">Анімовані ілюстрації</string>
     <string name="animated_artwork_info">Відтворюйте анімовану обкладинку альбому замість Canvas. Реєстрація не потрібна. Альбоми без анімованої обкладинки відображаються зі статичною обкладинкою.</string>
-    <string name="spotify_lyrics_provider">Тексти пісень надані Spotify</string>
     <string name="offline_mode">Автономний режим</string>
     <string name="added_to_youtube_liked">Додано у вподобані на YouTube</string>
     <string name="removed_from_youtube_liked">Видалено з YouTube вподобаних</string>

@@ -75,7 +75,10 @@ import simpmusic.composeapp.generated.resources.ok
 import kotlin.system.exitProcess
 
 @Composable
-actual fun LibrarySyncDialog(onDismiss: () -> Unit) {
+actual fun LibrarySyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+) {
     val viewModel: LibrarySyncHostViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pairing by viewModel.pairing.collectAsStateWithLifecycle()

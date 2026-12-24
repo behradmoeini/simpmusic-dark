@@ -207,6 +207,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="simpmusic" />
+                <!-- Fork: the codes a TV or computer shows (listen://sign-in, listen://sync-pair) -->
+                <data android:scheme="listen" />
             </intent-filter>
 
             <!-- Last.fm auth callback. The scheme is fixed by the callback URL registered on the

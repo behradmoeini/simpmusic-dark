@@ -4,6 +4,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.ui.component.LoginSyncHostDialog
 import android.Manifest
 import android.content.Context
@@ -86,6 +87,9 @@ import simpmusic.composeapp.generated.resources.library_sync_logins_declined
 import simpmusic.composeapp.generated.resources.library_sync_logins_waiting
 import simpmusic.composeapp.generated.resources.library_sync_send_logins_paired
 import simpmusic.composeapp.generated.resources.login_sync_allow_camera
+import simpmusic.composeapp.generated.resources.log_in
+import simpmusic.composeapp.generated.resources.library_sync_allow
+import simpmusic.composeapp.generated.resources.library_sync_needs_nearby
 import simpmusic.composeapp.generated.resources.login_sync_android_title
 import simpmusic.composeapp.generated.resources.login_sync_camera_blocked
 import simpmusic.composeapp.generated.resources.login_sync_camera_needed
@@ -108,8 +112,12 @@ import simpmusic.composeapp.generated.resources.ok
 import simpmusic.composeapp.generated.resources.retry
 
 @Composable
-actual fun LoginSyncDialog(onDismiss: () -> Unit) {
-    if (isLoginSyncHost()) LoginSyncHostDialog(onDismiss) else LoginSyncSenderSheet(onDismiss)
+actual fun LoginSyncDialog(
+    onDismiss: () -> Unit,
+    code: String?,
+    onSignIn: (() -> Unit)?,
+) {
+    if (isLoginSyncHost()) LoginSyncHostDialog(onDismiss) else LoginSyncSenderSheet(onDismiss, code, onSignIn)
 }
 
 /** A TV has no camera to scan with, so it is the end that shows the code. */
@@ -131,7 +139,11 @@ actual fun encodeQr(text: String): QrMatrix {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
+private fun LoginSyncSenderSheet(
+    onDismiss: () -> Unit,
+    code: String?,
+    onSignIn: (() -> Unit)?,
+) {
     val context = LocalContext.current
     val viewModel: LoginSyncSenderViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -141,16 +153,18 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
     val colors = rememberSurfaceDarkColors()
 
     // Permissions belong to the Activity, so they are asked here and only the answer goes to the VM.
-    val permissions = remember { loginSyncPermissions() }
+    val permissions = remember(uiState.byLink) { loginSyncPermissions(camera = !uiState.byLink) }
 
-    fun hasPermissions() = permissions.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    fun granted(all: List<String>) = all.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+    fun hasPermissions() = granted(permissions)
 
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             // An interrupted request comes back as an EMPTY map, and all{} on nothing is true.
             val granted = result.isNotEmpty() && result.values.all { it }
             // Rationale is false after a denial only when the system will not ask again.
-            val blocked = !granted && !context.findActivity().shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+            val blocked = !granted && !context.findActivity().shouldShowRequestPermissionRationale(permissions.first())
             viewModel.onCameraPermission(granted, blocked)
         }
 
@@ -158,7 +172,13 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
 
-    LaunchedEffect(viewModel) { viewModel.open(hasCamera = hasPermissions()) }
+    LaunchedEffect(viewModel, code) {
+        viewModel.open(
+            canScan = granted(loginSyncPermissions()),
+            canConnect = granted(loginSyncPermissions(camera = false)),
+            link = code,
+        )
+    }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     // Back from the system settings page with the camera now allowed.
     LifecycleResumeEffect(step) {
@@ -211,14 +231,16 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                         Icon(imageVector = SimpIcons.Close, contentDescription = stringResource(Res.string.cancel), tint = colors.content)
                     }
                 }
-                Text(
-                    text =
-                        uiState.pairedTo?.let { stringResource(Res.string.library_sync_send_logins_paired, it.name) }
-                            ?: stringResource(Res.string.login_sync_scan_hint),
-                    style = typo().bodySmall,
-                    color = colors.subtitle,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                )
+                if (!uiState.byLink) {
+                    Text(
+                        text =
+                            uiState.pairedTo?.let { stringResource(Res.string.library_sync_send_logins_paired, it.name) }
+                                ?: stringResource(Res.string.login_sync_scan_hint),
+                        style = typo().bodySmall,
+                        color = colors.subtitle,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    )
+                }
                 Spacer(Modifier.height(20.dp))
                 Box(
                     modifier =
@@ -264,12 +286,12 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
 
                         is Step.NeedsCamera -> {
                             if (step.blocked) {
-                                Status(stringResource(Res.string.login_sync_camera_blocked), progress = false) {
+                                Status(stringResource(if (uiState.byLink) Res.string.library_sync_needs_nearby else Res.string.login_sync_camera_blocked), progress = false) {
                                     SheetButton(stringResource(Res.string.login_sync_open_settings)) { context.openAppSettings() }
                                 }
                             } else {
-                                Status(stringResource(Res.string.login_sync_camera_needed), progress = false) {
-                                    SheetButton(stringResource(Res.string.login_sync_allow_camera)) {
+                                Status(stringResource(if (uiState.byLink) Res.string.library_sync_needs_nearby else Res.string.login_sync_camera_needed), progress = false) {
+                                    SheetButton(stringResource(if (uiState.byLink) Res.string.library_sync_allow else Res.string.login_sync_allow_camera)) {
                                         permissionLauncher.launch(permissions.toTypedArray())
                                     }
                                 }
@@ -293,7 +315,11 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                         }
 
                         Step.NothingSignedIn -> {
-                            Status(stringResource(Res.string.login_sync_nothing_signed_in), progress = false)
+                            Status(
+                                stringResource(Res.string.login_sync_nothing_signed_in),
+                                progress = false,
+                                action = onSignIn?.let { signIn -> { SheetButton(stringResource(Res.string.log_in), signIn) } },
+                            )
                         }
 
                         is Step.Done -> {
@@ -312,8 +338,15 @@ private fun LoginSyncSenderSheet(onDismiss: () -> Unit) {
                                     LoginSyncException.Reason.CODE_EXPIRED -> Res.string.login_sync_code_expired
                                     LoginSyncException.Reason.FAILED -> Res.string.login_sync_failed
                                 }
-                            Status(stringResource(message) + step.detail?.let { "\n\n$it" }.orEmpty(), progress = false) {
-                                SheetButton(stringResource(Res.string.retry)) { viewModel.retry(hasCamera = hasPermissions()) }
+                            // What went wrong underneath is for the log, not for the person holding the phone.
+                            LaunchedEffect(step) { step.detail?.let { Logger.w("LoginSync", it) } }
+                            Status(stringResource(message), progress = false) {
+                                if (uiState.byLink && step.reason == LoginSyncException.Reason.CODE_EXPIRED) {
+                                    // The same code again would only be refused again.
+                                    SheetButton(stringResource(Res.string.ok), ::close)
+                                } else {
+                                    SheetButton(stringResource(Res.string.retry)) { viewModel.retry(hasCamera = hasPermissions()) }
+                                }
                             }
                         }
                     }
@@ -455,13 +488,13 @@ internal fun Context.openAppSettings() {
 }
 
 /**
- * Camera always, plus the local network on Android 17+ whatever our targetSdk: below 37 Android
+ * The camera, unless a link brought the code already, plus the local network on Android 17+ whatever our targetSdk: below 37 Android
  * grants ACCESS_LOCAL_NETWORK implicitly with INTERNET, but only to apps that do not declare it, and
  * our manifest does. Without it the connection does not fail — it times out (element-x-android#7694).
  */
-internal fun loginSyncPermissions(): List<String> =
+internal fun loginSyncPermissions(camera: Boolean = true): List<String> =
     buildList {
-        add(Manifest.permission.CAMERA)
+        if (camera) add(Manifest.permission.CAMERA)
         if (Build.VERSION.SDK_INT >= 37) {
             add("android.permission.ACCESS_LOCAL_NETWORK")
         }

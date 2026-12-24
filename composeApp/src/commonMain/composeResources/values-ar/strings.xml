@@ -225,7 +225,6 @@
     <string name="synced">تمت المزامنة مع YouTube Music</string>
     <string name="song">أغنية</string>
     <string name="radio">الراديو</string>
-    <string name="auto_created_by_youtube_music">تم إنشاؤها تلقائيًّا بواسطة YouTube Music</string>
     <string name="start_radio">تشغيل الراديو</string>
     <string name="saved_to_local_playlist">حفظ إلى قوائم التشغيل المحلية</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">إذا كنت ترغب في إلغاء مزامنة قائمة التشغيل هذه، يرجى الذهاب إلى قائمة التشغيل المحلية</string>
@@ -249,7 +248,6 @@
     <string name="please_enter_your_email_and_password">يرجى إدخال اسم المستخدم وكلمة المرور</string>
     <string name="translation_language_message">أدخل كود اللغة (مثال: en) (من حرفين بالإنجليزية). إذا كنت تريد ضبط نفس اللغة مع لغة Listen، فيرجى جعل مربع التحرير فارغًا.</string>
     <string name="invalid_language_code">رمز اللغة غير صحيح</string>
-    <string name="lyrics_provider_youtube">كلمات الأغاني المقدمة من YouTube</string>
     <string name="limit_player_cache">الحد الأقصى لذاكرة التخزين المؤقت للمشغل</string>
     <string name="unlimited">غير محدود</string>
     <string name="third_party_libraries">مكتبات Third party</string>
@@ -265,7 +263,6 @@
     <string name="older_first">إظهار الأقدم أولاً</string>
     <string name="newer_first">إظهار الأحدث أولاً</string>
     <string name="added_date">تاريخ الإضافة</string>
-    <string name="credit_app">تطبيق موسيقي بسيط يستخدم YouTube Music for backend \n\nListen هو مشروع مفتوح المصدر لبث الموسيقى من YouTube و YouTube Music بدون إعلانات وتتبُّع. يوفر Listen العديد من الميزات:\n\n - بث الموسيقى \n - مزامنة كلمات الاغاني\n - تخصيص البيانات\n - إلخ… \n\nListen مجاني دائمًا وبدون إعلانات\n\nتم تطويره بـ ❤️ بواسطة Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">متعقب المشاكل</string>
     <string name="featured_playlists">قوائم التشغيل المميزة</string>
     <string name="featured_inArtist">مميز في</string>
@@ -309,7 +306,6 @@
     <string name="spotify_lyrícs_info">المزيد من كلمات الأغاني بدون ترجمة</string>
     <string name="enable_canvas">تمكين Canvas</string>
     <string name="canvas_info">إظهار Spotify Canvas في Listen</string>
-    <string name="spotify_lyrics_provider">كلمات الأغاني المقدمة من Spotify</string>
     <string name="offline_mode">وضع غير متصل</string>
     <string name="added_to_youtube_liked">تمت الإضافة إلى إعجابات YouTube</string>
     <string name="removed_from_youtube_liked">تمت إزالته من إعجابات YouTube</string>

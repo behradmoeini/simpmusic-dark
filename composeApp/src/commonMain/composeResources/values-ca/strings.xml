@@ -236,7 +236,6 @@
     <string name="synced">Sincronitzat amb YouTube Music</string>
     <string name="song">Cançó</string>
     <string name="radio">Ràdio</string>
-    <string name="auto_created_by_youtube_music">Creat automàticament per YouTube Music</string>
     <string name="start_radio">Iniciar una ràdio</string>
     <string name="saved_to_local_playlist">Desat a la llista de reproducció local</string>
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">Si desitja dessincronitzar aquesta llista de reproducció, per favor, vagi a les llistes de reproducció locals</string>
@@ -260,7 +259,6 @@
     <string name="please_enter_your_email_and_password">Si us plau, introdueix el teu correu electrònic i la teva contrasenya</string>
     <string name="translation_language_message">Type language code (Eg: en) (2 letters). If you want to set same with Listen's language, please make edit box empty.</string>
     <string name="invalid_language_code">Invalid language code</string>
-    <string name="lyrics_provider_youtube">Lyrics proporcionada per Spotify</string>
     <string name="lyrics_provider_betterlyrics">Lletres proporcionades per BetterLyrics</string>
     <string name="limit_player_cache">Limit Player Cache</string>
     <string name="unlimited">Sense límit</string>
@@ -277,7 +275,6 @@
     <string name="older_first">Més antics primer</string>
     <string name="newer_first">Més nous primer</string>
     <string name="added_date">Data afegida</string>
-    <string name="credit_app">Una aplicació de música senzilla que utilitza YouTube Music per al backend \n\nListen és un projecte de codi obert per reproduir música de YouTube i YouTube Music sense anuncis ni seguiment. Listen ofereix moltes funcions:\n\n - Reproducció de música en temps real \n - Lletres sincronitzades\n - Personalització de dades\n - etc... \n\nListen sempre és gratuït i sense anuncis\n\nCrea amb ❤️ de Tuan Minh Nguyen Duc (maxrave -dev)</string>
     <string name="issue_tracker">Detector de problemes</string>
     <string name="featured_playlists">Llistes de reproducció destacades</string>
     <string name="featured_inArtist">Destacat a</string>
@@ -318,7 +315,6 @@
     <string name="spotify_lyrícs_info">Més lletres sense traducció</string>
     <string name="enable_canvas">Activa Canvas</string>
     <string name="canvas_info">Mostra Spotify Canvas a Listen</string>
-    <string name="spotify_lyrics_provider">Lyrics proporcionada per Spotify</string>
     <string name="offline_mode">Mode fora de línia</string>
     <string name="added_to_youtube_liked">S'ha afegit a YouTube M'agrada</string>
     <string name="removed_from_youtube_liked">S'ha eliminat de YouTube M'agrada</string>

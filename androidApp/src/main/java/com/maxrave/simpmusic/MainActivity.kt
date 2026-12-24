@@ -118,7 +118,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Logger.d("MainActivity", "onNewIntent: $intent")
+        Logger.d("MainActivity", "onNewIntent: ${intent.action}")
         if (playSpoken(intent)) return
         viewModel.setIntent(
             GenericIntent(
