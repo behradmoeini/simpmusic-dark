@@ -16,6 +16,8 @@ wait 2
 text Ebi
 enter
 wait 10
+skiptips                     # the first results come with a tip over the whole screen
+wait 2
 shot 01-results
 labels 01-results
 taptext Home
