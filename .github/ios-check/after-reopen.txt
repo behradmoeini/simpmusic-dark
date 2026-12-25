@@ -1,0 +1,6 @@
+# Followed on the app after it was closed and opened again.
+wait 3
+skiptips
+shot 20-reopened
+labels 20-reopened
+alive

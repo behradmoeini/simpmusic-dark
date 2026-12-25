@@ -1,4 +1,4 @@
-# Third walk: play an episode, open the player, play a book, search, the account menu, reopen.
+# Fourth walk: a book, the player's close gestures, search, the account menu.
 wait 10
 tapcontains t Allow          # the notification prompt: Don't Allow
 taptext Ebi
@@ -8,53 +8,42 @@ wait 2
 tap 201 800                  # the button under the artists
 wait 20
 skiptips
-taptext Podcasts
-wait 10
-skiptips
-tapcontains The Daily
-wait 12
-skiptips
-tap 326 720                  # the first episode's play button
-wait 25
-skiptips
-shot 01-episode-playing
-labels 01-episode-playing
-tap 150 745                  # the mini player
-wait 5
-skiptips
-shot 02-episode-player
-labels 02-episode-player
-swipe 200 150 200 800        # drag the player down
-wait 3
-shot 03-after-drag
-taptext Back
-wait 3
 taptext Audiobooks
 wait 10
 skiptips
 tapcontains Atomic Habits
 wait 12
 skiptips
-shot 04-book
-labels 04-book
+shot 01-book
+labels 01-book
 taptext Play
 wait 30
 skiptips
-shot 05-book-playing
-labels 05-book-playing
+shot 02-book-playing
+labels 02-book-playing
+tap 150 745                  # the mini player
+wait 5
+skiptips
+shot 03-book-player
+labels 03-book-player
+swipe 200 400 200 850        # drag the player down
+wait 3
+shot 04-after-drag
+closeplayer
+wait 2
 taptext Back
 wait 3
+shot 05-back-on-home
 taptext Search
 wait 4
 skiptips
-shot 06-search-tab
 tapcontains Search for albums
 wait 2
 text Ebi
 enter
 wait 10
-shot 07-results
-labels 07-results
+shot 06-results
+labels 06-results
 taptext Home
 wait 3
 taptext All
@@ -62,14 +51,6 @@ wait 2
 taptext Guest
 wait 4
 skiptips
-shot 08-account
-labels 08-account
-alive
-stop
-wait 3
-launch
-wait 15
-skiptips
-shot 09-reopened
-labels 09-reopened
+shot 07-account
+labels 07-account
 alive

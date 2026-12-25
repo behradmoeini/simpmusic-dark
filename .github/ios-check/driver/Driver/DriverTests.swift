@@ -44,8 +44,13 @@ final class DriverTests: XCTestCase {
         log = try FileHandle(forWritingTo: logFile)
 
         let steps = try String(contentsOfFile: stepsPath, encoding: .utf8)
-        app.launch()
-        note("launched, state \(app.state.rawValue)")
+        if environment["ATTACH"] == "1" {
+            app.activate()
+            note("joined the running app, state \(app.state.rawValue)")
+        } else {
+            app.launch()
+            note("launched, state \(app.state.rawValue)")
+        }
         for raw in steps.components(separatedBy: .newlines) {
             let line = (raw.components(separatedBy: "#").first ?? "").trimmingCharacters(in: .whitespaces)
             if line.isEmpty { continue }
@@ -108,10 +113,19 @@ final class DriverTests: XCTestCase {
                 let cover = app.buttons.allElementsBoundByIndex.first {
                     $0.frame.width >= window.width - 1 && $0.frame.height >= window.height - 1
                 }
-                guard let tip = cover else { break }
+                // The full player is also one screen-wide button ("Close sheet"); it is not a tip.
+                guard let tip = cover, tip.label.contains(","), tip.label != "Close sheet" else { break }
                 note("  tip: \(tip.label.prefix(70))")
                 point(Double(window.midX), Double(window.height) * 0.75).tap()
                 Thread.sleep(forTimeInterval: 1)
+            }
+        case "closeplayer":
+            let close = app.buttons["Close player"]
+            if close.waitForExistence(timeout: 2) {
+                close.tap()
+                note("  closed the player")
+            } else {
+                note("  the player was not open")
             }
         case "alive":
             note("  state \(app.state.rawValue) (4 = on screen, 3 = in the background, 1 = not running)")
