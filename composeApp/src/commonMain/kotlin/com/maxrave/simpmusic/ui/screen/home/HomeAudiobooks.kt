@@ -53,6 +53,7 @@ import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
 import com.maxrave.simpmusic.ui.component.SpokenProgressLine
+import com.maxrave.simpmusic.ui.component.SquareCover
 import com.maxrave.simpmusic.ui.component.rememberSpokenProgress
 import com.maxrave.simpmusic.ui.component.spokenLength
 import com.maxrave.simpmusic.ui.icon.Close
@@ -209,7 +210,8 @@ internal fun HomeAudiobooksView(
                     val books = shelf.books.mapNotNull { byId[it] }
                     if (books.isEmpty()) return@forEach
                     item(key = "shelf" + shelf.id) { AudiobookSectionTitle(shelf.title) }
-                    item(key = "row" + shelf.id) { BookRow(books) { navController.openAudiobook(it) } }
+                    // A row of voices says who reads each book; every other row says who wrote it.
+                    item(key = "row" + shelf.id) { BookRow(books, byReader = shelf.id.endsWith("_voices")) { navController.openAudiobook(it) } }
                 }
             }
 
@@ -223,6 +225,7 @@ internal fun HomeAudiobooksView(
 @Composable
 internal fun BookRow(
     books: List<Audiobook>,
+    byReader: Boolean = false,
     onOpen: (Audiobook) -> Unit,
 ) {
     LazyRow(
@@ -235,7 +238,7 @@ internal fun BookRow(
                     .width(140.dp)
                     .clickable { onOpen(book) },
             ) {
-                OpenPodcastCover(book.cover, 140.dp, title = book.title)
+                SquareCover(book.cover, 140.dp, title = book.title)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = book.title,
@@ -244,7 +247,7 @@ internal fun BookRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val by = book.author.ifBlank { book.narrator }
+                val by = if (byReader) book.narrator.ifBlank { book.author } else book.author.ifBlank { book.narrator }
                 if (by.isNotBlank()) {
                     Text(
                         text = by,
@@ -281,7 +284,7 @@ internal fun ProgressCard(
             .width(140.dp)
             .combinedClickable(onClick = onOpen, onLongClick = { menu = true }),
     ) {
-        OpenPodcastCover(entry.book.cover, 140.dp, title = entry.book.title)
+        SquareCover(entry.book.cover, 140.dp, title = entry.book.title)
         if (entry.chapterCount > 0) {
             Spacer(Modifier.height(6.dp))
             SpokenProgressLine(entry.fraction(position), Modifier.fillMaxWidth())
@@ -346,7 +349,7 @@ internal fun AudiobookRow(
                 .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OpenPodcastCover(book.cover, 56.dp, corner = 6.dp, title = book.title)
+        SquareCover(book.cover, 56.dp, corner = 6.dp, title = book.title)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(

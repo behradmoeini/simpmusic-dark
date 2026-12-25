@@ -76,6 +76,8 @@ data class Audiobook(
     /** archive.org's download count: all time, and the last 30 days. */
     val downloads: Long = 0,
     val month: Long = 0,
+    /** How many readers rated the book where books are sold: how well known it is. 0 for one no shop has. */
+    val known: Long = 0,
     /** A chapter list like that of "list", written by the weekly job for YouTube books with long videos. */
     val parts: String = "",
 ) {
@@ -356,7 +358,7 @@ object AudiobookLibrary {
             .filter { book ->
                 val text = normalize(book.title + " " + book.author + " " + book.narrator)
                 words.all { text.contains(it) }
-            }.sortedByDescending { it.downloads }
+            }.sortedWith(compareByDescending<Audiobook> { it.known }.thenByDescending { it.downloads })
     }
 
     /** Persian text is typed with either of two k's and y's and with or without the half space. */

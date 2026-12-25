@@ -238,6 +238,36 @@ Latin letters) that are called a book and carry the words asked for.
   unknown books and next year's announcements, so every genre's list is read and the number of listeners' ratings
   decides which are known (`WELL_KNOWN`, `NEW_KNOWN`). The shop's length tells the book from a sample or a whole
   series under its name (`right_length`).
+- **Which books are real, known books** (`known.py`, owner 2026-12-24: playlists with a name stood beside novels
+  everyone has read, and famous books and voices were nowhere to be seen). Every book is looked up where books are
+  sold: Persian ones in Taaghche's public list of books (its sitemaps, about 150,000 names, then one detail
+  answer per edition), English ones at Audible by title and writer. A match needs the same name and the same
+  writer wherever one of the two sides names one; a recording that names no writer is taken when its own words
+  hold the shop's writer, or when only one writer used that name and the name is long or the recording runs as
+  long as the shop's audio edition. A summary, or a recording far shorter or longer than the book, is no match.
+  A matched book gets: `known` (how many readers rated it, summed over its editions), the book's own name where
+  the recording's carried its writer or the uploader's words (`own_title` keeps the old one; a volume keeps its
+  number), the writer where none was named, and the book's cover in the book's language (the printed edition's,
+  600 px wide; an English recording off the web gets the shop's cover when its length fits, LibriVox readings
+  keep theirs). Every run forgets what the last one gave (`forget`) and matches anew, so a wrong match cannot
+  confirm itself. About 730 of 1,800 Persian and 880 of 1,370 English books match; the rest stay as they are,
+  behind the known ones.
+  - **Readers** are never taken from the shop's edition, which is another recording. The shop's audio editions
+    give the names of the people who read audiobooks and how much each is listened to (`voices`); a recording
+    gets a reader when its own title or description holds one of those names in full. Nothing names a person
+    in code.
+  - **Order.** A row puts the known books first, by `2·log10(1+known) + log10(1+listens)`, then the rest by
+    listens (`front`). «کتاب‌های پرطرفدار» and "English: popular" are the best known of each language, one
+    recording per book (`one_each`); «تازه‌ترین کتاب‌ها» and "English: new" rank by listens per day since
+    release, lifted by a known book (`received`), no longer by the upload day alone. «با صدای گویندگان سرشناس»
+    is the readers with 300 ratings or more, three books each in turn; the app shows the reader under the
+    title in a row whose id ends in `_voices`. The app's own search puts known books first too.
+  - **What the shops said is kept** in `data/audiobook_known.json`, so each edition is asked for once (40 of the
+    oldest answers are asked again each week, and at most 400 new ones). When a shop cannot be reached the
+    remembered answers still match by name.
+  - **A tall cover in a square tile** is shown whole on a blurred, darkened copy of itself (`SquareCover` in
+    `WholeCover.kt`); a square or wide picture fills the tile as before. Before Android 12 there is no blur and
+    the copy behind is only darkened.
 - **What the search remembers** is `data/audiobook_finds.json`: the channels that publish audiobooks (read in
   full on the first visit, then only for what is new) and the shops' titles, found or not. Nothing is removed.
 - **Long videos in parts.** For a book in one video the job writes the chapters the uploader marked (YouTube's
@@ -253,7 +283,8 @@ kept, and listening on brings it back. Saved books are in `audiobook_saved`.
 
 Looked at and left out: a wider archive.org search (what it adds is Russian audiobooks with
 machine-translated Persian titles, music and sermons). Not there: books that only
-exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source.
+exist in paid apps (Navaar, Fidibo, Taaghche), which have no open source; of Taaghche only the
+public facts about a book are read (name, writer, ratings, cover), never its sound.
 
 - **Rows speak for Listen** (owner, 2026-12-24): no row, title or description says which site a book, playlist
   or show is from. `build_catalog.py` names the rows (`SHELVES`), joins the ones that came out the same (`MERGED`)

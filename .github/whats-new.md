@@ -6,10 +6,11 @@ Older lists are kept by the publish script, so only this update's changes belong
 One "- " line per change, five at most. Plain words: what they will notice, not how it was done.
 Changes too small to name share one line: "- Small bug fixes". Never leave the list empty.
 
-Last rewritten: 2026-12-24, sixth update (change this too, so that two small updates in a row still differ)
+Last rewritten: 2026-12-25, seventh update (change this too, so that two small updates in a row still differ)
 -->
 
-- On TV, lyrics move with the song: the line being sung is large and bright, the others step back
-- Words fill in at the pace they are sung, up to the start of the next line
-- Audiobooks now opens with two new rows: Best sellers and New releases
-- Some songs that kept you waiting now start sooner
+- Audiobooks now shows well-known books first
+- Books show their real cover, the Persian one for Persian books, and the whole cover is visible
+- A new row of books read by well-known narrators, with the narrator's name under each book
+- New books are ordered by how much people listened to them, not just by date
+- Many books now show their proper title and writer

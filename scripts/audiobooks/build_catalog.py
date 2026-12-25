@@ -27,6 +27,7 @@ import urllib.parse
 import urllib.request
 
 import finds
+import known
 from youtube_books import is_persian, key as youtube_key, youtube_books
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -543,6 +544,7 @@ SHELVES = [
     ("best", "Best sellers"),
     ("fresh", "New releases"),
     ("fa_popular", "کتاب‌های پرطرفدار"),
+    ("fa_voices", "با صدای گویندگان سرشناس"),
     ("fa_new", "تازه‌ترین کتاب‌ها"),
     ("fa_month", "این ماه بیشتر شنیده شده"),
     ("novel", "رمان و داستان"),
@@ -630,6 +632,11 @@ def main():
         print("ganjoor failed:", e, file=sys.stderr)
         poetry, chapter_files = [dict(b, shelf="poetry") for b in previous_books("list")], None
     books = persian + english + feeds + poetry + youtube + videos
+    # Which of them are books people know, with the covers they are sold under and the voices that read them.
+    shops = known.remembered()
+    known.know_persian([b for b in books if b["lang"] == "fa" and b["source"] != "list"], shops)
+    known.know_english([b for b in books if b["lang"] == "en"], shops, memory["titles"])
+    readers = known.name_readers(books, shops)
 
     def ids_of(pool, key, limit=None, minimum=0):
         ranked = sorted(pool, key=lambda b: -b[key])
@@ -648,7 +655,8 @@ def main():
     shelves.update(youtube_shelves(youtube, videos))
     # Whole shelves: a book on none can only be found by searching for it.
     for key in ("novel", "mind", "classic", "tales", "en_classic", "en_mystery", "en_scifi", "en_ideas", "en_children"):
-        shelves[key] = ids_of([b for b in books if b["shelf"] == key], "downloads")
+        shelves[key] = [b["id"] for b in known.front([b for b in books if b["shelf"] == key])]
+    shelves.update(known_shelves(books, readers, shelves))
     shelves = joined(shelves)
     shelves["best"], shelves["fresh"] = finds.shop_shelves(memory, english + videos)
     books = [unnamed(b) for b in books]
@@ -675,6 +683,7 @@ def main():
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(content, f, ensure_ascii=False, separators=(",", ":"))
     finds.remember(memory)
+    known.remember(shops)
     print(f"fa {len(persian)}, en {len(english)}, feeds {len(feeds)}, ganjoor {len(poetry)}, youtube {len(youtube)} playlists and {len(videos)} videos")
 
 
@@ -702,6 +711,24 @@ SHELF_SIZE = 40
 NEW_DAYS = 120
 
 
+KNOWN_ROW = 10
+
+
+def known_shelves(books, readers, shelves):
+    """The rows led by the books people know: the best known of each language, and the best-known voices.
+
+    A language with too few known books (the shops could not be asked yet) keeps the rows it had.
+    """
+    out = {}
+    for prefix, lang in (("fa", "fa"), ("en", "en")):
+        well_known = known.one_each(known.front([b for b in books if b["lang"] == lang and b.get("known") and b["source"] != "list"]))
+        if len(well_known) >= KNOWN_ROW:
+            out[prefix + "_popular"] = [b["id"] for b in well_known[:SHELF_SIZE]]
+            out[prefix + "_top"] = []
+    out["fa_voices"] = known.voice_row([b for b in books if b["lang"] == "fa"], readers, SHELF_SIZE)
+    return out
+
+
 def youtube_shelves(lists, videos):
     """What the shops list and what is watched most, then the newest uploads, then all of them, in each language."""
     def ids(books, order):
@@ -713,9 +740,11 @@ def youtube_shelves(lists, videos):
     out = {}
     for prefix, books in (("fa", persian), ("en", english)):
         out[prefix + "_popular"] = ids([b for b in books if b.get("popular") or b.get("views")], lambda b: (bool(b.get("popular")), b.get("views", 0)))[:SHELF_SIZE]
-        out[prefix + "_new"] = ids([b for b in books if b.get("released", "") >= since], lambda b: (b["released"], b.get("views", 0)))[:SHELF_SIZE]
-    out["youtube"] = [b["id"] for b in lists] + ids([b for b in videos if b["lang"] == "fa"], lambda b: b.get("views", 0))
-    out["en_youtube"] = ids(english, lambda b: b.get("views", 0))
+        # The new ones by how they were received, not by the day alone: the newest upload is often one nobody wanted.
+        fresh = sorted([b for b in books if b.get("released", "") >= since], key=lambda b: -known.received(b))
+        out[prefix + "_new"] = [b["id"] for b in known.one_each(fresh)][:SHELF_SIZE]
+    out["youtube"] = [b["id"] for b in known.front(lists + [b for b in videos if b["lang"] == "fa"])]
+    out["en_youtube"] = [b["id"] for b in known.front(english)]
     return out
 
 
@@ -727,7 +756,11 @@ def previous_books(source):
     except Exception:  # noqa: BLE001
         return []
     shelf_by_id = {i: shelf["id"] for shelf in old.get("shelves", []) for i in shelf["books"]}
-    return [dict(b, shelf=shelf_by_id.get(b["id"], "feeds")) for b in old.get("books", []) if b.get("source") == source]
+    books = [dict(b, shelf=shelf_by_id.get(b["id"], "feeds")) for b in old.get("books", []) if b.get("source") == source]
+    for b in books:
+        # As the recording itself was named: what the shops added is added again, or not, at the end of this run.
+        known.forget(b)
+    return books
 
 
 if __name__ == "__main__":

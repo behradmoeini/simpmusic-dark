@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
 
       - name: Test the finder
-        run: python scripts/audiobooks/test_finds.py
+        run: python scripts/audiobooks/test_finds.py && python scripts/audiobooks/test_known.py
 
       - name: Build catalogue
         run: python scripts/audiobooks/build_catalog.py
@@ -58,13 +58,13 @@ jobs:
           # The date alone is not a change.
           if [ -s "$RUNNER_TEMP/old.json" ] \
             && [ "$(jq -S 'del(.updated)' "$RUNNER_TEMP/old.json" | sha256sum)" = "$(jq -S 'del(.updated)' data/audiobooks.json | sha256sum)" ] \
-            && [ -z "$(git status --porcelain -- data/audiobook_chapters data/audiobook_finds.json)" ]; then
+            && [ -z "$(git status --porcelain -- data/audiobook_chapters data/audiobook_finds.json data/audiobook_known.json)" ]; then
             echo "Nothing changed"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             mkdir -p out/data
-            cp -R data/audiobooks.json data/audiobook_chapters data/audiobook_finds.json out/data/
+            cp -R data/audiobooks.json data/audiobook_chapters data/audiobook_finds.json data/audiobook_known.json out/data/
           fi
 
       - name: Hand over the catalogue
@@ -96,4 +96,4 @@ jobs:
       - name: Commit the catalogue
         run: |
           jq -e '.books | length > 0' "$RUNNER_TEMP/catalogue/data/audiobooks.json"
-          .github/scripts/commit-data.sh "Update audiobook catalogue" "$RUNNER_TEMP/catalogue" data/audiobooks.json data/audiobook_chapters data/audiobook_finds.json
+          .github/scripts/commit-data.sh "Update audiobook catalogue" "$RUNNER_TEMP/catalogue" data/audiobooks.json data/audiobook_chapters data/audiobook_finds.json data/audiobook_known.json
