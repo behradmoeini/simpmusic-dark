@@ -26,7 +26,7 @@ class Titles(unittest.TestCase):
             self.assertEqual(wanted, finds.split_english(title))
 
     def test_what_is_no_whole_english_book(self):
-        for title in ("Atomic Habits Audiobook Summary by James Clear", "Pride and Prejudice by Jane Austen Audiobook Part 1", "Best audiobooks of 2026", "Regime Change#2 by Maggie Haberman | Politics Audiobook", "A day by the sea"):
+        for title in ("Atomic Habits Audiobook Summary by James Clear", "Pride and Prejudice by Jane Austen Audiobook Part 1", "Best audiobooks of 2026", "Regime Change#2 by Maggie Haberman | Politics Audiobook", "A day by the sea", "SAPIENS - UMA BREVE HISTÓRIA DA HUMANIDADE - YUVAL NOAH HARARI (Audiobook PARTE 01)"):
             self.assertIsNone(finds.split_english(title), title)
 
     def test_persian_video(self):
@@ -75,6 +75,9 @@ class Titles(unittest.TestCase):
         self.assertFalse(finds.is_it(wanted, video("The Silent Patient Full Audiobook", 31000)))
         self.assertFalse(finds.is_it(wanted, video("The Silent Patient by Alex Michaelides audiobook summary", 31000)))
         self.assertFalse(finds.is_it(wanted, video("The Silent Patient by Alex Michaelides audiobook", 4000)))
+        # A Portuguese upload whose title still says "Audiobook" is not an English book (issue: Spanish/Portuguese Sapiens).
+        sapiens = {"title": "Sapiens", "author": "Yuval Noah Harari", "lang": "en", "seconds": 40000}
+        self.assertFalse(finds.is_it(sapiens, video("SAPIENS - UMA BREVE HISTÓRIA DA HUMANIDADE - YUVAL NOAH HARARI (Audiobook PARTE 01)", 42000)))
 
 
     def test_names_from_real_uploads(self):

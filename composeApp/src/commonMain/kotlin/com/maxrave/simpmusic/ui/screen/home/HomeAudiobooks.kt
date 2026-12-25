@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.simpmusic.audiobook.Audiobook
+import com.maxrave.simpmusic.audiobook.AudiobookLibrary
 import com.maxrave.simpmusic.audiobook.AudiobookProgress
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.OpenPodcastCover
@@ -61,6 +62,7 @@ import com.maxrave.simpmusic.ui.icon.MoreVert
 import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookPersonDestination
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.AudiobookViewModel
 import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
@@ -95,6 +97,22 @@ internal fun NavController.openAudiobook(book: Audiobook) =
             month = book.month,
         ),
     )
+
+internal fun NavController.openAudiobookPerson(
+    name: String,
+    narrator: Boolean,
+) = navigate(AudiobookPersonDestination(name = name, narrator = narrator))
+
+/** Group names that are not one person, so they get no page of their own. */
+private val GENERIC_PEOPLE =
+    setOf(
+        "volunteer readers", "various", "various readers", "various authors", "various artists", "anonymous", "unknown",
+        "گروه خوانندگان", "گروه گویندگان", "جمعی از گویندگان", "جمعی از نویسندگان", "ناشناس", "نامشخص",
+    )
+
+/** Whether a writer or narrator name is one real person a page can be opened for. */
+internal fun audiobookPersonLinkable(name: String): Boolean =
+    name.isNotBlank() && AudiobookLibrary.normalize(name) !in GENERIC_PEOPLE
 
 /** 111008 -> "111K", 24487991 -> "24.5M". */
 internal fun compactCount(value: Long): String =

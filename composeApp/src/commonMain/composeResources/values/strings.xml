@@ -1289,6 +1289,8 @@
     <string name="audiobooks_part_of">Part %1$s of %2$s</string>
     <string name="audiobooks_parts">%1$s parts</string>
     <string name="audiobooks_narrated_by">Read by %1$s</string>
+    <string name="audiobooks_books_by">Books by %1$s</string>
+    <string name="audiobooks_no_books_person">No books here yet.</string>
     <string name="audiobooks_chapters">Parts</string>
     <string name="audiobooks_no_chapters">This book has no audio files.</string>
     <string name="audiobooks_play">Play</string>

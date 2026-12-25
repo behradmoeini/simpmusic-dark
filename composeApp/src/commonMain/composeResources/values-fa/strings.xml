@@ -462,6 +462,8 @@
     <string name="audiobooks_part_of">بخش %1$s از %2$s</string>
     <string name="audiobooks_parts">%1$s بخش</string>
     <string name="audiobooks_narrated_by">با صدای %1$s</string>
+    <string name="audiobooks_books_by">کتاب‌های %1$s</string>
+    <string name="audiobooks_no_books_person">هنوز کتابی اینجا نیست.</string>
     <string name="audiobooks_chapters">بخش‌ها</string>
     <string name="audiobooks_no_chapters">این کتاب فایل صوتی ندارد.</string>
     <string name="audiobooks_play">پخش</string>

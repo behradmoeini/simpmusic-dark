@@ -14,6 +14,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.list.BrowseDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.MoreAlbumsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.AudiobookPersonDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.OpenPodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
@@ -24,6 +25,7 @@ import com.maxrave.simpmusic.ui.screen.other.AlbumScreen
 import com.maxrave.simpmusic.ui.screen.other.ArtistScreen
 import com.maxrave.simpmusic.ui.screen.other.BrowseScreen
 import com.maxrave.simpmusic.ui.screen.other.MoreAlbumsScreen
+import com.maxrave.simpmusic.ui.screen.other.AudiobookPersonScreen
 import com.maxrave.simpmusic.ui.screen.other.AudiobookScreen
 import com.maxrave.simpmusic.ui.screen.other.OpenPodcastScreen
 import com.maxrave.simpmusic.ui.screen.other.PlaylistScreen
@@ -126,6 +128,16 @@ fun NavGraphBuilder.listScreenGraph(
                         downloads = data.downloads,
                         month = data.month,
                     ),
+                navController = navController,
+            )
+        }
+    }
+    composable<AudiobookPersonDestination> { entry ->
+        val data = entry.toRoute<AudiobookPersonDestination>()
+        ForceDarkContent {
+            AudiobookPersonScreen(
+                name = data.name,
+                narrator = data.narrator,
                 navController = navController,
             )
         }

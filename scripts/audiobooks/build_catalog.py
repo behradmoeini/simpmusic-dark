@@ -206,7 +206,7 @@ def persian_candidates():
     try:
         docs = search(
             'mediatype:audio AND language:(per OR fas OR Persian OR Farsi) AND ("کتاب صوتی" OR "audio book" OR audiobook)',
-            ["identifier", "title", "subject"], 500, "downloads desc",
+            ["identifier", "title", "subject"], 1500, "downloads desc",
         )
         for d in docs:
             text = f"{d.get('title')} {d.get('subject')}"
@@ -298,7 +298,7 @@ def english_books():
     fields = ["identifier", "title", "creator", "downloads", "month", "description", "subject", "runtime"]
     base = "collection:librivoxaudio AND language:(eng OR English)"
     docs = {}
-    for d in search(base, fields, 320, "downloads desc") + search(base, fields, 80, "month desc"):
+    for d in search(base, fields, 1200, "downloads desc") + search(base, fields, 250, "month desc"):
         docs.setdefault(d["identifier"], d)
     books = []
     for identifier, d in docs.items():

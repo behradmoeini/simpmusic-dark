@@ -65,7 +65,9 @@ import com.maxrave.simpmusic.ui.icon.PlayArrow
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.screen.home.AudiobookLoading
 import com.maxrave.simpmusic.ui.screen.home.ErrorRow
+import com.maxrave.simpmusic.ui.screen.home.audiobookPersonLinkable
 import com.maxrave.simpmusic.ui.screen.home.compactCount
+import com.maxrave.simpmusic.ui.screen.home.openAudiobookPerson
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.AudiobookViewModel
 import com.maxrave.simpmusic.viewModel.OpenPodcastLoad
@@ -164,19 +166,23 @@ fun AudiobookScreen(
                     textAlign = TextAlign.Center,
                 )
                 if (book.author.isNotBlank()) {
+                    val linkable = audiobookPersonLinkable(book.author)
                     Text(
                         text = book.author,
                         style = typo().bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (linkable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        modifier = if (linkable) Modifier.clickable { navController.openAudiobookPerson(book.author, narrator = false) } else Modifier,
                     )
                 }
                 if (book.narrator.isNotBlank()) {
+                    val linkable = audiobookPersonLinkable(book.narrator)
                     Text(
                         text = stringResource(Res.string.audiobooks_narrated_by, book.narrator),
                         style = typo().bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (linkable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        modifier = if (linkable) Modifier.clickable { navController.openAudiobookPerson(book.narrator, narrator = true) } else Modifier,
                     )
                 }
                 Spacer(Modifier.height(8.dp))

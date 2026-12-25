@@ -56,6 +56,11 @@ NOT_ENGLISH_BOOK = re.compile(
     r"part|pt|chapters?|episode|ep|vol|volume|book ?club|top \d+|best audiobooks?|free audiobooks|how to|learn english|english learning|"
     r"audiobooks|collection|compilation|minutes|hindi|urdu|tamil|telugu|bangla|spanish|espa[nñ]ol|french|german|arabic|indonesia|tagalog|"
     r"tts|ai voice|ai narrat\w+|libro|audiolibro|h[oö]rbuch|livre)\b", re.I)
+# A Portuguese, Spanish, Italian or French upload whose title still says "audiobook": the ç/ã/õ/ñ
+# English never uses, and a few foreign words for part / complete / chapter / book. This is what let
+# a Portuguese "Sapiens ... (Audiobook PARTE 01)" through — the word "Audiobook" satisfied the mark.
+NOT_ENGLISH_SCRIPT = re.compile(
+    r"[ãõñç]|\b(?:parte|completo|completa|capitulo|cap[ií]tulo|audiolivro|livro|portugu[eêé]s|uma|una|hist[oó]ria)\b", re.I)
 ENGLISH_MARK = re.compile(r"\baudio ?-?book\b", re.I)
 ENGLISH_NOISE = re.compile(
     r"\b(?:full length|full|complete|entire|whole|unabridged|audio ?-?book|free|hd|hq|4k|best ?seller|bestselling|new york times|novel by|novel|classic|"
@@ -88,7 +93,7 @@ def core(title):
 
 def split_english(title, writers=()):
     """("Dracula", "Bram Stoker") from "Dracula by Bram Stoker | Full Audiobook"; None when no book and writer are named."""
-    if not ENGLISH_MARK.search(title) or NOT_ENGLISH_BOOK.search(title) or ENGLISH_PART.search(title):
+    if not ENGLISH_MARK.search(title) or NOT_ENGLISH_BOOK.search(title) or NOT_ENGLISH_SCRIPT.search(title) or ENGLISH_PART.search(title):
         return None
     letters = [c for c in title if c.isalpha()]
     if not letters or sum(1 for c in letters if c.isascii()) < 0.95 * len(letters):
@@ -264,7 +269,7 @@ def is_it(wanted, video):
     name = words(core(wanted["title"]))
     if not name or video["seconds"] < MIN_BOOK or not right_length(wanted, video["seconds"]):
         return False
-    if wanted["lang"] == "en" and (NOT_ENGLISH_BOOK.search(video["title"]) or ENGLISH_PART.search(video["title"]) or not ENGLISH_MARK.search(video["title"])):
+    if wanted["lang"] == "en" and (NOT_ENGLISH_BOOK.search(video["title"]) or NOT_ENGLISH_SCRIPT.search(video["title"]) or ENGLISH_PART.search(video["title"]) or not ENGLISH_MARK.search(video["title"])):
         return False
     if wanted["lang"] == "fa" and (PERSIAN_PART.search(yt.fold(video["title"])) or yt.NOT_A_BOOK.search(yt.fold(video["title"]))):
         return False
