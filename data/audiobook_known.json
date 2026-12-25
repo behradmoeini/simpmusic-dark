@@ -1,5 +1,11 @@
 {
 "en": {
+"en:1001questionsandanswersonenglishgrammar:hathaway": {
+"cover": "https://m.media-amazon.com/images/I/51EZvqXzdhL._SL500_.jpg",
+"ratings": 0,
+"seconds": 21240,
+"seen": "2026-12-25"
+},
 "en:100moffers:hormozi": {
 "cover": "https://m.media-amazon.com/images/I/51m4vm-iN2L._SL500_.jpg",
 "ratings": 24070,
@@ -228,6 +234,12 @@
 "seconds": 40380,
 "seen": "2026-12-24"
 },
+"en:20000leaguesundertheseas:verne": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:20shortsciencefictionstories:various": {
 "cover": "",
 "ratings": 0,
@@ -239,6 +251,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:30ghoststories:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:32caliber:mcgibney": {
 "cover": "https://m.media-amazon.com/images/I/41xlfbZmIUS._SL500_.jpg",
@@ -258,11 +276,29 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:37americanpoems:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:3contributionstothetheoryofsex:freud": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:3sciencefictionstories:tenn": {
+"cover": "https://m.media-amazon.com/images/I/513HGv7um-L._SL500_.jpg",
+"ratings": 0,
+"seconds": 6240,
+"seen": "2026-12-25"
+},
+"en:3sfstoriesbyjackwilliamson:williamson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:813:leblanc": {
 "cover": "https://m.media-amazon.com/images/I/41rlNIMSRbL._SL500_.jpg",
@@ -276,6 +312,24 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:abaftthefunnel:kipling": {
+"cover": "https://m.media-amazon.com/images/I/513+pKEF7dL._SL500_.jpg",
+"ratings": 0,
+"seconds": 24180,
+"seen": "2026-12-25"
+},
+"en:aballadofjohnsilver:masefield": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:abandoned:russell": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:abelincolnsanecdotesandstories:wordsworth": {
 "cover": "",
 "ratings": 0,
@@ -287,6 +341,12 @@
 "ratings": 597,
 "seconds": 21300,
 "seen": "2026-12-24"
+},
+"en:abirdingonabronco:merriam": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:abodyofwater:dylan": {
 "cover": "https://m.media-amazon.com/images/I/51H7t+FrXJL._SL500_.jpg",
@@ -312,6 +372,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:abrahamlincolnwalksatmidnight:lindsay": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:abridgedversion2:carroll": {
 "cover": "",
 "ratings": 0,
@@ -324,17 +390,35 @@
 "seconds": 13320,
 "seen": "2026-12-24"
 },
+"en:absolutesurrenderandotheraddresses:murray": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:abulletforcinderella:macdonald": {
 "cover": "https://m.media-amazon.com/images/I/51Bh2FaXv2L._SL500_.jpg",
 "ratings": 46,
 "seconds": 20100,
 "seen": "2026-12-24"
 },
+"en:abunchofkeyswheretheywerefoundandwhattheymighthaveunlocked:hood": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:acalamityofsouls:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/51VHVLOPDiL._SL500_.jpg",
 "ratings": 6064,
 "seconds": 52080,
 "seen": "2026-12-24"
+},
+"en:acalendarofsonnets:jackson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:acallersgame:barker": {
 "cover": "https://m.media-amazon.com/images/I/41BRkyONjWS._SL500_.jpg",
@@ -352,6 +436,12 @@
 "cover": "https://m.media-amazon.com/images/I/61tt727Of0L._SL500_.jpg",
 "ratings": 91817,
 "seconds": 133920,
+"seen": "2026-12-25"
+},
+"en:acoinofedwardvii:hume": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
 "seen": "2026-12-25"
 },
 "en:acolumbusofspace:serviss": {
@@ -432,11 +522,29 @@
 "seconds": 19860,
 "seen": "2026-12-24"
 },
+"en:adambede:eliot": {
+"cover": "https://m.media-amazon.com/images/I/41MHUL6wGRL._SL500_.jpg",
+"ratings": 320,
+"seconds": 71520,
+"seen": "2026-12-25"
+},
+"en:adamselindistress:wodehouse": {
+"cover": "https://m.media-amazon.com/images/I/41-JfGtAO1L._SL500_.jpg",
+"ratings": 779,
+"seconds": 25740,
+"seen": "2026-12-25"
+},
 "en:adarknessmorethannight:connelly": {
 "cover": "https://m.media-amazon.com/images/I/51UJgm8erYL._SL500_.jpg",
 "ratings": 7291,
 "seconds": 45240,
 "seen": "2026-12-24"
+},
+"en:adelinemowbray:opie": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:adiscourseonmeeknessandquietnessofspirit:henry": {
 "cover": "https://m.media-amazon.com/images/I/41b9J8vYp-L._SL500_.jpg",
@@ -468,11 +576,23 @@
 "seconds": 36600,
 "seen": "2026-12-24"
 },
+"en:adventuresofmayathebee:bonsels": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:aerie:lackey": {
 "cover": "https://m.media-amazon.com/images/I/61m8ygryJkL._SL500_.jpg",
 "ratings": 372,
 "seconds": 36300,
 "seen": "2026-12-24"
+},
+"en:aeroplanesanddirigiblesofwar:talbot": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:aesopsfablesvolume1:aesop": {
 "cover": "",
@@ -486,11 +606,23 @@
 "seconds": 31140,
 "seen": "2026-12-24"
 },
+"en:afloatontheohio:thwaites": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:afootnotetohistory:stevenson": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:afterlondonorwildengland:jefferies": {
+"cover": "https://m.media-amazon.com/images/I/61CYlV9hrkL._SL500_.jpg",
+"ratings": 29,
+"seconds": 36000,
+"seen": "2026-12-25"
 },
 "en:afterthedivorce:deledda": {
 "cover": "",
@@ -503,6 +635,12 @@
 "ratings": 149231,
 "seconds": 121560,
 "seen": "2026-12-24"
+},
+"en:agarlandforgirls:alcott": {
+"cover": "https://m.media-amazon.com/images/I/51+JefK19sL._SL500_.jpg",
+"ratings": 21,
+"seconds": 25080,
+"seen": "2026-12-25"
 },
 "en:agentlemanofleisure:wodehouse": {
 "cover": "https://m.media-amazon.com/images/I/61hTD2Uky1L._SL500_.jpg",
@@ -521,6 +659,12 @@
 "ratings": 0,
 "seconds": 32520,
 "seen": "2026-12-24"
+},
+"en:agirlofthelimberlost:porter": {
+"cover": "https://m.media-amazon.com/images/I/51XgbbDx9RL._SL500_.jpg",
+"ratings": 513,
+"seconds": 43620,
+"seen": "2026-12-25"
 },
 "en:aglimpseofindia:swain": {
 "cover": "",
@@ -545,6 +689,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:ahistoryofgreecetothedeathofalexanderthegreatvol1:bury": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:ahousetolet:dickens": {
 "cover": "https://m.media-amazon.com/images/I/61yc61FYhFL._SL500_.jpg",
@@ -647,6 +797,18 @@
 "ratings": 17533,
 "seconds": 42600,
 "seen": "2026-12-24"
+},
+"en:aliasmisssherlock:tubbs": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:aliceinwonderland:gerstenberg": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:alicesadventureinwonderland:carroll": {
 "cover": "",
@@ -768,6 +930,12 @@
 "seconds": 30420,
 "seen": "2026-12-24"
 },
+"en:amendmentstotheunitedstatesconstitution:fathers": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:americanassassin:flynn": {
 "cover": "https://m.media-amazon.com/images/I/51seCJNlWgL._SL500_.jpg",
 "ratings": 19706,
@@ -786,6 +954,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:americanhagwon:lee": {
+"cover": "https://m.media-amazon.com/images/I/41ca+LkkXuL._SL500_.jpg",
+"ratings": 778,
+"seconds": 82500,
+"seen": "2026-12-25"
+},
+"en:americanhistorystoriesvolume1:pratt": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:americanindianfairytales:larned": {
 "cover": "",
 "ratings": 0,
@@ -797,6 +977,12 @@
 "ratings": 20112,
 "seconds": 44040,
 "seen": "2026-12-24"
+},
+"en:americansallimmigrantsall:education": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:americanscoundrel:bird": {
 "cover": "https://m.media-amazon.com/images/I/410asquiHDL._SL500_.jpg",
@@ -816,6 +1002,12 @@
 "seconds": 43860,
 "seen": "2026-12-24"
 },
+"en:amodestproposalbyjonathanswift:swift": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:amongthedead:connolly": {
 "cover": "",
 "ratings": 0,
@@ -827,6 +1019,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:amoretti:spenser": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:amorningforflamingos:burke": {
 "cover": "",
@@ -840,11 +1038,29 @@
 "seconds": 33180,
 "seen": "2026-12-24"
 },
+"en:amusementonly:marsh": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:amystery:whittier": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:anaccidentaldeath:grainger": {
 "cover": "https://m.media-amazon.com/images/I/51kqhlTxKqL._SL500_.jpg",
 "ratings": 7202,
 "seconds": 24720,
 "seen": "2026-12-24"
+},
+"en:analphabetofhistory:nesbit": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:anamericannovel:adams": {
 "cover": "",
@@ -894,6 +1110,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:andthenthetowntookoff:wilson": {
+"cover": "https://m.media-amazon.com/images/I/51XRMjo+OPL._SL500_.jpg",
+"ratings": 4,
+"seconds": 13260,
+"seen": "2026-12-25"
+},
 "en:anenglishwomansloveletters:anonymous": {
 "cover": "",
 "ratings": 0,
@@ -936,6 +1158,12 @@
 "seconds": 11460,
 "seen": "2026-12-24"
 },
+"en:aninternationalepisodebyhenryjames:james": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:annakarenina:tolstoy": {
 "cover": "https://m.media-amazon.com/images/I/51Rex9UOXdL._SL500_.jpg",
 "ratings": 14709,
@@ -947,6 +1175,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:annaofthefivetowns:bennett": {
+"cover": "https://m.media-amazon.com/images/I/51OvesYe4YL._SL500_.jpg",
+"ratings": 17,
+"seconds": 35760,
+"seen": "2026-12-25"
 },
 "en:annefrank:frank": {
 "cover": "https://m.media-amazon.com/images/I/51FeSmUzbRL._SL500_.jpg",
@@ -990,11 +1224,29 @@
 "seconds": 8160,
 "seen": "2026-12-24"
 },
+"en:anthemfordoomedyouth:owen": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:anthemversion2:rand": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:anthonytrentmastercriminal:martyn": {
 "cover": "https://m.media-amazon.com/images/I/61Yq-8Eh7KL._SL500_.jpg",
 "ratings": 1,
 "seconds": 30000,
 "seen": "2026-12-24"
+},
+"en:anticipations:wells": {
+"cover": "https://m.media-amazon.com/images/I/51Eiic-r6mL._SL500_.jpg",
+"ratings": 0,
+"seconds": 44160,
+"seen": "2026-12-25"
 },
 "en:antifragile:taleb": {
 "cover": "https://m.media-amazon.com/images/I/41g6Z3rpUSL._SL500_.jpg",
@@ -1020,17 +1272,59 @@
 "seconds": 37980,
 "seen": "2026-12-24"
 },
+"en:anunwillingguest:hill": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:anxiouspeople:backman": {
 "cover": "https://m.media-amazon.com/images/I/5136OwhxyYL._SL500_.jpg",
 "ratings": 28862,
 "seconds": 35580,
 "seen": "2026-12-24"
 },
+"en:anythingyoucando:garrett": {
+"cover": "https://m.media-amazon.com/images/I/51C0UIsvBGL._SL500_.jpg",
+"ratings": 3,
+"seconds": 21660,
+"seen": "2026-12-25"
+},
 "en:aparadeofhorribles:dinniman": {
 "cover": "https://m.media-amazon.com/images/I/51QkyISCzbL._SL500_.jpg",
 "ratings": 36393,
 "seconds": 73620,
 "seen": "2026-12-24"
+},
+"en:apersonalanthologyofshakespearecompiledbymartinclifton:shakespeare": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:aphantomlover:lee": {
+"cover": "https://m.media-amazon.com/images/I/417COm2oC9L._SL500_.jpg",
+"ratings": 2,
+"seconds": 8580,
+"seen": "2026-12-25"
+},
+"en:apology:plato": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:aportraitoftheartistasayoungman:joyce": {
+"cover": "https://m.media-amazon.com/images/I/51DjjvztoCL._SL500_.jpg",
+"ratings": 1825,
+"seconds": 29820,
+"seen": "2026-12-25"
+},
+"en:apracticalguidetoselfhypnosis:powers": {
+"cover": "https://m.media-amazon.com/images/I/51kOmBQH98L._SL500_.jpg",
+"ratings": 0,
+"seconds": 13440,
+"seen": "2026-12-25"
 },
 "en:apresentdaychallengetoprayer:carré": {
 "cover": "",
@@ -1080,6 +1374,12 @@
 "seconds": 18120,
 "seen": "2026-12-24"
 },
+"en:aroomwithaview:forster": {
+"cover": "https://m.media-amazon.com/images/I/619yBz-WH4L._SL500_.jpg",
+"ratings": 2722,
+"seconds": 27120,
+"seen": "2026-12-25"
+},
 "en:aroundtheworldin80days:verne": {
 "cover": "https://m.media-amazon.com/images/I/51zDin4Z42L._SL500_.jpg",
 "ratings": 2889,
@@ -1116,6 +1416,12 @@
 "seconds": 25140,
 "seen": "2026-12-24"
 },
+"en:artandheart:wilcox": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:artemis:weir": {
 "cover": "https://m.media-amazon.com/images/I/51fisVXQNrL._SL500_.jpg",
 "ratings": 101190,
@@ -1139,6 +1445,18 @@
 "ratings": 28757,
 "seconds": 65640,
 "seen": "2026-12-24"
+},
+"en:ashortlifeofabrahamlincoln:nicolay": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:ashtonkirkinvestigator:mcintyre": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:asimplelie:bush": {
 "cover": "https://m.media-amazon.com/images/I/51PkV+dEmPL._SL500_.jpg",
@@ -1164,6 +1482,30 @@
 "seconds": 171240,
 "seen": "2026-12-24"
 },
+"en:astoundingstories01january1930:meek": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:astoundingstories03march1930:smi": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:astoundingstories09september1930:bates": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:astoundingstories14february1931:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:astronomy:wright": {
 "cover": "",
 "ratings": 0,
@@ -1181,6 +1523,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:asyoulikeit:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/41+255u2S3L._SL500_.jpg",
+"ratings": 218,
+"seconds": 8820,
+"seen": "2026-12-25"
 },
 "en:ataleofstarsandshadow:cassidy": {
 "cover": "https://m.media-amazon.com/images/I/51ESbLO0YxL._SL500_.jpg",
@@ -1223,6 +1571,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:atreatiseonstaffmakingandpivoting:hall": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:atreegrowsinbrooklyn:smith": {
 "cover": "https://m.media-amazon.com/images/I/4184j6WxazL._SL500_.jpg",
@@ -1272,6 +1626,18 @@
 "seconds": 9420,
 "seen": "2026-12-24"
 },
+"en:auntjanesniecesintheredcross:baum": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:autobiographyofaseamanvol1:cochrane": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:autobiographyofayogi:yogananda": {
 "cover": "https://m.media-amazon.com/images/I/512jLeFTBBL._SL500_.jpg",
 "ratings": 6637,
@@ -1290,6 +1656,12 @@
 "seconds": 52200,
 "seen": "2026-12-24"
 },
+"en:averygoodbadidea:chase": {
+"cover": "https://m.media-amazon.com/images/I/51PT1HkuxUL._SL500_.jpg",
+"ratings": 4499,
+"seconds": 26520,
+"seen": "2026-12-25"
+},
 "en:averyinconvenientscandal:mitchard": {
 "cover": "https://m.media-amazon.com/images/I/61PE12foFjL._SL500_.jpg",
 "ratings": 15,
@@ -1302,11 +1674,23 @@
 "seconds": 27660,
 "seen": "2026-12-24"
 },
+"en:avindicationoftherightsofwoman:wollstonecraft": {
+"cover": "https://m.media-amazon.com/images/I/51X6fGo7mpL._SL500_.jpg",
+"ratings": 78,
+"seconds": 33840,
+"seen": "2026-12-25"
+},
 "en:awalkinthewoods:bryson": {
 "cover": "https://m.media-amazon.com/images/I/61DYCvlzCVL._SL500_.jpg",
 "ratings": 12218,
 "seconds": 35040,
 "seen": "2026-12-24"
+},
+"en:awitchshallbeborn:howard": {
+"cover": "https://m.media-amazon.com/images/I/61iZQhMdycL._SL500_.jpg",
+"ratings": 16,
+"seconds": 7440,
+"seen": "2026-12-25"
 },
 "en:awizardofearthsea:guin": {
 "cover": "https://m.media-amazon.com/images/I/51dYUumvCdL._SL500_.jpg",
@@ -1368,11 +1752,53 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:barchestertowers:trollope": {
+"cover": "https://m.media-amazon.com/images/I/51LyeNbEAGL._SL500_.jpg",
+"ratings": 936,
+"seconds": 68760,
+"seen": "2026-12-25"
+},
+"en:barontrumpsmarvellousundergroundjourney:lockwood": {
+"cover": "https://m.media-amazon.com/images/I/41iZ2X711nL._SL500_.jpg",
+"ratings": 30,
+"seconds": 25920,
+"seen": "2026-12-25"
+},
+"en:batwing:rohmer": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:beastsmenandgods:ossendowski": {
+"cover": "https://m.media-amazon.com/images/I/61OnXKiXSWL._SL500_.jpg",
+"ratings": 15,
+"seconds": 31200,
+"seen": "2026-12-25"
+},
+"en:bedsidemanner:archer": {
+"cover": "https://m.media-amazon.com/images/I/51Tss9zC4KL._SL500_.jpg",
+"ratings": 478,
+"seconds": 35520,
+"seen": "2026-12-25"
+},
+"en:bedtime:macdonald": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:belshazzar:haggard": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:benhur:wallace": {
+"cover": "https://m.media-amazon.com/images/I/51zWoAkibGL._SL500_.jpg",
+"ratings": 1238,
+"seconds": 83520,
+"seen": "2026-12-25"
 },
 "en:benjaminfranklin:isaacson": {
 "cover": "https://m.media-amazon.com/images/I/61zcpKItWZL._SL500_.jpg",
@@ -1440,6 +1866,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:bhagavadgita:arnold": {
+"cover": "https://m.media-amazon.com/images/I/51bAreugKbL._SL500_.jpg",
+"ratings": 2,
+"seconds": 8340,
+"seen": "2026-12-25"
+},
 "en:bible:version": {
 "cover": "",
 "ratings": 0,
@@ -1482,6 +1914,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:biltmoreoswald:smith": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:biographicalmemoirofjohnwesleypowell18341902:davis": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:biologicalwar:jacobsen": {
 "cover": "https://m.media-amazon.com/images/I/414ORR6XUCL._SL500_.jpg",
 "ratings": 1390,
@@ -1523,6 +1967,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:blackoxen:atherton": {
+"cover": "https://m.media-amazon.com/images/I/51DfXpRs97L._SL500_.jpg",
+"ratings": 1,
+"seconds": 46440,
+"seen": "2026-12-25"
+},
+"en:bladysofthestewponey:gould": {
+"cover": "https://m.media-amazon.com/images/I/41AfOFPcJVL._SL500_.jpg",
+"ratings": 0,
+"seconds": 23940,
+"seen": "2026-12-25"
 },
 "en:blazeofafury:chase": {
 "cover": "",
@@ -1571,6 +2027,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:bohemiansanfrancisco:edwords": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:book1:smith": {
 "cover": "",
@@ -1674,17 +2136,35 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:buccaneersandpiratesofourcoasts:stockton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:bud:munro": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:bulfinchsmythology:bulfinch": {
+"cover": "https://m.media-amazon.com/images/I/51xiwunN1YL._SL500_.jpg",
+"ratings": 86,
+"seconds": 49920,
+"seen": "2026-12-25"
+},
 "en:bullhunter:brand": {
 "cover": "https://m.media-amazon.com/images/I/41uqpfwN7NL._SL500_.jpg",
 "ratings": 12,
 "seconds": 19020,
 "seen": "2026-12-24"
+},
+"en:buriedalive:bennett": {
+"cover": "https://m.media-amazon.com/images/I/51N8cxuWctL._SL500_.jpg",
+"ratings": 3,
+"seconds": 21060,
+"seen": "2026-12-25"
 },
 "en:burningangel:burke": {
 "cover": "https://m.media-amazon.com/images/I/51kzGGTFufL._SL500_.jpg",
@@ -1721,6 +2201,12 @@
 "ratings": 801,
 "seconds": 40020,
 "seen": "2026-12-24"
+},
+"en:byoxteamtocalifornia:porter": {
+"cover": "https://m.media-amazon.com/images/I/51mIThxnvZL._SL500_.jpg",
+"ratings": 2,
+"seconds": 17940,
+"seen": "2026-12-25"
 },
 "en:cadillacjukebox:burke": {
 "cover": "https://m.media-amazon.com/images/I/51wpVmHI3KL._SL500_.jpg",
@@ -1782,11 +2268,23 @@
 "seconds": 49020,
 "seen": "2026-12-24"
 },
+"en:capital:marx": {
+"cover": "https://m.media-amazon.com/images/I/51JhX3gW6sL._SL500_.jpg",
+"ratings": 353,
+"seconds": 155040,
+"seen": "2026-12-25"
+},
 "en:capndansdaughter:lincoln": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:captainblood:sabatini": {
+"cover": "https://m.media-amazon.com/images/I/513TcYofZML._SL500_.jpg",
+"ratings": 1084,
+"seconds": 39000,
+"seen": "2026-12-25"
 },
 "en:carlsdoomsdayscenario:dinniman": {
 "cover": "https://m.media-amazon.com/images/I/51e1PKKdv8L._SL500_.jpg",
@@ -1817,6 +2315,12 @@
 "ratings": 17456,
 "seconds": 39780,
 "seen": "2026-12-24"
+},
+"en:cathay:pound": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:caughtup:allen": {
 "cover": "https://m.media-amazon.com/images/I/518OOmBVXqL._SL500_.jpg",
@@ -1866,6 +2370,18 @@
 "seconds": 37380,
 "seen": "2026-12-24"
 },
+"en:childhood:tolstoy": {
+"cover": "https://m.media-amazon.com/images/I/41sGKv9lPSL._SL500_.jpg",
+"ratings": 0,
+"seconds": 14040,
+"seen": "2026-12-25"
+},
+"en:childhoodsfavoritesandfairystories:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:childlifeinart:hurll": {
 "cover": "",
 "ratings": 0,
@@ -1883,6 +2399,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:childrensshortworksvol025:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:chinaandthechinese:giles": {
+"cover": "https://m.media-amazon.com/images/I/51PeOlJO8uL._SL500_.jpg",
+"ratings": 1,
+"seconds": 16020,
+"seen": "2026-12-25"
 },
 "en:christmasatthefirstsipcoffeeshop:bennet": {
 "cover": "https://m.media-amazon.com/images/I/51tGJf7y5tL._SL500_.jpg",
@@ -1907,6 +2435,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:christopherquarlescollegeprofessorandmasterdetective:brebner": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:chroniclesofavonlea:montgomery": {
+"cover": "https://m.media-amazon.com/images/I/51zuUQHM-vL._SL500_.jpg",
+"ratings": 0,
+"seconds": 22020,
+"seen": "2026-12-25"
 },
 "en:cityofbones:clare": {
 "cover": "https://m.media-amazon.com/images/I/61i+tc+jCcL._SL500_.jpg",
@@ -1992,6 +2532,12 @@
 "seconds": 8220,
 "seen": "2026-12-24"
 },
+"en:completehypnotismmesmerismmindreadingandspiritualism:alpheus": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:confessions:hippo": {
 "cover": "",
 "ratings": 0,
@@ -2052,11 +2598,23 @@
 "seconds": 73680,
 "seen": "2026-12-24"
 },
+"en:crimeandpunishment:garnett": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:crimemystery:dixon": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:cromeyellow:huxley": {
+"cover": "https://m.media-amazon.com/images/I/51dQMRKe1ZL._SL500_.jpg",
+"ratings": 172,
+"seconds": 21300,
+"seen": "2026-12-25"
 },
 "en:crookedkingdom:bardugo": {
 "cover": "https://m.media-amazon.com/images/I/51xCiaRakhL._SL500_.jpg",
@@ -2105,6 +2663,18 @@
 "ratings": 12157,
 "seconds": 47700,
 "seen": "2026-12-24"
+},
+"en:daddylonglegs:webster": {
+"cover": "https://m.media-amazon.com/images/I/51ER1WJmxOL._SL500_.jpg",
+"ratings": 604,
+"seconds": 14820,
+"seen": "2026-12-25"
+},
+"en:daisymiller:james": {
+"cover": "https://m.media-amazon.com/images/I/510xdgXEQVL._SL500_.jpg",
+"ratings": 76,
+"seconds": 8460,
+"seen": "2026-12-25"
 },
 "en:daretolead:brown": {
 "cover": "https://m.media-amazon.com/images/I/41jpUR12hQL._SL500_.jpg",
@@ -2202,6 +2772,12 @@
 "seconds": 34620,
 "seen": "2026-12-24"
 },
+"en:deathbenotproud:donne": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:deathinparadise:parker": {
 "cover": "",
 "ratings": 0,
@@ -2219,6 +2795,18 @@
 "ratings": 974,
 "seconds": 43920,
 "seen": "2026-12-24"
+},
+"en:deathworld:harrison": {
+"cover": "https://m.media-amazon.com/images/I/513XQjhSpNL._SL500_.jpg",
+"ratings": 524,
+"seconds": 23400,
+"seen": "2026-12-25"
+},
+"en:declarationsofrights:1765": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:deepdownataleofthecornishmines:ballantyne": {
 "cover": "",
@@ -2238,11 +2826,29 @@
 "seconds": 50580,
 "seen": "2026-12-24"
 },
+"en:democracy:adams": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:democracyinamericavoli:tocqueville": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:departmentoffate:maddow": {
 "cover": "https://m.media-amazon.com/images/I/41CB8c9ySHL._SL500_.jpg",
 "ratings": 380,
 "seconds": 56700,
 "seen": "2026-12-24"
+},
+"en:deremable:streeter": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:diaryofasuicide:baker": {
 "cover": "",
@@ -2261,6 +2867,12 @@
 "ratings": 5540,
 "seconds": 26220,
 "seen": "2026-12-24"
+},
+"en:discourseonthemethodofrightlyconductingonesreasonandofseekingtruthinthesci:descartes": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:discoverersandexplorers:shaw": {
 "cover": "",
@@ -2303,6 +2915,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:donquixote:cawein": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:donquixotevolume1:saavedra": {
 "cover": "",
@@ -2359,6 +2977,12 @@
 "seen": "2026-12-24"
 },
 "en:drjekyllmrhyde:stevenson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:drnikolasexperiment:boothby": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
@@ -2430,11 +3054,23 @@
 "seconds": 59160,
 "seen": "2026-12-24"
 },
+"en:economics:aristotle": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:edgarallanpoepoems:poe": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:edisonhislifeandinventions:martin": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:educated:westover": {
 "cover": "https://m.media-amazon.com/images/I/41goWDE1PUL._SL500_.jpg",
@@ -2460,11 +3096,23 @@
 "seconds": 77400,
 "seen": "2026-12-24"
 },
+"en:eldorado:orczy": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:eleanoroliphantiscompletelyfine:honeyman": {
 "cover": "https://m.media-amazon.com/images/I/413XS+HZuML._SL500_.jpg",
 "ratings": 68427,
 "seconds": 39720,
 "seen": "2026-12-24"
+},
+"en:elevenyearsadrunkard:doner": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:elonmusk:isaacson": {
 "cover": "https://m.media-amazon.com/images/I/41K9V8Va7PL._SL500_.jpg",
@@ -2477,6 +3125,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:elsieschildren:finley": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:elsieswidowhood:finley": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:elusiveisabel:futrelle": {
 "cover": "",
@@ -2568,6 +3228,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:eryxias:πλάτων": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:essaysofschopenhauer:schopenhauer": {
 "cover": "",
 "ratings": 0,
@@ -2591,6 +3257,12 @@
 "ratings": 1,
 "seconds": 16260,
 "seen": "2026-12-24"
+},
+"en:euthyphro:plato": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:evered:williams": {
 "cover": "",
@@ -2634,6 +3306,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:extraordinaryadventuresofarsènelupingentlemanburglarthe:leblanc": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:facesandplaces:lucy": {
 "cover": "",
 "ratings": 0,
@@ -2652,11 +3330,41 @@
 "seconds": 37080,
 "seen": "2026-12-24"
 },
+"en:falconsofnarabedla:bradley": {
+"cover": "https://m.media-amazon.com/images/I/51YK0CQITEL._SL500_.jpg",
+"ratings": 1,
+"seconds": 11040,
+"seen": "2026-12-25"
+},
 "en:famousmenofgreece:haaren": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:famousmenofgreece:poland": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:famousmenofrome:poland": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:famousmenofthemiddleages:poland": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:famousmodernghoststories:scarborough": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:fannyhill:cleland": {
 "cover": "https://m.media-amazon.com/images/I/51cKkflLReL._SL500_.jpg",
@@ -2675,6 +3383,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:fifteenthousandusefulphrases:kleiser": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:fiftyfamousstoriesretold:baldwin": {
+"cover": "https://m.media-amazon.com/images/I/51h4U7L+l0L._SL500_.jpg",
+"ratings": 112,
+"seconds": 12300,
+"seen": "2026-12-25"
 },
 "en:fiftyonetales:dunsany": {
 "cover": "https://m.media-amazon.com/images/I/51wI6Wil4AL._SL500_.jpg",
@@ -2730,11 +3450,29 @@
 "seconds": 23460,
 "seen": "2026-12-24"
 },
+"en:fivechildrenanditbyenesbit:nesbit": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:fivecontinentalopstories:hammett": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:fivelittlepeppersandhowtheygrew:sidney": {
+"cover": "https://m.media-amazon.com/images/I/51RAS6DvUaL._SL500_.jpg",
+"ratings": 77,
+"seconds": 31380,
+"seen": "2026-12-25"
+},
+"en:fivelittlepeppersatschool:sidney": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:fivescifishortstoriesbyhbeampiper:piper": {
 "cover": "",
@@ -2747,6 +3485,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:flatland:abbott": {
+"cover": "https://m.media-amazon.com/images/I/61RnlaMYqoL._SL500_.jpg",
+"ratings": 575,
+"seconds": 14580,
+"seen": "2026-12-25"
 },
 "en:flowerstories:mulets": {
 "cover": "",
@@ -2771,6 +3515,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:fourmaxcarrodosdetectivestories:bramah": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:foursciencefictionstories:nourse": {
 "cover": "",
@@ -2807,6 +3557,12 @@
 "ratings": 34657,
 "seconds": 31740,
 "seen": "2026-12-24"
+},
+"en:fromtheearthtothemoon:verne": {
+"cover": "https://m.media-amazon.com/images/I/614qIHqeJNL._SL500_.jpg",
+"ratings": 726,
+"seconds": 18960,
+"seen": "2026-12-25"
 },
 "en:fromthenewyorktimesbestsellingauthor:evanovich": {
 "cover": "",
@@ -2856,11 +3612,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:genesis:version": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:genghiskhanandthemakingofthemodernworld:weatherford": {
 "cover": "https://m.media-amazon.com/images/I/51BZ-zHpItL._SL500_.jpg",
 "ratings": 20610,
 "seconds": 51600,
 "seen": "2026-12-24"
+},
+"en:gentlemenpreferblondes:loos": {
+"cover": "https://m.media-amazon.com/images/I/51h3fdX5NAL._SL500_.jpg",
+"ratings": 152,
+"seconds": 16980,
+"seen": "2026-12-25"
 },
 "en:gettingtoyes:fisher": {
 "cover": "https://m.media-amazon.com/images/I/51M4aavASDL._SL500_.jpg",
@@ -2891,6 +3659,12 @@
 "ratings": 545,
 "seconds": 30660,
 "seen": "2026-12-24"
+},
+"en:glasssword:aveyard": {
+"cover": "https://m.media-amazon.com/images/I/51jhbsJNBwL._SL500_.jpg",
+"ratings": 7955,
+"seconds": 52740,
+"seen": "2026-12-25"
 },
 "en:godandthestate:bakunin": {
 "cover": "https://m.media-amazon.com/images/I/41daTJim2CL._SL500_.jpg",
@@ -2952,6 +3726,12 @@
 "seconds": 37920,
 "seen": "2026-12-24"
 },
+"en:greatbigtreasuryofbeatrixpotter:potter": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:greatdetectivesandtheirmethods:dilnot": {
 "cover": "",
 "ratings": 0,
@@ -2999,6 +3779,12 @@
 "ratings": 27027,
 "seconds": 33720,
 "seen": "2026-12-24"
+},
+"en:gulliblestravelsetc:lardner": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:gulliverstravels:swift": {
 "cover": "https://m.media-amazon.com/images/I/61+wRdmI9uL._SL500_.jpg",
@@ -3066,6 +3852,12 @@
 "seconds": 13740,
 "seen": "2026-12-24"
 },
+"en:heartoftheworld:haggard": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:heavensprisoners:burke": {
 "cover": "https://m.media-amazon.com/images/I/51PQ+02j3DL._SL500_.jpg",
 "ratings": 1133,
@@ -3077,6 +3869,12 @@
 "ratings": 43214,
 "seconds": 61020,
 "seen": "2026-12-24"
+},
+"en:hecanwhothinkshecan:marden": {
+"cover": "https://m.media-amazon.com/images/I/41gtEWzcw9L._SL500_.jpg",
+"ratings": 75,
+"seconds": 16980,
+"seen": "2026-12-25"
 },
 "en:heddagabler:ibsen": {
 "cover": "https://m.media-amazon.com/images/I/51IcGxcVi4L._SL500_.jpg",
@@ -3096,6 +3894,12 @@
 "seconds": 64560,
 "seen": "2026-12-24"
 },
+"en:helensbabies:habberton": {
+"cover": "https://m.media-amazon.com/images/I/616u06K3XcL._SL500_.jpg",
+"ratings": 0,
+"seconds": 13260,
+"seen": "2026-12-25"
+},
 "en:helldifficultytutorial7:cerim": {
 "cover": "https://m.media-amazon.com/images/I/51FzD9yBzoL._SL500_.jpg",
 "ratings": 315,
@@ -3113,6 +3917,12 @@
 "ratings": 5100,
 "seconds": 51780,
 "seen": "2026-12-24"
+},
+"en:herbertwest:lovecraft": {
+"cover": "https://m.media-amazon.com/images/I/61Wo2YTQw6L._SL500_.jpg",
+"ratings": 235,
+"seconds": 4080,
+"seen": "2026-12-25"
 },
 "en:herbertwestreanimator:lovecraft": {
 "cover": "https://m.media-amazon.com/images/I/61kuGONRS1L._SL500_.jpg",
@@ -3240,6 +4050,12 @@
 "seconds": 20640,
 "seen": "2026-12-24"
 },
+"en:historyofenglandchapter05:macaulay": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:historyofjuliuscaesar:abbott": {
 "cover": "",
 "ratings": 0,
@@ -3251,6 +4067,12 @@
 "ratings": 1,
 "seconds": 26340,
 "seen": "2026-12-24"
+},
+"en:historyoftheunitedstatesvolume1:beard": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:holly:king": {
 "cover": "https://m.media-amazon.com/images/I/51J9mQz4SrL._SL500_.jpg",
@@ -3336,6 +4158,12 @@
 "seconds": 30540,
 "seen": "2026-12-24"
 },
+"en:howtoliveontwentyfourhoursaday:bennett": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:howtoloseaguybeforechristmas:pine": {
 "cover": "https://m.media-amazon.com/images/I/51jPtTzrUEL._SL500_.jpg",
 "ratings": 5921,
@@ -3420,6 +4248,30 @@
 "seconds": 31860,
 "seen": "2026-12-24"
 },
+"en:idlethoughtsofanidlefellow:jerome": {
+"cover": "https://m.media-amazon.com/images/I/61ZjkNI4ZTL._SL500_.jpg",
+"ratings": 24,
+"seconds": 18060,
+"seen": "2026-12-25"
+},
+"en:idonotlovethee:norton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:idyllsoftheking:alfred": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:if:kipling": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:ifsheknew:pierce": {
 "cover": "https://m.media-amazon.com/images/I/51sjdRsEHnL._SL500_.jpg",
 "ratings": 469,
@@ -3450,11 +4302,23 @@
 "seconds": 19200,
 "seen": "2026-12-24"
 },
+"en:incidentsinthelifeofaslavegirlwrittenbyherself:jacobs": {
+"cover": "https://m.media-amazon.com/images/I/51KWDcVgkNL._SL500_.jpg",
+"ratings": 874,
+"seconds": 28200,
+"seen": "2026-12-25"
+},
 "en:incoldblood:capote": {
 "cover": "https://m.media-amazon.com/images/I/4185u5lE2AL._SL500_.jpg",
 "ratings": 15840,
 "seconds": 52020,
 "seen": "2026-12-24"
+},
+"en:inflandersfields:mccrae": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:influencenewandexpanded:cialdini": {
 "cover": "https://m.media-amazon.com/images/I/51BnAdZmzuS._SL500_.jpg",
@@ -3486,6 +4350,12 @@
 "seconds": 40920,
 "seen": "2026-12-24"
 },
+"en:inthebishopscarriage:michelson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:intheelectricmistwithconfederatedead:burke": {
 "cover": "https://m.media-amazon.com/images/I/61FvafnpYbL._SL500_.jpg",
 "ratings": 884,
@@ -3497,6 +4367,12 @@
 "ratings": 0,
 "seconds": 8340,
 "seen": "2026-12-24"
+},
+"en:intheshadowofeight:gosselin": {
+"cover": "https://m.media-amazon.com/images/I/51rf2YzoQtL._SL500_.jpg",
+"ratings": 9256,
+"seconds": 26100,
+"seen": "2026-12-25"
 },
 "en:inthewallsoferyx:lovecraft": {
 "cover": "https://m.media-amazon.com/images/I/51CD3UHryZL._SL500_.jpg",
@@ -3527,6 +4403,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:iphigeniainaulis:euripides": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:ironflame:yarros": {
 "cover": "https://m.media-amazon.com/images/I/61ECOUEnoTL._SL500_.jpg",
@@ -3564,11 +4446,35 @@
 "seconds": 33660,
 "seen": "2026-12-24"
 },
+"en:ivanhoe:scott": {
+"cover": "https://m.media-amazon.com/images/I/51Se2McMVFL._SL500_.jpg",
+"ratings": 478,
+"seconds": 69660,
+"seen": "2026-12-25"
+},
+"en:iwanderedlonelyasacloud:wordsworth": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:iwillteachyoutoberich:sethi": {
 "cover": "https://m.media-amazon.com/images/I/51R5o-WAyjL._SL500_.jpg",
 "ratings": 10570,
 "seconds": 43680,
 "seen": "2026-12-24"
+},
+"en:jabberwocky:carroll": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:jackandjill:alcott": {
+"cover": "https://m.media-amazon.com/images/I/51Mf7WzmCxL._SL500_.jpg",
+"ratings": 35,
+"seconds": 31080,
+"seen": "2026-12-25"
 },
 "en:jailedforfreedom:stevens": {
 "cover": "https://m.media-amazon.com/images/I/51fg0Rey-RL._SL500_.jpg",
@@ -3593,6 +4499,12 @@
 "ratings": 22217,
 "seconds": 69000,
 "seen": "2026-12-24"
+},
+"en:japanesefairytales:ozaki": {
+"cover": "https://m.media-amazon.com/images/I/518BVNLwVtL._SL500_.jpg",
+"ratings": 0,
+"seconds": 24120,
+"seen": "2026-12-25"
 },
 "en:jessejamesmyfather:james": {
 "cover": "",
@@ -3654,6 +4566,12 @@
 "seconds": 52380,
 "seen": "2026-12-24"
 },
+"en:josephconrad:walpole": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:journalofaresidenceonageorgianplantation:kemble": {
 "cover": "",
 "ratings": 0,
@@ -3665,6 +4583,12 @@
 "ratings": 11484,
 "seconds": 30000,
 "seen": "2026-12-24"
+},
+"en:judetheobscure:hardy": {
+"cover": "https://m.media-amazon.com/images/I/51YWaejSBxL._SL500_.jpg",
+"ratings": 338,
+"seconds": 55260,
+"seen": "2026-12-25"
 },
 "en:judgementofmartinbucerconcerningdivorce:bucer": {
 "cover": "",
@@ -3708,6 +4632,12 @@
 "seconds": 17520,
 "seen": "2026-12-24"
 },
+"en:kathleen:morley": {
+"cover": "https://m.media-amazon.com/images/I/51uDEpe7c2L._SL500_.jpg",
+"ratings": 0,
+"seconds": 7020,
+"seen": "2026-12-25"
+},
 "en:katydidspoems:mckinney": {
 "cover": "",
 "ratings": 0,
@@ -3732,11 +4662,23 @@
 "seconds": 32640,
 "seen": "2026-12-24"
 },
+"en:kim:kipling": {
+"cover": "https://m.media-amazon.com/images/I/618hClDbHfL._SL500_.jpg",
+"ratings": 1269,
+"seconds": 42840,
+"seen": "2026-12-25"
+},
 "en:kingandmaxwell:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/41j9Hp9VszL._SL500_.jpg",
 "ratings": 183,
 "seconds": 27540,
 "seen": "2026-12-24"
+},
+"en:kingarthurandhisknights:radford": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:kingdomofash:maas": {
 "cover": "https://m.media-amazon.com/images/I/51r5TOoIdRL._SL500_.jpg",
@@ -3786,11 +4728,29 @@
 "seconds": 39480,
 "seen": "2026-12-24"
 },
+"en:ladyaudleyssecret:braddon": {
+"cover": "https://m.media-amazon.com/images/I/51VPxeEKlNL._SL500_.jpg",
+"ratings": 2079,
+"seconds": 47460,
+"seen": "2026-12-25"
+},
+"en:ladysusan:austen": {
+"cover": "https://m.media-amazon.com/images/I/514yEm2V7NL._SL500_.jpg",
+"ratings": 488,
+"seconds": 10500,
+"seen": "2026-12-25"
+},
 "en:lastandfirstmen:stapledon": {
 "cover": "https://m.media-amazon.com/images/I/516e5zrJlrL._SL500_.jpg",
 "ratings": 285,
 "seconds": 53280,
 "seen": "2026-12-24"
+},
+"en:lastdaysofpompeii:lytton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:lastenemy:piper": {
 "cover": "",
@@ -3882,6 +4842,12 @@
 "seconds": 42900,
 "seen": "2026-12-24"
 },
+"en:letsexplorediabeteswithowls:sedaris": {
+"cover": "https://m.media-amazon.com/images/I/517E3HI6ZIL._SL500_.jpg",
+"ratings": 9486,
+"seconds": 23100,
+"seen": "2026-12-25"
+},
 "en:lettersoftwobrides:balzac": {
 "cover": "https://m.media-amazon.com/images/I/51LmLlMXZQL._SL500_.jpg",
 "ratings": 0,
@@ -3894,6 +4860,12 @@
 "seconds": 44580,
 "seen": "2026-12-24"
 },
+"en:libraryofworldsbestmysteryanddetectivestoriesvolume1:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:life30:tegmark": {
 "cover": "https://m.media-amazon.com/images/I/41LErrZpDHL._SL500_.jpg",
 "ratings": 6079,
@@ -3905,6 +4877,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:lifeofcharlesdickens:marzials": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:lifeofjessehardingpomeroy:haskell": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:lifeonearth:attenborough": {
 "cover": "https://m.media-amazon.com/images/I/41L7KJC8RfL._SL500_.jpg",
@@ -3966,11 +4950,23 @@
 "seconds": 34980,
 "seen": "2026-12-24"
 },
+"en:littlemen:alcott": {
+"cover": "https://m.media-amazon.com/images/I/61zHLa+ECyL._SL500_.jpg",
+"ratings": 442,
+"seconds": 36120,
+"seen": "2026-12-25"
+},
 "en:littleone:holloway": {
 "cover": "https://m.media-amazon.com/images/I/511JnTtNAML._SL500_.jpg",
 "ratings": 0,
 "seconds": 24840,
 "seen": "2026-12-24"
+},
+"en:littlewizardstoriesofoz:baum": {
+"cover": "https://m.media-amazon.com/images/I/51eTOc5MDlL._SL500_.jpg",
+"ratings": 2,
+"seconds": 5040,
+"seen": "2026-12-25"
 },
 "en:littlewomen:alcott": {
 "cover": "https://m.media-amazon.com/images/I/51uhxLrvMiL._SL500_.jpg",
@@ -4050,6 +5046,12 @@
 "seconds": 34380,
 "seen": "2026-12-24"
 },
+"en:loveamongthechickens:wodehouse": {
+"cover": "https://m.media-amazon.com/images/I/41AAcPR0NnL._SL500_.jpg",
+"ratings": 370,
+"seconds": 18060,
+"seen": "2026-12-25"
+},
 "en:loveandfreindship:austen": {
 "cover": "https://m.media-amazon.com/images/I/51PaE7P9uxL._SL500_.jpg",
 "ratings": 5,
@@ -4080,6 +5082,12 @@
 "seconds": 33540,
 "seen": "2026-12-24"
 },
+"en:magicalmidlifemadness:breene": {
+"cover": "https://m.media-amazon.com/images/I/61h1kfnTDWL._SL500_.jpg",
+"ratings": 5530,
+"seconds": 25740,
+"seen": "2026-12-25"
+},
 "en:magichour:hannah": {
 "cover": "https://m.media-amazon.com/images/I/51bMKfPKwBL._SL500_.jpg",
 "ratings": 17474,
@@ -4104,17 +5112,47 @@
 "seconds": 53100,
 "seen": "2026-12-24"
 },
+"en:marktwainhislifeandworkabiographicalsketch:clemens": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:marktwainsspeechespart1:twain": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:marriageasitwasasitisandasitshouldbe:besant": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:martyrsofscienceorthelivesofgalileotychobraheandkepler:brewster": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:marybarton:gaskell": {
+"cover": "https://m.media-amazon.com/images/I/41DvwWdkyCL._SL500_.jpg",
+"ratings": 0,
+"seconds": 56160,
+"seen": "2026-12-25"
+},
 "en:marytudor:hugo": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:mastersofspace:smith": {
+"cover": "https://m.media-amazon.com/images/I/51uL9mdRvdL._SL500_.jpg",
+"ratings": 8,
+"seconds": 19740,
+"seen": "2026-12-25"
 },
 "en:mastery:greene": {
 "cover": "https://m.media-amazon.com/images/I/41y9IkSGfwL._SL500_.jpg",
@@ -4157,6 +5195,12 @@
 "ratings": 13102,
 "seconds": 18540,
 "seen": "2026-12-24"
+},
+"en:meditationsonfirstphilosophy:descartes": {
+"cover": "https://m.media-amazon.com/images/I/51sLujv4yOL._SL500_.jpg",
+"ratings": 94,
+"seconds": 12000,
+"seen": "2026-12-25"
 },
 "en:meetforthemastersuse:meyer": {
 "cover": "",
@@ -4296,6 +5340,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:montecristosdaughter:flagg": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:moreabouttherooseveltbears:eaton": {
 "cover": "",
 "ratings": 0,
@@ -4338,11 +5388,23 @@
 "seconds": 34080,
 "seen": "2026-12-24"
 },
+"en:mrscaudlescurtainlectures:jerrold": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:mrsclarissadalloway:woolf": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:mrspaceship:dick": {
+"cover": "https://m.media-amazon.com/images/I/51I9QSLf5qL._SL500_.jpg",
+"ratings": 28,
+"seconds": 4200,
+"seen": "2026-12-25"
 },
 "en:mrstandfast:buchan": {
 "cover": "https://m.media-amazon.com/images/I/51kPLQ8-a4L._SL500_.jpg",
@@ -4458,6 +5520,24 @@
 "seconds": 118560,
 "seen": "2026-12-24"
 },
+"en:narrativeofarthurgordonpym:poe": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:narrativeofmycaptivityamongthesiouxindians:kelly": {
+"cover": "https://m.media-amazon.com/images/I/51h9pJL1OtL._SL500_.jpg",
+"ratings": 22,
+"seconds": 27360,
+"seen": "2026-12-25"
+},
+"en:narrativeofthelifeoffrederickdouglass:douglass": {
+"cover": "https://m.media-amazon.com/images/I/51NdfRHzbfL._SL500_.jpg",
+"ratings": 3518,
+"seconds": 15120,
+"seen": "2026-12-25"
+},
 "en:nashfalls:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/51Tzy++J1eL._SL500_.jpg",
 "ratings": 2790,
@@ -4548,6 +5628,12 @@
 "seconds": 18180,
 "seen": "2026-12-24"
 },
+"en:nightandday:woolf": {
+"cover": "https://m.media-amazon.com/images/I/61d3swql5oL._SL500_.jpg",
+"ratings": 129,
+"seconds": 68220,
+"seen": "2026-12-25"
+},
 "en:nightmaretales:blavatsky": {
 "cover": "",
 "ratings": 0,
@@ -4619,6 +5705,12 @@
 "ratings": 1,
 "seconds": 37260,
 "seen": "2026-12-24"
+},
+"en:northandsouth:gaskell": {
+"cover": "https://m.media-amazon.com/images/I/51h41GNVjzL._SL500_.jpg",
+"ratings": 8151,
+"seconds": 66000,
+"seen": "2026-12-25"
 },
 "en:northangerabbey:austen": {
 "cover": "https://m.media-amazon.com/images/I/51aNFG4ELmL._SL500_.jpg",
@@ -4692,6 +5784,12 @@
 "seconds": 28080,
 "seen": "2026-12-24"
 },
+"en:oftheshortnessoflife:seneca": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:oldchristmas:irving": {
 "cover": "https://m.media-amazon.com/images/I/51Mzr1FF5pL._SL500_.jpg",
 "ratings": 21,
@@ -4745,6 +5843,12 @@
 "ratings": 469,
 "seconds": 74040,
 "seen": "2026-12-24"
+},
+"en:onliberty:mill": {
+"cover": "https://m.media-amazon.com/images/I/514EoA-3i1L._SL500_.jpg",
+"ratings": 709,
+"seconds": 17880,
+"seen": "2026-12-25"
 },
 "en:onlyonesurvives:mckinnon": {
 "cover": "https://m.media-amazon.com/images/I/51GLKFixLNL._SL500_.jpg",
@@ -4824,6 +5928,12 @@
 "seconds": 24000,
 "seen": "2026-12-24"
 },
+"en:othello:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/51lDCwpo1cL._SL500_.jpg",
+"ratings": 369,
+"seconds": 10740,
+"seen": "2026-12-25"
+},
 "en:otherworldsthanthese:king": {
 "cover": "https://m.media-amazon.com/images/I/518j587VmvL._SL500_.jpg",
 "ratings": 1992,
@@ -4872,6 +5982,12 @@
 "seconds": 21060,
 "seen": "2026-12-24"
 },
+"en:outwittingthehunmyescapefromagermanprisoncamp:brien": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:owenwingrave:james": {
 "cover": "https://m.media-amazon.com/images/I/41fBhN-n2vL._SL500_.jpg",
 "ratings": 0,
@@ -4890,6 +6006,12 @@
 "seconds": 33060,
 "seen": "2026-12-24"
 },
+"en:partofyourworld:jimenez": {
+"cover": "https://m.media-amazon.com/images/I/41BR-qq-WEL._SL500_.jpg",
+"ratings": 17596,
+"seconds": 36300,
+"seen": "2026-12-25"
+},
 "en:passing:larsen": {
 "cover": "https://m.media-amazon.com/images/I/51vdjnWziOL._SL500_.jpg",
 "ratings": 3003,
@@ -4907,6 +6029,12 @@
 "ratings": 41,
 "seconds": 40020,
 "seen": "2026-12-24"
+},
+"en:peckpeck:garmus": {
+"cover": "https://m.media-amazon.com/images/I/51sLkk9xUpL._SL500_.jpg",
+"ratings": 704,
+"seconds": 63840,
+"seen": "2026-12-25"
 },
 "en:peculiarstars:yarros": {
 "cover": "https://m.media-amazon.com/images/I/51HHxdJN-UL._SL500_.jpg",
@@ -4932,6 +6060,12 @@
 "seconds": 32340,
 "seen": "2026-12-24"
 },
+"en:penrod:tarkington": {
+"cover": "https://m.media-amazon.com/images/I/51jOG8wCgGL._SL500_.jpg",
+"ratings": 36,
+"seconds": 22860,
+"seen": "2026-12-25"
+},
 "en:penrodandsam:tarkington": {
 "cover": "",
 "ratings": 0,
@@ -4949,6 +6083,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:personalmemoirsofusgrant:grant": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:personofinterest:grainger": {
 "cover": "",
@@ -4973,6 +6113,12 @@
 "ratings": 30867,
 "seconds": 56460,
 "seen": "2026-12-24"
+},
+"en:philosophyandfunofalgebra:boole": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:phoebedeane:hill": {
 "cover": "https://m.media-amazon.com/images/I/51DaDcNBJVL._SL500_.jpg",
@@ -5016,6 +6162,12 @@
 "seconds": 42360,
 "seen": "2026-12-24"
 },
+"en:plunkittoftammanyhall:plunkitt": {
+"cover": "https://m.media-amazon.com/images/I/61aEdwB9imL._SL500_.jpg",
+"ratings": 21,
+"seconds": 10620,
+"seen": "2026-12-25"
+},
 "en:poemsbyalittlegirl:conkling": {
 "cover": "",
 "ratings": 0,
@@ -5027,6 +6179,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:poetics:aristotle": {
+"cover": "https://m.media-amazon.com/images/I/51W1bIeKajL._SL500_.jpg",
+"ratings": 23,
+"seconds": 14280,
+"seen": "2026-12-25"
+},
+"en:politics:aristotle": {
+"cover": "https://m.media-amazon.com/images/I/61VyW+KcAaL._SL500_.jpg",
+"ratings": 150,
+"seconds": 29940,
+"seen": "2026-12-25"
 },
 "en:pollyanna:porter": {
 "cover": "https://m.media-amazon.com/images/I/51KldQHWlHL._SL500_.jpg",
@@ -5106,6 +6270,12 @@
 "seconds": 16800,
 "seen": "2026-12-24"
 },
+"en:princessandthegoblinthe:macdonald": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:principles:dalio": {
 "cover": "https://m.media-amazon.com/images/I/51UyMOpP+GL._SL500_.jpg",
 "ratings": 19299,
@@ -5123,6 +6293,12 @@
 "ratings": 319717,
 "seconds": 58200,
 "seen": "2026-12-24"
+},
+"en:psalm133:unknown": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:psalms:union": {
 "cover": "",
@@ -5148,6 +6324,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:psmithinthecitybypgwodehouse:wodehouse": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:psychopathologyofeverydaylife:freud": {
 "cover": "https://m.media-amazon.com/images/I/61t7jSzhKNL._SL500_.jpg",
 "ratings": 47,
@@ -5160,17 +6342,35 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:queenelizabeth:abbott": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:queenhildegarde:richards": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:queenlucia:benson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:queenofshadows:maas": {
 "cover": "https://m.media-amazon.com/images/I/51e32+-DSML._SL500_.jpg",
 "ratings": 22884,
 "seconds": 74580,
 "seen": "2026-12-24"
+},
+"en:queenvictoria:strachey": {
+"cover": "https://m.media-amazon.com/images/I/41FXr0G7uAL._SL500_.jpg",
+"ratings": 17,
+"seconds": 38520,
+"seen": "2026-12-25"
 },
 "en:queenzixiofix:baum": {
 "cover": "https://m.media-amazon.com/images/I/51qZFUUOutL._SL500_.jpg",
@@ -5196,6 +6396,12 @@
 "seconds": 44100,
 "seen": "2026-12-24"
 },
+"en:raggeddick:alger": {
+"cover": "https://m.media-amazon.com/images/I/51DhDWNsWuL._SL500_.jpg",
+"ratings": 131,
+"seconds": 18540,
+"seen": "2026-12-25"
+},
 "en:raggeddick:jr": {
 "cover": "https://m.media-amazon.com/images/I/511Sghvr8nL._SL500_.jpg",
 "ratings": 15,
@@ -5207,6 +6413,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:rainbowvalley:montgomery": {
+"cover": "https://m.media-amazon.com/images/I/51RGdnJ3KIL._SL500_.jpg",
+"ratings": 435,
+"seconds": 31680,
+"seen": "2026-12-25"
+},
+"en:ranaldbannermansboyhood:macdonald": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:range:epstein": {
 "cover": "https://m.media-amazon.com/images/I/41RprDwa7zL._SL500_.jpg",
@@ -5268,6 +6486,12 @@
 "seconds": 53280,
 "seen": "2026-12-24"
 },
+"en:recollectionsofoscarwilde:jeunesse": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:redemption:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/51nnkxpgmEL._SL500_.jpg",
 "ratings": 11446,
@@ -5304,6 +6528,12 @@
 "seconds": 61620,
 "seen": "2026-12-24"
 },
+"en:reginald:saki": {
+"cover": "https://m.media-amazon.com/images/I/51WRg+ks9HL._SL500_.jpg",
+"ratings": 10,
+"seconds": 4920,
+"seen": "2026-12-25"
+},
 "en:relativity:einstein": {
 "cover": "https://m.media-amazon.com/images/I/51YZtCpy3VL._SL500_.jpg",
 "ratings": 211,
@@ -5334,6 +6564,12 @@
 "seconds": 45000,
 "seen": "2026-12-24"
 },
+"en:revenge:barr": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:rhythmofwar:sanderson": {
 "cover": "https://m.media-amazon.com/images/I/51+MGwgwVsL._SL500_.jpg",
 "ratings": 42616,
@@ -5351,6 +6587,12 @@
 "ratings": 1104,
 "seconds": 44940,
 "seen": "2026-12-24"
+},
+"en:righthojeeves:wodehouse": {
+"cover": "https://m.media-amazon.com/images/I/31PUbsApeVL._SL500_.jpg",
+"ratings": 1413,
+"seconds": 24960,
+"seen": "2026-12-25"
 },
 "en:rillaofingleside:montgomery": {
 "cover": "https://m.media-amazon.com/images/I/510MsnY009L._SL500_.jpg",
@@ -5388,11 +6630,29 @@
 "seconds": 42480,
 "seen": "2026-12-24"
 },
+"en:romanceofanoldfool:field": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:romeoandjuliet:shakespeare": {
 "cover": "https://m.media-amazon.com/images/I/61QSIK8FcOL._SL500_.jpg",
 "ratings": 833,
 "seconds": 10560,
 "seen": "2026-12-24"
+},
+"en:roughingit:twain": {
+"cover": "https://m.media-amazon.com/images/I/51vq6NIZg5L._SL500_.jpg",
+"ratings": 1239,
+"seconds": 56760,
+"seen": "2026-12-25"
+},
+"en:roughingitinthebush:moodie": {
+"cover": "https://m.media-amazon.com/images/I/51UoqFtZOML._SL500_.jpg",
+"ratings": 2,
+"seconds": 63360,
+"seen": "2026-12-25"
 },
 "en:roxanne:grainger": {
 "cover": "",
@@ -5411,6 +6671,30 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:ruthfieldingatbriarwoodhall:emerson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:sadhanatherealisationoflife:tagore": {
+"cover": "https://m.media-amazon.com/images/I/514ejyT2irL._SL500_.jpg",
+"ratings": 6,
+"seconds": 12360,
+"seen": "2026-12-25"
+},
+"en:sailingalonearoundtheworld:slocum": {
+"cover": "https://m.media-amazon.com/images/I/51y4kaGqJBL._SL500_.jpg",
+"ratings": 1177,
+"seconds": 26700,
+"seen": "2026-12-25"
+},
+"en:salammbô:flaubert": {
+"cover": "https://m.media-amazon.com/images/I/51THSTVKXcL._SL500_.jpg",
+"ratings": 1,
+"seconds": 41700,
+"seen": "2026-12-25"
 },
 "en:salemslot:king": {
 "cover": "https://m.media-amazon.com/images/I/41KsvPh5sdL._SL500_.jpg",
@@ -5442,6 +6726,12 @@
 "seconds": 55080,
 "seen": "2026-12-24"
 },
+"en:sarrasine:others": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:savageson:carr": {
 "cover": "https://m.media-amazon.com/images/I/515qYAfuLoL._SL500_.jpg",
 "ratings": 28952,
@@ -5465,6 +6755,12 @@
 "ratings": 8571,
 "seconds": 35940,
 "seen": "2026-12-24"
+},
+"en:scaramouche:sabatini": {
+"cover": "https://m.media-amazon.com/images/I/51DQUj5xynL._SL500_.jpg",
+"ratings": 413,
+"seconds": 42720,
+"seen": "2026-12-25"
 },
 "en:scrooge:dickens": {
 "cover": "",
@@ -5490,11 +6786,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:secresyortheruinontherock:fenwick": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:secretsofthemillionairemind:eker": {
 "cover": "https://m.media-amazon.com/images/I/51m+8bXcVcL._SL500_.jpg",
 "ratings": 11614,
 "seconds": 18600,
 "seen": "2026-12-24"
+},
+"en:security:anderson": {
+"cover": "https://m.media-amazon.com/images/I/61+v6DTbCuL._SL500_.jpg",
+"ratings": 16,
+"seconds": 5100,
+"seen": "2026-12-25"
 },
 "en:selectedarticlesonrussia:fanning": {
 "cover": "",
@@ -5544,6 +6852,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:sevenstoriesbyhplovecraft:lovecraft": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:sex:stanton": {
+"cover": "https://m.media-amazon.com/images/I/51k+vQmF9kL._SL500_.jpg",
+"ratings": 4,
+"seconds": 5520,
+"seen": "2026-12-25"
+},
 "en:sexlifeofthegods:knerr": {
 "cover": "",
 "ratings": 0,
@@ -5567,6 +6887,12 @@
 "ratings": 16,
 "seconds": 4740,
 "seen": "2026-12-24"
+},
+"en:shakespearessonnets:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/51XFMzMAjvL._SL500_.jpg",
+"ratings": 34,
+"seconds": 8280,
+"seen": "2026-12-25"
 },
 "en:she:haggard": {
 "cover": "https://m.media-amazon.com/images/I/51-Kq1G4Y9L._SL500_.jpg",
@@ -5604,6 +6930,12 @@
 "seconds": 25620,
 "seen": "2026-12-24"
 },
+"en:silasmarner:eliot": {
+"cover": "https://m.media-amazon.com/images/I/514MfV0othL._SL500_.jpg",
+"ratings": 1702,
+"seconds": 24120,
+"seen": "2026-12-25"
+},
 "en:silentguests:forrest": {
 "cover": "",
 "ratings": 0,
@@ -5634,6 +6966,12 @@
 "seconds": 31380,
 "seen": "2026-12-24"
 },
+"en:sixcreepytalesbyedgarallanpoe:poe": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:sixlittleprincesses:prentiss": {
 "cover": "",
 "ratings": 0,
@@ -5645,6 +6983,12 @@
 "ratings": 23118,
 "seconds": 54240,
 "seen": "2026-12-24"
+},
+"en:skyisland:baum": {
+"cover": "https://m.media-amazon.com/images/I/51Y7bbmka9L._SL500_.jpg",
+"ratings": 15,
+"seconds": 19860,
+"seen": "2026-12-25"
 },
 "en:skyward:sanderson": {
 "cover": "https://m.media-amazon.com/images/I/5184kxKmovL._SL500_.jpg",
@@ -5682,6 +7026,24 @@
 "seconds": 57360,
 "seen": "2026-12-24"
 },
+"en:songsofinnocenceandexperience:blake": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:sonnetsbywilliamshakespeare:shakespeare": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:sonoftarzan:burroughs": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:soulties:candice": {
 "cover": "https://m.media-amazon.com/images/I/41v4HukuPnL._SL500_.jpg",
 "ratings": 2120,
@@ -5693,6 +7055,12 @@
 "ratings": 74267,
 "seconds": 56340,
 "seen": "2026-12-24"
+},
+"en:spiritsinbondage:lewis": {
+"cover": "https://m.media-amazon.com/images/I/51HKl1nKGBL._SL500_.jpg",
+"ratings": 16,
+"seconds": 5160,
+"seen": "2026-12-25"
 },
 "en:splitimage:parker": {
 "cover": "https://m.media-amazon.com/images/I/51aN4djJQvL._SL500_.jpg",
@@ -5778,6 +7146,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:storyofdoctordolittle:lofting": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:strangerinparadise:parker": {
 "cover": "https://m.media-amazon.com/images/I/61TNYUXFYRL._SL500_.jpg",
 "ratings": 366,
@@ -5795,6 +7169,12 @@
 "ratings": 8141,
 "seconds": 30300,
 "seen": "2026-12-24"
+},
+"en:studiesinpessimism:schopenhauer": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:studyinscarlet:doyle": {
 "cover": "",
@@ -5868,6 +7248,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:talesfromshakespeare:lamb": {
+"cover": "https://m.media-amazon.com/images/I/51qs7r6G9mL._SL500_.jpg",
+"ratings": 65,
+"seconds": 14100,
+"seen": "2026-12-25"
+},
 "en:talesofkingarthurtheknightsoftheroundtable:lang": {
 "cover": "",
 "ratings": 0,
@@ -5922,6 +7308,18 @@
 "seconds": 51000,
 "seen": "2026-12-24"
 },
+"en:tendaysinamadhouse:bly": {
+"cover": "https://m.media-amazon.com/images/I/41Qukrq7i3L._SL500_.jpg",
+"ratings": 1041,
+"seconds": 12420,
+"seen": "2026-12-25"
+},
+"en:tessofthedurbervilles:hardy": {
+"cover": "https://m.media-amazon.com/images/I/51d+zQ7JRUL._SL500_.jpg",
+"ratings": 2225,
+"seconds": 61560,
+"seen": "2026-12-25"
+},
 "en:thatsnotmyname:lally": {
 "cover": "https://m.media-amazon.com/images/I/51juSdIcGfL._SL500_.jpg",
 "ratings": 6415,
@@ -5933,6 +7331,12 @@
 "ratings": 10,
 "seconds": 13680,
 "seen": "2026-12-24"
+},
+"en:the30000dollarbequestandotherstories:twain": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:the48lawsofpower:greene": {
 "cover": "https://m.media-amazon.com/images/I/41PfHefFq1L._SL500_.jpg",
@@ -5976,6 +7380,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theabandonedroom:camp": {
+"cover": "https://m.media-amazon.com/images/I/51ZhyT+Vg0L._SL500_.jpg",
+"ratings": 4,
+"seconds": 29520,
+"seen": "2026-12-25"
+},
 "en:theabbotsghost:alcott": {
 "cover": "https://m.media-amazon.com/images/I/41aBh5sRrnL._SL500_.jpg",
 "ratings": 1,
@@ -5994,11 +7404,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theadventureofthebroadarrow:roberts": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theadventureofthespeckledband:doyle": {
 "cover": "https://m.media-amazon.com/images/I/416fjtI-glL._SL500_.jpg",
 "ratings": 0,
 "seconds": 4020,
 "seen": "2026-12-24"
+},
+"en:theadventuresofadogandagooddogtoo:elwes": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theadventuresofasuburbanite:butler": {
 "cover": "",
@@ -6012,11 +7434,29 @@
 "seconds": 5700,
 "seen": "2026-12-24"
 },
+"en:theadventuresofbusterbear:burgess": {
+"cover": "https://m.media-amazon.com/images/I/61Cu9FA2+3L._SL500_.jpg",
+"ratings": 8,
+"seconds": 5640,
+"seen": "2026-12-25"
+},
+"en:theadventuresofchatterertheredsquirel:burgess": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theadventuresofdannymeadowmouse:burgess": {
 "cover": "https://m.media-amazon.com/images/I/51n9E-d-c6L._SL500_.jpg",
 "ratings": 9,
 "seconds": 5640,
 "seen": "2026-12-24"
+},
+"en:theadventuresofgilblasdesantillane:lesage": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theadventuresofjoelpepper:sidney": {
 "cover": "",
@@ -6035,6 +7475,12 @@
 "ratings": 0,
 "seconds": 12180,
 "seen": "2026-12-24"
+},
+"en:theadventuresofpoormrsquack:burgess": {
+"cover": "https://m.media-amazon.com/images/I/51nuXDI0y0L._SL500_.jpg",
+"ratings": 1,
+"seconds": 5940,
+"seen": "2026-12-25"
 },
 "en:theadventuresofreddyfox:burgess": {
 "cover": "https://m.media-amazon.com/images/I/61DEjdugtML._SL500_.jpg",
@@ -6060,17 +7506,35 @@
 "seconds": 28320,
 "seen": "2026-12-24"
 },
+"en:theadventuresofulysses:lamb": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theaesopforchildren:aesop": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theafghanwars183942and187880part1:forbes": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theageofinnocence:wharton": {
 "cover": "https://m.media-amazon.com/images/I/51bd8N3awQL._SL500_.jpg",
 "ratings": 2643,
 "seconds": 43500,
 "seen": "2026-12-24"
+},
+"en:theageofreason:paine": {
+"cover": "https://m.media-amazon.com/images/I/51KjkvB9FAL._SL500_.jpg",
+"ratings": 517,
+"seconds": 30600,
+"seen": "2026-12-25"
 },
 "en:theagonycolumn:biggers": {
 "cover": "https://m.media-amazon.com/images/I/41kFAPLjcYL._SL500_.jpg",
@@ -6096,6 +7560,12 @@
 "seconds": 14400,
 "seen": "2026-12-24"
 },
+"en:thealiens:leinster": {
+"cover": "https://m.media-amazon.com/images/I/51npvECuwaL._SL500_.jpg",
+"ratings": 12,
+"seconds": 5100,
+"seen": "2026-12-25"
+},
 "en:theamateurcracksman:hornung": {
 "cover": "https://m.media-amazon.com/images/I/41b7r1mNpLL._SL500_.jpg",
 "ratings": 1,
@@ -6107,6 +7577,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:theambulancemadetwotrips:leinster": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theamericanbeejournalvolxviino5february21881:various": {
 "cover": "",
@@ -6132,6 +7608,18 @@
 "seconds": 19080,
 "seen": "2026-12-24"
 },
+"en:theanatomyofmelancholyvolume1:burton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:theangelofterror:wallace": {
+"cover": "https://m.media-amazon.com/images/I/51zrxm41WIL._SL500_.jpg",
+"ratings": 0,
+"seconds": 21420,
+"seen": "2026-12-25"
+},
 "en:theanthropocenereviewed:green": {
 "cover": "https://m.media-amazon.com/images/I/51MU+MI1ztL._SL500_.jpg",
 "ratings": 8572,
@@ -6144,11 +7632,29 @@
 "seconds": 12960,
 "seen": "2026-12-24"
 },
+"en:theantifederalistpapers:henry": {
+"cover": "https://m.media-amazon.com/images/I/51IMAS4b+yL._SL500_.jpg",
+"ratings": 52,
+"seconds": 28560,
+"seen": "2026-12-25"
+},
 "en:theanxiousgeneration:haidt": {
 "cover": "https://m.media-amazon.com/images/I/51HZfJEmi0L._SL500_.jpg",
 "ratings": 7623,
 "seconds": 37920,
 "seen": "2026-12-24"
+},
+"en:theapologyofsocrates:plato": {
+"cover": "https://m.media-amazon.com/images/I/413F0pTAPCL._SL500_.jpg",
+"ratings": 72,
+"seconds": 4380,
+"seen": "2026-12-25"
+},
+"en:thearabiannightsentertainmentsvolume01:anonymous": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theartoflandscapepaintinginoilcolour:east": {
 "cover": "",
@@ -6210,6 +7716,12 @@
 "seconds": 23700,
 "seen": "2026-12-24"
 },
+"en:theautobiographyofcharlesdarwin:darwin": {
+"cover": "https://m.media-amazon.com/images/I/41Jd4mVY1WL._SL500_.jpg",
+"ratings": 66,
+"seconds": 8940,
+"seen": "2026-12-25"
+},
 "en:theautobiographyofmalcolmx:x": {
 "cover": "https://m.media-amazon.com/images/I/51OgbwpJPlL._SL500_.jpg",
 "ratings": 14036,
@@ -6221,6 +7733,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:theautobiographyofstignatius:loyola": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theawakening:chopin": {
 "cover": "https://m.media-amazon.com/images/I/51RGrUJak+L._SL500_.jpg",
@@ -6264,6 +7782,12 @@
 "seconds": 12360,
 "seen": "2026-12-24"
 },
+"en:thebeastsoftarzan:burroughs": {
+"cover": "https://m.media-amazon.com/images/I/61RlS5jMpOL._SL500_.jpg",
+"ratings": 131,
+"seconds": 22260,
+"seen": "2026-12-25"
+},
 "en:thebeginnersguidetodreaminterpretation:estés": {
 "cover": "",
 "ratings": 0,
@@ -6281,6 +7805,12 @@
 "ratings": 9655,
 "seconds": 26640,
 "seen": "2026-12-24"
+},
+"en:thebestman:hill": {
+"cover": "https://m.media-amazon.com/images/I/51pi5VULObL._SL500_.jpg",
+"ratings": 118,
+"seconds": 23340,
+"seen": "2026-12-25"
 },
 "en:thebigbowmistery:zangwill": {
 "cover": "",
@@ -6378,11 +7908,41 @@
 "seconds": 50640,
 "seen": "2026-12-24"
 },
+"en:thebookofdragons:nesbit": {
+"cover": "https://m.media-amazon.com/images/I/51bpgF2ssXL._SL500_.jpg",
+"ratings": 39,
+"seconds": 17460,
+"seen": "2026-12-25"
+},
 "en:thebookofenoch:unknown": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thebookofirishpoetryparti:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:thebookofjasher:anonymous": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:thebookoflies:crowley": {
+"cover": "https://m.media-amazon.com/images/I/51JLL-ngECL._SL500_.jpg",
+"ratings": 38,
+"seconds": 5700,
+"seen": "2026-12-25"
+},
+"en:thebookoflife:sinclair": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thebookoflostthings:connolly": {
 "cover": "https://m.media-amazon.com/images/I/61yTVr8EX0L._SL500_.jpg",
@@ -6396,11 +7956,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thebookofpsalms:version": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thebookofstoriesforthestoryteller:coe": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thebookonrentalpropertyinvesting:turner": {
+"cover": "https://m.media-amazon.com/images/I/51I-PK6ZcJS._SL500_.jpg",
+"ratings": 10879,
+"seconds": 41880,
+"seen": "2026-12-25"
 },
 "en:thebotanicgardenapoemintwopartspart2:darwin": {
 "cover": "",
@@ -6474,6 +8046,12 @@
 "seconds": 42840,
 "seen": "2026-12-24"
 },
+"en:thebreakingpoint:rinehart": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thebridgeofsanluisrey:wilder": {
 "cover": "https://m.media-amazon.com/images/I/41+fSnr7KuL._SL500_.jpg",
 "ratings": 640,
@@ -6492,11 +8070,23 @@
 "seconds": 155160,
 "seen": "2026-12-24"
 },
+"en:theburgessanimalbookforchildren:burgess": {
+"cover": "https://m.media-amazon.com/images/I/51FiCVYqU8L._SL500_.jpg",
+"ratings": 31,
+"seconds": 31260,
+"seen": "2026-12-25"
+},
 "en:theburningroom:connelly": {
 "cover": "https://m.media-amazon.com/images/I/51F25ShHLHL._SL500_.jpg",
 "ratings": 11085,
 "seconds": 36660,
 "seen": "2026-12-24"
+},
+"en:thebutcher:hillier": {
+"cover": "https://m.media-amazon.com/images/I/41M5E42-FoL._SL500_.jpg",
+"ratings": 2802,
+"seconds": 36120,
+"seen": "2026-12-25"
 },
 "en:thebutchersmasquerade:dinniman": {
 "cover": "https://m.media-amazon.com/images/I/51kOQeaXbAL._SL500_.jpg",
@@ -6570,6 +8160,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thecard:bennett": {
+"cover": "https://m.media-amazon.com/images/I/51Uu0Tst2OL._SL500_.jpg",
+"ratings": 12,
+"seconds": 31680,
+"seen": "2026-12-25"
+},
+"en:thecaseforchristrevisedupdated:strobel": {
+"cover": "https://m.media-amazon.com/images/I/51HHakDwaDL._SL500_.jpg",
+"ratings": 5960,
+"seconds": 38940,
+"seen": "2026-12-25"
+},
 "en:thecastle:ronson": {
 "cover": "https://m.media-amazon.com/images/I/51kZkKCCGbL._SL500_.jpg",
 "ratings": 249,
@@ -6582,17 +8184,41 @@
 "seconds": 19380,
 "seen": "2026-12-24"
 },
+"en:thechaos:trenité": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thechef:slater": {
 "cover": "https://m.media-amazon.com/images/I/41J3Xu9eTNL._SL500_.jpg",
 "ratings": 5192,
 "seconds": 29520,
 "seen": "2026-12-24"
 },
+"en:thechessmenofmars:burroughs": {
+"cover": "https://m.media-amazon.com/images/I/619pkAFV5xL._SL500_.jpg",
+"ratings": 142,
+"seconds": 30960,
+"seen": "2026-12-25"
+},
 "en:thechildrenofeve:connolly": {
 "cover": "https://m.media-amazon.com/images/I/519MyhERMqL._SL500_.jpg",
 "ratings": 177,
 "seconds": 47460,
 "seen": "2026-12-24"
+},
+"en:thechildrenofodin:colum": {
+"cover": "https://m.media-amazon.com/images/I/41Yo-Dk0AzL._SL500_.jpg",
+"ratings": 264,
+"seconds": 22920,
+"seen": "2026-12-25"
+},
+"en:thechildrensbible:sherman": {
+"cover": "https://m.media-amazon.com/images/I/61TKPhCxQYL._SL500_.jpg",
+"ratings": 21,
+"seconds": 54300,
+"seen": "2026-12-25"
 },
 "en:thechinook:pierce": {
 "cover": "",
@@ -6629,6 +8255,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thecityofgod:hippo": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:theclockstrikesthirteen:benson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theclosers:connelly": {
 "cover": "https://m.media-amazon.com/images/I/51YdFFaO4YL._SL500_.jpg",
@@ -6672,6 +8310,12 @@
 "seconds": 31920,
 "seen": "2026-12-24"
 },
+"en:thecomingrace:lytton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thecommunistmanifesto:marx": {
 "cover": "https://m.media-amazon.com/images/I/41oJta+o+NL._SL500_.jpg",
 "ratings": 1394,
@@ -6696,6 +8340,12 @@
 "seconds": 51960,
 "seen": "2026-12-24"
 },
+"en:theconquerorworm:poe": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theconquestofhappiness:russell": {
 "cover": "https://m.media-amazon.com/images/I/51bF1hQF8BL._SL500_.jpg",
 "ratings": 151,
@@ -6708,11 +8358,23 @@
 "seconds": 17640,
 "seen": "2026-12-24"
 },
+"en:theconstitutionoftheunitedstatesofamerica1787:fathers": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theconvent:sheridan": {
 "cover": "https://m.media-amazon.com/images/I/41f1x2YLdgS._SL500_.jpg",
 "ratings": 2,
 "seconds": 22440,
 "seen": "2026-12-24"
+},
+"en:thecosmiccomputer:piper": {
+"cover": "https://m.media-amazon.com/images/I/51AMR7STPfL._SL500_.jpg",
+"ratings": 93,
+"seconds": 22200,
+"seen": "2026-12-25"
 },
 "en:thecounterrevolution:hanson": {
 "cover": "https://m.media-amazon.com/images/I/41UUd-63c7L._SL500_.jpg",
@@ -6732,6 +8394,12 @@
 "seconds": 3900,
 "seen": "2026-12-24"
 },
+"en:thecountryofthepointedfirs:jewett": {
+"cover": "https://m.media-amazon.com/images/I/61U2d2xcTqL._SL500_.jpg",
+"ratings": 76,
+"seconds": 14340,
+"seen": "2026-12-25"
+},
 "en:thecouragetobedisliked:koga": {
 "cover": "",
 "ratings": 0,
@@ -6744,11 +8412,23 @@
 "seconds": 59580,
 "seen": "2026-12-24"
 },
+"en:thecreaturefrombeyondinfinity:kuttner": {
+"cover": "https://m.media-amazon.com/images/I/51O+9ehPJVL._SL500_.jpg",
+"ratings": 23,
+"seconds": 18480,
+"seen": "2026-12-25"
+},
 "en:thecreaturefromjekyllisland:griffin": {
 "cover": "https://m.media-amazon.com/images/I/51W5w8sp8ML._SL500_.jpg",
 "ratings": 6462,
 "seconds": 87660,
 "seen": "2026-12-24"
+},
+"en:thecritiqueofpurereason:kant": {
+"cover": "https://m.media-amazon.com/images/I/51sOZgDOUAL._SL500_.jpg",
+"ratings": 99,
+"seconds": 81540,
+"seen": "2026-12-25"
 },
 "en:thecrossing:connelly": {
 "cover": "https://m.media-amazon.com/images/I/41lK2fmRLkL._SL500_.jpg",
@@ -6816,6 +8496,12 @@
 "seconds": 29580,
 "seen": "2026-12-24"
 },
+"en:thedead:joyce": {
+"cover": "https://m.media-amazon.com/images/I/51rcI1CQKlL._SL500_.jpg",
+"ratings": 269,
+"seconds": 5100,
+"seen": "2026-12-25"
+},
 "en:thedeaddetective:russell": {
 "cover": "https://m.media-amazon.com/images/I/51nd3UeVeSL._SL500_.jpg",
 "ratings": 3,
@@ -6839,6 +8525,12 @@
 "ratings": 299,
 "seconds": 101100,
 "seen": "2026-12-24"
+},
+"en:thedeclarationofindependenceoftheunitedstatesofamerica:america": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thedeclineandfalloftheromanempirevoli:gibbon": {
 "cover": "",
@@ -6882,11 +8574,23 @@
 "seconds": 25800,
 "seen": "2026-12-24"
 },
+"en:thedhammapada:muller": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thediaryofagoosegirl:wiggin": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thediaryofanobody:grossmith": {
+"cover": "https://m.media-amazon.com/images/I/513om5b6ePL._SL500_.jpg",
+"ratings": 85,
+"seconds": 17520,
+"seen": "2026-12-25"
 },
 "en:thedichotomyofleadership:willink": {
 "cover": "https://m.media-amazon.com/images/I/41YhMvkZDQL._SL500_.jpg",
@@ -6929,6 +8633,12 @@
 "ratings": 42740,
 "seconds": 60840,
 "seen": "2026-12-24"
+},
+"en:thedunwichhorror:lovecraft": {
+"cover": "https://m.media-amazon.com/images/I/61dgHiFUuiL._SL500_.jpg",
+"ratings": 515,
+"seconds": 4440,
+"seen": "2026-12-25"
 },
 "en:thedwellingplaceofgod:tozer": {
 "cover": "",
@@ -6990,11 +8700,29 @@
 "seconds": 27180,
 "seen": "2026-12-24"
 },
+"en:theenchantedislandofyew:baum": {
+"cover": "https://m.media-amazon.com/images/I/61aYYSkb9zL._SL500_.jpg",
+"ratings": 1,
+"seconds": 16560,
+"seen": "2026-12-25"
+},
+"en:theenchiridion:epictetus": {
+"cover": "https://m.media-amazon.com/images/I/418pGghswML._SL500_.jpg",
+"ratings": 2,
+"seconds": 4260,
+"seen": "2026-12-25"
+},
 "en:theendandotherbeginnings:roth": {
 "cover": "https://m.media-amazon.com/images/I/51zELKkZc3L._SL500_.jpg",
 "ratings": 61,
 "seconds": 23280,
 "seen": "2026-12-24"
+},
+"en:theendoftheworldisjustthebeginning:zeihan": {
+"cover": "https://m.media-amazon.com/images/I/41zyDMvr8TL._SL500_.jpg",
+"ratings": 6513,
+"seconds": 60240,
+"seen": "2026-12-25"
 },
 "en:theenginehouse:dylan": {
 "cover": "https://m.media-amazon.com/images/I/51DTtzeEP8L._SL500_.jpg",
@@ -7031,6 +8759,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thefaeriequeene:spenser": {
+"cover": "https://m.media-amazon.com/images/I/51wW6sZ47TL._SL500_.jpg",
+"ratings": 106,
+"seconds": 119400,
+"seen": "2026-12-25"
+},
+"en:thefalcononthebaltic:knight": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thefallen:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/6125MwlM0pL._SL500_.jpg",
@@ -7074,11 +8814,23 @@
 "seconds": 54420,
 "seen": "2026-12-24"
 },
+"en:thefinalempire:sanderson": {
+"cover": "https://m.media-amazon.com/images/I/61rYqiz8yJL._SL500_.jpg",
+"ratings": 98924,
+"seconds": 88740,
+"seen": "2026-12-25"
+},
 "en:thefirepeople:cummings": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thefirstbattleofbullrun:beauregard": {
+"cover": "https://m.media-amazon.com/images/I/518bWUQtELL._SL500_.jpg",
+"ratings": 0,
+"seconds": 6060,
+"seen": "2026-12-25"
 },
 "en:thefirstepistleofclementtothecorinthians:i": {
 "cover": "",
@@ -7140,11 +8892,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thefortunesandmisfortunesofthefamousmollflanders:defoe": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thefouragreements:ruiz": {
 "cover": "https://m.media-amazon.com/images/I/51Zmlg8PwUL._SL500_.jpg",
 "ratings": 62638,
 "seconds": 9060,
 "seen": "2026-12-24"
+},
+"en:thefourmillion:henry": {
+"cover": "https://m.media-amazon.com/images/I/41UV59p9P6L._SL500_.jpg",
+"ratings": 11,
+"seconds": 20640,
+"seen": "2026-12-25"
 },
 "en:thefourthmonkey:barker": {
 "cover": "https://m.media-amazon.com/images/I/51Hsl7DxzAL._SL500_.jpg",
@@ -7205,6 +8969,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thegettingofwisdom:richardson": {
+"cover": "https://m.media-amazon.com/images/I/512DiRjLxjL._SL500_.jpg",
+"ratings": 1,
+"seconds": 26280,
+"seen": "2026-12-25"
 },
 "en:theghost:bennett": {
 "cover": "https://m.media-amazon.com/images/I/51AuBri9eLL._SL500_.jpg",
@@ -7308,11 +9078,23 @@
 "seconds": 31980,
 "seen": "2026-12-24"
 },
+"en:thegoldengoosebook:brooke": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thegoldenkey:macdonald": {
 "cover": "https://m.media-amazon.com/images/I/511UrhpLJHL._SL500_.jpg",
 "ratings": 218,
 "seconds": 3660,
 "seen": "2026-12-24"
+},
+"en:thegoldenroad:montgomery": {
+"cover": "https://m.media-amazon.com/images/I/51fpRjdNFbL._SL500_.jpg",
+"ratings": 0,
+"seconds": 32580,
+"seen": "2026-12-25"
 },
 "en:thegoldshoe:hill": {
 "cover": "https://m.media-amazon.com/images/I/51ApY7AtF3L._SL500_.jpg",
@@ -7326,6 +9108,12 @@
 "seconds": 36600,
 "seen": "2026-12-24"
 },
+"en:thegoodnaturedman:goldsmith": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thegoodson:mitchard": {
 "cover": "https://m.media-amazon.com/images/I/51oEcrKTB+L._SL500_.jpg",
 "ratings": 111,
@@ -7337,6 +9125,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thegrandbabylonhotel:bennett": {
+"cover": "https://m.media-amazon.com/images/I/51c0tr4tiBL._SL500_.jpg",
+"ratings": 8,
+"seconds": 25920,
+"seen": "2026-12-25"
 },
 "en:thegrandinquisitor:dostoyevsky": {
 "cover": "https://m.media-amazon.com/images/I/51tXEwjBbsL._SL500_.jpg",
@@ -7398,11 +9192,29 @@
 "seconds": 30360,
 "seen": "2026-12-24"
 },
+"en:thegreenodyssey:farmer": {
+"cover": "https://m.media-amazon.com/images/I/6109Twe3t9L._SL500_.jpg",
+"ratings": 15,
+"seconds": 20940,
+"seen": "2026-12-25"
+},
+"en:thegrellmystery:froest": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theguilty:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/616+ySyve6L._SL500_.jpg",
 "ratings": 12917,
 "seconds": 42360,
 "seen": "2026-12-24"
+},
+"en:theguiltyones:stone": {
+"cover": "https://m.media-amazon.com/images/I/514NnSRIQGL._SL500_.jpg",
+"ratings": 464,
+"seconds": 45540,
+"seen": "2026-12-25"
 },
 "en:thehappyfamily:bower": {
 "cover": "",
@@ -7482,6 +9294,12 @@
 "seconds": 24360,
 "seen": "2026-12-24"
 },
+"en:thehauntedhotelamysteryofmodernvenice:collins": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thehauntedhouse:dickens": {
 "cover": "https://m.media-amazon.com/images/I/51kJOuyxtvL._SL500_.jpg",
 "ratings": 48,
@@ -7548,6 +9366,12 @@
 "seconds": 79500,
 "seen": "2026-12-24"
 },
+"en:thehistoryoftomjonesafoundling:fielding": {
+"cover": "https://m.media-amazon.com/images/I/61jXjNSCwhL._SL500_.jpg",
+"ratings": 272,
+"seconds": 129180,
+"seen": "2026-12-25"
+},
 "en:thehit:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/51Cv5u0rhuL._SL500_.jpg",
 "ratings": 12696,
@@ -7565,6 +9389,12 @@
 "ratings": 29428,
 "seconds": 37500,
 "seen": "2026-12-24"
+},
+"en:thehollowneedle:leblanc": {
+"cover": "https://m.media-amazon.com/images/I/51tmmysh5hL._SL500_.jpg",
+"ratings": 26,
+"seconds": 27660,
+"seen": "2026-12-25"
 },
 "en:thehollytreeinn:dickens": {
 "cover": "",
@@ -7620,6 +9450,12 @@
 "seconds": 35040,
 "seen": "2026-12-24"
 },
+"en:thehouseofathousandcandles:nicholson": {
+"cover": "https://m.media-amazon.com/images/I/41aMZEVcoQL._SL500_.jpg",
+"ratings": 11,
+"seconds": 30060,
+"seen": "2026-12-25"
+},
 "en:thehouseofhades:riordan": {
 "cover": "https://m.media-amazon.com/images/I/51scXpcaQDL._SL500_.jpg",
 "ratings": 10050,
@@ -7644,6 +9480,12 @@
 "seconds": 39960,
 "seen": "2026-12-24"
 },
+"en:thehouseofthevampire:viereck": {
+"cover": "https://m.media-amazon.com/images/I/61fajN4ztxL._SL500_.jpg",
+"ratings": 3,
+"seconds": 11340,
+"seen": "2026-12-25"
+},
 "en:thehouseonmangostreetnovel:cisneros": {
 "cover": "",
 "ratings": 0,
@@ -7662,6 +9504,12 @@
 "seconds": 33600,
 "seen": "2026-12-24"
 },
+"en:thehunchbackofnotredame:hugo": {
+"cover": "https://m.media-amazon.com/images/I/51JfVv-IkXL._SL500_.jpg",
+"ratings": 687,
+"seconds": 80100,
+"seen": "2026-12-25"
+},
 "en:thehungergames:collins": {
 "cover": "https://m.media-amazon.com/images/I/410kujB9VGL._SL500_.jpg",
 "ratings": 18129,
@@ -7679,6 +9527,18 @@
 "ratings": 795,
 "seconds": 73380,
 "seen": "2026-12-24"
+},
+"en:theiliadofhomer:homer": {
+"cover": "https://m.media-amazon.com/images/I/41UZHHt3hnL._SL500_.jpg",
+"ratings": 0,
+"seconds": 63600,
+"seen": "2026-12-25"
+},
+"en:theimitationofchrist:kempis": {
+"cover": "https://m.media-amazon.com/images/I/51hVp03EZGL._SL500_.jpg",
+"ratings": 49,
+"seconds": 25920,
+"seen": "2026-12-25"
 },
 "en:theimportanceofbeingearnest:wilde": {
 "cover": "https://m.media-amazon.com/images/I/51APCA696oL._SL500_.jpg",
@@ -7710,11 +9570,29 @@
 "seconds": 54360,
 "seen": "2026-12-24"
 },
+"en:theinnocenceoffatherbrown:chesterton": {
+"cover": "https://m.media-amazon.com/images/I/51e9ArvAQAL._SL500_.jpg",
+"ratings": 471,
+"seconds": 31260,
+"seen": "2026-12-25"
+},
 "en:theinnocent:baldacci": {
 "cover": "https://m.media-amazon.com/images/I/51mFcOl1PbL._SL500_.jpg",
 "ratings": 20954,
 "seconds": 44040,
 "seen": "2026-12-24"
+},
+"en:theinnocentsabroad:twain": {
+"cover": "https://m.media-amazon.com/images/I/61qMpZPAEAL._SL500_.jpg",
+"ratings": 1546,
+"seconds": 65580,
+"seen": "2026-12-25"
+},
+"en:theinsidiousdrfumanchu:rohmer": {
+"cover": "https://m.media-amazon.com/images/I/51mYLom23DL._SL500_.jpg",
+"ratings": 77,
+"seconds": 28200,
+"seen": "2026-12-25"
 },
 "en:theinstrumentsofdarkness:connolly": {
 "cover": "https://m.media-amazon.com/images/I/515xLvMKx2L._SL500_.jpg",
@@ -7764,6 +9642,12 @@
 "seconds": 16920,
 "seen": "2026-12-24"
 },
+"en:theislandofdoctormoreau:wells": {
+"cover": "https://m.media-amazon.com/images/I/414Ub3sFBRL._SL500_.jpg",
+"ratings": 122,
+"seconds": 17460,
+"seen": "2026-12-25"
+},
 "en:theislandofdrmoreau:wells": {
 "cover": "https://m.media-amazon.com/images/I/51kfWCcrkLL._SL500_.jpg",
 "ratings": 1899,
@@ -7776,6 +9660,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thejungle:sinclair": {
+"cover": "https://m.media-amazon.com/images/I/61uU6J5vONL._SL500_.jpg",
+"ratings": 3061,
+"seconds": 47820,
+"seen": "2026-12-25"
+},
 "en:thejunglebook:kipling": {
 "cover": "https://m.media-amazon.com/images/I/51zRClrq7cL._SL500_.jpg",
 "ratings": 275,
@@ -7787,6 +9677,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thekamasutra:vatsyayana": {
+"cover": "https://m.media-amazon.com/images/I/51pGhMfTceL._SL500_.jpg",
+"ratings": 27,
+"seconds": 19860,
+"seen": "2026-12-25"
 },
 "en:thekillerschristmaslist:frost": {
 "cover": "https://m.media-amazon.com/images/I/51YAebxhpyL._SL500_.jpg",
@@ -7805,6 +9701,12 @@
 "ratings": 394,
 "seconds": 46080,
 "seen": "2026-12-24"
+},
+"en:thekingdomofgodiswithinyou:tolstoy": {
+"cover": "https://m.media-amazon.com/images/I/413y--9kfAL._SL500_.jpg",
+"ratings": 16,
+"seconds": 53520,
+"seen": "2026-12-25"
 },
 "en:thekinginyellow:chambers": {
 "cover": "https://m.media-amazon.com/images/I/51FHJuvKP4L._SL500_.jpg",
@@ -7890,6 +9792,18 @@
 "seconds": 42540,
 "seen": "2026-12-24"
 },
+"en:thelastofthemohicans:cooper": {
+"cover": "https://m.media-amazon.com/images/I/51EuyUir3rL._SL500_.jpg",
+"ratings": 567,
+"seconds": 55620,
+"seen": "2026-12-25"
+},
+"en:thelasttrail:grey": {
+"cover": "https://m.media-amazon.com/images/I/518caEirijL._SL500_.jpg",
+"ratings": 124,
+"seconds": 28260,
+"seen": "2026-12-25"
+},
 "en:thelateshow:connelly": {
 "cover": "https://m.media-amazon.com/images/I/51C5Ltc73kL._SL500_.jpg",
 "ratings": 14290,
@@ -7950,6 +9864,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thelifeofbenjaminfranklin:goodrich": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thelifeofgodinthesoulofman:scougal": {
 "cover": "https://m.media-amazon.com/images/I/513DfolEyQL._SL500_.jpg",
 "ratings": 62,
@@ -7968,11 +9888,23 @@
 "seconds": 44640,
 "seen": "2026-12-24"
 },
+"en:thelightprincess:macdonald": {
+"cover": "https://m.media-amazon.com/images/I/51lIQ-LBXjL._SL500_.jpg",
+"ratings": 78,
+"seconds": 6360,
+"seen": "2026-12-25"
+},
 "en:thelightremains:dylan": {
 "cover": "https://m.media-amazon.com/images/I/51z7cNRY+FL._SL500_.jpg",
 "ratings": 112,
 "seconds": 31080,
 "seen": "2026-12-24"
+},
+"en:thelilacfairybook:lang": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thelincolnlawyer:connelly": {
 "cover": "https://m.media-amazon.com/images/I/515v-03t5CL._SL500_.jpg",
@@ -7998,11 +9930,23 @@
 "seconds": 27000,
 "seen": "2026-12-24"
 },
+"en:thelivesofthetwelvecaesars:d": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thelonerangerrides:striker": {
 "cover": "https://m.media-amazon.com/images/I/51LvVPst-YL._SL500_.jpg",
 "ratings": 63,
 "seconds": 21180,
 "seen": "2026-12-24"
+},
+"en:thelonestarranger:grey": {
+"cover": "https://m.media-amazon.com/images/I/51jQ3S1YIJL._SL500_.jpg",
+"ratings": 208,
+"seconds": 40860,
+"seen": "2026-12-25"
 },
 "en:thelostcityofthemonkeygod:preston": {
 "cover": "https://m.media-amazon.com/images/I/51sAkpILy4L._SL500_.jpg",
@@ -8015,6 +9959,18 @@
 "ratings": 308,
 "seconds": 40080,
 "seen": "2026-12-24"
+},
+"en:thelostprincessofoz:baum": {
+"cover": "https://m.media-amazon.com/images/I/51hTbJpOo2L._SL500_.jpg",
+"ratings": 29,
+"seconds": 18780,
+"seen": "2026-12-25"
+},
+"en:thelostworld:doyle": {
+"cover": "https://m.media-amazon.com/images/I/616BMX+LPaL._SL500_.jpg",
+"ratings": 2665,
+"seconds": 30840,
+"seen": "2026-12-25"
 },
 "en:thelovers:connolly": {
 "cover": "https://m.media-amazon.com/images/I/61g-TBEsjCL._SL500_.jpg",
@@ -8064,6 +10020,12 @@
 "seconds": 4020,
 "seen": "2026-12-24"
 },
+"en:themakerofmoonsandothershortstories:chambers": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:themaltesefalcon:hammett": {
 "cover": "https://m.media-amazon.com/images/I/41BbQdBQ1uL._SL500_.jpg",
 "ratings": 2839,
@@ -8081,6 +10043,12 @@
 "ratings": 669,
 "seconds": 26400,
 "seen": "2026-12-24"
+},
+"en:themanintheironmask:pere": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:themaninthequeue:tey": {
 "cover": "https://m.media-amazon.com/images/I/61YsHCAqYaL._SL500_.jpg",
@@ -8100,6 +10068,12 @@
 "seconds": 23760,
 "seen": "2026-12-24"
 },
+"en:themanysidedfranklin:ford": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:themarkofathena:riordan": {
 "cover": "https://m.media-amazon.com/images/I/61CWnyZ6vlL._SL500_.jpg",
 "ratings": 11108,
@@ -8117,6 +10091,12 @@
 "ratings": 46848,
 "seconds": 39540,
 "seen": "2026-12-24"
+},
+"en:themarvelouslandofoz:baum": {
+"cover": "https://m.media-amazon.com/images/I/518CcDHrWWL._SL500_.jpg",
+"ratings": 100,
+"seconds": 16260,
+"seen": "2026-12-25"
 },
 "en:themasquerader:thurston": {
 "cover": "",
@@ -8159,6 +10139,12 @@
 "ratings": 5021,
 "seconds": 29700,
 "seen": "2026-12-24"
+},
+"en:themeditationsoftheemperormarcusaureliusantoninus:aurelius": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thememoirsofawhiteelephant:gautier": {
 "cover": "",
@@ -8232,6 +10218,12 @@
 "seconds": 29760,
 "seen": "2026-12-24"
 },
+"en:themindandthebrain:binet": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:themindhunter:studios": {
 "cover": "https://m.media-amazon.com/images/I/51DgGUeRQ1L._SL500_.jpg",
 "ratings": 362,
@@ -8243,6 +10235,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:themindthepaintgirl:tracy": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theministryofintercession:murray": {
 "cover": "https://m.media-amazon.com/images/I/513D3OJqwHL._SL500_.jpg",
@@ -8268,11 +10266,29 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:themonkeyspaw:jacobs": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:themonstermen:burroughs": {
+"cover": "https://m.media-amazon.com/images/I/61B3s1nUzVL._SL500_.jpg",
+"ratings": 17,
+"seconds": 21600,
+"seen": "2026-12-25"
+},
 "en:themonsterofgrammont:goodchild": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:themoonstone:collins": {
+"cover": "https://m.media-amazon.com/images/I/513iTpqV5DL._SL500_.jpg",
+"ratings": 1445,
+"seconds": 67500,
+"seen": "2026-12-25"
 },
 "en:themound:lovecraft": {
 "cover": "https://m.media-amazon.com/images/I/51jJ4g6SilL._SL500_.jpg",
@@ -8286,11 +10302,23 @@
 "seconds": 20640,
 "seen": "2026-12-24"
 },
+"en:themurdersintheruemorgue:poe": {
+"cover": "https://m.media-amazon.com/images/I/51Xwq-gKE3L._SL500_.jpg",
+"ratings": 147,
+"seconds": 5340,
+"seen": "2026-12-25"
+},
 "en:themysteriousisland:verne": {
 "cover": "https://m.media-amazon.com/images/I/41wKuYKl6PL._SL500_.jpg",
 "ratings": 2912,
 "seconds": 70260,
 "seen": "2026-12-24"
+},
+"en:themysteryof31newinn:freeman": {
+"cover": "https://m.media-amazon.com/images/I/51pSXNPIv4L._SL500_.jpg",
+"ratings": 8,
+"seconds": 31740,
+"seen": "2026-12-25"
 },
 "en:themysteryofgolf:haultain": {
 "cover": "https://m.media-amazon.com/images/I/51rUbdvZmQL._SL500_.jpg",
@@ -8333,6 +10361,12 @@
 "ratings": 5052,
 "seconds": 39660,
 "seen": "2026-12-24"
+},
+"en:thenecessityofatheism:brooks": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thenecessityofprayer:bounds": {
 "cover": "https://m.media-amazon.com/images/I/51tsYcfbjdL._SL500_.jpg",
@@ -8412,6 +10446,12 @@
 "seconds": 41700,
 "seen": "2026-12-24"
 },
+"en:thenightland:hodgson": {
+"cover": "https://m.media-amazon.com/images/I/51ozOy22YPL._SL500_.jpg",
+"ratings": 60,
+"seconds": 64860,
+"seen": "2026-12-25"
+},
 "en:thenightofthetrolls:laumer": {
 "cover": "",
 "ratings": 0,
@@ -8448,6 +10488,12 @@
 "seconds": 36540,
 "seen": "2026-12-24"
 },
+"en:theoctaveofclaudius:pain": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theodoreroosevelt:roosevelt": {
 "cover": "https://m.media-amazon.com/images/I/51hGIhHz3iL._SL500_.jpg",
 "ratings": 121,
@@ -8466,6 +10512,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theoldcuriosityshop:dickens": {
+"cover": "https://m.media-amazon.com/images/I/6175kwDcNSL._SL500_.jpg",
+"ratings": 602,
+"seconds": 80340,
+"seen": "2026-12-25"
+},
 "en:theoldenglishbaron:reeve": {
 "cover": "https://m.media-amazon.com/images/I/51ZtrrklGhL._SL500_.jpg",
 "ratings": 7,
@@ -8477,6 +10529,12 @@
 "ratings": 14,
 "seconds": 26280,
 "seen": "2026-12-24"
+},
+"en:theoleintheark:edgar": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theonceandfutureking:white": {
 "cover": "https://m.media-amazon.com/images/I/612k698SPpL._SL500_.jpg",
@@ -8538,6 +10596,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thepathofprosperity:allen": {
+"cover": "https://m.media-amazon.com/images/I/31h6ZfyK4XL._SL500_.jpg",
+"ratings": 16,
+"seconds": 7080,
+"seen": "2026-12-25"
+},
 "en:thepayingguest:gissing": {
 "cover": "",
 "ratings": 0,
@@ -8549,6 +10613,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thepeoplesideaofgod:eddy": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theperfectending:kaufman": {
 "cover": "https://m.media-amazon.com/images/I/51cDyqiNLxL._SL500_.jpg",
@@ -8567,6 +10637,12 @@
 "ratings": 835,
 "seconds": 34500,
 "seen": "2026-12-24"
+},
+"en:thepersonalmba:kaufman": {
+"cover": "https://m.media-amazon.com/images/I/51TpKdRgVbL._SL500_.jpg",
+"ratings": 7376,
+"seconds": 55500,
+"seen": "2026-12-25"
 },
 "en:thephantomoftheopera:leroux": {
 "cover": "https://m.media-amazon.com/images/I/31eSiZ8mBBL._SL500_.jpg",
@@ -8646,6 +10722,12 @@
 "seconds": 16260,
 "seen": "2026-12-24"
 },
+"en:thepracticeofthepresenceofgod:lawrence": {
+"cover": "https://m.media-amazon.com/images/I/51ghPItzpBL._SL500_.jpg",
+"ratings": 220,
+"seconds": 4260,
+"seen": "2026-12-25"
+},
 "en:theprayerlife:murray": {
 "cover": "https://m.media-amazon.com/images/I/41W82MDZxTL._SL500_.jpg",
 "ratings": 1,
@@ -8700,6 +10782,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theprincessandthegoblin:macdonald": {
+"cover": "https://m.media-amazon.com/images/I/51aaSkW0JqL._SL500_.jpg",
+"ratings": 1000,
+"seconds": 17700,
+"seen": "2026-12-25"
+},
 "en:theprinciplesofscientificmanagement:taylor": {
 "cover": "https://m.media-amazon.com/images/I/516DZwV6aXL._SL500_.jpg",
 "ratings": 23,
@@ -8723,6 +10811,12 @@
 "ratings": 2736,
 "seconds": 14280,
 "seen": "2026-12-24"
+},
+"en:theproblemsofphilosophy:russell": {
+"cover": "https://m.media-amazon.com/images/I/61ajqe+448L._SL500_.jpg",
+"ratings": 423,
+"seconds": 16260,
+"seen": "2026-12-25"
 },
 "en:theprophet:gibran": {
 "cover": "https://m.media-amazon.com/images/I/613a0m2eOWL._SL500_.jpg",
@@ -8802,11 +10896,29 @@
 "seconds": 47940,
 "seen": "2026-12-24"
 },
+"en:theredbadgeofcourage:crane": {
+"cover": "https://m.media-amazon.com/images/I/51gFAAjzmJL._SL500_.jpg",
+"ratings": 1787,
+"seconds": 16800,
+"seen": "2026-12-25"
+},
+"en:theredbadgeofcourageanepisodeoftheamericancivilwar:crane": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theredhousemistery:milne": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:theredhousemystery:milne": {
+"cover": "https://m.media-amazon.com/images/I/51wZmDTJtxL._SL500_.jpg",
+"ratings": 959,
+"seconds": 22260,
+"seen": "2026-12-25"
 },
 "en:theredlamp:rinehart": {
 "cover": "",
@@ -8837,6 +10949,12 @@
 "ratings": 4,
 "seconds": 38160,
 "seen": "2026-12-24"
+},
+"en:therepublic:plato": {
+"cover": "https://m.media-amazon.com/images/I/51RvMvY2oyL._SL500_.jpg",
+"ratings": 841,
+"seconds": 45420,
+"seen": "2026-12-25"
 },
 "en:thereturnofsherlockholmes:doyle": {
 "cover": "https://m.media-amazon.com/images/I/51ttjbSFGhL._SL500_.jpg",
@@ -8910,11 +11028,23 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:theroadtoozbylfrankbaum:baum": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:theroadtounderstanding:porter": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:therosary:barclay": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theroughriders:roosevelt": {
 "cover": "https://m.media-amazon.com/images/I/5138fANvi5L._SL500_.jpg",
@@ -9000,6 +11130,12 @@
 "seconds": 12060,
 "seen": "2026-12-24"
 },
+"en:thescienceofbeinggreat:wattles": {
+"cover": "https://m.media-amazon.com/images/I/51NFKnuXSNL._SL500_.jpg",
+"ratings": 97,
+"seconds": 9060,
+"seen": "2026-12-25"
+},
 "en:thescienceofbeingwell:wattles": {
 "cover": "https://m.media-amazon.com/images/I/51WmN84Gb-L._SL500_.jpg",
 "ratings": 41,
@@ -9035,6 +11171,12 @@
 "ratings": 30678,
 "seconds": 17280,
 "seen": "2026-12-24"
+},
+"en:thesecretagentbyjosephconrad:conrad": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thesecretdoortosuccess:shinn": {
 "cover": "https://m.media-amazon.com/images/I/5197MogC0LL._SL500_.jpg",
@@ -9126,6 +11268,12 @@
 "seconds": 32460,
 "seen": "2026-12-24"
 },
+"en:theshriekingpit:rees": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thesignofthefour:doyle": {
 "cover": "https://m.media-amazon.com/images/I/51Ke1gZnCZL._SL500_.jpg",
 "ratings": 66,
@@ -9192,6 +11340,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thesoulorrationalpsychology:swedenborg": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:thesoulsofblackfolk:bois": {
+"cover": "https://m.media-amazon.com/images/I/41EWyf3RvtL._SL500_.jpg",
+"ratings": 2198,
+"seconds": 30780,
+"seen": "2026-12-25"
+},
 "en:thespiritofchrist:murray": {
 "cover": "",
 "ratings": 0,
@@ -9220,6 +11380,12 @@
 "cover": "https://m.media-amazon.com/images/I/51kQbBa2QTL._SL500_.jpg",
 "ratings": 12569,
 "seconds": 64140,
+"seen": "2026-12-25"
+},
+"en:thespy:cooper": {
+"cover": "https://m.media-amazon.com/images/I/41OffG8ZCrL._SL500_.jpg",
+"ratings": 41,
+"seconds": 49680,
 "seen": "2026-12-25"
 },
 "en:thespyandthetraitor:macintyre": {
@@ -9270,6 +11436,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thestorygirl:montgomery": {
+"cover": "https://m.media-amazon.com/images/I/51ic6LEqQ6L._SL500_.jpg",
+"ratings": 15,
+"seconds": 39060,
+"seen": "2026-12-25"
+},
+"en:thestoryofabrahamlincoln:hamilton": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thestoryofacandyrabbit:hope": {
 "cover": "",
 "ratings": 0,
@@ -9281,6 +11459,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thestoryofastuffedelephant:hope": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thestoryofdoctordolittle:lofting": {
 "cover": "https://m.media-amazon.com/images/I/41tLmB7BDXL._SL500_.jpg",
@@ -9294,6 +11478,12 @@
 "seconds": 65700,
 "seen": "2026-12-24"
 },
+"en:thestoryofmankind:loon": {
+"cover": "https://m.media-amazon.com/images/I/61U0Z+r9xUL._SL500_.jpg",
+"ratings": 30,
+"seconds": 50520,
+"seen": "2026-12-25"
+},
 "en:thestoryofmylife:keller": {
 "cover": "https://m.media-amazon.com/images/I/515uStRO3WL._SL500_.jpg",
 "ratings": 282,
@@ -9305,6 +11495,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:thestoryofthemiddleages:harding": {
+"cover": "https://m.media-amazon.com/images/I/61uYP95+GqL._SL500_.jpg",
+"ratings": 3,
+"seconds": 19320,
+"seen": "2026-12-25"
 },
 "en:thestoryoftheromans:guerber": {
 "cover": "https://m.media-amazon.com/images/I/51MCxMxHruL._SL500_.jpg",
@@ -9408,6 +11604,24 @@
 "seconds": 100800,
 "seen": "2026-12-24"
 },
+"en:thetalisman:scott": {
+"cover": "https://m.media-amazon.com/images/I/41EGT1Hv9DL._SL500_.jpg",
+"ratings": 228,
+"seconds": 42540,
+"seen": "2026-12-25"
+},
+"en:thetaotehkingorthetaoanditscharacteristics:tze": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:thetempest:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/515OQNdpcuL._SL500_.jpg",
+"ratings": 777,
+"seconds": 7620,
+"seen": "2026-12-25"
+},
 "en:theterminallist:carr": {
 "cover": "https://m.media-amazon.com/images/I/41oBbuBwPCL._SL500_.jpg",
 "ratings": 59108,
@@ -9420,6 +11634,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thethirteenthchair:veiller": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thethirteenthman:kernahan": {
 "cover": "",
 "ratings": 0,
@@ -9431,6 +11651,12 @@
 "ratings": 787,
 "seconds": 13980,
 "seen": "2026-12-24"
+},
+"en:thethreehostages:buchan": {
+"cover": "https://m.media-amazon.com/images/I/61p72jbqvlL._SL500_.jpg",
+"ratings": 55,
+"seconds": 44580,
+"seen": "2026-12-25"
 },
 "en:thethreemusketeers:dumas": {
 "cover": "https://m.media-amazon.com/images/I/6107JL9xNWL._SL500_.jpg",
@@ -9473,6 +11699,18 @@
 "ratings": 1,
 "seconds": 14700,
 "seen": "2026-12-24"
+},
+"en:thetragedyofjuliuscaesar:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/51HkFwN2gHL._SL500_.jpg",
+"ratings": 0,
+"seconds": 10440,
+"seen": "2026-12-25"
+},
+"en:thetragedyofmacbeth:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/61UKhGY4yIL._SL500_.jpg",
+"ratings": 4,
+"seconds": 8940,
+"seen": "2026-12-25"
 },
 "en:thetriumphofthescarletpimpernel:orczy": {
 "cover": "",
@@ -9648,6 +11886,12 @@
 "seconds": 31560,
 "seen": "2026-12-24"
 },
+"en:thewealthofnations:smith": {
+"cover": "https://m.media-amazon.com/images/I/51aIcwCgtaL._SL500_.jpg",
+"ratings": 1617,
+"seconds": 132180,
+"seen": "2026-12-25"
+},
 "en:theweapontakersomnibusaseriesepic:edmundson": {
 "cover": "",
 "ratings": 0,
@@ -9690,6 +11934,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:thewhitecompany:doyle": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thewhitemoll:packard": {
 "cover": "https://m.media-amazon.com/images/I/51DPpDzsZpL._SL500_.jpg",
 "ratings": 0,
@@ -9720,6 +11970,12 @@
 "seconds": 37260,
 "seen": "2026-12-24"
 },
+"en:thewillows:blackwood": {
+"cover": "https://m.media-amazon.com/images/I/51A3oVpeBIL._SL500_.jpg",
+"ratings": 223,
+"seconds": 7440,
+"seen": "2026-12-25"
+},
 "en:thewindinthewillows:grahame": {
 "cover": "https://m.media-amazon.com/images/I/61Uej+Fs9wL._SL500_.jpg",
 "ratings": 1694,
@@ -9737,6 +11993,18 @@
 "ratings": 4785,
 "seconds": 58620,
 "seen": "2026-12-24"
+},
+"en:thewisdomoffatherbrown:chesterton": {
+"cover": "https://m.media-amazon.com/images/I/41dKuovSkTL._SL500_.jpg",
+"ratings": 196,
+"seconds": 29640,
+"seen": "2026-12-25"
+},
+"en:thewitandhumorofamericavol01:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:thewitch:mcfadden": {
 "cover": "https://m.media-amazon.com/images/I/41vExa8IbhL._SL500_.jpg",
@@ -9762,6 +12030,12 @@
 "seconds": 46320,
 "seen": "2026-12-24"
 },
+"en:thewolfleader:dumas": {
+"cover": "https://m.media-amazon.com/images/I/41IVD-tJPGL._SL500_.jpg",
+"ratings": 1,
+"seconds": 29700,
+"seen": "2026-12-25"
+},
 "en:thewomaninthewater:heard": {
 "cover": "https://m.media-amazon.com/images/I/51Kv-Z+uHqL._SL500_.jpg",
 "ratings": 1,
@@ -9773,6 +12047,12 @@
 "ratings": 850,
 "seconds": 52440,
 "seen": "2026-12-24"
+},
+"en:thewomaninwhite:collins": {
+"cover": "https://m.media-amazon.com/images/I/51mnQte+muL._SL500_.jpg",
+"ratings": 2361,
+"seconds": 90360,
+"seen": "2026-12-25"
 },
 "en:thewomannextdoor:boydell": {
 "cover": "https://m.media-amazon.com/images/I/41Zs0PZxkLL._SL500_.jpg",
@@ -9786,11 +12066,29 @@
 "seconds": 34620,
 "seen": "2026-12-24"
 },
+"en:thewonderfulhistoryofpeterschlemihlthemanwholosthisshadow:chamisso": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thewonderfulwizardofoz:baum": {
 "cover": "https://m.media-amazon.com/images/I/51k2rVIwwhL._SL500_.jpg",
 "ratings": 9188,
 "seconds": 13740,
 "seen": "2026-12-24"
+},
+"en:theworksofedgarallanpoeraveneditionvolume2:poe": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:theworldsbestpoetryvolume7:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:theworldwithathousandmoons:hamilton": {
 "cover": "",
@@ -9834,6 +12132,24 @@
 "seconds": 37260,
 "seen": "2026-12-24"
 },
+"en:theyellowhouse:oppenheim": {
+"cover": "https://m.media-amazon.com/images/I/41scA377UfL._SL500_.jpg",
+"ratings": 0,
+"seconds": 26220,
+"seen": "2026-12-25"
+},
+"en:theyogasutrasofpatanjali:patanjali": {
+"cover": "https://m.media-amazon.com/images/I/51GiLgQGP0L._SL500_.jpg",
+"ratings": 4,
+"seconds": 11460,
+"seen": "2026-12-25"
+},
+"en:theyoungdiana:corelli": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thinkagain:grant": {
 "cover": "https://m.media-amazon.com/images/I/41U8b9qyLZL._SL500_.jpg",
 "ratings": 12373,
@@ -9864,6 +12180,12 @@
 "seconds": 39600,
 "seen": "2026-12-24"
 },
+"en:thirtyyearsaslave:hughes": {
+"cover": "https://m.media-amazon.com/images/I/512AWtXLp4L._SL500_.jpg",
+"ratings": 9,
+"seconds": 17220,
+"seen": "2026-12-25"
+},
 "en:thisinevitableruin:dinniman": {
 "cover": "https://m.media-amazon.com/images/I/51rtjss07uL._SL500_.jpg",
 "ratings": 33376,
@@ -9882,6 +12204,12 @@
 "seconds": 33000,
 "seen": "2026-12-24"
 },
+"en:thouarttheman:braddon": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:thoughtsarethings:mulford": {
 "cover": "https://m.media-amazon.com/images/I/51CIpCN6ZvL._SL500_.jpg",
 "ratings": 5,
@@ -9889,6 +12217,12 @@
 "seen": "2026-12-25"
 },
 "en:thoughtvibration:atkinson": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:thoughtvibrationorthelawofattractioninthethought:atkinson": {
 "cover": "",
 "ratings": 0,
 "seconds": 0,
@@ -9918,6 +12252,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:threemeninaboat:jerome": {
+"cover": "https://m.media-amazon.com/images/I/51EMuXZELnL._SL500_.jpg",
+"ratings": 541,
+"seconds": 23640,
+"seen": "2026-12-25"
+},
 "en:threemenonthebummel:jerome": {
 "cover": "https://m.media-amazon.com/images/I/51jxZYvFz1L._SL500_.jpg",
 "ratings": 94,
@@ -9929,6 +12269,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:threethings:wilcox": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:threeyearsatglenwood:winslow": {
 "cover": "",
@@ -9948,11 +12294,23 @@
 "seconds": 46980,
 "seen": "2026-12-24"
 },
+"en:throughthelookingglass:carroll": {
+"cover": "https://m.media-amazon.com/images/I/51fcfWj0wzL._SL500_.jpg",
+"ratings": 36,
+"seconds": 11640,
+"seen": "2026-12-25"
+},
 "en:throughthelookingglassandwhatalicefoundthere:carroll": {
 "cover": "https://m.media-amazon.com/images/I/51dig2zRpnL._SL500_.jpg",
 "ratings": 522,
 "seconds": 11760,
 "seen": "2026-12-24"
+},
+"en:thusspakezarathustra:nietzsche": {
+"cover": "https://m.media-amazon.com/images/I/413BfZMx-xL._SL500_.jpg",
+"ratings": 30,
+"seconds": 50580,
+"seen": "2026-12-25"
 },
 "en:thuviamaidofmars:burroughs": {
 "cover": "https://m.media-amazon.com/images/I/51J7Yy0-7hL._SL500_.jpg",
@@ -10026,6 +12384,12 @@
 "seconds": 14820,
 "seen": "2026-12-24"
 },
+"en:tomswiftandhiswartank:appleton": {
+"cover": "https://m.media-amazon.com/images/I/61fmUKIewYL._SL500_.jpg",
+"ratings": 4,
+"seconds": 15960,
+"seen": "2026-12-25"
+},
 "en:toobigtofail:sorkin": {
 "cover": "https://m.media-amazon.com/images/I/41Fvp9mHBfL._SL500_.jpg",
 "ratings": 3154,
@@ -10061,6 +12425,12 @@
 "ratings": 438,
 "seconds": 38940,
 "seen": "2026-12-24"
+},
+"en:tothelighthousebyvirginiawoolf:various": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:towerofdawn:maas": {
 "cover": "https://m.media-amazon.com/images/I/51JhJaNpMWL._SL500_.jpg",
@@ -10104,6 +12474,12 @@
 "seconds": 22980,
 "seen": "2026-12-24"
 },
+"en:triplanetary:smith": {
+"cover": "https://m.media-amazon.com/images/I/51zwdpl08DL._SL500_.jpg",
+"ratings": 493,
+"seconds": 35820,
+"seen": "2026-12-25"
+},
 "en:troubleinparadise:parker": {
 "cover": "https://m.media-amazon.com/images/I/31nXY2Da6WL._SL500_.jpg",
 "ratings": 419,
@@ -10121,6 +12497,12 @@
 "ratings": 33178,
 "seconds": 57360,
 "seen": "2026-12-24"
+},
+"en:truestoriesofcrimefromthedistrictattorneysoffice:train": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:truthaboutjesusisheamyththe:mangasarian": {
 "cover": "",
@@ -10140,11 +12522,35 @@
 "seconds": 13860,
 "seen": "2026-12-24"
 },
+"en:twelfthnight:shakespeare": {
+"cover": "https://m.media-amazon.com/images/I/51B2AIWnRPL._SL500_.jpg",
+"ratings": 262,
+"seconds": 7860,
+"seen": "2026-12-25"
+},
+"en:twelveslaysofchristmas:frost": {
+"cover": "https://m.media-amazon.com/images/I/515c70hSu9L._SL500_.jpg",
+"ratings": 5800,
+"seconds": 29760,
+"seen": "2026-12-25"
+},
 "en:twelvestoriesandadream:wells": {
 "cover": "https://m.media-amazon.com/images/I/41av8jHFKqL._SL500_.jpg",
 "ratings": 0,
 "seconds": 29280,
 "seen": "2026-12-24"
+},
+"en:twelveyearsaslave:northup": {
+"cover": "https://m.media-amazon.com/images/I/51uEYZAl-xL._SL500_.jpg",
+"ratings": 3985,
+"seconds": 28260,
+"seen": "2026-12-25"
+},
+"en:twentyfivecentdinnersforfamiliesofsix:corson": {
+"cover": "https://m.media-amazon.com/images/I/31PD7CYX5eL._SL500_.jpg",
+"ratings": 0,
+"seconds": 11220,
+"seen": "2026-12-25"
 },
 "en:twentythousandleaguesunderthesea:verne": {
 "cover": "https://m.media-amazon.com/images/I/41byhahqdSL._SL500_.jpg",
@@ -10176,6 +12582,12 @@
 "seconds": 13080,
 "seen": "2026-12-24"
 },
+"en:twixtlandandsea:conrad": {
+"cover": "https://m.media-amazon.com/images/I/51wCAEbmtZL._SL500_.jpg",
+"ratings": 30,
+"seconds": 26640,
+"seen": "2026-12-25"
+},
 "en:twoboygoldminers:webster": {
 "cover": "",
 "ratings": 0,
@@ -10194,6 +12606,18 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:typee:melville": {
+"cover": "https://m.media-amazon.com/images/I/51PR0VEVYIL._SL500_.jpg",
+"ratings": 114,
+"seconds": 41640,
+"seen": "2026-12-25"
+},
+"en:typhoon:conrad": {
+"cover": "https://m.media-amazon.com/images/I/51xi0kimqfL._SL500_.jpg",
+"ratings": 575,
+"seconds": 11520,
+"seen": "2026-12-25"
+},
 "en:ulysses:joyce": {
 "cover": "https://m.media-amazon.com/images/I/51WbIWV9PSL._SL500_.jpg",
 "ratings": 2502,
@@ -10205,6 +12629,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:uncleremusbyjoelchandlerharris:harris": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:uncletomscabin:stowe": {
 "cover": "https://m.media-amazon.com/images/I/51MQzdA4bkL._SL500_.jpg",
@@ -10248,6 +12678,18 @@
 "seconds": 12240,
 "seen": "2026-12-24"
 },
+"en:unhappyfaroffthings:dunsany": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
+"en:unitedstatesbillofrights:madison": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:unreasonablehospitality:guidara": {
 "cover": "https://m.media-amazon.com/images/I/51RhRGaGPgL._SL500_.jpg",
 "ratings": 5494,
@@ -10265,6 +12707,18 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:utopia:more": {
+"cover": "https://m.media-amazon.com/images/I/61tSsyhlKyL._SL500_.jpg",
+"ratings": 1124,
+"seconds": 15000,
+"seen": "2026-12-25"
+},
+"en:vanityfair:thackeray": {
+"cover": "https://m.media-amazon.com/images/I/61WnEdsW29L._SL500_.jpg",
+"ratings": 1124,
+"seconds": 111660,
+"seen": "2026-12-25"
 },
 "en:venusandadonis:shakespeare": {
 "cover": "https://m.media-amazon.com/images/I/51YjsVWg1bL._SL500_.jpg",
@@ -10332,6 +12786,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:villette:brontë": {
+"cover": "https://m.media-amazon.com/images/I/41QTRCvQWoL._SL500_.jpg",
+"ratings": 511,
+"seconds": 81540,
+"seen": "2026-12-25"
+},
 "en:voidmoon:connelly": {
 "cover": "https://m.media-amazon.com/images/I/41RP9HgDa6L._SL500_.jpg",
 "ratings": 4861,
@@ -10373,6 +12833,12 @@
 "ratings": 2522,
 "seconds": 48060,
 "seen": "2026-12-24"
+},
+"en:warlordofkor:carr": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:warlordofmars:burroughs": {
 "cover": "https://m.media-amazon.com/images/I/61Xx66LYr5L._SL500_.jpg",
@@ -10422,6 +12888,12 @@
 "seconds": 31020,
 "seen": "2026-12-24"
 },
+"en:whatibelieve:tolstoy": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:whatismanandotheressays:twain": {
 "cover": "",
 "ratings": 0,
@@ -10434,11 +12906,29 @@
 "seconds": 15780,
 "seen": "2026-12-24"
 },
+"en:whatmybonesknow:foo": {
+"cover": "https://m.media-amazon.com/images/I/51xMKgmCz-L._SL500_.jpg",
+"ratings": 5154,
+"seconds": 36120,
+"seen": "2026-12-25"
+},
+"en:whatthedogsaw:gladwell": {
+"cover": "https://m.media-amazon.com/images/I/41PIZah-leL._SL500_.jpg",
+"ratings": 7133,
+"seconds": 45960,
+"seen": "2026-12-25"
+},
 "en:whenbreathbecomesair:kalanithi": {
 "cover": "https://m.media-amazon.com/images/I/319FRYaDFzL._SL500_.jpg",
 "ratings": 30598,
 "seconds": 20100,
 "seen": "2026-12-24"
+},
+"en:whenchristmascomes:sheard": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:whencicadascry:cleveland": {
 "cover": "https://m.media-amazon.com/images/I/61e8dROsi3L._SL500_.jpg",
@@ -10493,6 +12983,12 @@
 "ratings": 1137,
 "seconds": 21720,
 "seen": "2026-12-24"
+},
+"en:whydidyoustay:humphries": {
+"cover": "https://m.media-amazon.com/images/I/51Az5y59AYL._SL500_.jpg",
+"ratings": 48,
+"seconds": 37680,
+"seen": "2026-12-25"
 },
 "en:whydoyounotbelieve:murray": {
 "cover": "https://m.media-amazon.com/images/I/41DIei+ULPL._SL500_.jpg",
@@ -10572,6 +13068,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:wivesanddaughters:gaskell": {
+"cover": "https://m.media-amazon.com/images/I/51ZlPJ4GLHL._SL500_.jpg",
+"ratings": 2112,
+"seconds": 91260,
+"seen": "2026-12-25"
+},
 "en:wizardinrhyme1:stasheff": {
 "cover": "",
 "ratings": 0,
@@ -10596,6 +13098,12 @@
 "seconds": 0,
 "seen": "2026-12-24"
 },
+"en:woodstockorthecavalier:scott": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
+},
 "en:wordsofradiance:sanderson": {
 "cover": "https://m.media-amazon.com/images/I/51DZfSH5qQL._SL500_.jpg",
 "ratings": 90662,
@@ -10607,6 +13115,12 @@
 "ratings": 6,
 "seconds": 15000,
 "seen": "2026-12-24"
+},
+"en:worldenglishbible:bible": {
+"cover": "",
+"ratings": 0,
+"seconds": 0,
+"seen": "2026-12-25"
 },
 "en:worstcase:patterson": {
 "cover": "https://m.media-amazon.com/images/I/51cIv6tfMzL._SL500_.jpg",
@@ -10655,6 +13169,12 @@
 "ratings": 0,
 "seconds": 0,
 "seen": "2026-12-24"
+},
+"en:youknowmeal:lardner": {
+"cover": "https://m.media-amazon.com/images/I/41O7IlMJDXL._SL500_.jpg",
+"ratings": 58,
+"seconds": 17940,
+"seen": "2026-12-25"
 },
 "en:youlethimin:andrews": {
 "cover": "https://m.media-amazon.com/images/I/51mHxH41tHL._SL500_.jpg",
@@ -10883,6 +13403,21 @@
 "votes": 32,
 "writers": [
 "آلبر کامو"
+]
+},
+"100558": {
+"audio": true,
+"cover": "https://img.taaghche.com/audioCover/100558.jpg",
+"name": "خونبربرف",
+"readers": [
+"ایوب آقاخانی"
+],
+"seconds": 13323,
+"seen": "2026-12-25",
+"title": "خون بر برف",
+"votes": 140,
+"writers": [
+"یو نسبو"
 ]
 },
 "100736": {
@@ -11281,7 +13816,7 @@
 "name": "گروهمحکومین",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "گروه محکومین",
 "votes": 11,
 "writers": [
@@ -11294,7 +13829,7 @@
 "name": "سرگذشتکندوها",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "سرگذشت کندوها",
 "votes": 7,
 "writers": [
@@ -11307,7 +13842,7 @@
 "name": "مایدههایزمینی",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "مائده‌ های زمینی",
 "votes": 115,
 "writers": [
@@ -11320,7 +13855,7 @@
 "name": "باخالقهستی",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "با خالق هستی",
 "votes": 8,
 "writers": [
@@ -11334,7 +13869,7 @@
 "name": "زندگیپسازمرگ",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "زندگی پس از مرگ",
 "votes": 22,
 "writers": [
@@ -11347,7 +13882,7 @@
 "name": "کوری",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "کوری",
 "votes": 76,
 "writers": [
@@ -11360,7 +13895,7 @@
 "name": "لشکرکشینادرشاهبههندوستان",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "لشکرکشی نادرشاه به هندوستان",
 "votes": 5,
 "writers": [
@@ -11373,7 +13908,7 @@
 "name": "نادرشاهدرفتحقندهار",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "نادرشاه در فتح قندهار",
 "votes": 9,
 "writers": [
@@ -11386,7 +13921,7 @@
 "name": "فلسفهزندگی",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "فلسفه زندگی",
 "votes": 3,
 "writers": [
@@ -11402,7 +13937,7 @@
 "رضا عمرانی"
 ],
 "seconds": 45414,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "کوری",
 "votes": 253,
 "writers": [
@@ -11417,7 +13952,7 @@
 "فرناز مرکباتی"
 ],
 "seconds": 11043,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "کره شمالی",
 "votes": 17,
 "writers": [
@@ -11430,7 +13965,7 @@
 "name": "روانشناسیپول",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "روان شناسی پول",
 "votes": 15,
 "writers": [
@@ -11443,7 +13978,7 @@
 "name": "قدرتفکر",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "قدرت فکر",
 "votes": 3,
 "writers": [
@@ -11456,7 +13991,7 @@
 "name": "ایچیگوایچییه",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "ایچی گو ایچی یه",
 "votes": 17,
 "writers": [
@@ -11470,7 +14005,7 @@
 "name": "هبوط",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "هبوط",
 "votes": 33,
 "writers": [
@@ -11485,7 +14020,7 @@
 "امیرمهدی ژوله"
 ],
 "seconds": 19660,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "بیشعوری",
 "votes": 172,
 "writers": [
@@ -11498,7 +14033,7 @@
 "name": "گرسنگی",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "گرسنگی",
 "votes": 15,
 "writers": [
@@ -11511,7 +14046,7 @@
 "name": "مینیمالیسمدیجیتال",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "مینیمالیسم دیجیتال",
 "votes": 7,
 "writers": [
@@ -11524,7 +14059,7 @@
 "name": "چگونهکارامدفکرکنیم",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "چگونه کارآمد فکر کنیم",
 "votes": 44,
 "writers": [
@@ -11537,7 +14072,7 @@
 "name": "عبارتپنجم",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "عبارت پنجم",
 "votes": 32,
 "writers": [
@@ -11552,9 +14087,9 @@
 "مریم محبوب"
 ],
 "seconds": 52069,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "بریت ماری اینجا بود",
-"votes": 94,
+"votes": 96,
 "writers": [
 "فردریک بکمن"
 ]
@@ -11565,7 +14100,7 @@
 "name": "فهرستمهمانان",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "فهرست مهمانان",
 "votes": 82,
 "writers": [
@@ -11578,7 +14113,7 @@
 "name": "روانشناسیپول",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "روان شناسی پول",
 "votes": 11,
 "writers": [
@@ -11593,7 +14128,7 @@
 "احسان اطهری"
 ],
 "seconds": 5324,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "روانشناسی پول",
 "votes": 36,
 "writers": [
@@ -11608,7 +14143,7 @@
 "مهیار ستاری"
 ],
 "seconds": 10723,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "مرگ ایوان ایلیچ",
 "votes": 190,
 "writers": [
@@ -11621,7 +14156,7 @@
 "name": "گتسبیبزرگ",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "گتسبی بزرگ",
 "votes": 26,
 "writers": [
@@ -11634,7 +14169,7 @@
 "name": "چگونهباهمکارانخودکناربیاییم",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "چگونه با همکاران خود کنار بیاییم",
 "votes": 16,
 "writers": [
@@ -11649,7 +14184,7 @@
 "اکرم پریمون"
 ],
 "seconds": 18018,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "پیدایش مسیحیت",
 "votes": 23,
 "writers": [
@@ -11664,7 +14199,7 @@
 "مریم پاک‌ذات"
 ],
 "seconds": 33179,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "نمی گذارم کسی اعصابم را به هم بریزد",
 "votes": 31,
 "writers": [
@@ -11678,7 +14213,7 @@
 "name": "ایکیگای",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "ایکیگای",
 "votes": 24,
 "writers": [
@@ -11692,7 +14227,7 @@
 "name": "هرچهباداباد",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "هر چه باداباد",
 "votes": 8,
 "writers": [
@@ -11712,7 +14247,7 @@
 "سحر بیرانوند"
 ],
 "seconds": 33217,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "مهمان ناخوانده",
 "votes": 88,
 "writers": [
@@ -11727,7 +14262,7 @@
 "تایماز رضوانی"
 ],
 "seconds": 12025,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "مذاکره",
 "votes": 30,
 "writers": [
@@ -11742,7 +14277,7 @@
 "اکرم پریمون"
 ],
 "seconds": 18375,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "تئاتر یونان و روم",
 "votes": 34,
 "writers": [
@@ -11757,7 +14292,7 @@
 "مریم پاک‌ذات"
 ],
 "seconds": 18227,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "قورباغه ات را ببوس!",
 "votes": 47,
 "writers": [
@@ -11773,7 +14308,7 @@
 "محمد یاغچیان"
 ],
 "seconds": 4024,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "چرا با آدم عوضی ازدواج می‌کنیم؟",
 "votes": 20,
 "writers": [
@@ -11788,7 +14323,7 @@
 "عطیه بادامچی"
 ],
 "seconds": 20557,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "ملت عشق",
 "votes": 1062,
 "writers": [
@@ -11801,7 +14336,7 @@
 "name": "ارامش",
 "readers": [],
 "seconds": 0,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "آرامش",
 "votes": 10,
 "writers": [
@@ -11816,7 +14351,7 @@
 "نسترن نجاران"
 ],
 "seconds": 12525,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "چگونه با همکاران خود کنار بیاییم",
 "votes": 4,
 "writers": [
@@ -11831,7 +14366,7 @@
 "گروه گویندگان"
 ],
 "seconds": 53228,
-"seen": "2026-12-24",
+"seen": "2026-12-25",
 "title": "وصیت ها",
 "votes": 19,
 "writers": [
@@ -19334,6 +21869,19 @@
 "متیو پری"
 ]
 },
+"147647": {
+"audio": false,
+"cover": "https://img.taaghche.com/frontCover/147647.jpg",
+"name": "نفردیگریکهدربهشتملاقاتمیکنید",
+"readers": [],
+"seconds": 0,
+"seen": "2026-12-25",
+"title": "نفر دیگری که در بهشت ملاقات می کنید",
+"votes": 4,
+"writers": [
+"میچ آلبوم"
+]
+},
 "147661": {
 "audio": false,
 "cover": "https://img.taaghche.com/frontCover/147661.jpg",
@@ -20384,6 +22932,19 @@
 "votes": 3,
 "writers": [
 "کاتارینا بیوالد"
+]
+},
+"160722": {
+"audio": false,
+"cover": "https://img.taaghche.com/frontCover/160722.jpg",
+"name": "پستچی",
+"readers": [],
+"seconds": 0,
+"seen": "2026-12-25",
+"title": "پستچی",
+"votes": 158,
+"writers": [
+"چیستا یثربی"
 ]
 },
 "16088": {
@@ -26278,6 +28839,21 @@
 "votes": 0,
 "writers": [
 "پیتر آزبرن"
+]
+},
+"215493": {
+"audio": true,
+"cover": "https://img.taaghche.com/audioCover/215493.jpg",
+"name": "نفردیگریکهدربهشتملاقاتمیکنید",
+"readers": [
+"آرمین همتی"
+],
+"seconds": 21580,
+"seen": "2026-12-25",
+"title": "نفر دیگری که در بهشت ملاقات می کنید",
+"votes": 3,
+"writers": [
+"ميچ آلبوم"
 ]
 },
 "215599": {
@@ -35887,6 +38463,22 @@
 "votes": 49,
 "writers": [
 "آلبر کامو"
+]
+},
+"39832": {
+"audio": true,
+"cover": "https://img.taaghche.com/audioCover/39832.jpg",
+"name": "پستچی",
+"readers": [
+"فریبا متخصص",
+"امیرمحمد صمصامی"
+],
+"seconds": 15443,
+"seen": "2026-12-25",
+"title": "پستچی",
+"votes": 310,
+"writers": [
+"چیستا یثربی"
 ]
 },
 "4004": {
