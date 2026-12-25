@@ -545,10 +545,18 @@ upstream `dev` merged in, with Listen's own features on top.
     (`BackupAudio`, handed to AVPlayer as one file), and an episode shows 15 s back and 30 s on on the
     Lock Screen in place of Previous and Next (`SystemMediaBridge.ios.kt`).
 - **Running it** (`.github/workflows/ios-check.yml`, Listen's own, for the `listen-ios` branch): GitHub's
-  free Mac runner builds the simulator app, opens it in an iPhone simulator, follows
-  `.github/ios-check/steps.txt` (wait, shot, tap, text, url...) and keeps screenshots and logs as the
-  `ios-check` artifact. The built app is cached by the tree it came from, so a change to the steps
-  alone takes minutes. Still upstream's behaviour on iPhone, not Listen's: AAC only (no Opus fallback).
+  free Mac runner builds the simulator app, installs it in an iPhone simulator and follows
+  `.github/ios-check/steps.txt` (wait, shot, labels, tap, taptext, text, skiptips, stop, launch...),
+  keeping screenshots, every screen's labels and the app's own log as the `ios-check` artifact. The
+  steps are carried out by Apple's UI test runner (`.github/ios-check/driver/`, its project generated
+  on the runner with xcodegen), so no outside tap tool is needed. The built app is cached by the tree
+  it came from, so a change to the steps alone takes about ten minutes; a code change about thirty.
+  Three things to know when reading a run: the runner's newest phone has two screens and a plain
+  screenshot cannot choose between them, so the check picks an ordinary iPhone; the first-run tips
+  cover the whole screen, so `skiptips` comes before a tap on a new page; and the usual song source
+  refuses GitHub's network, so songs there are skipped or come from the backup source, which is the
+  app working as written, while episodes and books play directly.
+  Still upstream's behaviour on iPhone, not Listen's: AAC only (no Opus fallback).
 
 ## Signing
 

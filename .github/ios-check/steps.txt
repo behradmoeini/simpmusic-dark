@@ -1,4 +1,4 @@
-# Fourth walk: a book, the player's close gestures, search, the account menu.
+# Fifth walk: search, the account menu and settings, an episode's menu, then a book that plays directly.
 wait 10
 tapcontains t Allow          # the notification prompt: Don't Allow
 taptext Ebi
@@ -8,49 +8,62 @@ wait 2
 tap 201 800                  # the button under the artists
 wait 20
 skiptips
-taptext Audiobooks
-wait 10
-skiptips
-tapcontains Atomic Habits
-wait 12
-skiptips
-shot 01-book
-labels 01-book
-taptext Play
-wait 30
-skiptips
-shot 02-book-playing
-labels 02-book-playing
-tap 150 745                  # the mini player
-wait 5
-skiptips
-shot 03-book-player
-labels 03-book-player
-swipe 200 400 200 850        # drag the player down
-wait 3
-shot 04-after-drag
-closeplayer
-wait 2
-taptext Back
-wait 3
-shot 05-back-on-home
 taptext Search
 wait 4
 skiptips
-tapcontains Search for albums
+tap 180 160                  # the search field
 wait 2
 text Ebi
 enter
 wait 10
-shot 06-results
-labels 06-results
+shot 01-results
+labels 01-results
 taptext Home
 wait 3
-taptext All
-wait 2
+skiptips
 taptext Guest
 wait 4
 skiptips
-shot 07-account
-labels 07-account
+shot 02-account
+labels 02-account
+tapcontains Settings
+wait 5
+skiptips
+shot 03-settings
+labels 03-settings
+taptext Back
+wait 2
+taptext Back
+wait 2
+taptext Podcasts
+wait 10
+skiptips
+tapcontains The Daily
+wait 12
+skiptips
+tap 374 720                  # the first episode's More button
+wait 3
+shot 04-episode-menu
+labels 04-episode-menu
+tap 200 120                  # outside the menu
+wait 2
+taptext Back
+wait 3
+taptext Audiobooks
+wait 8
+skiptips
+tap 180 160                  # the audiobook search field
+wait 2
+text Pride and Prejudice
+wait 8
+shot 05-book-search
+labels 05-book-search
+tapcontains Pride and Prejudice
+wait 10
+skiptips
+shot 06-book
+taptext Play
+wait 30
+shot 07-book-playing
+labels 07-book-playing
 alive
