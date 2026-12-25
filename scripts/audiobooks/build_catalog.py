@@ -622,8 +622,8 @@ def main():
     if len(feeds) < len(old_feeds) / 2:
         # Apple refuses a runner that asks too often; the books already published stay.
         print(f"feeds: only {len(feeds)} found, keeping the {len(old_feeds)} known", file=sys.stderr)
-        known = {b["ref"] for b in feeds}
-        feeds += [b for b in old_feeds if b["ref"] not in known]
+        kept = {b["ref"] for b in feeds}
+        feeds += [b for b in old_feeds if b["ref"] not in kept]
     youtube, videos, memory = youtube_shelf(persian, english)
     try:
         poetry, chapter_files = ganjoor_books()
